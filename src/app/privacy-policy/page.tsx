@@ -131,8 +131,9 @@ export default function PrivacyPolicyPage() {
                   <p>
                     On the contact form, reCAPTCHA checks that you&apos;re a person rather than a
                     bot. To do that, Google collects information about your browser, device and how
-                    you interact with the page, and sets its own cookies. The form still sends if
-                    you leave this off.
+                    you interact with the page, and sets its own cookies. The form can&apos;t send
+                    a message without it, so if you haven&apos;t allowed it, the form offers to turn
+                    on just this category.
                   </p>
                   <p>
                     Google LLC (United States).{' '}
