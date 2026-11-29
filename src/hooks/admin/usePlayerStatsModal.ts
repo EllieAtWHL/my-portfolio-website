@@ -19,8 +19,10 @@ const emptyPlayerStatsForm: Partial<PlayerStats> = {
   red_cards: 0,
   clean_sheet: null,
   saves: null,
-  shots: 0,
-  shots_on_target: 0,
+  // Not in the form: null means "not recorded". 0 would claim she took no
+  // shots (WEB-263).
+  shots: null,
+  shots_on_target: null,
   passes_completed: null,
   passes_attempted: null,
   tackles: null,
