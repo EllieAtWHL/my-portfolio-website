@@ -45,12 +45,18 @@
  * last_name` (case-insensitive); if that's ambiguous or the source only
  * gave a partial name (e.g. "A. Sombath"), pass `"playerId"` instead to
  * skip resolution for that entry.
+ *
+ * Every row is checked against the same rules as the admin player stats
+ * service (src/lib/admin/player-stats-rules.ts: types, ranges, minute off not
+ * before minute on, and so on) before anything is written, on a dry run too.
+ * One bad row stops the whole match, so nothing is partly written (WEB-260).
  */
 
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../.env.local') });
 const fs = require('fs');
 const { createClient } = require('@supabase/supabase-js');
+const { loadPlayerStatsRules, validateRows } = require('./lib/player-stats-validation');
 
 const DEFAULTS = {
   captain: false,
@@ -194,6 +200,16 @@ async function main() {
     console.log(`  ${entry.name ?? playerId} -> ${playerId} (${source}) — ${row.started ? 'started' : row.was_substitute ? 'sub' : 'unused sub'}, ${row.minutes_played}m, g${row.goals} a${row.assists} y${row.yellow_cards} r${row.red_cards}${row.player_of_the_match ? ', POTM' : ''}`);
     return row;
   });
+
+  // Same rules as every other player_stats write (WEB-260). Checked before
+  // the goals warning and the dry-run exit, so a dry run shows the problems.
+  const rules = await loadPlayerStatsRules();
+  const validationErrors = validateRows(rows, (_row, index) => resolved[index].entry.name ?? resolved[index].id, rules);
+  if (validationErrors.length > 0) {
+    console.error(`\n${validationErrors.length} problem(s) - nothing written:`);
+    for (const message of validationErrors) console.error(`  ${message}`);
+    process.exit(1);
+  }
 
   const existingGoalsSum = existing.reduce((sum, r) => sum + (r.goals ?? 0), 0);
   const goalsSum = existingGoalsSum + rows.reduce((sum, r) => sum + r.goals, 0);

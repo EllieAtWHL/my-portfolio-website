@@ -329,7 +329,12 @@ production write needs someone present to review the specific edit.
    ```
 
    This resolves every name to a `player_id`, prints one line per player so
-   you can eyeball it against the ticket, warns if summed goals don't match
+   you can eyeball it against the ticket, checks every row against the same
+   rules as the admin player stats service (WEB-260: the schema and
+   cross-field rules in `src/lib/admin/player-stats-rules.ts`, such as minute
+   off not before minute on, cards within range and no null goal tallies),
+   refusing to write anything for the match if any row breaks one and naming
+   the player and field, warns if summed goals don't match
    `matches.spurs_score`, and refuses to run at all if `player_stats` rows
    already exist for that match (pass `--force` to add to them anyway - it
    never overwrites or dedupes, so only do this when you mean to add missing
