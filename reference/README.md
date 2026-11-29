@@ -37,7 +37,7 @@ AI agents working in this codebase.
 | [`spurs-women/api/API_DOCUMENTATION.md`](./spurs-women/api/API_DOCUMENTATION.md) | Public API endpoints (see also `openapi-spec.yaml` in the same folder; both mirrored to Confluence) |
 | [`spurs-women/mcp/README.md`](./spurs-women/mcp/README.md) | MCP servers that let AI assistants like Claude query the Spurs Women data: the public `/spurs-women/mcp` and the private bearer-token `/spurs-women/mcp/admin`. Covers tools, connecting, admin token setup and rotation, security, quota protection |
 | [`spurs-women/groundhopper/README.md`](./spurs-women/groundhopper/README.md) | Groundhopper daily stadium map game: rules, scoring, data source, map tiles/zoom choices |
-| [`spurs-women/player-stats-research-job.md`](./spurs-women/player-stats-research-job.md) | Weekly scheduled routine that surveys and researches missing `player_stats` coverage (WEB-114), plus the data conventions research and applying both follow, and how to apply the sourced data once researched |
+| [`spurs-women/player-stats-research-job.md`](./spurs-women/player-stats-research-job.md) | Weekly scheduled routine that surveys and researches missing `player_stats` coverage (WEB-114) and match stats (WEB-262), plus the data conventions research and applying both follow, and how to apply the sourced data once researched |
 
 ## Conventions
 

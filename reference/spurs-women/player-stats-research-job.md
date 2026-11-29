@@ -1,10 +1,11 @@
-# Weekly player stats research job (WEB-114)
+# Weekly player and match stats research job (WEB-114)
 
 A scheduled Claude cloud routine (via `/schedule` - see
 `https://claude.ai/code/routines`) that surveys recently completed Spurs Women
-matches for missing `player_stats` coverage and researches lineups/goals/
-assists/cards for them, so newly played matches don't join the historical
-backlog that WEB-113 is clearing.
+matches for missing `player_stats` coverage (lineups, goals, assists, cards)
+and, since WEB-262, missing match stats on `matches` (possession, shots,
+shots on target, corners, attendance), and researches them, so newly played
+matches don't join the historical backlog that WEB-113 cleared.
 
 ## Scope: research and report, not auto-insert
 
@@ -49,7 +50,8 @@ So the routine:
 - Opens a **new Jira issue each run** (not a comment on WEB-114, which will
   move to Done once the routine exists) containing, per match, a table of
   the sourced data (full name + `player_id`) and a ready-to-use
-  `apply-player-stats` JSON block - or a note that a match couldn't be
+  `apply-player-stats` JSON block, plus any match stats with a ready-to-use
+  `update_match` arguments block (WEB-262) - or a note that a match couldn't be
   confidently sourced. Genuinely ambiguous items go in a short "judgment
   calls" list at the end, not inline.
 - Never writes to Supabase or the admin UI. Ellie reviews each week's ticket
@@ -123,6 +125,15 @@ browser-automation connector, see above) and manual lookups:
    empty in headless browsers and plain fetches, and ESPN's pages have
    returned garbled event lists through fetch-and-summarise tools.
 
+**Match stats** (WEB-262): BBC Sport's match stats section first (the same
+match page as the line-ups, so no extra page load in the usual case), with
+the attendance usually listed under the line-ups. Then the competition's
+official site (WSL / League Cup match centre) or the club's match report,
+which carry the same Opta figures. THFCDB is a line-ups source; use it for
+attendance only if its match page shows one. If none has them (common for League
+Cup group ties and friendlies), leave the fields null and say so in the
+ticket.
+
 Whatever the source, check that every event (sub, card, goal) belongs to
 Tottenham before using it - we only store Spurs players' stats, and
 summarised page extracts have attributed an opponent's substitution to
@@ -184,8 +195,18 @@ the survey locally, `npm run find-missing-player-stats`):
    `unused_substitute`, `minutes_played`, `goals`, `assists`, `yellow_cards`
    or `red_cards`. (`captain`, `minute_on` and `minute_off` are legitimately
    null, as in the script.)
+   It's flagged for **match stats** (WEB-262) if any of the eight stats in
+   `get_match`'s `stats` (possession, total shots, shots on target, corners,
+   home and away) is null. Attendance doesn't flag a match by itself: away
+   grounds often never publish one, and flagging on it would research the
+   same match for three weeks running. It's researched whenever the match is
+   flagged for anything else.
 3. Nothing flagged: stop. No Kernel session, no Jira issue.
-4. Player ids: the Tottenham line-up of the most recent fully-covered match
+4. Known gaps: before researching a match's stats, one Jira search for an
+   earlier research issue under WEB-30 mentioning that match id. If it
+   reported the match stats as unavailable, skip them (still research the
+   player stats if those are flagged).
+5. Player ids: the Tottenham line-up of the most recent fully-covered match
    (one `get_match` call) gives the id of nearly everyone in the squad.
    `search_players` is only for anyone not in it.
 
@@ -292,6 +313,23 @@ can't remember how a previous run resolved the same question.
   WEB-208 did). Only flag a player if they're genuinely absent, since they'd
   need a `players` row before their stats can be entered.
 
+### Match stats conventions (WEB-262)
+
+- **Home and away mean the stored teams, not Spurs and the opponent.**
+  `home_*` is the match's `home_team` as `get_match` shows it, so for an
+  away match Tottenham's figures go in the `away_*` fields. For a neutral
+  venue, follow the stored home team too, even if the source lists the
+  teams the other way round.
+- **Possession** is whole-number percentages that sum to 100. If a source
+  gives decimals (54.6 / 45.4), round them so they still sum to 100 (55 / 45).
+- **Total shots include shots on target** (so on target can't exceed total -
+  the match service rejects it). Blocked shots count towards the total as
+  the source reports them; don't recompute.
+- **Attendance** is the published figure only. Never estimate, and don't take
+  it from a ground's capacity. Not published means null.
+- **Only fill what's null.** If a source disagrees with a value already
+  stored, put it in the judgment calls rather than overwriting.
+
 ## Applying researched data
 
 Once a run's Jira ticket has sourced data for a match, get it into Supabase
@@ -373,6 +411,27 @@ If the key is missing or the call fails, it warns with the manual command
 rather than failing, since the insert has already happened. Any other
 one-off direct correction to `player_stats` (outside this script) needs the
 same manual revalidation afterwards.
+
+### Applying match stats (WEB-262)
+
+Each match in the ticket with match stats has an `update_match` arguments
+block, holding the match id and only the fields being filled, e.g.:
+
+```json
+{ "match_id": "bf4eb036-2ead-447c-9305-0f8b7aad4e81", "attendance": 2104,
+  "home_possession": 58, "away_possession": 42, "home_total_shots": 15,
+  "away_total_shots": 9, "home_shots_on_target": 4, "away_shots_on_target": 5,
+  "home_corners": 7, "away_corners": 2 }
+```
+
+Apply it in a Claude Code session with the admin MCP server connected
+(`spurs-women-admin`, see `reference/spurs-women/mcp/README.md`): ask Claude
+to call `update_match` with that block, one call per match. That goes through
+the WEB-83 match service, so it validates (possession 0-100, shots on target
+not above total) and clears the caches itself, so no manual revalidation is
+needed. It's one small call per match, so it costs far fewer tokens than
+retyping into the admin UI form, which is the alternative. As with player
+stats, this is a supervised step; the routine never writes.
 
 ## Cadence
 
