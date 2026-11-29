@@ -54,6 +54,9 @@ So the routine:
   `update_match` arguments block (WEB-262) - or a note that a match couldn't be
   confidently sourced. Genuinely ambiguous items go in a short "judgment
   calls" list at the end, not inline.
+- Closes its own earlier research tickets that are still in To Do, carrying
+  their unapplied findings into the new one (WEB-262, see "Earlier research
+  tickets" below), so there's only ever one research ticket to work from.
 - Never writes to Supabase or the admin UI. Ellie reviews each week's ticket
   and applies the inserts herself, in due course - see "Applying researched
   data" below for the lowest-friction way to do that.
@@ -223,6 +226,27 @@ a Kernel browser session's `browser_curl`, since Kernel's network isn't
 subject to that allowlist. WEB-261 replaced that with the MCP connector:
 fewer tokens, no browser session for the survey, and no Supabase key in the
 prompt.
+
+## Earlier research tickets
+
+Since WEB-262, each run starts by finding the research tickets it created
+earlier that are still open (summary starting "Player stats research:" or
+"Match and player stats research:", under WEB-30; Jira's `summary ~` search
+is fuzzy, so the routine checks the prefix itself).
+
+- **To Do** tickets get folded into the new one. Their matches are checked
+  again with `get_match`, even if they've aged out of the 21-day window.
+  Findings for anything still null are carried over word for word (marked
+  "carried over from WEB-n") rather than researched again, so an unapplied
+  ticket costs no extra research tokens the next week. Anything already
+  applied is left out and listed as applied. Once the new ticket exists,
+  each folded ticket gets a "Relates" link to it, a closing comment saying
+  what was carried over and what was already applied, and is moved to Done.
+- **In Progress** or **Blocked** tickets are treated as being applied by
+  Ellie: the routine leaves them, and their matches, alone, and just names
+  them in the new ticket. Move a ticket to In Progress before starting to
+  apply it, so a Monday run can't fold it mid-apply.
+- A no-op week (nothing flagged) changes nothing, including old tickets.
 
 ## Data conventions
 
