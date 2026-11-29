@@ -10,20 +10,28 @@
 // bearer-token auth (src/lib/mcp/admin-auth.ts). Every request must pass that
 // check before reaching the MCP handler - never add a code path around it.
 //
-// For now it serves the same read tools as the public server. Write tools come
-// in WEB-251, once WEB-83 has added validated admin services.
+// It serves the public server's read tools plus the write tools (WEB-251),
+// which write with the service-role client through the WEB-83 admin services.
+// This is the only module allowed to import write-tools.
 import { createMcpHandler } from 'mcp-handler';
 import { registerReadTools } from '@/lib/mcp/read-tools';
+import { registerWriteTools } from '@/lib/mcp/write-tools';
 import { isAuthorizedAdminRequest, unauthorizedResponse } from '@/lib/mcp/admin-auth';
 import { rateLimitResponse } from '@/lib/rate-limit';
 
-const mcpHandler = createMcpHandler(registerReadTools, {
+const mcpHandler = createMcpHandler((server) => {
+  registerReadTools(server);
+  registerWriteTools(server);
+}, {
   serverInfo: { name: 'spurs-women-admin', version: '1.0.0' },
   instructions:
     'Private admin access to the unofficial Tottenham Hotspur Women fan site data: fixtures, results, ' +
     'line-ups, player stats, seasons, opponents and grounds. Use the search_* and list_seasons tools to ' +
     'find ids before calling the get_* tools, and get_leaderboard for rankings. List tools are paginated - ' +
-    'check has_more and pass offset for the next page. Read-only for now.',
+    'check has_more and pass offset for the next page. The create_*, update_*, set_* and add_* tools write ' +
+    'to the live site: always read first (look up ids, check the existing record and that you are not ' +
+    'adding a duplicate), and confirm with the user before writing anything they did not ask for. Deletes ' +
+    'are not available here; they are done in the admin UI.',
 });
 
 async function handler(request: Request): Promise<Response> {

@@ -10,6 +10,6 @@ export { createStadium, updateStadium, deleteStadium, stadiumFields } from './st
 export { createStadiumName, updateStadiumName, deleteStadiumName, stadiumNameFields } from './stadium-names';
 export { createMedia, updateMedia, deleteMedia, mediaFields, MEDIA_TYPES } from './media';
 export { createPlayerHistory, updatePlayerHistory, deletePlayerHistory, playerHistoryFields } from './player-history';
-export { createPlayerStats, updatePlayerStats, deletePlayerStats, playerStatsFields } from './player-stats';
+export { createPlayerStats, updatePlayerStats, deletePlayerStats, findPlayerStatsId, playerStatsFields } from './player-stats';
 export { AdminServiceError } from './errors';
 export type { ServiceResult } from './crud';

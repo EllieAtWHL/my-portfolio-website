@@ -50,6 +50,7 @@ type ToolOutput = any;
 const MATCH_ID = 'bf4eb036-2ead-447c-9305-0f8b7aad4e81';
 const PLAYER_ID = '1e377cb1-24a9-4e10-b11f-fe986fabd051';
 const SEASON_ID = 'b94b8778-6dbc-4cc3-b6fc-dc78f9b31eac';
+const COMPETITION_ID = '6f1c1e0e-2f43-4c55-9f43-5b1f3b8e2a10';
 
 const spurs = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', primary_color: '#fff', secondary_color: '#000', is_tottenham: true };
 const arsenal = { id: 4, name: 'Arsenal', short_name: 'Arsenal', primary_color: '#f00', secondary_color: '#fff', is_tottenham: false };
@@ -71,6 +72,7 @@ function buildMatch(overrides: Partial<Match> = {}): Match {
     stadium_slug: 'brisbane-road',
     attendance: 1200,
     notes: null,
+    competition_id: COMPETITION_ID,
     competitions: { name: 'Womens Super League', icon_svg: '<svg/>' },
     season_id: SEASON_ID,
     home_possession: 55,
@@ -193,7 +195,7 @@ describe('match tools', () => {
   it('get_match combines the match, both line-ups and media', async () => {
     (matches.getMatchById as jest.Mock).mockResolvedValue(buildMatch({ home_team: arsenal, away_team: spurs, is_home_match: false }));
     (players.getTeamLineupsByMatch as jest.Mock).mockResolvedValue([
-      { team_id: 1, players: [{ ...player, player_stats: { started: true, captain: true, was_unused_substitute: false, minute_on: null, minute_off: 80, minutes_played: 80, goals: 1, assists: 0, yellow_cards: 0, red_cards: 0, player_of_the_match: true } }] },
+      { team_id: 1, players: [{ ...player, player_stats: { id: 'stats-1', started: true, captain: true, was_unused_substitute: false, minute_on: null, minute_off: 80, minutes_played: 80, goals: 1, assists: 0, yellow_cards: 0, red_cards: 0, player_of_the_match: true } }] },
     ]);
     (media.getMediaByMatch as jest.Mock).mockResolvedValue([
       { id: 1, match_id: 1, type: 'article', title: 'Report', url: 'https://example.com', thumbnail_url: null, description: null, source: 'She Kicks', date: '2026-11-22', sort_order: 0, created_at: '', caption: null },
@@ -202,8 +204,10 @@ describe('match tools', () => {
     const result = (await tool('get_match').run({ match_id: MATCH_ID })) as ToolOutput;
 
     expect(result).toMatchObject({ opponent: 'Arsenal', venue: 'away', result: 'W', stats: { home_possession: 55 } });
+    // The raw ids the admin write tools (WEB-251) need.
+    expect(result).toMatchObject({ competition_id: COMPETITION_ID, stadium_id: 'stadium-1' });
     expect(result.lineups).toEqual([
-      { team: 'Tottenham Hotspur', players: [expect.objectContaining({ name: 'Matilda Vinberg', goals: 1, captain: true, player_of_the_match: true })] },
+      { team: 'Tottenham Hotspur', players: [expect.objectContaining({ name: 'Matilda Vinberg', player_stats_id: 'stats-1', goals: 1, captain: true, player_of_the_match: true })] },
     ]);
     expect(result.media).toEqual([{ type: 'article', title: 'Report', url: 'https://example.com', source: 'She Kicks', date: '2026-11-22' }]);
   });
@@ -573,7 +577,7 @@ describe('team and stadium tools', () => {
     (stadiums.getAllStadiumNames as jest.Mock).mockResolvedValue({});
 
     const result = (await tool('search_stadiums').run({ query: 'london' })) as ToolOutput;
-    expect(result.items).toEqual([{ slug: 'brisbane-road', name: 'Brisbane Road', city: 'London', country: 'England', capacity: 9271, other_names: [] }]);
+    expect(result.items).toEqual([{ id: 's1', slug: 'brisbane-road', name: 'Brisbane Road', city: 'London', country: 'England', capacity: 9271, other_names: [] }]);
   });
 
   it('search_stadiums finds a ground by the sponsored name matches report it under', async () => {

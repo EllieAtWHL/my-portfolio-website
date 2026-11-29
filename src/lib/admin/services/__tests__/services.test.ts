@@ -378,4 +378,30 @@ describe('player stats service', () => {
     await expectServiceError(services.createPlayerStats({ ...stats, ...change }), 400, message);
     expect(writes()).toEqual([]);
   });
+
+  describe('findPlayerStatsId', () => {
+    it('looks the row up by player and match', async () => {
+      respond = () => ({ data: { id: UUID_B }, error: null });
+
+      expect(await services.findPlayerStatsId({ player_id: UUID_A, match_id: MATCH_ID })).toBe(UUID_B);
+      expect(queries).toEqual([
+        expect.objectContaining({ table: 'player_stats', op: 'select', filters: [['player_id', UUID_A], ['match_id', MATCH_ID]] }),
+      ]);
+    });
+
+    it('returns null when she has no stats for that match', async () => {
+      expect(await services.findPlayerStatsId({ player_id: UUID_A, match_id: MATCH_ID })).toBeNull();
+    });
+
+    it('rejects a malformed id without querying', async () => {
+      await expectServiceError(services.findPlayerStatsId({ player_id: 'nope', match_id: MATCH_ID }), 400, /player_id/);
+      expect(queries).toEqual([]);
+    });
+
+    it('surfaces a database error rather than reporting no row', async () => {
+      respond = () => ({ data: null, error: { message: 'connection reset' } });
+
+      await expect(services.findPlayerStatsId({ player_id: UUID_A, match_id: MATCH_ID })).rejects.toThrow('connection reset');
+    });
+  });
 });
