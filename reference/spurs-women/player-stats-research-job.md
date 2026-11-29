@@ -36,10 +36,13 @@ a mismatch between "fully unattended" and "writes to production":
 
 So the routine:
 
-- Only **reads** via the public anon Supabase client (the same
-  `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` already shipped
-  to every browser - not a secret) to find matches needing research, and to
-  resolve each sourced player to their `players.id`.
+- Only **reads** the site's data, through the public, read-only
+  [Spurs Women MCP connector](mcp/README.md) (`/spurs-women/mcp`, no auth),
+  to find matches needing research and to resolve each sourced player to
+  their `players.id` (since WEB-261 - see "Finding matches to research"
+  below). Nothing secret is in the routine.
+- If nothing needs research, stops there, before opening any Kernel session,
+  so a quiet week costs only a few small tool calls.
 - Researches each flagged match using the Kernel browser-automation
   connector against BBC Sport / tottenhamhotspur.com, following "Data
   conventions" below.
@@ -83,8 +86,10 @@ is `0c40e154-3015-4e3f-aaaa-5874f97c5a99`.
 ## Coverage survey script
 
 `scripts/find-matches-missing-player-stats.js` (`npm run
-find-missing-player-stats`) does the read-only survey step and is reusable
-outside the routine too - the same one-off check WEB-113 ran manually.
+find-missing-player-stats`) is the read-only survey for running locally - the
+same one-off check WEB-113 ran manually. The routine applies the same rule
+through the Spurs Women MCP connector instead (see "Finding matches to
+research" below), because its sandbox can't reach Supabase.
 
 - Looks at matches with `spurs_score is not null` in the last N days
   (`--since-days`, default 21).
@@ -164,29 +169,39 @@ gap filling).
   but there's no formal license - it's a single-person hobby project, so a
   courtesy heads-up is worth it before any large-scale pull.
 
-## Known issue: sandbox network egress blocks Supabase directly
+## Finding matches to research (via the Spurs Women MCP connector)
 
-As of 2026-08-31, the routine's cloud sandbox has a network egress allowlist
-that does not include the Supabase project host
-(`pkhodbdwzyeepudflgoz.supabase.co`), so the plain `node
-scripts/find-matches-missing-player-stats.js` invocation in Step 1 fails
-with `Host not in allowlist`. This is an environment-config gap (the
-allowlist needs that host added), not a script or data problem - fixing it
-properly means adding the host in the environment's own network egress
-settings (claude.ai Environments, not exposed through any repo file or
-Jira-accessible tool).
+Since WEB-261, the routine's survey and player lookups go through the public
+[Spurs Women MCP server](mcp/README.md), attached to the routine as the
+claude.ai **Spurs Women** connector. It applies the same rule as
+`scripts/find-matches-missing-player-stats.js` (which is still the way to run
+the survey locally, `npm run find-missing-player-stats`):
 
-That fix hasn't landed yet, so **the routine's prompt bakes in a
-workaround**: on that specific failure, it creates a headless Kernel browser
-session and replicates the script's own Supabase REST queries through
-`mcp__Kernel__browser_curl` instead - Kernel's browser network stack isn't
-subject to the sandbox's egress allowlist, so it reaches Supabase fine.
-Discovered and validated in a manual run on 2026-09-01 (confirmed all three
-matches from the prior three weeks already had full coverage - a genuine
-no-op, not a masked failure), then folded into the routine's stored prompt
-so future runs use it directly rather than needing to rediscover it. Safe to
-leave in place even after the allowlist is eventually fixed - it only
-engages when the direct path fails.
+1. `get_previous_matches` (`limit` 10), keeping completed matches from the last
+   21 days.
+2. `get_match` on each one. It's **missing** if there's no Tottenham Hotspur
+   line-up. It's **partial** if any Tottenham player has a null `started`,
+   `unused_substitute`, `minutes_played`, `goals`, `assists`, `yellow_cards`
+   or `red_cards`. (`captain`, `minute_on` and `minute_off` are legitimately
+   null, as in the script.)
+3. Nothing flagged: stop. No Kernel session, no Jira issue.
+4. Player ids: the Tottenham line-up of the most recent fully-covered match
+   (one `get_match` call) gives the id of nearly everyone in the squad.
+   `search_players` is only for anyone not in it.
+
+If the connector isn't attached to a run (no Spurs Women tools available),
+the routine posts a comment on WEB-114 and stops. It deliberately doesn't
+fall back to querying Supabase another way.
+
+**History:** from 2026-08-31 the routine ran the survey script directly,
+which always failed because the routine sandbox's network egress allowlist
+doesn't include the Supabase host (`Host not in allowlist`). Adding the host
+in the claude.ai environment settings never took. As a workaround, the prompt
+repeated the script's Supabase REST queries (and the players lookup) through
+a Kernel browser session's `browser_curl`, since Kernel's network isn't
+subject to that allowlist. WEB-261 replaced that with the MCP connector:
+fewer tokens, no browser session for the survey, and no Supabase key in the
+prompt.
 
 ## Data conventions
 
@@ -365,7 +380,9 @@ Runs every Monday at 08:00 UTC. Routine:
 `https://claude.ai/code/routines/trig_01PFuWYkHULYADSMTRjSQnxz` - see it
 there to disable/update the schedule or prompt.
 
-Depends on `scripts/find-matches-missing-player-stats.js`, merged to `main`
-in PR #84. If a future change removes or renames that script, the routine
-posts a comment on WEB-114 saying so and does nothing else, rather than
-failing silently.
+Depends on the claude.ai connectors attached to the routine: **Spurs Women**
+(survey and player ids), **Kernel** (research) and **Atlassian-Rovo** (the
+Jira issue). If the Spurs Women connector is missing, the routine posts a
+comment on WEB-114 saying so and does nothing else, rather than failing
+silently. Connectors are attached in the routine's settings at
+`https://claude.ai/code/routines`.
