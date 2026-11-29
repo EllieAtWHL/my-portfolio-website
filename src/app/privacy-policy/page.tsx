@@ -168,66 +168,89 @@ export default function PrivacyPolicyPage() {
 
               <section className="blog-section" aria-labelledby="contact-form">
                 <h2 id="contact-form" className="section-title">
-                  The contact form
+                  Messages you send me
                 </h2>
-                <p>
-                  If you send me a message through the <Link href="/contact-me">contact form</Link>,
-                  your first name, last name, email address and message go straight to my personal
-                  Salesforce account (a Developer Edition org that only I use). They aren&apos;t
-                  stored anywhere else on this site. Salesforce, Inc. stores them on my behalf and
-                  doesn&apos;t use them for its own purposes.
-                </p>
-                <p>
-                  I only use them to read and reply to your message, which is the legal basis for
-                  it: my legitimate interest in answering messages people choose to send me. I keep
-                  messages until I delete them, and you can ask me to delete yours at any time.{' '}
-                  <ExternalLink href="https://www.salesforce.com/company/privacy/">
-                    Salesforce&apos;s privacy information
-                  </ExternalLink>
-                </p>
+
+                <Card variant="accent" padding="lg" className="topic-block">
+                  <h3 className="topic-title">Contact form (Salesforce)</h3>
+                  <p>
+                    If you send me a message through the <Link href="/contact-me">contact form</Link>,
+                    your first name, last name, email address and message go straight to my personal
+                    Salesforce account (a Developer Edition org that only I use). They aren&apos;t
+                    stored anywhere else on this site, and Salesforce doesn&apos;t use them for its
+                    own purposes.
+                  </p>
+                  <p>
+                    I only use them to read and reply to your message, which is the legal basis for
+                    it: my legitimate interest in answering messages people choose to send me. I keep
+                    messages until I delete them, and you can ask me to delete yours at any time.
+                  </p>
+                  <p>
+                    Salesforce, Inc. stores them on my behalf.{' '}
+                    <ExternalLink href="https://www.salesforce.com/company/privacy/">
+                      Salesforce&apos;s privacy information
+                    </ExternalLink>
+                  </p>
+                </Card>
               </section>
 
               <section className="blog-section" aria-labelledby="no-consent-needed">
                 <h2 id="no-consent-needed" className="section-title">
                   Things that don&apos;t need your consent
                 </h2>
-                <ul className={listClass}>
-                  <li>
-                    <strong>Hosting.</strong>{' '}The site is hosted by Vercel. Like any website, the
-                    servers have to receive your IP address and basic request details to send you
-                    pages and keep the site secure. These logs are short-lived and I don&apos;t use
-                    them to identify anyone.
-                  </li>
-                  <li>
-                    <strong>Things saved in your own browser.</strong>{' '}The site saves a few things
-                    on your device so it works the way you left it: your cookie choices, light or
-                    dark mode, and progress and scores in the games (Groundhopper, Regicide, Bobbin
-                    and the football game). These stay in your browser and are never sent to me.
-                    Clearing your browser&apos;s site data removes them.
-                  </li>
-                  <li>
-                    <strong>Content that sets no cookies.</strong>{' '}Some third-party content
-                    loads without asking, because I checked and it sets no cookies or other storage
-                    for visitors: Bluesky posts; OpenStreetMap maps; the Groundhopper game&apos;s map
-                    tiles (from Esri); Spurs Women photos (served by jsDelivr); and the thumbnails
-                    and titles of YouTube videos listed on Spurs Women pages (fetched from YouTube
-                    and noembed.com). The videos themselves only play on YouTube. As with any content
-                    from another site, your browser still contacts these services to load it, so they
-                    see your IP address.
-                  </li>
-                  <li>
-                    <strong>Spurs Women data.</strong>{' '}The match, player and stadium information
-                    is public football data. The site&apos;s database, hosted by Supabase, holds no
-                    information about visitors, other than anyone who uses the sign-in page below.
-                  </li>
-                  <li>
-                    <strong>The sign-in page.</strong>{' '}There&apos;s a Google sign-in page used
-                    for editing the Spurs Women data. It isn&apos;t linked anywhere and isn&apos;t
-                    meant for visitors, and signing in gives no extra access. If someone signs in
-                    anyway, Supabase stores the email address, name and profile picture Google
-                    shares, plus a sign-in cookie. Ask me and I&apos;ll delete the account.
-                  </li>
-                </ul>
+
+                <Card variant="accent" padding="lg" className="topic-block">
+                  <h3 className="topic-title">Hosting (Vercel)</h3>
+                  <p>
+                    The site is hosted by Vercel. Like any website, the servers have to receive your
+                    IP address and basic request details to send you pages and keep the site secure.
+                    These logs are short-lived and I don&apos;t use them to identify anyone.
+                  </p>
+                </Card>
+
+                <Card variant="accent" padding="lg" className="topic-block">
+                  <h3 className="topic-title">Things saved in your own browser</h3>
+                  <p>
+                    The site saves a few things on your device so it works the way you left it: your
+                    cookie choices, light or dark mode, and progress and scores in the games
+                    (Groundhopper, Regicide, Bobbin and the football game). These stay in your
+                    browser and are never sent to me. Clearing your browser&apos;s site data removes
+                    them.
+                  </p>
+                </Card>
+
+                <Card variant="accent" padding="lg" className="topic-block">
+                  <h3 className="topic-title">Content that sets no cookies</h3>
+                  <p>
+                    Some third-party content loads without asking, because I checked and it sets no
+                    cookies or other storage for visitors: Bluesky posts; OpenStreetMap maps; the
+                    Groundhopper game&apos;s map tiles (from Esri); Spurs Women photos (served by
+                    jsDelivr); and the thumbnails and titles of YouTube videos listed on Spurs Women
+                    pages (fetched from YouTube and noembed.com). The videos themselves only play on
+                    YouTube. As with any content from another site, your browser still contacts these
+                    services to load it, so they see your IP address.
+                  </p>
+                </Card>
+
+                <Card variant="accent" padding="lg" className="topic-block">
+                  <h3 className="topic-title">Spurs Women data (Supabase)</h3>
+                  <p>
+                    The match, player and stadium information is public football data. The
+                    site&apos;s database, hosted by Supabase, holds no information about visitors,
+                    other than anyone who uses the sign-in page below.
+                  </p>
+                </Card>
+
+                <Card variant="accent" padding="lg" className="topic-block">
+                  <h3 className="topic-title">The sign-in page (Supabase)</h3>
+                  <p>
+                    There&apos;s a Google sign-in page used for editing the Spurs Women data. It
+                    isn&apos;t linked anywhere and isn&apos;t meant for visitors, and signing in gives
+                    no extra access. If someone signs in anyway, Supabase stores the email address,
+                    name and profile picture Google shares, plus a sign-in cookie. Ask me and
+                    I&apos;ll delete the account.
+                  </p>
+                </Card>
               </section>
 
               <section className="blog-section" aria-labelledby="transfers">

@@ -68,17 +68,31 @@ describe('Privacy policy page', () => {
     );
   });
 
-  it('keeps the spaces after bold labels and inline links', () => {
-    // Written as plain "</strong> The...", these spaces were missing from the
-    // HTML the dev server actually sent (checked with curl during WEB-103;
-    // cause not pinned down), so the page uses explicit {' '} instead.
+  it('gives every data item its own card heading, below the consent categories too', () => {
+    render(<PrivacyPolicyPage />);
+
+    for (const name of [
+      'Contact form (Salesforce)',
+      'Hosting (Vercel)',
+      'Things saved in your own browser',
+      'Content that sets no cookies',
+      'Spurs Women data (Supabase)',
+      'The sign-in page (Supabase)',
+    ]) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
+    }
+  });
+
+  it('keeps the spaces around inline links', () => {
+    // Written as plain "</strong> The...", spaces after inline elements went
+    // missing from the HTML the dev server sent (checked with curl during
+    // WEB-103; cause not pinned down), so the page uses explicit {' '} there.
     const { container } = render(<PrivacyPolicyPage />);
     const text = container.textContent ?? '';
 
-    expect(text).toContain('Hosting. The site');
-    expect(text).toContain('Spurs Women data. The match');
-    expect(text).toContain('The sign-in page. There');
+    expect(text).toContain('through the contact form, your first name');
     expect(text).toContain('contact form and say');
+    expect(text).toContain('on my behalf. Salesforce');
   });
 
   it('opens third-party policy links in a new tab without leaking the opener', () => {
