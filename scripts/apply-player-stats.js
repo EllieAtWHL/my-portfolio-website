@@ -61,10 +61,10 @@ const DEFAULTS = {
   assists: 0,
   yellowCards: 0,
   redCards: 0,
-  // shots/shotsOnTarget are non-nullable columns but BBC-sourced research
-  // never reports them per-player - 0 would falsely claim "took no shots"
-  // rather than "not sourced", so these stay null like the truly-nullable
-  // fields (clean_sheet, passes_*, etc.) unless an entry explicitly sets them.
+  // shots/shotsOnTarget are nullable with no default (WEB-263). BBC-sourced
+  // research never reports them per player, and 0 would claim "took no
+  // shots" rather than "not sourced", so they stay null unless an entry sets
+  // them.
   shots: null,
   shotsOnTarget: null,
   playerOfTheMatch: false,

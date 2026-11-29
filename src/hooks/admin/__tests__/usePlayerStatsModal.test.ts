@@ -19,30 +19,23 @@ const EXPECTED_EMPTY_FORM: Partial<PlayerStats> = {
   team_id: 1,
   started: false,
   captain: false,
-  was_substitute: false,
-  was_unused_substitute: false,
   minute_on: null,
   minute_off: null,
-  minutes_played: 0,
   goals: 0,
   assists: 0,
   yellow_cards: 0,
   red_cards: 0,
-  clean_sheet: null,
-  saves: null,
-  shots: null,
-  shots_on_target: null,
-  passes_completed: null,
-  passes_attempted: null,
-  tackles: null,
-  interceptions: null,
-  clearances: null,
-  fouls_committed: null,
-  fouls_won: null,
-  offsides: null,
   player_rating: null,
-  player_of_the_match: false,
 };
+
+// Fields the modal doesn't render. They must never be sent on create: the
+// POST is an upsert, so a hidden default would overwrite a stored value, and
+// on a new row it would claim 0 shots / 0 minutes (WEB-263).
+const HIDDEN_FIELDS = [
+  'minutes_played', 'clean_sheet', 'saves', 'shots', 'shots_on_target', 'passes_completed',
+  'passes_attempted', 'tackles', 'interceptions', 'clearances', 'fouls_committed', 'fouls_won',
+  'offsides', 'player_of_the_match',
+] as const;
 
 const stat: PlayerStats = {
   id: 'stat-1',
@@ -259,6 +252,23 @@ describe('usePlayerStatsModal', () => {
         'POST',
         expect.objectContaining({ player_id: 'player-1', match_id: 'match-1' })
       );
+    });
+
+    it('never sends a field the modal does not render, so an upsert keeps stored values and nothing defaults to 0', async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: { id: 'stat-2' } }).mockResolvedValueOnce({ data: [] });
+      const { result } = setup();
+
+      act(() => result.current.openNew('match'));
+      act(() => result.current.setNewPlayerStatsForm({ ...result.current.newPlayerStatsForm, player_id: 'player-1' }));
+
+      await act(async () => {
+        await result.current.handleSubmit();
+      });
+
+      const [, , body] = mockCallAdminApi.mock.calls[0];
+      for (const field of HIDDEN_FIELDS) {
+        expect(body).not.toHaveProperty(field);
+      }
     });
 
     it('sets loading true then false around a successful submit', async () => {

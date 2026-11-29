@@ -12,8 +12,11 @@ ALTER TABLE "public"."player_stats" ALTER COLUMN "shots_on_target" DROP DEFAULT;
 -- for a match and team has a positive shots or shots_on_target value, nobody's
 -- shots were recorded and every 0 there is the default, not data. Matches with
 -- real shot data keep their 0s, which there can genuinely mean "no shots".
+-- So does a side whose match-level total_shots is recorded as exactly 0: then
+-- every player really did take no shots. (A positive team total next to
+-- all-0 player rows is the default again: 39 of the cleared matches have one.)
 -- On 2026-11-29 this cleared 1,769 rows across 92 matches and left 37 matches
--- with shot data unchanged.
+-- with shot data unchanged; no side had a recorded total of 0.
 UPDATE "public"."player_stats" AS ps
 SET
     "shots" = NULLIF(ps."shots", 0),
@@ -25,6 +28,15 @@ WHERE (ps."shots" = 0 OR ps."shots_on_target" = 0)
       WHERE other."match_id" = ps."match_id"
         AND other."team_id" = ps."team_id"
         AND (other."shots" > 0 OR other."shots_on_target" > 0)
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM "public"."matches" AS m
+      WHERE m."id" = ps."match_id"
+        AND (
+            (m."home_team_id" = ps."team_id" AND m."home_total_shots" = 0)
+            OR (m."away_team_id" = ps."team_id" AND m."away_total_shots" = 0)
+        )
   );
 
 COMMENT ON COLUMN "public"."player_stats"."shots" IS 'Shots taken, or null when not recorded. No default: a blank is never 0 (WEB-263).';
