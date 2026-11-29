@@ -45,12 +45,19 @@
  * last_name` (case-insensitive); if that's ambiguous or the source only
  * gave a partial name (e.g. "A. Sombath"), pass `"playerId"` instead to
  * skip resolution for that entry.
+ *
+ * Every row is checked against the same rules as the admin player stats
+ * service (src/lib/admin/player-stats-rules.ts: types, ranges, minute off not
+ * before minute on, and so on) before anything is written, on a dry run too,
+ * along with a check that no player appears twice. One bad row stops the
+ * whole match, so nothing is partly written (WEB-260).
  */
 
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../.env.local') });
 const fs = require('fs');
 const { createClient } = require('@supabase/supabase-js');
+const { loadPlayerStatsRules, validateRows } = require('./lib/player-stats-validation');
 
 const DEFAULTS = {
   captain: false,
@@ -61,10 +68,10 @@ const DEFAULTS = {
   assists: 0,
   yellowCards: 0,
   redCards: 0,
-  // shots/shotsOnTarget are non-nullable columns but BBC-sourced research
-  // never reports them per-player - 0 would falsely claim "took no shots"
-  // rather than "not sourced", so these stay null like the truly-nullable
-  // fields (clean_sheet, passes_*, etc.) unless an entry explicitly sets them.
+  // shots/shotsOnTarget are nullable with no default (WEB-263). BBC-sourced
+  // research never reports them per player, and 0 would claim "took no
+  // shots" rather than "not sourced", so they stay null unless an entry sets
+  // them.
   shots: null,
   shotsOnTarget: null,
   playerOfTheMatch: false,
@@ -176,7 +183,7 @@ async function main() {
   console.log(`Match: ${match.date} Tottenham Hotspur ${match.spurs_score}-${match.opponent_score} ${opponent?.name ?? 'Unknown opponent'} (${match.is_home_match ? 'home' : 'away'})`);
 
   const { data: existing, error: existingError } = await supabase
-    .from('player_stats').select('id, goals').eq('match_id', matchId).eq('team_id', tottenham.id);
+    .from('player_stats').select('id, player_id, goals').eq('match_id', matchId).eq('team_id', tottenham.id);
   if (existingError) {
     console.error('Could not check for existing player_stats rows:', existingError.message);
     process.exit(1);
@@ -195,6 +202,21 @@ async function main() {
     return row;
   });
 
+  // Same rules as every other player_stats write (WEB-260). Checked before
+  // the goals warning and the dry-run exit, so a dry run shows the problems.
+  const rules = await loadPlayerStatsRules();
+  const { errors: validationErrors, rows: validatedRows } = validateRows(
+    rows,
+    (_row, index) => resolved[index].entry.name ?? resolved[index].id,
+    rules,
+    existing.map((r) => r.player_id)
+  );
+  if (validationErrors.length > 0) {
+    console.error(`\n${validationErrors.length} problem(s) - nothing written:`);
+    for (const message of validationErrors) console.error(`  ${message}`);
+    process.exit(1);
+  }
+
   const existingGoalsSum = existing.reduce((sum, r) => sum + (r.goals ?? 0), 0);
   const goalsSum = existingGoalsSum + rows.reduce((sum, r) => sum + r.goals, 0);
   // Goals scored in extra time count, so compare against the after-extra-time
@@ -211,7 +233,7 @@ async function main() {
   }
 
   const { data: inserted, error: insertError } = await supabase
-    .from('player_stats').insert(rows).select('id');
+    .from('player_stats').insert(validatedRows).select('id');
   if (insertError) {
     console.error('Insert failed:', insertError.message);
     process.exit(1);
