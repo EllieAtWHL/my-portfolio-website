@@ -42,23 +42,23 @@ describe('validateRows', () => {
     const rows = [
       row({ goals: 2, minute_off: 74, minutes_played: 74, player_of_the_match: true }),
       row({ player_id: PLAYER_B, started: false, was_substitute: true, minute_on: 74, minutes_played: 16 }),
-      row({ player_id: PLAYER_B, started: false, was_unused_substitute: true, minutes_played: 0 }),
+      row({ player_id: '9a2b3c4d-1111-4222-8333-444455556666', started: false, was_unused_substitute: true, minutes_played: 0 }),
     ];
-    expect(validateRows(rows, (_r, i) => `player ${i}`, rules)).toEqual([]);
+    expect(validateRows(rows, (_r, i) => `player ${i}`, rules).errors).toEqual([]);
   });
 
-  it('names the player and field for a broken cross-field rule', () => {
-    const errors = validateRows([row(), row({ player_id: PLAYER_B, minute_on: 70, minute_off: 60 })], labelFor, rules);
+  it('names the player and the broken rule for a cross-field failure', () => {
+    const { errors } = validateRows([row(), row({ player_id: PLAYER_B, minute_on: 70, minute_off: 60 })], labelFor, rules);
     expect(errors).toEqual(["Lize Kop: Minute off can't be before minute on."]);
   });
 
   it('names the player and field for a schema failure', () => {
-    const errors = validateRows([row({ red_cards: 2, player_rating: 11 })], labelFor, rules);
+    const { errors } = validateRows([row({ red_cards: 2, player_rating: 11 })], labelFor, rules);
     expect(errors).toEqual(['Matilda Vinberg: red_cards: must be at most 1', 'Matilda Vinberg: player_rating: must be 0-10']);
   });
 
   it('rejects a null tally (NOT NULL in the database) and a bad id', () => {
-    const errors = validateRows([row({ goals: null, player_id: 'not-an-id' })], labelFor, rules);
+    const { errors } = validateRows([row({ goals: null, player_id: 'not-an-id' })], labelFor, rules);
     expect(errors).toEqual(expect.arrayContaining([
       'Matilda Vinberg: player_id: must be a valid id',
       expect.stringMatching(/^Matilda Vinberg: goals: /),
@@ -66,7 +66,7 @@ describe('validateRows', () => {
   });
 
   it('reports every problem across all rows, not just the first', () => {
-    const errors = validateRows([
+    const { errors } = validateRows([
       row({ shots: 1, shots_on_target: 2 }),
       row({ player_id: PLAYER_B, yellow_cards: 3 }),
     ], labelFor, rules);
@@ -77,12 +77,33 @@ describe('validateRows', () => {
   });
 });
 
+describe('validateRows: output and duplicates', () => {
+  it('returns the schema-parsed rows, so a blank string is inserted as null', () => {
+    const { errors, rows } = validateRows([row({ minute_on: '', shots: '  ' })], labelFor, rules);
+
+    expect(errors).toEqual([]);
+    expect(rows[0]).toEqual(expect.objectContaining({ minute_on: null, shots: null, player_id: PLAYER_A }));
+  });
+
+  it('rejects a player listed twice in the file', () => {
+    const { errors } = validateRows([row(), row()], labelFor, rules);
+
+    expect(errors).toEqual(['Lize Kop: already has stats for this match (listed twice, or already entered).']);
+  });
+
+  it('rejects a player who already has a row for the match (--force)', () => {
+    const { errors } = validateRows([row({ player_id: PLAYER_B })], labelFor, rules, [PLAYER_B]);
+
+    expect(errors).toEqual(['Matilda Vinberg: already has stats for this match (listed twice, or already entered).']);
+  });
+});
+
 describe('loadPlayerStatsRules', () => {
   it('loads the shared TypeScript rules module through jiti, as the script does', async () => {
     const loaded = await loadPlayerStatsRules();
 
     expect(typeof loaded.playerStatsRuleErrors).toBe('function');
-    expect(validateRows([row({ minute_on: 70, minute_off: 60 })], labelFor, loaded))
+    expect(validateRows([row({ minute_on: 70, minute_off: 60 })], labelFor, loaded).errors)
       .toEqual(["Matilda Vinberg: Minute off can't be before minute on."]);
   });
 });
