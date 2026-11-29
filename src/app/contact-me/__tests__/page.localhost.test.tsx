@@ -32,20 +32,20 @@ describe('ContactMe reCAPTCHA consent gating (localhost)', () => {
 
   it('tells visitors that messages sent while the form was broken never arrived', () => {
     mockUseCookieConsent.mockReturnValue({ hasConsent: () => false, isConsentKnown: true, choices: null, saveChoices: jest.fn() });
-    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 1, 11, 23, 59));
+    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 1, 28, 23, 59));
 
     render(<ContactMe />);
     now.mockRestore();
 
     expect(
-      screen.getByRole('heading', { name: 'Did you message me between 5 August and 12 November 2026?' })
+      screen.getByRole('heading', { name: 'Did you message me between 5 August and 29 November 2026?' })
     ).toBeInTheDocument();
     expect(screen.getByText(/please send it again/)).toBeInTheDocument();
   });
 
-  it('hides the missed-messages notice from 12 February 2027 (WEB-243 removes it)', () => {
+  it('hides the missed-messages notice from 1 March 2027 (WEB-243 removes it)', () => {
     mockUseCookieConsent.mockReturnValue({ hasConsent: () => false, isConsentKnown: true, choices: null, saveChoices: jest.fn() });
-    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 1, 12));
+    const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 2, 1));
 
     render(<ContactMe />);
     now.mockRestore();

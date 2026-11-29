@@ -23,7 +23,7 @@ const getServerOrigin = () => null;
 // useSyncExternalStore with the server snapshot "show", so the prerendered
 // HTML and hydration always agree and the browser hides it straight after if
 // the date has passed (the page is static, so the server can't decide).
-const MISSED_MESSAGES_NOTICE_UNTIL = Date.UTC(2027, 1, 12); // 12 Feb 2027
+const MISSED_MESSAGES_NOTICE_UNTIL = Date.UTC(2027, 2, 1); // 1 Mar 2027 (about three months after the fix)
 const isMissedMessagesNoticeCurrent = () => Date.now() < MISSED_MESSAGES_NOTICE_UNTIL;
 const showMissedMessagesNoticeOnServer = () => true;
 
@@ -209,7 +209,7 @@ export default function ContactMe() {
               >
                 <div className="banner-content">
                   <h2 className="banner-title">
-                    Did you message me between 5 August and 12 November 2026?
+                    Did you message me between 5 August and 29 November 2026?
                   </h2>
                   <p className="banner-text">
                     A technical problem stopped this form from delivering messages during that time,
