@@ -9,6 +9,7 @@ jest.mock('@/lib/admin/services', () => {
     createMatch: jest.fn(),
     updateMatch: jest.fn(),
     createPlayerStats: jest.fn(),
+    findPlayerStatsId: jest.fn(),
     updatePlayerStats: jest.fn(),
     createPlayer: jest.fn(),
     updatePlayer: jest.fn(),
@@ -70,6 +71,8 @@ beforeEach(() => {
       service.mockResolvedValue({ data: [{ id: 'saved-row' }], warnings: [] });
     }
   }
+  // By default the player has no stats for the match yet.
+  mocked.findPlayerStatsId.mockResolvedValue(null);
 });
 
 describe('tool registry', () => {
@@ -288,7 +291,7 @@ describe('set_match_score', () => {
     const result: ToolOutput = await callWriteTool(tool('set_match_score'), { match_id: MATCH_ID, spurs_score: 1, opponent_score: 0 });
 
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain('Match not found');
+    expect(result.content[0].text).toBe('Match not found. Nothing was saved.');
   });
 });
 
@@ -316,6 +319,27 @@ describe('player stats tools', () => {
     // for the goals/assists/cards tallies) applies rather than a made-up 0.
     expect(payload).not.toHaveProperty('shots');
     expect(getAllTeams).not.toHaveBeenCalled();
+  });
+
+  it('add_player_stats corrects an existing row through the update service, keeping her team', async () => {
+    mocked.findPlayerStatsId.mockResolvedValue(STATS_ID);
+
+    await call('add_player_stats', { player_id: PLAYER_ID, match_id: MATCH_ID, goals: 2, saves: null });
+
+    expect(mocked.findPlayerStatsId).toHaveBeenCalledWith({ player_id: PLAYER_ID, match_id: MATCH_ID });
+    // No team_id, so an opponent's player isn't moved to Tottenham, and the
+    // update service checks the merged row rather than just these fields.
+    expect(mocked.updatePlayerStats).toHaveBeenCalledWith({ id: STATS_ID, goals: 2, saves: null });
+    expect(mocked.createPlayerStats).not.toHaveBeenCalled();
+    expect(getAllTeams).not.toHaveBeenCalled();
+  });
+
+  it('add_player_stats changes an existing row\'s team only when asked', async () => {
+    mocked.findPlayerStatsId.mockResolvedValue(STATS_ID);
+
+    await call('add_player_stats', { player_id: PLAYER_ID, match_id: MATCH_ID, team_id: ARSENAL_ID });
+
+    expect(mocked.updatePlayerStats).toHaveBeenCalledWith({ id: STATS_ID, team_id: ARSENAL_ID });
   });
 
   it('update_player_stats updates the row by its id', async () => {

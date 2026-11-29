@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { invalidatePlayerStatsCache } from '@/lib/data/cache-invalidation';
-import { createCrudService, type Row } from './crud';
-import { AdminServiceError } from './errors';
+import { supabaseAdmin } from '@/lib/admin-api';
+import { createCrudService, parseInput, type Row } from './crud';
+import { AdminServiceError, fromDatabaseError } from './errors';
 import { blankable, count, nonNegativeInt, teamId, uuid } from './schema-helpers';
 
 const bool = z.boolean({ error: 'must be true or false' });
@@ -73,6 +74,25 @@ const playerStatsService = createCrudService({
   // a row updates it instead of failing on the unique constraint.
   upsertOnConflict: 'player_id, match_id',
 });
+
+/**
+ * The id of a player's stats row for a match, or null if she has none yet.
+ * Read uncached with the service-role client, so it sees a row saved moments
+ * ago. The admin MCP add_player_stats tool uses it to send a correction
+ * through updatePlayerStats (which checks the merged row and keeps the stored
+ * team) instead of the create upsert.
+ */
+export async function findPlayerStatsId(input: unknown): Promise<string | null> {
+  const { player_id, match_id } = parseInput(z.object({ player_id: uuid, match_id: uuid }), input);
+  const { data, error } = await supabaseAdmin
+    .from('player_stats')
+    .select('id')
+    .eq('player_id', player_id)
+    .eq('match_id', match_id)
+    .maybeSingle();
+  if (error) throw fromDatabaseError(error);
+  return (data as { id: string } | null)?.id ?? null;
+}
 
 export const createPlayerStats = playerStatsService.create;
 export const updatePlayerStats = playerStatsService.update;

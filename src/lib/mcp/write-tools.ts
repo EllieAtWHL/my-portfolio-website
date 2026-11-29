@@ -23,6 +23,7 @@ import {
   createMatch,
   createPlayer,
   createPlayerStats,
+  findPlayerStatsId,
   createStadiumName,
   createTeam,
   updateMatch,
@@ -184,7 +185,8 @@ const updateMatchTool = defineTool({
   title: 'Update a match',
   description:
     'Change details of an existing match: date, kick-off, ground, notes, attendance, match stats and so on. ' +
-    'Call get_match first to check the current values. Only the fields you pass change; pass null to clear a field. ' +
+    'Call get_match first to check the current values. Only the fields you pass change. Pass null to clear an optional value ' +
+    '(a score, stat, kick-off, ground or notes). ' +
     'To change the opponent or home/away, pass both is_home_match and opponent_team_id. ' +
     'For just the score, set_match_score is simpler.',
   annotations: OVERWRITES,
@@ -279,18 +281,28 @@ const addPlayerStatsTool = defineTool({
   description:
     'Record one player\'s appearance and stats for a match (one call per player). ' + READ_FIRST + ' ' +
     'Get player_id from search_players and match_id from get_previous_matches or get_match; get_match also shows ' +
-    'who already has stats. If the player already has stats for that match, the fields you pass overwrite them. ' +
-    'Stats you leave out are not recorded (null), not 0.',
+    'who already has stats. For a new appearance, stats you leave out are not recorded (null), not 0. If she ' +
+    'already has stats for that match, only the fields you pass change, the rest (and her team) are kept, and ' +
+    'null clears a field.',
   annotations: OVERWRITES,
   inputSchema: z.object({
     player_id: recordId('Player'),
     match_id: recordId('Match'),
     team_id: teamId('The team she played for').optional()
-      .describe('The team she played for (integer, from search_teams). Defaults to Tottenham.'),
+      .describe('The team she played for (integer, from search_teams). Defaults to Tottenham for a new appearance.'),
     ...playerStatsShape,
   }),
-  handler: async ({ team_id, ...stats }) =>
-    saved(await createPlayerStats({ ...stats, team_id: team_id ?? await getSpursTeamId() })),
+  handler: async ({ player_id, match_id, team_id, ...stats }) => {
+    // An existing row goes through the update service, which checks the
+    // merged row and keeps its stored team. The create service is an upsert
+    // that would only check the new fields, and the Tottenham default would
+    // move an opponent's player to Spurs.
+    const existingId = await findPlayerStatsId({ player_id, match_id });
+    if (existingId) {
+      return saved(await updatePlayerStats({ id: existingId, ...stats, ...(team_id === undefined ? {} : { team_id }) }));
+    }
+    return saved(await createPlayerStats({ player_id, match_id, ...stats, team_id: team_id ?? await getSpursTeamId() }));
+  },
 });
 
 const updatePlayerStatsTool = defineTool({
@@ -298,7 +310,7 @@ const updatePlayerStatsTool = defineTool({
   title: 'Update a player\'s match stats',
   description:
     'Correct an existing player_stats row by its own id: player_stats_id on each player in get_match\'s ' +
-    'line-ups. Call get_match first. Only the fields you pass change; pass null to clear one. ' +
+    'line-ups. Call get_match first. Only the fields you pass change; pass null to clear a stat, minute, rating or captain. ' +
     'If you only have the player and match, add_player_stats does the same job.',
   annotations: OVERWRITES,
   inputSchema: z.object({
@@ -342,7 +354,7 @@ const updatePlayerTool = defineTool({
   title: 'Update a player',
   description:
     'Change an existing player\'s profile. Call get_player first to check the current values. ' +
-    'Only the fields you pass change; pass null to clear one.',
+    'Only the fields you pass change; pass null to clear any field except last_name.',
   annotations: OVERWRITES,
   inputSchema: z.object({
     player_id: recordId('Player'),
@@ -400,6 +412,12 @@ export const writeTools: WriteTool[] = [
   addStadiumNameTool,
 ];
 
+/** Appends "Nothing was saved." as its own sentence, e.g. "Match not found. Nothing was saved." */
+function withNothingSaved(message: string): string {
+  if (message.endsWith('Nothing was saved.')) return message;
+  return `${/[.!?]$/.test(message) ? message : `${message}.`} Nothing was saved.`;
+}
+
 /** Runs a write tool and converts its outcome into an MCP tool result. */
 export async function callWriteTool(tool: WriteTool, args: unknown) {
   try {
@@ -412,9 +430,9 @@ export async function callWriteTool(tool: WriteTool, args: unknown) {
     // these cases nothing was saved.
     let message = 'Something went wrong saving that. Check the current data with the get_* tools before retrying.';
     if (error instanceof AdminServiceError || error instanceof ToolInputError) {
-      message = error.message.endsWith('Nothing was saved.') ? error.message : `${error.message} Nothing was saved.`;
+      message = withNothingSaved(error.message);
     } else if (error instanceof z.ZodError) {
-      message = `Invalid input: ${z.prettifyError(error)}\nNothing was saved.`;
+      message = withNothingSaved(`Invalid input: ${z.prettifyError(error)}`);
     } else {
       console.error(`MCP tool ${tool.name} failed:`, error);
     }
