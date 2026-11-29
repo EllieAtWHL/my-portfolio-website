@@ -1,4 +1,9 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
+import { loadEnvConfig } from '@next/env';
+
+// Picks up MCP_ADMIN_TOKEN from .env.local (as the dev server does), for the
+// admin tools/list check below. Unset in CI, where that check is skipped.
+loadEnvConfig(process.cwd());
 
 // Public read-only MCP server (WEB-249). Pure HTTP - no browser involved - so it
 // runs once rather than per browser project. Kept to a handful of calls: the
@@ -86,5 +91,26 @@ test.describe('Spurs Women admin MCP server', () => {
     });
 
     expect(response.status()).toBe(401);
+  });
+
+  test('lists the read and write tools for the right token', async ({ request }) => {
+    const token = process.env.MCP_ADMIN_TOKEN?.trim();
+    test.skip(!token, 'MCP_ADMIN_TOKEN is not set (e.g. in CI)');
+
+    const authorized = { ...headers, Authorization: `Bearer ${token}` };
+    const init = await request.post('/spurs-women/mcp/admin', { headers: authorized, data: initialize });
+    expect(init.status()).toBe(200);
+
+    const response = await request.post('/spurs-women/mcp/admin', {
+      headers: authorized,
+      data: { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+    });
+    expect(response.status()).toBe(200);
+    const body = await response.text();
+    const dataLine = body.split('\n').find((line) => line.startsWith('data: '));
+    const list = JSON.parse(dataLine ? dataLine.slice('data: '.length) : body);
+    const names: string[] = list.result.tools.map((tool: { name: string }) => tool.name);
+
+    expect(names).toEqual(expect.arrayContaining(['get_match', 'create_match', 'set_match_score', 'add_player_stats']));
   });
 });
