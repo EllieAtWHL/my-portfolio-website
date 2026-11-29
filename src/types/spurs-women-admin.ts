@@ -95,8 +95,8 @@ export interface PlayerStats {
   red_cards: number;
   clean_sheet: boolean | null;
   saves: number | null;
-  shots: number;
-  shots_on_target: number;
+  shots: number | null;
+  shots_on_target: number | null;
   passes_completed: number | null;
   passes_attempted: number | null;
   tackles: number | null;

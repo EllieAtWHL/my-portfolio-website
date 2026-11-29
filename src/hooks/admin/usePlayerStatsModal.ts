@@ -2,35 +2,26 @@ import { useCallback, useState } from 'react';
 import { callAdminApi, describeAdminError } from '@/lib/api-client';
 import type { PlayerStats } from '@/types/spurs-women-admin';
 
+// Only the fields PlayerStatsModal renders (plus team_id, which it doesn't
+// show). Everything else is deliberately left out rather than defaulted
+// (WEB-263): creating stats is an upsert on (player, match), so a hidden
+// default would silently overwrite a value already stored for that pair, and
+// on a new row a hidden 0 would claim "no shots" or "0 minutes" where nothing
+// was recorded. Left out, a new row gets the database default (null for the
+// optional stats) and an existing row keeps what it has.
 const emptyPlayerStatsForm: Partial<PlayerStats> = {
   player_id: '',
   match_id: '',
   team_id: 1,
   started: false,
   captain: false,
-  was_substitute: false,
-  was_unused_substitute: false,
   minute_on: null,
   minute_off: null,
-  minutes_played: 0,
   goals: 0,
   assists: 0,
   yellow_cards: 0,
   red_cards: 0,
-  clean_sheet: null,
-  saves: null,
-  shots: 0,
-  shots_on_target: 0,
-  passes_completed: null,
-  passes_attempted: null,
-  tackles: null,
-  interceptions: null,
-  clearances: null,
-  fouls_committed: null,
-  fouls_won: null,
-  offsides: null,
   player_rating: null,
-  player_of_the_match: false,
 };
 
 interface UsePlayerStatsModalArgs {
