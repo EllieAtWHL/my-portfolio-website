@@ -27,7 +27,9 @@ recommended to opt in.
 Whatever that setting is, the contact `<form>` (`src/app/contact-me/page.tsx`)
 carries the `fs-exclude` class, and FullStory excludes every descendant, so
 nothing typed into any of its fields is ever sent to FullStory. The privacy
-policy (`/privacy-policy`) promises this, so keep the class on the form. Recordings are kept for 12 months (the account's retention
+policy (`/privacy-policy`) promises this, so keep the class on the form.
+
+Recordings are kept for 12 months (the account's retention
 setting), on FullStory's North America region (the `-na1` org ID suffix).
 
 ## Architecture

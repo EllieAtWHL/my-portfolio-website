@@ -445,16 +445,17 @@ might have changed):
   no dedicated privacy email address. If one is set up (e.g. a
   `privacy@ellieatwhl.co.uk` forwarding alias), add it to the "Your rights"
   section.
-
 - **Spurs Women sign-in:** `/spurs-women/login` (Google OAuth) is unlinked,
   but anyone who finds it can sign in, creating a Supabase user (email, name,
   avatar). The policy says so rather than claiming the only login is Ellie's.
 - **Content that loads without consent:** besides Bluesky and OpenStreetMap,
-  this includes the Spurs Women `VideoGrid`'s browser-side `fetch`es to
-  `youtube.com/oembed` and `noembed.com`, and its `img.youtube.com`
-  thumbnails. None of them set cookies (they're plain fetches without
-  credentials, and the thumbnails were checked), but the visitor's IP
-  reaches them, so the policy lists them.
+  this includes Groundhopper's Esri map tiles (`server.arcgisonline.com`),
+  Spurs Women photos from jsDelivr, and the Spurs Women `VideoGrid`'s
+  browser-side `fetch`es to `youtube.com/oembed` and `noembed.com` plus its
+  `img.youtube.com` thumbnails. None of them set cookies (checked on
+  production with every category declined, 2026-11-29), but the visitor's IP
+  reaches them, so the policy lists them. Re-check if a new third-party
+  image, tile or API host is added.
 
 The contact `<form>` itself carries FullStory's `fs-exclude` class (FullStory
 excludes every descendant), so the policy's promise that form contents

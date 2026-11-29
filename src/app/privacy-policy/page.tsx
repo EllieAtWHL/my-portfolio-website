@@ -7,7 +7,7 @@ import { SITE_IMAGE } from '@/lib/site';
 // Bump this whenever the policy's substance changes (see
 // reference/COOKIE_CONSENT.md - "Privacy policy"). Kept as a plain string so
 // it reads the same in every locale/timezone.
-const LAST_UPDATED = '12 November 2026';
+const LAST_UPDATED = '29 November 2026';
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -59,7 +59,10 @@ export default function PrivacyPolicyPage() {
                 <Card variant="accent" padding="lg" className="topic-block">
                   <h2 className="topic-title">The short version</h2>
                   <ul className={listClass}>
-                    <li>There are no visitor accounts, no adverts, and I don&apos;t sell or share your data for marketing.</li>
+                    <li>
+                      There are no visitor accounts (apart from an unlinked sign-in page, explained
+                      below), no adverts, and I don&apos;t sell or share your data for marketing.
+                    </li>
                     <li>
                       Optional cookies and third-party services stay off until you allow them, and
                       you choose each type separately.
@@ -205,16 +208,17 @@ export default function PrivacyPolicyPage() {
                   <li>
                     <strong>Content that sets no cookies.</strong>{' '}Some third-party content
                     loads without asking, because I checked and it sets no cookies or other storage
-                    for visitors: Bluesky posts and OpenStreetMap maps, and the thumbnails and titles
-                    of YouTube videos listed on Spurs Women pages (fetched from YouTube and
-                    noembed.com). The videos themselves only play on YouTube. As with any embedded
-                    content, your browser still contacts these services to load it, so they see
-                    your IP address.
+                    for visitors: Bluesky posts; OpenStreetMap maps; the Groundhopper game&apos;s map
+                    tiles (from Esri); Spurs Women photos (served by jsDelivr); and the thumbnails
+                    and titles of YouTube videos listed on Spurs Women pages (fetched from YouTube
+                    and noembed.com). The videos themselves only play on YouTube. As with any content
+                    from another site, your browser still contacts these services to load it, so they
+                    see your IP address.
                   </li>
                   <li>
                     <strong>Spurs Women data.</strong>{' '}The match, player and stadium information
                     is public football data. The site&apos;s database, hosted by Supabase, holds no
-                    information about visitors.
+                    information about visitors, other than anyone who uses the sign-in page below.
                   </li>
                   <li>
                     <strong>The sign-in page.</strong>{' '}There&apos;s a Google sign-in page used
@@ -232,7 +236,7 @@ export default function PrivacyPolicyPage() {
                 </h2>
                 <p>
                   Most of the services above, including FullStory, Vercel, Google, Salesforce,
-                  Spotify, Meta, Bluesky, Supabase and noembed.com, are based in or store data in
+                  Spotify, Meta, Bluesky, Supabase, Esri, jsDelivr and noembed.com, are based in or store data in
                   the United States, so data sent to them may be stored there. The larger providers
                   rely on recognised safeguards for this, such as the UK–US data bridge or standard
                   contractual clauses, set out in their own privacy policies linked above.
