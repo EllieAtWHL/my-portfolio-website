@@ -69,6 +69,16 @@ describe('ContactMe reCAPTCHA consent gating (non-localhost)', () => {
     expect(send).toHaveAttribute('aria-describedby', 'spam-protection-needed');
   });
 
+  it('excludes the whole form, and so every field in it, from FullStory recording', () => {
+    mockConsent({ hasConsent: () => true });
+
+    render(<ContactMe />);
+
+    for (const name of ['first_name', 'last_name', 'email', 'description']) {
+      expect(document.querySelector(`[name="${name}"]`)?.closest('.fs-exclude')).not.toBeNull();
+    }
+  });
+
   it('never submits to Salesforce without spam protection, even via Enter', () => {
     mockConsent();
 

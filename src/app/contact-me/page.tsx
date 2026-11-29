@@ -223,7 +223,12 @@ export default function ContactMe() {
               <form 
                 action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8" 
                 method="POST" 
-                className="space-y-6"
+                // fs-exclude on the whole form (FullStory excludes every descendant)
+                // means nothing typed here is ever recorded - including any field
+                // added later - even for a visitor who allowed session recording,
+                // whatever the FullStory account's own privacy settings are. The
+                // privacy policy promises this (WEB-103).
+                className="space-y-6 fs-exclude"
                 onSubmit={handleSubmit}
               >
                 <Card variant="accent" padding="md">
