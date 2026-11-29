@@ -36,6 +36,10 @@ export interface Match {
   stadium_slug: string | null;
   attendance: number | null;
   notes: string | null;
+  // Every match select is `*` on matches_with_stadium, so the raw foreign key
+  // is there alongside the joined `competitions`. Optional because test
+  // fixtures and hand-built matches don't always set it.
+  competition_id?: string;
   competitions?: {
     name: string;
     icon_svg?: string;

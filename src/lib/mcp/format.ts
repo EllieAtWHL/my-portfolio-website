@@ -27,7 +27,11 @@ export function summariseMatch(match: Match) {
     opponent: teamName(opponent),
     venue: match.is_neutral_venue ? 'neutral' : match.is_home_match ? 'home' : 'away',
     competition: match.competitions?.name ?? null,
+    // Raw ids alongside the names, so the admin write tools (WEB-251) can
+    // reuse them, e.g. a new fixture in the same competition.
+    competition_id: match.competition_id ?? null,
     stadium: match.stadium_display_name,
+    stadium_id: match.stadium_id ?? null,
     stadium_slug: match.stadium_slug,
     spurs_score: match.spurs_score ?? null,
     opponent_score: match.opponent_score ?? null,
@@ -114,6 +118,8 @@ export function summariseLineupPlayer(player: MatchPlayer) {
     name: playerName(player),
     position: player.position,
     squad_number: player.squad_number,
+    // The player_stats row, for the admin update_player_stats tool (WEB-251).
+    player_stats_id: stats?.id ?? null,
     started: stats?.started ?? null,
     captain: stats?.captain ?? false,
     unused_substitute: stats?.was_unused_substitute ?? null,
@@ -149,6 +155,9 @@ export function summariseTeam(team: Team) {
 
 export function summariseStadium(stadium: Stadium) {
   return {
+    // The id is what matches and stadium_names reference (the admin write
+    // tools need it); the slug is what get_stadium takes.
+    id: stadium.id,
     slug: stadium.slug,
     name: stadium.name,
     city: stadium.city,
