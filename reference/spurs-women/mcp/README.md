@@ -5,7 +5,7 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that l
 | Endpoint | Who | Tools | Status |
 |---|---|---|---|
 | `/spurs-women/mcp` | Anyone, no auth | Read only | Live ([WEB-249](https://eleanormatthewman.atlassian.net/browse/WEB-249)) |
-| `/spurs-women/mcp/admin` | Ellie only, bearer token | Read only for now; write tools in [WEB-251](https://eleanormatthewman.atlassian.net/browse/WEB-251) | Live ([WEB-250](https://eleanormatthewman.atlassian.net/browse/WEB-250)) |
+| `/spurs-women/mcp/admin` | Ellie only, bearer token | Read and write (no deletes) | Live ([WEB-250](https://eleanormatthewman.atlassian.net/browse/WEB-250), write tools [WEB-251](https://eleanormatthewman.atlassian.net/browse/WEB-251)) |
 
 ## Connecting
 
@@ -84,19 +84,45 @@ The `search_*` and `list_*` tools exist to find the ids and slugs the `get_*` to
 | `get_matches_at_stadium` | `slug`, paging | Every match at that ground |
 | `get_news` | `limit` (≤10, default 5) | Latest headlines with links |
 
-Match, player and season ids are UUIDs; team ids are integers; grounds use slugs. An unknown id or slug always comes back as a not-found error, never as an empty result, so the model can tell a typo from "never played there". In match results, `attendance` is the crowd size and `attended_by_site_owner` is whether Ellie was there.
+Match, player and season ids are UUIDs; team ids are integers; grounds use slugs for `get_stadium`. Match results also carry the raw `competition_id` and `stadium_id`, search results for grounds carry the ground's `id`, and `get_match` line-up entries carry `player_stats_id`. The read tools don't need these, but the admin write tools take them as input. An unknown id or slug always comes back as a not-found error, never as an empty result, so the model can tell a typo from "never played there". In match results, `attendance` is the crowd size and `attended_by_site_owner` is whether Ellie was there.
 
-To add a tool, add a `defineTool({...})` entry to `readTools`, with a test in `src/lib/mcp/__tests__/read-tools.test.ts` and a row in the table above. Write the `description` for the model: it's how Claude decides when to call the tool.
+To add a read tool, add a `defineTool({...})` entry to `readTools`, with a test in `src/lib/mcp/__tests__/read-tools.test.ts` and a row in the table above. Write the `description` for the model: it's how Claude decides when to call the tool.
+
+## Write tools (admin endpoint only)
+
+[`src/lib/mcp/write-tools.ts`](../../../src/lib/mcp/write-tools.ts) defines these, and only the admin route registers them (`registerWriteTools`), alongside the read tools. They let Ellie say things like "add Saturday's result, 2-1 v Arsenal" from Claude.
+
+| Tool | Input | Does |
+|---|---|---|
+| `create_match` | `season_id`, `competition_id`, `date`, `is_home_match`, `opponent_team_id`, plus optional kick-off, ground, notes, scores and match stats | Adds a fixture or result. Tottenham's team id is looked up (`is_tottenham`), and home/away come from `is_home_match` via `buildMatchPayload` |
+| `update_match` | `match_id` plus any match field | Changes only the fields passed (`null` clears one). Changing the opponent or home/away needs `is_home_match` and `opponent_team_id` together |
+| `set_match_score` | `match_id`, `spurs_score`, `opponent_score`, optional extra-time and penalty scores | Sets all six score fields at once. Extra time or penalties left out are cleared to `null`, so a corrected score can't keep a stale shootout |
+| `add_player_stats` | `player_id`, `match_id`, optional `team_id` (defaults to Tottenham) and stats | One player's appearance in one match. An upsert on (player, match), like the admin UI: it overwrites existing stats for that pair |
+| `update_player_stats` | `player_stats_id` (from `get_match` line-ups) plus any stat | Changes only the fields passed |
+| `create_player` / `update_player` | `last_name` (required on create) plus profile fields; `player_id` to update | Player profile. Squad numbers and club spells are player history, which stays in the admin UI |
+| `create_team` | `name`, optional `short_name` and colours | A new opponent. `is_tottenham` deliberately isn't accepted |
+| `add_stadium_name` | `stadium_id`, `name`, `valid_from`, optional `valid_to`, `is_primary` | A new (e.g. sponsored) name for an existing ground |
+
+How they work:
+
+- **Every tool calls a WEB-83 admin service** (`src/lib/admin/services/`), never Supabase directly. So an MCP write gets exactly the same zod validation, match score rules and cache invalidation as a save from the admin UI, and the site pages update afterwards. The tools' own input schemas only describe the shape to the model (types, field meanings); the services own the real rules, so the two can't drift apart.
+- **Blank is `null`, never `0`.** A score or stat that's left out or passed as `null` is saved as `null` (`create_match` goes through `buildMatchPayload`). Leaving a stat out of `add_player_stats` doesn't send it, so the database default applies.
+- **Errors come back to the model as tool errors ending "Nothing was saved."** This covers invalid input, a broken score rule (for example extra time after a decisive 90 minutes) and an unknown id. The services validate before writing and each write is a single statement, so there are no partial writes. Non-blocking warnings (such as penalties without extra time) come back in `warnings` on success. Unexpected failures are logged and returned as a generic message.
+- **No delete tools.** Deletes stay in the admin UI.
+- **Descriptions tell Claude to read first**: look ids up with the `search_*`/`list_*` tools, check the existing record with a `get_*` tool, and check for a duplicate before creating. The server's `instructions` also tell it to confirm with the user before writing anything they didn't ask for.
+- **Annotations:** every write tool has `readOnlyHint: false`. Tools that can overwrite existing data (`update_*`, `set_match_score`, `add_player_stats`) also have `destructiveHint: true`, so clients can ask for confirmation.
+
+To add a write tool, add it to `writeTools` and have it call a service (add the service first if the table hasn't got one), with tests in `src/lib/mcp/__tests__/write-tools.test.ts` and a row in the table above.
 
 ## Security
 
 - **The public endpoint has no auth by design.** It exposes only what the public fan site already shows. Neither the `/api/admin` nor the `/spurs-women/admin` middleware guard (`src/lib/supabase/middleware.ts`) applies to it.
-- **`read-tools.ts` and `/spurs-women/mcp` must never import `supabaseAdmin` or any write-capable code.** They use the anon-key client through the data layer, so RLS applies. Write tools will live in a separate module that only the admin route imports (WEB-251). A Jest test asserts every registered tool name starts with `get_`, `list_` or `search_`.
+- **`read-tools.ts` and `/spurs-women/mcp` must never import `supabaseAdmin` or any write-capable code.** They use the anon-key client through the data layer, so RLS applies. Write tools live in `write-tools.ts`, which only the admin route imports. Two Jest guards cover this. `read-tools.test.ts` asserts every read tool name starts with `get_`, `list_` or `search_`. [`src/app/spurs-women/mcp/__tests__/routes.test.ts`](../../../src/app/spurs-women/mcp/__tests__/routes.test.ts) loads both real route modules and asserts that the public one never loads `write-tools` and lists only read tools, while the admin one lists the read tools plus every write tool.
 - **The admin endpoint does its own auth.** [`src/app/spurs-women/mcp/admin/route.ts`](../../../src/app/spurs-women/mcp/admin/route.ts) is outside both admin middleware guards, so nothing upstream protects it. Every request goes through `isAuthorizedAdminRequest` ([`src/lib/mcp/admin-auth.ts`](../../../src/lib/mcp/admin-auth.ts)) before reaching the MCP handler:
   - The token is compared in constant time: both sides are SHA-256 hashed, then compared with `crypto.timingSafeEqual`, so neither the content nor the length leaks through timing.
   - A missing token, a wrong token and an unset env var all get the same `401 {"error":"Unauthorized"}` with a `WWW-Authenticate: Bearer` header, so a caller can't tell which.
   - It's rate-limited to 120 requests per minute per IP (`routeKey: 'mcp-admin'`, the same budget as `/api/admin/*`). The limit is checked *before* auth, so token guessing is throttled too.
-  - It currently registers only the read tools, so it uses the anon-key client like the public endpoint. When WEB-251 adds write tools, those will use `supabaseAdmin`, and this bearer check becomes the only thing between the internet and the service role key.
+  - Its write tools reach `supabaseAdmin` (the service role key, which bypasses RLS) through the admin services, so this bearer check is the only thing between the internet and that key. Its read tools still use the anon-key data layer.
 - **No CSP changes are needed.** MCP calls are server-to-server, not made from a browser page.
 
 ## Protecting the free-plan quotas
@@ -110,6 +136,6 @@ Vercel Hobby and Supabase Free hard-cap usage rather than billing for overages, 
 
 ## Testing
 
-- **Unit:** `npx jest src/lib/mcp src/lib/utils/__tests__/match-result.test.ts` covers every tool handler (with the data layer mocked), validation, pagination, error mapping, the read-only guard, and the admin bearer check (including fail-closed and the constant-time comparison).
-- **E2E:** `npx playwright test tests/spurs-women/mcp.spec.ts` covers `initialize`, `tools/list` and a real tool call on the public endpoint, and the admin endpoint's 401 for a missing or wrong token. It runs in the chromium project only, because it's HTTP-only.
+- **Unit:** `npx jest src/lib/mcp src/app/spurs-women/mcp src/lib/utils/__tests__/match-result.test.ts` covers every read tool handler (with the data layer mocked), every write tool (with the admin services mocked, including blank-as-null and error mapping), validation, pagination, the read-only and public-route guards, and the admin bearer check (including fail-closed and the constant-time comparison).
+- **E2E:** `npx playwright test tests/spurs-women/mcp.spec.ts` covers `initialize`, `tools/list` and a real tool call on the public endpoint, and the admin endpoint's 401 for a missing or wrong token. When `MCP_ADMIN_TOKEN` is set in `.env.local`, it also checks that the admin `tools/list` includes the write tools (skipped in CI, where the token isn't set). It runs in the chromium project only, because it's HTTP-only.
 - **Manually:** use the MCP Inspector (see Connecting), or `claude mcp add` against a Vercel preview URL and ask real questions.

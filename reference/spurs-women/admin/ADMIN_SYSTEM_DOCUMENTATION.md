@@ -233,7 +233,7 @@ All entity routes below also implement `PUT` (update by `id`) and `DELETE` (dele
 
 ### Input validation
 
-Since WEB-83, every `POST`/`PUT`/`DELETE` body is validated before anything is written. The route handlers are thin wrappers (`adminWriteRoute` in `src/lib/admin/services/route-handler.ts`) around service functions in `src/lib/admin/services/` - `createMatch`, `updateMatch`, `deleteMatch`, and the same three for players, teams, stadia, stadium names, media, player history and player stats. The admin MCP write tools (WEB-251) are meant to call the same services, so both share one validated code path.
+Since WEB-83, every `POST`/`PUT`/`DELETE` body is validated before anything is written. The route handlers are thin wrappers (`adminWriteRoute` in `src/lib/admin/services/route-handler.ts`) around service functions in `src/lib/admin/services/` - `createMatch`, `updateMatch`, `deleteMatch`, and the same three for players, teams, stadia, stadium names, media, player history and player stats. The admin MCP write tools (WEB-251, `src/lib/mcp/write-tools.ts`) call the same services, so both share one validated code path (see `reference/spurs-women/mcp/README.md`, "Write tools").
 
 Each service (built by `createCrudService` in `crud.ts`):
 
