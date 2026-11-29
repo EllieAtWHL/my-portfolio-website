@@ -1,10 +1,11 @@
-# Weekly player stats research job (WEB-114)
+# Weekly player and match stats research job (WEB-114)
 
 A scheduled Claude cloud routine (via `/schedule` - see
 `https://claude.ai/code/routines`) that surveys recently completed Spurs Women
-matches for missing `player_stats` coverage and researches lineups/goals/
-assists/cards for them, so newly played matches don't join the historical
-backlog that WEB-113 is clearing.
+matches for missing `player_stats` coverage (lineups, goals, assists, cards)
+and, since WEB-262, missing match stats on `matches` (possession, shots,
+shots on target, corners, attendance), and researches them, so newly played
+matches don't join the historical backlog that WEB-113 cleared.
 
 ## Scope: research and report, not auto-insert
 
@@ -36,19 +37,26 @@ a mismatch between "fully unattended" and "writes to production":
 
 So the routine:
 
-- Only **reads** via the public anon Supabase client (the same
-  `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` already shipped
-  to every browser - not a secret) to find matches needing research, and to
-  resolve each sourced player to their `players.id`.
+- Only **reads** the site's data, through the public, read-only
+  [Spurs Women MCP connector](mcp/README.md) (`/spurs-women/mcp`, no auth),
+  to find matches needing research and to resolve each sourced player to
+  their `players.id` (since WEB-261 - see "Finding matches to research"
+  below). Nothing secret is in the routine.
+- If nothing needs research, stops there, before opening any Kernel session,
+  so a quiet week costs only a few small tool calls.
 - Researches each flagged match using the Kernel browser-automation
   connector against BBC Sport / tottenhamhotspur.com, following "Data
   conventions" below.
 - Opens a **new Jira issue each run** (not a comment on WEB-114, which will
   move to Done once the routine exists) containing, per match, a table of
   the sourced data (full name + `player_id`) and a ready-to-use
-  `apply-player-stats` JSON block - or a note that a match couldn't be
+  `apply-player-stats` JSON block, plus any match stats with a ready-to-use
+  `update_match` arguments block (WEB-262) - or a note that a match couldn't be
   confidently sourced. Genuinely ambiguous items go in a short "judgment
   calls" list at the end, not inline.
+- Closes its own earlier research tickets that are still in To Do, carrying
+  their unapplied findings into the new one (WEB-262, see "Earlier research
+  tickets" below), so there's only ever one research ticket to work from.
 - Never writes to Supabase or the admin UI. Ellie reviews each week's ticket
   and applies the inserts herself, in due course - see "Applying researched
   data" below for the lowest-friction way to do that.
@@ -83,8 +91,10 @@ is `0c40e154-3015-4e3f-aaaa-5874f97c5a99`.
 ## Coverage survey script
 
 `scripts/find-matches-missing-player-stats.js` (`npm run
-find-missing-player-stats`) does the read-only survey step and is reusable
-outside the routine too - the same one-off check WEB-113 ran manually.
+find-missing-player-stats`) is the read-only survey for running locally - the
+same one-off check WEB-113 ran manually. The routine applies the same rule
+through the Spurs Women MCP connector instead (see "Finding matches to
+research" below), because its sandbox can't reach Supabase.
 
 - Looks at matches with `spurs_score is not null` in the last N days
   (`--since-days`, default 21).
@@ -117,6 +127,15 @@ browser-automation connector, see above) and manual lookups:
    The club site is a client-rendered app that often crashes or comes back
    empty in headless browsers and plain fetches, and ESPN's pages have
    returned garbled event lists through fetch-and-summarise tools.
+
+**Match stats** (WEB-262): BBC Sport's match stats section first (the same
+match page as the line-ups, so no extra page load in the usual case), with
+the attendance usually listed under the line-ups. Then the competition's
+official site (WSL / League Cup match centre) or the club's match report,
+which carry the same Opta figures. THFCDB is a line-ups source; use it for
+attendance only if its match page shows one. If none has them (common for League
+Cup group ties and friendlies), leave the fields null and say so in the
+ticket.
 
 Whatever the source, check that every event (sub, card, goal) belongs to
 Tottenham before using it - we only store Spurs players' stats, and
@@ -164,29 +183,70 @@ gap filling).
   but there's no formal license - it's a single-person hobby project, so a
   courtesy heads-up is worth it before any large-scale pull.
 
-## Known issue: sandbox network egress blocks Supabase directly
+## Finding matches to research (via the Spurs Women MCP connector)
 
-As of 2026-08-31, the routine's cloud sandbox has a network egress allowlist
-that does not include the Supabase project host
-(`pkhodbdwzyeepudflgoz.supabase.co`), so the plain `node
-scripts/find-matches-missing-player-stats.js` invocation in Step 1 fails
-with `Host not in allowlist`. This is an environment-config gap (the
-allowlist needs that host added), not a script or data problem - fixing it
-properly means adding the host in the environment's own network egress
-settings (claude.ai Environments, not exposed through any repo file or
-Jira-accessible tool).
+Since WEB-261, the routine's survey and player lookups go through the public
+[Spurs Women MCP server](mcp/README.md), attached to the routine as the
+claude.ai **Spurs Women** connector. It applies the same rule as
+`scripts/find-matches-missing-player-stats.js` (which is still the way to run
+the survey locally, `npm run find-missing-player-stats`):
 
-That fix hasn't landed yet, so **the routine's prompt bakes in a
-workaround**: on that specific failure, it creates a headless Kernel browser
-session and replicates the script's own Supabase REST queries through
-`mcp__Kernel__browser_curl` instead - Kernel's browser network stack isn't
-subject to the sandbox's egress allowlist, so it reaches Supabase fine.
-Discovered and validated in a manual run on 2026-09-01 (confirmed all three
-matches from the prior three weeks already had full coverage - a genuine
-no-op, not a masked failure), then folded into the routine's stored prompt
-so future runs use it directly rather than needing to rediscover it. Safe to
-leave in place even after the allowlist is eventually fixed - it only
-engages when the direct path fails.
+1. `get_previous_matches` (`limit` 10), keeping completed matches from the last
+   21 days.
+2. `get_match` on each one. It's **missing** if there's no Tottenham Hotspur
+   line-up. It's **partial** if any Tottenham player has a null `started`,
+   `unused_substitute`, `minutes_played`, `goals`, `assists`, `yellow_cards`
+   or `red_cards`. (`captain`, `minute_on` and `minute_off` are legitimately
+   null, as in the script.)
+   It's flagged for **match stats** (WEB-262) if any of the eight stats in
+   `get_match`'s `stats` (possession, total shots, shots on target, corners,
+   home and away) is null. Attendance doesn't flag a match by itself: away
+   grounds often never publish one, and flagging on it would research the
+   same match for three weeks running. It's researched whenever the match is
+   flagged for anything else.
+3. Nothing flagged: stop. No Kernel session, no Jira issue.
+4. Known gaps: before researching a match's stats, one Jira search for an
+   earlier research issue under WEB-30 mentioning that match id. If it
+   reported the match stats as unavailable, skip them (still research the
+   player stats if those are flagged).
+5. Player ids: the Tottenham line-up of the most recent fully-covered match
+   (one `get_match` call) gives the id of nearly everyone in the squad.
+   `search_players` is only for anyone not in it.
+
+If the connector isn't attached to a run (no Spurs Women tools available),
+the routine posts a comment on WEB-114 and stops. It deliberately doesn't
+fall back to querying Supabase another way.
+
+**History:** from 2026-08-31 the routine ran the survey script directly,
+which always failed because the routine sandbox's network egress allowlist
+doesn't include the Supabase host (`Host not in allowlist`). Adding the host
+in the claude.ai environment settings never took. As a workaround, the prompt
+repeated the script's Supabase REST queries (and the players lookup) through
+a Kernel browser session's `browser_curl`, since Kernel's network isn't
+subject to that allowlist. WEB-261 replaced that with the MCP connector:
+fewer tokens, no browser session for the survey, and no Supabase key in the
+prompt.
+
+## Earlier research tickets
+
+Since WEB-262, each run starts by finding the research tickets it created
+earlier that are still open (summary starting "Player stats research:" or
+"Match and player stats research:", under WEB-30; Jira's `summary ~` search
+is fuzzy, so the routine checks the prefix itself).
+
+- **To Do** tickets get folded into the new one. Their matches are checked
+  again with `get_match`, even if they've aged out of the 21-day window.
+  Findings for anything still null are carried over word for word (marked
+  "carried over from WEB-n") rather than researched again, so an unapplied
+  ticket costs no extra research tokens the next week. Anything already
+  applied is left out and listed as applied. Once the new ticket exists,
+  each folded ticket gets a "Relates" link to it, a closing comment saying
+  what was carried over and what was already applied, and is moved to Done.
+- **In Progress** or **Blocked** tickets are treated as being applied by
+  Ellie: the routine leaves them, and their matches, alone, and just names
+  them in the new ticket. Move a ticket to In Progress before starting to
+  apply it, so a Monday run can't fold it mid-apply.
+- A no-op week (nothing flagged) changes nothing, including old tickets.
 
 ## Data conventions
 
@@ -277,6 +337,23 @@ can't remember how a previous run resolved the same question.
   WEB-208 did). Only flag a player if they're genuinely absent, since they'd
   need a `players` row before their stats can be entered.
 
+### Match stats conventions (WEB-262)
+
+- **Home and away mean the stored teams, not Spurs and the opponent.**
+  `home_*` is the match's `home_team` as `get_match` shows it, so for an
+  away match Tottenham's figures go in the `away_*` fields. For a neutral
+  venue, follow the stored home team too, even if the source lists the
+  teams the other way round.
+- **Possession** is whole-number percentages that sum to 100. If a source
+  gives decimals (54.6 / 45.4), round them so they still sum to 100 (55 / 45).
+- **Total shots include shots on target** (so on target can't exceed total -
+  the match service rejects it). Blocked shots count towards the total as
+  the source reports them; don't recompute.
+- **Attendance** is the published figure only. Never estimate, and don't take
+  it from a ground's capacity. Not published means null.
+- **Only fill what's null.** If a source disagrees with a value already
+  stored, put it in the judgment calls rather than overwriting.
+
 ## Applying researched data
 
 Once a run's Jira ticket has sourced data for a match, get it into Supabase
@@ -329,7 +406,13 @@ production write needs someone present to review the specific edit.
    ```
 
    This resolves every name to a `player_id`, prints one line per player so
-   you can eyeball it against the ticket, warns if summed goals don't match
+   you can eyeball it against the ticket, checks every row against the same
+   rules as the admin player stats service (WEB-260: the schema and
+   cross-field rules in `src/lib/admin/player-stats-rules.ts`, such as minute
+   off not before minute on, cards within range and no null goal tallies)
+   and that no player appears twice, refusing to write anything for the
+   match if any row fails and naming the player and the problem, warns if
+   summed goals don't match
    `matches.spurs_score`, and refuses to run at all if `player_stats` rows
    already exist for that match (pass `--force` to add to them anyway - it
    never overwrites or dedupes, so only do this when you mean to add missing
@@ -359,13 +442,36 @@ rather than failing, since the insert has already happened. Any other
 one-off direct correction to `player_stats` (outside this script) needs the
 same manual revalidation afterwards.
 
+### Applying match stats (WEB-262)
+
+Each match in the ticket with match stats has an `update_match` arguments
+block, holding the match id and only the fields being filled, e.g.:
+
+```json
+{ "match_id": "bf4eb036-2ead-447c-9305-0f8b7aad4e81", "attendance": 2104,
+  "home_possession": 58, "away_possession": 42, "home_total_shots": 15,
+  "away_total_shots": 9, "home_shots_on_target": 4, "away_shots_on_target": 5,
+  "home_corners": 7, "away_corners": 2 }
+```
+
+Apply it in a Claude Code session with the admin MCP server connected
+(`spurs-women-admin`, see `reference/spurs-women/mcp/README.md`): ask Claude
+to call `update_match` with that block, one call per match. That goes through
+the WEB-83 match service, so it validates (possession 0-100, shots on target
+not above total) and clears the caches itself, so no manual revalidation is
+needed. It's one small call per match, so it costs far fewer tokens than
+retyping into the admin UI form, which is the alternative. As with player
+stats, this is a supervised step; the routine never writes.
+
 ## Cadence
 
 Runs every Monday at 08:00 UTC. Routine:
 `https://claude.ai/code/routines/trig_01PFuWYkHULYADSMTRjSQnxz` - see it
 there to disable/update the schedule or prompt.
 
-Depends on `scripts/find-matches-missing-player-stats.js` being merged to
-`main` (PR #84) - if it isn't yet by the next Monday run, the routine posts
-a comment on WEB-114 saying so and does nothing else, rather than failing
-silently.
+Depends on the claude.ai connectors attached to the routine: **Spurs Women**
+(survey and player ids), **Kernel** (research) and **Atlassian-Rovo** (the
+Jira issue). If the Spurs Women connector is missing, the routine posts a
+comment on WEB-114 saying so and does nothing else, rather than failing
+silently. Connectors are attached in the routine's settings at
+`https://claude.ai/code/routines`.

@@ -4,6 +4,7 @@ import { callAdminApi } from '@/lib/api-client';
 import type { PlayerStats } from '@/types/spurs-women-admin';
 
 jest.mock('@/lib/api-client', () => ({
+  describeAdminError: jest.requireActual('@/lib/api-client').describeAdminError,
   callAdminApi: jest.fn(),
 }));
 
@@ -18,30 +19,23 @@ const EXPECTED_EMPTY_FORM: Partial<PlayerStats> = {
   team_id: 1,
   started: false,
   captain: false,
-  was_substitute: false,
-  was_unused_substitute: false,
   minute_on: null,
   minute_off: null,
-  minutes_played: 0,
   goals: 0,
   assists: 0,
   yellow_cards: 0,
   red_cards: 0,
-  clean_sheet: null,
-  saves: null,
-  shots: 0,
-  shots_on_target: 0,
-  passes_completed: null,
-  passes_attempted: null,
-  tackles: null,
-  interceptions: null,
-  clearances: null,
-  fouls_committed: null,
-  fouls_won: null,
-  offsides: null,
   player_rating: null,
-  player_of_the_match: false,
 };
+
+// Fields the modal doesn't render. They must never be sent on create: the
+// POST is an upsert, so a hidden default would overwrite a stored value, and
+// on a new row it would claim 0 shots / 0 minutes (WEB-263).
+const HIDDEN_FIELDS = [
+  'minutes_played', 'clean_sheet', 'saves', 'shots', 'shots_on_target', 'passes_completed',
+  'passes_attempted', 'tackles', 'interceptions', 'clearances', 'fouls_committed', 'fouls_won',
+  'offsides', 'player_of_the_match',
+] as const;
 
 const stat: PlayerStats = {
   id: 'stat-1',
@@ -260,6 +254,23 @@ describe('usePlayerStatsModal', () => {
       );
     });
 
+    it('never sends a field the modal does not render, so an upsert keeps stored values and nothing defaults to 0', async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: { id: 'stat-2' } }).mockResolvedValueOnce({ data: [] });
+      const { result } = setup();
+
+      act(() => result.current.openNew('match'));
+      act(() => result.current.setNewPlayerStatsForm({ ...result.current.newPlayerStatsForm, player_id: 'player-1' }));
+
+      await act(async () => {
+        await result.current.handleSubmit();
+      });
+
+      const [, , body] = mockCallAdminApi.mock.calls[0];
+      for (const field of HIDDEN_FIELDS) {
+        expect(body).not.toHaveProperty(field);
+      }
+    });
+
     it('sets loading true then false around a successful submit', async () => {
       mockCallAdminApi.mockResolvedValueOnce({ data: { id: 'stat-2' } }).mockResolvedValueOnce({ data: [] });
       const { result, setLoading } = setup();
@@ -364,7 +375,7 @@ describe('usePlayerStatsModal', () => {
     });
 
     it('sets the form error and does not close the modal or refresh when the API returns an error', async () => {
-      mockCallAdminApi.mockResolvedValueOnce({ error: 'Duplicate player stats record' });
+      mockCallAdminApi.mockRejectedValueOnce(new Error('Duplicate player stats record'));
       const { result, setRelatedPlayerStats, showMessage } = setup();
 
       act(() => result.current.openNew('match'));
@@ -374,7 +385,7 @@ describe('usePlayerStatsModal', () => {
         await result.current.handleSubmit();
       });
 
-      expect(result.current.playerStatsFormError).toBe('Duplicate player stats record');
+      expect(result.current.playerStatsFormError).toBe('Error creating player stats: Duplicate player stats record');
       expect(result.current.showPlayerStatsModal).toBe(true);
       expect(setRelatedPlayerStats).not.toHaveBeenCalled();
       expect(showMessage).not.toHaveBeenCalled();
@@ -393,7 +404,7 @@ describe('usePlayerStatsModal', () => {
         await result.current.handleSubmit();
       });
 
-      expect(result.current.playerStatsFormError).toBe('Error creating player stats');
+      expect(result.current.playerStatsFormError).toBe('Error creating player stats: network down');
       expect(result.current.showPlayerStatsModal).toBe(true);
       expect(setLoading.mock.calls[setLoading.mock.calls.length - 1]).toEqual([false]);
       expect(consoleErrorSpy).toHaveBeenCalled();
@@ -432,7 +443,7 @@ describe('usePlayerStatsModal', () => {
         await result.current.handleSubmit();
       });
 
-      expect(result.current.playerStatsFormError).toBe('Error updating player stats');
+      expect(result.current.playerStatsFormError).toBe('Error updating player stats: network down');
     });
   });
 
