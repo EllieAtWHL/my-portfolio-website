@@ -95,6 +95,7 @@ constraint, and index, not just the ones the admin UI touches - see
   - `date` (string, date)
   - `kickoff_time` (string, time)
   - `is_home_match` (boolean)
+  - `is_neutral_venue` (boolean, nullable) - true for a neutral-venue fixture (e.g. a cup final)
   - `spurs_score` (number, nullable)
   - `opponent_score` (number, nullable)
   - `spurs_score_aet` (number, nullable)
@@ -131,7 +132,7 @@ constraint, and index, not just the ones the admin UI touches - see
 - **Fields**:
   - `id` (number)
   - `name` (string)
-  - `short_name` (string)
+  - `short_name` (string, nullable)
   - `is_tottenham` (boolean)
   - `primary_color` (string, nullable)
   - `secondary_color` (string, nullable)
@@ -140,7 +141,7 @@ constraint, and index, not just the ones the admin UI touches - see
 - **Table**: `players`
 - **Fields**:
   - `id` (string, UUID)
-  - `first_name` (string)
+  - `first_name` (string, nullable)
   - `last_name` (string)
   - `date_of_birth` (string, nullable)
   - `nationality` (string, nullable)
@@ -208,6 +209,7 @@ constraint, and index, not just the ones the admin UI touches - see
   - `country` (string, nullable)
   - `capacity` (number, nullable)
   - `opened_date` (string, nullable)
+  - `closed_date` (string, nullable) - checked against `opened_date` by the "closed date not before opened date" cross-field rule below
   - `address_line_1` (string, nullable)
   - `postcode` (string, nullable)
   - `latitude` (number, nullable)
@@ -224,6 +226,7 @@ constraint, and index, not just the ones the admin UI touches - see
   - `name` (string)
   - `valid_from` (string, nullable)
   - `valid_to` (string, nullable)
+  - `is_primary` (boolean, default `false`) - whether this is the name to show by default for the stadium
 
 ## API Routes
 
