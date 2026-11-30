@@ -9,6 +9,7 @@ specific to the Spurs Women section.
 ## Related Documentation
 
 - **Admin system**: `admin/ADMIN_SYSTEM_DOCUMENTATION.md`
+- **MCP servers** (public read-only `/spurs-women/mcp` and admin-only `/spurs-women/mcp/admin`): `mcp/README.md`
 - **Caching**: `cache/README.md`
 - **Match statistics component**: `match-stats.md`
 - **Season statistics calculations**: `SEASON_STATISTICS_CALCULATIONS.md`
@@ -29,6 +30,8 @@ src/
 │   ├── players/                 # All players + [playerId] detail pages
 │   ├── stadiums/                # All stadiums + [stadiumSlug] detail pages
 │   ├── groundhopper/            # Daily stadium map game (see groundhopper/README.md)
+│   ├── login/, profile/, unauthorised/  # Admin auth flow pages
+│   ├── mcp/                      # Public + admin MCP route handlers (see mcp/README.md)
 │   └── admin/                   # Admin UI (see admin/ADMIN_SYSTEM_DOCUMENTATION.md)
 ├── components/spurs-women/      # Section-specific components
 ├── lib/data/                    # Data access layer (see below)
@@ -51,16 +54,20 @@ src/
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |
 | `/spurs-women/stadiums/[stadiumSlug]` | Stadium detail: historical names, match history, capacity/location |
 | `/spurs-women/groundhopper` | Groundhopper, a daily map game on the `stadia` data (see `groundhopper/README.md`) |
+| `/spurs-women/login` | Google OAuth sign-in for the admin area |
+| `/spurs-women/profile` | Signed-in user's email + logout; redirects to `/spurs-women/login` if not signed in |
+| `/spurs-women/unauthorised` | Shown when a signed-in user isn't the admin email |
+| `/spurs-women/mcp`, `/spurs-women/mcp/admin` | Route handlers (not pages) for the public read-only and Ellie-only admin MCP servers - see "MCP servers" above |
 
 ## Components
 
 Key components under `src/components/spurs-women/`:
 
 - **Layout**: `SpursHeader`, `SpursFooter`
-- **Matches**: `MatchCard`, `MatchStats` (see `match-stats.md`), `MatchFilterControls`, `SeasonStats` (see `SEASON_STATISTICS_CALCULATIONS.md`)
-- **Media**: `NewsCard`, `VideoCard`, `PodcastCard`, `LightboxGallery`, `SeasonReviewCard`, `MediaGallery` (see `reference/photo-gallery/README.md`); `MediaList` (match media - social post embeds plus plain links, see "Social post embeds" under External Integrations), `BlueskyPost`, `InstagramPost`
-- **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players` - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright)
-- **Utility**: `TeamPill` (team-colored name pill), `InteractiveMap` (stadium location)
+- **Matches**: `MatchCard`, `MatchStats` (see `match-stats.md`), `MatchFilterControls`, `MatchInfo`/`MatchNavigation` (match detail page header/nav), `FilteredMatchList` (shared filtered-match rendering, used by the matches, teams, seasons and stadiums client pages), `SeasonStats` (see `SEASON_STATISTICS_CALCULATIONS.md`), `SeasonStatsChart` (season-over-season line chart on `/spurs-women/seasons`, backed by `getAllSeasonStats`)
+- **Media**: `NewsCard`, `VideoCard`, `PodcastCard`, `ArticleCard`, `VideoGrid`, `LightboxGallery`, `SeasonReviewCard`, `MediaGallery` (see `reference/photo-gallery/README.md`); `MediaList` (match media - social post embeds plus plain links, see "Social post embeds" under External Integrations), `BlueskyPost`, `InstagramPost`
+- **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players` - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright; `MatchHeader.tsx` is also present but unused/dead code, not imported anywhere including the match detail page, which uses `MatchInfo`/`MatchNavigation` instead)
+- **Utility**: `TeamPill` (team-colored name pill), `InteractiveMap` (stadium location), `CompetitionIcon` (renders `competitions.icon_svg` via an allowlist parser, see "No raw HTML from the database" in the root `CLAUDE.md`), `AsyncPageShell` (shared loading/error wrapper for the matches and players client pages, WEB-158)
 - **Groundhopper**: `groundhopper/GroundhopperLoader`, `GroundhopperGame`, `GroundhopperMap` (see `groundhopper/README.md`)
 
 ## Data Layer

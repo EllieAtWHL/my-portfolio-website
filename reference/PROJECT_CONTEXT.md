@@ -397,7 +397,7 @@ Decision (superseded):
   - That decision no longer holds: Jest + React Testing Library are now installed and automated testing is mandatory for new components/utilities (see "Testing Strategy" above and `reference/testing/README.md`).
 
 Current state:
-  - E2E testing with Playwright is now implemented: 17 spec files under `tests/` (10 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 7 under `tests/spurs-women/*`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
+  - E2E testing with Playwright is now implemented: 19 spec files under `tests/` (11 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 8 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
 
 ### Deployment Pipeline
 
@@ -508,7 +508,7 @@ Docker dependency:
     applied with `supabase migration repair --status applied <version>`
     (since it captures existing state, not a change to run).
 
-Current state (`supabase/migrations/`, 7 files as of 2026-11 - this list will
+Current state (`supabase/migrations/`, 8 files as of 2026-11 - this list will
 keep growing, so treat it as a sample of the pattern rather than an
 exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20260826173645_add_matches_fk_indexes.sql` (WEB-61) - the first
@@ -535,6 +535,12 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20261028011415_add_stadia_spurs_women_flag.sql` (WEB-224) - adds
     `stadia.spurs_women` so Groundhopper-only grounds (WEB-222) can share the
     `stadia` table without appearing on the Spurs Women pages.
+  - `20261129121500_player_stats_shots_default_null.sql` (WEB-263) - drops the
+    `0` default on `player_stats.shots`/`shots_on_target` (the one optional
+    stat pair that still had one) and clears the 0s it produced that weren't
+    genuine recorded zeros, so a blank stays `null` instead of silently
+    becoming `0`, consistent with the match-score rule described in
+    `CLAUDE.md`'s Admin system section.
   - For field-level documentation of what each table/column means (not just
     its DDL), see `reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md`'s
     "Data Entities" section - that doc explains purpose and usage, the
