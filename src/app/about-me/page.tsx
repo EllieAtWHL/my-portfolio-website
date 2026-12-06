@@ -2,21 +2,25 @@ import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import Image from 'next/image';
 import MainSitePage from '@/components/MainSitePage';
-import { SITE_IMAGE } from '@/lib/site';
+import { LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE, SITE_URL } from '@/lib/site';
+
+const DESCRIPTION =
+  'About Ellie Matthewman - Salesforce developer, community group leader, mentor, London 2012 volunteer and Green Party candidate in Basildon.';
 
 export const metadata = {
   title: 'About Me',
-  description: 'About Ellie Matthewman - Salesforce developer, community group leader, mentor and London 2012 volunteer.',
+  description: DESCRIPTION,
+  alternates: { canonical: '/about-me' },
   openGraph: {
     title: 'About Me | Ellie Matthewman',
-    description: 'About Ellie Matthewman - Salesforce developer, community group leader, mentor and London 2012 volunteer.',
-    url: 'https://ellieatwhl.co.uk/about-me',
+    description: DESCRIPTION,
+    url: `${SITE_URL}/about-me`,
     images: [SITE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'About Me | Ellie Matthewman',
-    description: 'About Ellie Matthewman - Salesforce developer, community group leader, mentor and London 2012 volunteer.',
+    description: DESCRIPTION,
     images: [SITE_IMAGE],
   },
 };
@@ -71,7 +75,7 @@ export default function AboutMe() {
                     <p>
                       In my free time, I volunteer both within the Salesforce community - including co-leading the{' '}
                       <a 
-                        href="https://trailblazercommunitygroups.com/salesforce-developer-group-london-united-kingdom/" 
+                        href={LONDON_DEVELOPER_GROUP_URL}
                         target="_blank" 
                         rel="noopener noreferrer"
                         className="highlight-link"
@@ -92,6 +96,13 @@ export default function AboutMe() {
                   </Card>
 
                   <Card variant="accent" padding="md" className="mb-6">
+                    <h3 className="heading-3">Local Community</h3>
+                    <p>
+                      Closer to home, I&apos;m involved in my local community in Basildon. I&apos;ve stood three times as the Green Party candidate for St Martin&apos;s ward on Basildon Borough Council - in the 2024 and 2026 local elections and a 2025 by-election - making sure residents always had the chance to vote Green. From June to December 2025 I was also treasurer of South West Essex Green Party.
+                    </p>
+                  </Card>
+
+                  <Card variant="accent" padding="md" className="mb-6">
                     <h3 className="heading-3">Olympic Pride</h3>
                     <p>
                       One of my proudest accomplishments is volunteering at the London 2012 Olympic Ceremonies. I am working my way through updating{' '}
@@ -104,6 +115,24 @@ export default function AboutMe() {
                     <p>
                       I am always looking for new challenges and opportunities to grow both personally and professionally. Thank you for stopping by my &quot;About Me&quot; page!
                     </p>
+                  </Card>
+
+                  <Card variant="accent" padding="md" className="mb-6">
+                    <h3 className="heading-3">Find Me Elsewhere</h3>
+                    <ul className="profile-links">
+                      {PROFILES.map((profile) => (
+                        <li key={profile.url}>
+                          <a
+                            href={profile.url}
+                            target="_blank"
+                            rel="me noopener noreferrer"
+                            className="highlight-link"
+                          >
+                            {profile.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </Card>
 
                   <div className="cta-section">

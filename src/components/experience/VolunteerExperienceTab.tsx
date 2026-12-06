@@ -1,6 +1,20 @@
 import { Card } from '@/components/Card';
 
-const volunteerExperience = [
+interface VolunteerRole {
+  title: string;
+  date: string;
+  description: string[];
+}
+
+interface VolunteerOrg {
+  id: string;
+  company: string;
+  /** Optional - no party logo is used for the Green Party entry. */
+  logo?: string;
+  roles: VolunteerRole[];
+}
+
+const volunteerExperience: VolunteerOrg[] = [
   {
     id: 'champion',
     company: 'Salesforce',
@@ -58,6 +72,25 @@ const volunteerExperience = [
         description: ['Converting Visualforce page to LWC']
       }
     ]
+  },
+  {
+    id: 'greenParty',
+    company: 'Green Party',
+    roles: [
+      {
+        title: "Candidate for St Martin's ward, Basildon Borough Council",
+        date: '2024 - 2026',
+        description: [
+          'Stood in the 2024 and 2026 local elections and a 2025 by-election',
+          'Made sure residents always had the chance to vote Green'
+        ]
+      },
+      {
+        title: 'Treasurer, South West Essex Green Party',
+        date: 'June 2025 - December 2025',
+        description: []
+      }
+    ]
   }
 ];
 
@@ -67,13 +100,15 @@ export function VolunteerExperienceTab() {
       {volunteerExperience.map((vol) => (
         <Card key={vol.id} variant="accent" padding="md">
           <div className="card-header">
-            <img
-              src={vol.logo}
-              alt={vol.company}
-              width={60}
-              height={60}
-              className="company-logo"
-            />
+            {vol.logo && (
+              <img
+                src={vol.logo}
+                alt={vol.company}
+                width={60}
+                height={60}
+                className="company-logo"
+              />
+            )}
             <div className="company-info">
               <h3 className="company-name">{vol.company}</h3>
             </div>
@@ -83,11 +118,13 @@ export function VolunteerExperienceTab() {
               <div key={index} className="role-section">
                 <h4 className="role-title">{role.title}</h4>
                 <p className="role-date">{role.date}</p>
-                <ul className="role-description">
-                  {role.description.map((desc, descIndex) => (
-                    <li key={descIndex}>{desc}</li>
-                  ))}
-                </ul>
+                {role.description.length > 0 && (
+                  <ul className="role-description">
+                    {role.description.map((desc, descIndex) => (
+                      <li key={descIndex}>{desc}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </div>

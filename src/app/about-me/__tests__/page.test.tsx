@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import AboutMe, { metadata } from '../page';
-import { SITE_IMAGE } from '@/lib/site';
+import { PROFILES, SITE_IMAGE } from '@/lib/site';
 
 jest.mock('@/components/MainSitePage', () => {
   return function MockMainSitePage({ children }: { children: React.ReactNode }) {
@@ -56,6 +56,31 @@ describe('About Me page', () => {
     const external = screen.getByRole('link', { name: 'London Salesforce Developer Group' });
     expect(external).toHaveAttribute('target', '_blank');
     expect(external).toHaveAttribute('rel', expect.stringContaining('noopener'));
+  });
+
+  it('mentions the Basildon community work and Green Party roles (WEB-269)', () => {
+    render(<AboutMe />);
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Local Community' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Green Party candidate for St Martin's ward on Basildon Borough Council/)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/treasurer of South West Essex Green Party/)).toBeInTheDocument();
+  });
+
+  it('lists every profile as a crawlable rel="me" link', () => {
+    render(<AboutMe />);
+
+    for (const profile of PROFILES) {
+      const link = screen.getByRole('link', { name: profile.label });
+      expect(link).toHaveAttribute('href', profile.url);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'me noopener noreferrer');
+    }
+  });
+
+  it('has a canonical URL', () => {
+    expect(metadata.alternates.canonical).toBe('/about-me');
   });
 
   it('exports name-bearing metadata with an existing share image', () => {
