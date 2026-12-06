@@ -238,6 +238,23 @@ message would never arrive. So outside localhost (WEB-242):
 On localhost reCAPTCHA is skipped and submission is simulated, which is why
 none of this, nor the CSP problem below, could show up in dev or Playwright.
 
+**What the receiving org needs.** Since WEB-279 the form posts to the
+Salesforce org `00DgK0000005Xeg` (`SALESFORCE_ORG_ID` in
+`src/app/contact-me/page.tsx`; before that, the old `ellieAtWHL` org
+`00D58000000YxlM`). For a submission to become a Lead, that org needs:
+
+- Web-to-Lead turned on, with "Require reCAPTCHA Verification" on
+- a reCAPTCHA API key pair whose nickname matches `captcha_settings`'
+  `keyname` (`EllieAtWHL`), holding the **same** Google site key as the
+  widget's `data-sitekey` plus its secret key (the secret lives only in
+  Google's reCAPTCHA admin console and in Salesforce, never in this repo)
+- **EllieAtWHL website** as an active Lead Source picklist value, matching
+  the form's hidden `lead_source` field
+
+Get any of these wrong and Salesforce drops the submission while the visitor
+still sees the thank-you page. Moving to another org means changing
+`SALESFORCE_ORG_ID` and repeating this setup there.
+
 **CSP.** reCAPTCHA needs `script-src https://www.google.com/recaptcha/
 https://www.gstatic.com/recaptcha/` and `frame-src
 https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/`

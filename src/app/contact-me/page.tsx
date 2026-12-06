@@ -27,6 +27,14 @@ const MISSED_MESSAGES_NOTICE_UNTIL = Date.UTC(2027, 2, 1); // 1 Mar 2027 (about 
 const isMissedMessagesNoticeCurrent = () => Date.now() < MISSED_MESSAGES_NOTICE_UNTIL;
 const showMissedMessagesNoticeOnServer = () => true;
 
+// The Salesforce org that receives Contact Me leads (WEB-279). Web-to-Lead
+// needs it in the form action, oid and captcha_settings; one constant keeps
+// the three in step. That org must have the "EllieAtWHL" reCAPTCHA key pair
+// (same site key as data-sitekey below) and the LEAD_SOURCE picklist value -
+// see reference/COOKIE_CONSENT.md, "reCAPTCHA".
+const SALESFORCE_ORG_ID = '00DgK0000005Xeg';
+const LEAD_SOURCE = 'EllieAtWHL website';
+
 // Salesforce's generated Web-to-Lead snippet keeps the captcha_settings
 // timestamp fresh until the visitor completes reCAPTCHA.
 function refreshCaptchaTimestamp() {
@@ -221,7 +229,7 @@ export default function ContactMe() {
               )}
 
               <form 
-                action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=00DgK0000005Xeg" 
+                action={`https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=${SALESFORCE_ORG_ID}`}
                 method="POST" 
                 // fs-exclude on the whole form (FullStory excludes every descendant)
                 // means nothing typed here is ever recorded - including any field
@@ -235,12 +243,12 @@ export default function ContactMe() {
                   <input 
                     type="hidden" 
                     name='captcha_settings' 
-                    value={isLocalhost ? '' : '{"keyname":"EllieAtWHL","fallback":"true","orgId":"00DgK0000005Xeg","ts":""}'}
+                    value={isLocalhost ? '' : JSON.stringify({ keyname: 'EllieAtWHL', fallback: 'true', orgId: SALESFORCE_ORG_ID, ts: '' })}
                   />
                   <input 
                     type="hidden" 
                     name="oid" 
-                    value="00DgK0000005Xeg"
+                    value={SALESFORCE_ORG_ID}
                   />
                   <input 
                     type="hidden" 
@@ -248,12 +256,13 @@ export default function ContactMe() {
                     // Absolute, because Salesforce redirects here from its own domain.
                     value={`${origin ?? SITE_URL}/contact-me/thank-you`}
                   />
-                  {/* Must match an active Lead Source picklist value in the org,
-                      or Salesforce won't create the lead. */}
+                  {/* Must be a Lead Source picklist value in the org. If the
+                      picklist is restricted and the value is missing, Salesforce
+                      drops the lead while the visitor still sees the thank-you page. */}
                   <input
                     type="hidden"
                     name="lead_source"
-                    value="EllieAtWHL website"
+                    value={LEAD_SOURCE}
                   />
                   
                   {/* NOTE: These fields are optional debugging elements. Please uncomment */}

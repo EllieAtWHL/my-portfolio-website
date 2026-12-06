@@ -214,3 +214,40 @@ describe('ContactMe reCAPTCHA consent gating (non-localhost)', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
+
+describe('ContactMe Salesforce Web-to-Lead fields (WEB-279)', () => {
+  // These only matter on the real Salesforce endpoint, which no localhost
+  // run reaches, so pin them here: a stale or mismatched org ID, or a missing
+  // lead source, would otherwise pass CI and lose leads silently.
+  const NEW_ORG_ID = '00DgK0000005Xeg';
+
+  beforeEach(() => {
+    mockUseCookieConsent.mockReturnValue({
+      hasConsent: () => true,
+      isConsentKnown: true,
+      choices: { sessionRecording: true, analytics: true, spamProtection: true, embeds: true },
+      saveChoices: jest.fn(),
+    });
+  });
+
+  function hidden(container: HTMLElement, name: string) {
+    return container.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)?.value;
+  }
+
+  it('posts to the new org with the same org ID everywhere Salesforce reads it', () => {
+    const { container } = render(<ContactMe />);
+    const form = container.querySelector('form')!;
+
+    expect(new URL(form.action).searchParams.get('orgId')).toBe(NEW_ORG_ID);
+    expect(hidden(container, 'oid')).toBe(NEW_ORG_ID);
+    expect(JSON.parse(hidden(container, 'captcha_settings')!)).toMatchObject({
+      keyname: 'EllieAtWHL',
+      orgId: NEW_ORG_ID,
+    });
+  });
+
+  it('presets the lead source', () => {
+    const { container } = render(<ContactMe />);
+    expect(hidden(container, 'lead_source')).toBe('EllieAtWHL website');
+  });
+});

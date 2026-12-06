@@ -61,3 +61,7 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Salesforce CLI local state
+.sfdx/
+.sf/
