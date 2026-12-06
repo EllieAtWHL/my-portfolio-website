@@ -9,7 +9,7 @@ interface VolunteerRole {
 interface VolunteerOrg {
   id: string;
   company: string;
-  /** Optional - no party logo is used for the Green Party entry. */
+  /** Optional - the card renders without one if an organisation has no logo. */
   logo?: string;
   roles: VolunteerRole[];
 }
@@ -74,11 +74,12 @@ const volunteerExperience: VolunteerOrg[] = [
     ]
   },
   {
-    id: 'greenParty',
-    company: 'Green Party',
+    id: 'swEssexGreenParty',
+    company: 'South West Essex Green Party',
+    logo: '/img/sw-essex-green-party.png',
     roles: [
       {
-        title: "Candidate for St Martin's ward, Basildon Borough Council",
+        title: "Green Party candidate for St Martin's ward, Basildon Borough Council",
         date: '2024 - 2026',
         description: [
           'Stood in the 2024 and 2026 local elections and a 2025 by-election',
@@ -86,7 +87,7 @@ const volunteerExperience: VolunteerOrg[] = [
         ]
       },
       {
-        title: 'Treasurer, South West Essex Green Party',
+        title: 'Treasurer',
         date: 'June 2025 - December 2025',
         description: []
       }
