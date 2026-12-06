@@ -108,7 +108,7 @@ export default function AboutMe() {
                       I was selected for the inaugural Salesforce Community Advisory Board, one of 28 community leaders worldwide and representing the UK. In October 2026 I was proud to receive a Salesforce Golden Hoodie at the AIForce World Tour London, recognising my contributions to the Developer and Women in Technology communities.
                     </p>
                     <p>
-                      Mentoring matters a lot to me. I coach learners on RAD Women&apos;s Admin-to-Apex programme, and I was a Supermums mentor from 2019 to 2021. I&apos;m no longer part of that programme, but I still meet regularly with one of the people I mentored there, and I&apos;m always happy to help others across the community informally.
+                      Mentoring matters a lot to me. I coach learners on RAD Women&apos;s Admin-to-Apex programme, and I&apos;m always happy to help others across the community - including one person I&apos;ve mentored ever since we were paired through Supermums.
                     </p>
                     <p>
                       Back in 2020-21 I was a Salesforce Lightning Champion, which is where my{' '}

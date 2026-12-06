@@ -102,11 +102,14 @@ describe('About Me page', () => {
     expect(external.filter((href) => !allowed.has(href))).toEqual([]);
   });
 
-  it('describes Supermums mentoring as past, with ongoing informal mentoring', () => {
+  // Supermums is a past programme (dates on the Volunteer tab); About Me only
+  // mentions the mentee Ellie still works with, never present-tense Supermums.
+  it('mentions Supermums only through the ongoing mentee', () => {
     render(<AboutMe />);
 
-    expect(screen.getByText(/I was a Supermums mentor from 2019 to 2021/)).toBeInTheDocument();
-    expect(screen.getByText(/no longer part of that programme/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/one person I've mentored ever since we were paired through Supermums/)
+    ).toBeInTheDocument();
   });
 
   it('lists every profile except Linktree (already in the footer) as a crawlable rel="me" link', () => {
