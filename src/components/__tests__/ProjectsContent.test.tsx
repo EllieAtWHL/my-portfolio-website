@@ -20,7 +20,6 @@ describe('ProjectsContent', () => {
     ]);
     expect(screen.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
     expect(panel('Salesforce')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'All Salesforce projects' })).toHaveAttribute('href', '/salesforce');
   });
 
   // Inactive panels are hidden, not unmounted, so every project link is in the server HTML.

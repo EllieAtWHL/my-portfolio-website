@@ -33,7 +33,6 @@ export const PROJECT_TABS: ProjectTab[] = [
     id: 'salesforce',
     label: 'Salesforce',
     intro: "Things I've built and written on the Salesforce platform.",
-    more: { href: '/salesforce', label: 'All Salesforce projects' },
     projects: [
       {
         id: 'lightning-rollout',

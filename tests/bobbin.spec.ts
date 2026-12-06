@@ -70,7 +70,7 @@ test.describe('Bobbin', () => {
   });
 
   test('is linked from the Projects page', async ({ page }) => {
-    await page.goto('/projects');
+    await page.goto('/projects#games');
     const link = page.getByRole('link', { name: 'Bobbin' });
     await expect(link).toHaveAttribute('href', '/bobbin/play');
   });

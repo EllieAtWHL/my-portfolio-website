@@ -12,7 +12,6 @@ test.describe('Projects page', () => {
     await page.goto('/projects');
 
     await expect(page.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('link', { name: 'All Salesforce projects' })).toHaveAttribute('href', '/salesforce');
     await expect(page.getByRole('link', { name: 'Lightning Rollout' })).toHaveAttribute('href', '/salesforce/lightning-rollout');
     await expect(page.getByRole('link', { name: 'Fantasy Football Draft' })).toHaveAttribute(
       'href',
