@@ -4,11 +4,12 @@ test.describe('Home page', () => {
   test('loads with expected title and hero content', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle('Ellie Matthewman | Salesforce Developer & Mentor');
+    await expect(page).toHaveTitle('Ellie Matthewman | Salesforce Technical Leader & Community Advocate');
     await expect(page.getByRole('heading', { name: 'Ellie Matthewman', level: 1 })).toBeVisible();
-    await expect(page.getByText('Trailblazer.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Leader.', { exact: true })).toBeVisible();
     await expect(page.getByText('Mentor.', { exact: true })).toBeVisible();
-    await expect(page.getByText('Champion.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Advocate.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Building scalable Salesforce solutions and the developers of tomorrow')).toBeVisible();
   });
 
   test('contact me CTA navigates to the contact page', async ({ page }) => {

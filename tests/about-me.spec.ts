@@ -6,7 +6,7 @@ test.describe('About Me page', () => {
 
     await expect(page).toHaveTitle('About Me | Ellie Matthewman');
     await expect(page.getByRole('heading', { name: 'About Me', level: 1 })).toBeVisible();
-    await expect(page.getByText('Trailblazer. Mentor. Champion.')).toBeVisible();
+    await expect(page.getByText('Leader. Mentor. Advocate.')).toBeVisible();
   });
 
   test('"Get In Touch" CTA navigates to the contact page', async ({ page }) => {

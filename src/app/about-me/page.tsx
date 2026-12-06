@@ -46,7 +46,7 @@ export default function AboutMe() {
             <div className="about-container">
               <div className="page-header">
                 <h1 className="page-title">About Me</h1>
-                <div className="page-subtitle">Trailblazer. Mentor. Champion.</div>
+                <div className="page-subtitle">Leader. Mentor. Advocate.</div>
               </div>
               
               <section className="intro">

@@ -1,4 +1,23 @@
-/* Home page (/) - credentials strip under the hero (WEB-274). */
+/* Home page (/) - strapline under the hero tagline (WEB-276) and the
+   credentials strip under the Contact Me button (WEB-274). */
+
+/* Fades in with the Contact Me button via globals.css's .fadeIn. */
+.home-strapline {
+  max-width: 48rem;
+  margin: 0 auto 1.5rem;
+  padding: 0 1rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-align: center;
+  /* Even line lengths when it wraps on narrow screens, no orphaned last word. */
+  text-wrap: balance;
+  color: var(--brand-primary-dark);
+}
+
+.dark .home-strapline {
+  color: var(--dark-text);
+}
+
 
 .home-highlights {
   display: flex;

@@ -51,9 +51,13 @@ export default function HomeHero() {
               weigh most for a "Ellie Matthewman" query. The tagline keeps
               its .heading-1 look but as <p>s, so there aren't three h1s. */}
           <h1 className="heading-2 text-center">Ellie Matthewman</h1>
-          <p className="heading-1 slideLeft">Trailblazer.</p>
+          <p className="heading-1 slideLeft">Leader.</p>
           <p className="heading-1 slideRight">Mentor.</p>
-          <p className="heading-1 slideDown">Champion.</p>
+          <p className="heading-1 slideDown">Advocate.</p>
+          {/* Same words as Ellie's LinkedIn headline (WEB-276). */}
+          <p className="home-strapline fadeIn">
+            Building scalable Salesforce solutions and the developers of tomorrow
+          </p>
           <div className="contactMe fadeIn">
             <Button variant="primary" asChild onClick={handleContactClick}>
               <Link href="/contact-me">

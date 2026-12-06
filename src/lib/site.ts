@@ -9,7 +9,8 @@ export const SITE_URL = 'https://ellieatwhl.co.uk';
 
 export const SITE_NAME = 'Ellie Matthewman';
 
-export const SITE_TITLE = 'Ellie Matthewman | Salesforce Developer & Mentor';
+/** Matches Ellie's LinkedIn headline ("Technical Leader & Community Advocate"), WEB-276. */
+export const SITE_TITLE = 'Ellie Matthewman | Salesforce Technical Leader & Community Advocate';
 
 /** Ellie started working in Salesforce in November 2011. */
 export const SALESFORCE_START = new Date(Date.UTC(2011, 10, 1));
