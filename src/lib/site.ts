@@ -12,7 +12,7 @@ export const SITE_NAME = 'Ellie Matthewman';
 export const SITE_TITLE = 'Ellie Matthewman | Salesforce Developer & Mentor';
 
 export const SITE_DESCRIPTION =
-  'Ellie Matthewman (EllieAtWHL) - 11x certified Salesforce developer with 14+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.';
+  'Ellie Matthewman (EllieAtWHL) - 12x certified Salesforce developer with 15+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.';
 
 /** Profile photo: home page share image and the schema.org Person image. */
 export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';

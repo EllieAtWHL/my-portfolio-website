@@ -2,7 +2,7 @@ import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import Image from 'next/image';
 import MainSitePage from '@/components/MainSitePage';
-import { LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE, SITE_URL } from '@/lib/site';
+import { JOB_TITLE, LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE, SITE_URL } from '@/lib/site';
 
 // Linktree is already linked from the footer on every page, so it stays in the
 // JSON-LD sameAs but isn't repeated here.
@@ -51,7 +51,7 @@ export default function AboutMe() {
                     priority
                   />
                   <div className="profile-badge">
-                    <span className="badge-text">14+ Years</span>
+                    <span className="badge-text">15+ Years</span>
                     <span className="badge-subtext">Salesforce Experience</span>
                   </div>
                 </div>
@@ -60,7 +60,7 @@ export default function AboutMe() {
                   <Card variant="highlight" padding="md" className="mb-6">
                     <h2 className="heading-2">Hi there! I&apos;m Ellie Matthewman</h2>
                     <p>
-                      A highly skilled and experienced Salesforce professional with a passion for technology and helping businesses succeed. I am always looking for new challenges and opportunities to grow both personally and professionally.
+                      I&apos;m a {JOB_TITLE}{' '}at Collinson Group, with over 15 years in the Salesforce ecosystem. Outside the day job I co-organise the London Salesforce Developer Group, speak at community conferences across the UK, Ireland and France, and coach women into Salesforce development. I&apos;m always looking for new challenges and ways to grow, both personally and professionally.
                     </p>
                     <h3 className="profile-links-title">Find me elsewhere</h3>
                     <ul className="profile-links">
@@ -78,39 +78,51 @@ export default function AboutMe() {
                       ))}
                     </ul>
                   </Card>
-                  
+
                   <Card variant="accent" padding="md" className="mb-6">
-                    <h3 className="heading-3">Professional Excellence</h3>
+                    <h3 className="heading-3">What I Do</h3>
                     <p>
-                      With over 14 years of experience in the Salesforce ecosystem, I have a proven track record of leading development teams and staying up to date with the latest industry developments. I am 11 times Salesforce certified and an All-Star Trailhead ranger.
+                      At Collinson I lead all of our Salesforce developers across multiple global squads, working across Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud. I&apos;ve been leading development teams since 2019, and completed a Level 3 Team Leader apprenticeship along the way.
                     </p>
                     <p>
-                      I am also honored to be a member of the inaugural Salesforce Community Advisory Board, helping shape the future of the Salesforce community and ecosystem.
+                      I hold 12 Salesforce certifications, including three architect credentials, and I&apos;m an All-Star Trailhead Ranger with 50 superbadges. I&apos;ve also worked with Salesforce&apos;s credentials team as a subject matter expert, reviewing the Platform Developer I exam and testing new superbadges before release.
                     </p>
                   </Card>
 
                   <Card variant="accent" padding="md" className="mb-6">
-                    <h3 className="heading-3">Community & Volunteering</h3>
+                    <h3 className="heading-3">Community &amp; Mentoring</h3>
                     <p>
-                      In my free time, I volunteer both within the Salesforce community - including co-leading the{' '}
-                      <a 
+                      Since November 2024 I&apos;ve co-organised the{' '}
+                      <a
                         href={LONDON_DEVELOPER_GROUP_URL}
-                        target="_blank" 
+                        target="_blank"
                         rel="noopener noreferrer"
                         className="highlight-link"
                       >
                         London Salesforce Developer Group
-                      </a> - and at major sporting events.
+                      </a>
+                      , running a meetup every month and lining up its speakers - many of them first-timers I&apos;ve helped prepare for their first talk.
                     </p>
                     <p>
-                      One of my proudest accomplishments is volunteering at the London 2012 Olympic Ceremonies. I am working my way through updating{' '}
-                      <a href="/london-2012/" className="highlight-link">my blog</a> with my experiences.
+                      I was selected for the inaugural Salesforce Community Advisory Board, one of 28 community leaders worldwide and representing the UK. In October 2026 I was proud to receive a Salesforce Golden Hoodie at the AIForce World Tour London, recognising my contributions to the Developer and Women in Technology communities.
                     </p>
                     <p>
-                      I am also passionate about coaching and mentoring through RAD Women, helping empower and support women in their personal and professional development journeys.
+                      Mentoring matters a lot to me. I coach learners on RAD Women&apos;s Admin-to-Apex programme, and I was a Supermums mentor for around three years. I&apos;m no longer part of that programme, but I still meet regularly with one of the people I mentored there, and I&apos;m always happy to help others across the community informally.
                     </p>
                     <p>
-                      In October 2026 I was proud to receive a Salesforce Golden Hoodie at the AIForce World Tour London, recognising my contributions to the Developer and Women in Technology communities.
+                      Back in 2020-21 I was a Salesforce Lightning Champion, which is where my{' '}
+                      <a href="/salesforce/lightning-rollout" className="highlight-link">Classic to Lightning blog series</a>{' '}
+                      came from.
+                    </p>
+                  </Card>
+
+                  <Card variant="accent" padding="md" className="mb-6">
+                    <h3 className="heading-3">Speaking &amp; Writing</h3>
+                    <p>
+                      I gave my first talk at the London Women in Tech group in 2023, and since then I&apos;ve spoken at community conferences including London&apos;s Calling, Irish Dreamin&apos;, French Touch Dreamin&apos;, TDX London and DevOps Dreamin&apos;, on topics from Lightning Message Channels to observability and debugging. I&apos;ve spoken at every edition of Irish Dreamin&apos; since it began.
+                    </p>
+                    <p>
+                      I also write for Salesforce Ben as an expert contributor, on developer careers, DevOps and women in technical roles.
                     </p>
                   </Card>
 
@@ -120,8 +132,13 @@ export default function AboutMe() {
                       I&apos;m involved in my local community in Basildon. I&apos;ve stood three times as the Green Party candidate for St Martin&apos;s ward on Basildon Borough Council - in the 2024 and 2026 local elections and a 2025 by-election - making sure residents always had the chance to vote Green. From June to December 2025 I was also treasurer of South West Essex Green Party.
                     </p>
                     <p>
-                      I also enjoy playing games and spending time with my family. My passion of games led me to combine my passions by developing a digital version of the card game{' '}
-                      <a href="/regicide" className="highlight-link">Regicide</a>.
+                      One of my proudest accomplishments is volunteering at the London 2012 Olympic Ceremonies. I am working my way through updating{' '}
+                      <a href="/london-2012/" className="highlight-link">my blog</a> with my experiences.
+                    </p>
+                    <p>
+                      I also love playing games and spending time with my family. That love of games has turned into side projects, including a digital version of the card game{' '}
+                      <a href="/regicide" className="highlight-link">Regicide</a> - you can find it and more on my{' '}
+                      <a href="/projects" className="highlight-link">Projects</a> page.
                     </p>
                   </Card>
 
