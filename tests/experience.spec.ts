@@ -6,6 +6,6 @@ test.describe('Experience page', () => {
 
     await expect(page).toHaveTitle('Experience | Ellie Matthewman');
     await expect(page.getByRole('heading', { name: 'Experience', level: 1 })).toBeVisible();
-    await expect(page.getByText('14+ Years of Technological Excellence')).toBeVisible();
+    await expect(page.getByText('15+ Years of Technological Excellence')).toBeVisible();
   });
 });

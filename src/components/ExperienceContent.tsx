@@ -22,7 +22,7 @@ export default function ExperienceContent() {
     <div className="experience-container">
       <div className="page-header">
         <h1 className="page-title">Experience</h1>
-        <div className="page-subtitle">14+ Years of Technological Excellence</div>
+        <div className="page-subtitle">15+ Years of Technological Excellence</div>
       </div>
 
       <div className="tab-navigation" role="tablist">

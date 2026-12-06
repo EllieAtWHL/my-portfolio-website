@@ -1,11 +1,12 @@
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import Image from 'next/image';
+import Link from 'next/link';
 import MainSitePage from '@/components/MainSitePage';
 import { JOB_TITLE, LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE, SITE_URL } from '@/lib/site';
 
-// Linktree is already linked from the footer on every page, so it stays in the
-// JSON-LD sameAs but isn't repeated here.
+// Linktree is already linked (rel="me") from the footer on every page, so it
+// stays in the JSON-LD sameAs but isn't repeated here.
 const VISIBLE_PROFILES = PROFILES.filter((profile) => profile.url !== LINKTREE_URL);
 
 const DESCRIPTION =
@@ -85,14 +86,14 @@ export default function AboutMe() {
                       At Collinson I lead all of our Salesforce developers across multiple global squads, working across Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud. I&apos;ve been leading development teams since 2019, and completed a Level 3 Team Leader apprenticeship along the way.
                     </p>
                     <p>
-                      I hold 12 Salesforce certifications, including three architect credentials, and I&apos;m an All-Star Trailhead Ranger with 50 superbadges. I&apos;ve also worked with Salesforce&apos;s credentials team as a subject matter expert, reviewing the Platform Developer I exam and testing new superbadges before release.
+                      I hold 12 Salesforce certifications, including the Application Architect credential, and I&apos;m an All-Star Trailhead Ranger with 50 superbadges. I&apos;ve also worked with Salesforce&apos;s credentials team as a subject matter expert, reviewing the Platform Developer I exam and testing new superbadges before release.
                     </p>
                   </Card>
 
                   <Card variant="accent" padding="md" className="mb-6">
                     <h3 className="heading-3">Community &amp; Mentoring</h3>
                     <p>
-                      Since November 2024 I&apos;ve co-organised the{' '}
+                      Since 2024 I&apos;ve co-organised the{' '}
                       <a
                         href={LONDON_DEVELOPER_GROUP_URL}
                         target="_blank"
@@ -111,7 +112,7 @@ export default function AboutMe() {
                     </p>
                     <p>
                       Back in 2020-21 I was a Salesforce Lightning Champion, which is where my{' '}
-                      <a href="/salesforce/lightning-rollout" className="highlight-link">Classic to Lightning blog series</a>{' '}
+                      <Link href="/salesforce/lightning-rollout" className="highlight-link">Classic to Lightning blog series</Link>{' '}
                       came from.
                     </p>
                   </Card>
@@ -133,12 +134,12 @@ export default function AboutMe() {
                     </p>
                     <p>
                       One of my proudest accomplishments is volunteering at the London 2012 Olympic Ceremonies. I am working my way through updating{' '}
-                      <a href="/london-2012/" className="highlight-link">my blog</a> with my experiences.
+                      <Link href="/london-2012" className="highlight-link">my blog</Link> with my experiences.
                     </p>
                     <p>
                       I also love playing games and spending time with my family. That love of games has turned into side projects, including a digital version of the card game{' '}
-                      <a href="/regicide" className="highlight-link">Regicide</a> - you can find it and more on my{' '}
-                      <a href="/projects" className="highlight-link">Projects</a> page.
+                      <Link href="/regicide" className="highlight-link">Regicide</Link> - you can find it and more on my{' '}
+                      <Link href="/projects" className="highlight-link">Projects</Link> page.
                     </p>
                   </Card>
 

@@ -9,8 +9,7 @@ interface VolunteerRole {
 interface VolunteerOrg {
   id: string;
   company: string;
-  /** Optional - the card renders without one if an organisation has no logo. */
-  logo?: string;
+  logo: string;
   roles: VolunteerRole[];
 }
 
@@ -105,15 +104,13 @@ export function VolunteerExperienceTab() {
       {volunteerExperience.map((vol) => (
         <Card key={vol.id} variant="accent" padding="md">
           <div className="card-header">
-            {vol.logo && (
-              <img
-                src={vol.logo}
-                alt={vol.company}
-                width={60}
-                height={60}
-                className="company-logo"
-              />
-            )}
+            <img
+              src={vol.logo}
+              alt={vol.company}
+              width={60}
+              height={60}
+              className="company-logo"
+            />
             <div className="company-info">
               <h3 className="company-name">{vol.company}</h3>
             </div>
@@ -123,13 +120,11 @@ export function VolunteerExperienceTab() {
               <div key={index} className="role-section">
                 <h4 className="role-title">{role.title}</h4>
                 <p className="role-date">{role.date}</p>
-                {role.description.length > 0 && (
-                  <ul className="role-description">
-                    {role.description.map((desc, descIndex) => (
-                      <li key={descIndex}>{desc}</li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="role-description">
+                  {role.description.map((desc, descIndex) => (
+                    <li key={descIndex}>{desc}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>

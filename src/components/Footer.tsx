@@ -19,7 +19,7 @@ export default function Footer() {
           <a
             href={LINKTREE_URL}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="me noopener noreferrer"
             className="linktree-link"
           >
             Linktree

@@ -59,8 +59,8 @@ export function buildHomeStructuredData() {
         image: `${SITE_URL}${SITE_IMAGE}`,
         jobTitle: JOB_TITLE,
         description:
-          `${SITE_DESCRIPTION} ${JOB_TITLE} and Salesforce Golden Hoodie recipient. ` +
-          "Stood as the Green Party candidate for St Martin's ward, Basildon, in 2024, 2025 and 2026, " +
+          `${SITE_DESCRIPTION} She is a ${JOB_TITLE} and a Salesforce Golden Hoodie recipient. ` +
+          "She stood as the Green Party candidate for St Martin's ward, Basildon, in 2024, 2025 and 2026, " +
           'and was treasurer of South West Essex Green Party in 2025.',
         knowsAbout: ['Salesforce', 'Salesforce development', 'Mentoring'],
         award: ['Salesforce Golden Hoodie (2026)'],
