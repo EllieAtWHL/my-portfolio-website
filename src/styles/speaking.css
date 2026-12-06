@@ -10,6 +10,8 @@
   font-size: 1.3rem;
   margin-bottom: 1rem;
   color: var(--brand-primary-dark);
+  /* Section anchors (linked from Projects): clear the fixed navbar (80px) and the card's top padding. */
+  scroll-margin-top: 7.5rem;
 }
 
 .speaking-upcoming {

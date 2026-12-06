@@ -70,6 +70,22 @@ describe('Speaking & Media page', () => {
     expect(screen.getByRole('link', { name: FEATURED_IN[0].title })).toHaveAttribute('href', FEATURED_IN[0].href);
   });
 
+  // The Projects page's Speaking & Media card links to these anchors.
+  it('gives each section heading an anchor id', () => {
+    render(<Speaking />);
+
+    for (const [name, id] of [
+      ['Upcoming Talks', 'upcoming'],
+      ['Conference Talks & Panels', 'conference-talks'],
+      ['User Groups', 'user-groups'],
+      ['Featured In', 'featured-in'],
+      ['Videos & Podcasts', 'videos-and-podcasts'],
+      ['Articles', 'articles'],
+    ]) {
+      expect(screen.getByRole('heading', { level: 2, name })).toHaveAttribute('id', id);
+    }
+  });
+
   it('links to the Lightning Rollout series on this site', () => {
     render(<Speaking />);
 

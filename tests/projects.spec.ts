@@ -19,4 +19,13 @@ test.describe('Projects page', () => {
       '/salesforce/fantasy-football-draft'
     );
   });
+
+  test('Speaking & Media card opens the speaking page', async ({ page }) => {
+    await page.goto('/projects');
+    await page.getByRole('button', { name: /Speaking & Media/ }).click();
+    await page.getByRole('link', { name: 'All talks & media' }).click();
+
+    await expect(page).toHaveURL(/\/speaking$/);
+    await expect(page.getByRole('heading', { name: 'Speaking & Media', level: 1 })).toBeVisible();
+  });
 });

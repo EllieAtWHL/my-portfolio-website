@@ -113,7 +113,7 @@ export default function Speaking() {
 
             {upcoming.length > 0 && (
               <Card variant="accent" padding="md" className="mb-6 speaking-upcoming">
-                <h2 className="speaking-heading">Upcoming Talks</h2>
+                <h2 id="upcoming" className="speaking-heading">Upcoming Talks</h2>
                 <ul className="speaking-list">
                   {upcoming.map((talk) => (
                     <TalkItem key={`${talk.date}-${talk.event}-${talk.title}`} talk={talk} />
@@ -123,7 +123,7 @@ export default function Speaking() {
             )}
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 className="speaking-heading">Conference Talks &amp; Panels</h2>
+              <h2 id="conference-talks" className="speaking-heading">Conference Talks &amp; Panels</h2>
               <ul className="speaking-list">
                 {past.map((talk) => (
                   <TalkItem key={`${talk.date}-${talk.event}-${talk.title}`} talk={talk} />
@@ -132,7 +132,7 @@ export default function Speaking() {
             </Card>
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 className="speaking-heading">User Groups</h2>
+              <h2 id="user-groups" className="speaking-heading">User Groups</h2>
               <ul className="speaking-list">
                 {userGroups.past.map((talk) => (
                   <TalkItem key={`${talk.date}-${talk.event}-${talk.title}`} talk={talk} />
@@ -141,7 +141,7 @@ export default function Speaking() {
             </Card>
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 className="speaking-heading">Featured In</h2>
+              <h2 id="featured-in" className="speaking-heading">Featured In</h2>
               <p className="speaking-intro">
                 Articles where Salesforce Ben asked me for expert input and quotes.
               </p>
@@ -149,12 +149,12 @@ export default function Speaking() {
             </Card>
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 className="speaking-heading">Videos &amp; Podcasts</h2>
+              <h2 id="videos-and-podcasts" className="speaking-heading">Videos &amp; Podcasts</h2>
               <MediaList items={VIDEOS_AND_PODCASTS} />
             </Card>
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 className="speaking-heading">Articles</h2>
+              <h2 id="articles" className="speaking-heading">Articles</h2>
               <MediaList items={ARTICLES} />
               <p className="speaking-intro">
                 I also wrote a three-part series on moving from Salesforce Classic to Lightning:{' '}
