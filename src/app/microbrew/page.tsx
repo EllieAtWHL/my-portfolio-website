@@ -10,12 +10,13 @@ const description =
 // public/microbrew/microbrew.png and openGraph/twitter `images` once there's
 // a play area to screenshot (WEB-189).
 export const metadata = {
+  alternates: { canonical: '/microbrew' },
   title: 'Microbrew',
   description,
   openGraph: {
     title: 'Microbrew | Ellie Matthewman',
     description,
-    url: 'https://ellieatwhl.co.uk/microbrew',
+    url: '/microbrew',
     type: 'website',
   },
   twitter: {

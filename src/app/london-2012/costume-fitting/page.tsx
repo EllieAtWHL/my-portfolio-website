@@ -3,6 +3,7 @@ import London2012Layout from '@/components/London2012Layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/london-2012/costume-fitting' },
   title: 'Costume Fittings & Goodbye to 3 Mills',
   description: 'The journey of a volunteer performer at the Olympic Ceremonies',
   openGraph: {

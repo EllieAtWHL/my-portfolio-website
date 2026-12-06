@@ -18,7 +18,7 @@ export const metadata = {
     title: 'Privacy Policy | Ellie Matthewman',
     description:
       'What personal data ellieatwhl.co.uk collects, why, who it is shared with, and how to exercise your rights.',
-    url: 'https://ellieatwhl.co.uk/privacy-policy',
+    url: '/privacy-policy',
     images: [SITE_IMAGE],
   },
 };

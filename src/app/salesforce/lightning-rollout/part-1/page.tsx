@@ -1,28 +1,23 @@
 import LightningRolloutPart1 from '@/components/LightningRolloutPart1';
 import MainSitePage from '@/components/MainSitePage';
+import { SITE_IMAGE } from '@/lib/site';
 
 export const metadata = {
+  alternates: { canonical: '/salesforce/lightning-rollout/part-1' },
   title: 'Salesforce Lightning Rollout | Part 1',
   description: 'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
   openGraph: {
     title: 'Salesforce Lightning Rollout | Part 1 | Ellie Matthewman',
     description: 'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
-    url: 'https://ellieatwhl.co.uk/salesforce/lightning-rollout/part-1',
+    url: '/salesforce/lightning-rollout/part-1',
     type: 'website',
-    images: [
-      {
-        url: 'https://ellieatwhl.co.uk/favicon.ico',
-        width: 1200,
-        height: 630,
-        alt: 'Salesforce Lightning Rollout Part 1',
-      },
-    ],
+    images: [{ url: SITE_IMAGE, alt: 'Salesforce Lightning Rollout Part 1' }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Salesforce Lightning Rollout | Part 1 | Ellie Matthewman',
     description: 'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
-    images: ['https://ellieatwhl.co.uk/favicon.ico'],
+    images: [SITE_IMAGE],
   },
 };
 

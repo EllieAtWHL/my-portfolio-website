@@ -367,7 +367,13 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     the candidacies and the treasurer role. Keep these dates and titles
     matching LinkedIn.
   - No canonical in the root layout - it would be inherited by every page.
-    Set `alternates.canonical` per page instead.
+    Set `alternates.canonical` per page instead (or in the route's layout for
+    a client-component page, e.g. `contact-me/layout.tsx`). Metadata URLs
+    (`openGraph.url`, images) are relative paths resolved by `metadataBase`,
+    never a typed-out `https://ellieatwhl.co.uk/...` (WEB-270).
+    `src/app/__tests__/canonical.test.ts` imports each sitemap route's metadata
+    and fails if its canonical doesn't match its own path, if any OpenGraph or
+    Twitter URL is absolute, or if the root layout sets a canonical.
   - `src/app/robots.ts` / `src/app/sitemap.ts` serve `/robots.txt` and
     `/sitemap.xml`. The sitemap is an explicit list of core-site routes;
     `src/app/__tests__/sitemap.test.ts` fails if a core-site `page.tsx` is

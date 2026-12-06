@@ -3,6 +3,7 @@ import London2012Layout from '@/components/London2012Layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/london-2012/the-decision-arrives' },
   title: 'The Decision Arrives',
   description: 'The journey of a volunteer performer at the Olympic Ceremonies',
   openGraph: {
