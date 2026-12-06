@@ -43,7 +43,8 @@ describe('VolunteerExperienceTab', () => {
   it('describes the Salesforce community roles', () => {
     render(<VolunteerExperienceTab />);
 
-    expect(screen.getByText(/One of 28 community leaders on the inaugural board/)).toBeInTheDocument();
+    // Same facts as About Me's Advisory Board sentence.
+    expect(screen.getByText(/One of 28 community leaders worldwide on the inaugural board, representing the UK/)).toBeInTheDocument();
     expect(screen.getByText('Member of the Content & Learning subcommittee')).toBeInTheDocument();
     expect(screen.getByText('Coaching first-time speakers through their first talk')).toBeInTheDocument();
     expect(screen.getByText(/Co-organised the Winter Megameet/)).toBeInTheDocument();

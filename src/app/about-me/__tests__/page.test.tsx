@@ -135,4 +135,11 @@ describe('About Me page', () => {
     expect(metadata.openGraph.images).toEqual([SITE_IMAGE]);
     expect(metadata.twitter.images).toEqual([SITE_IMAGE]);
   });
+
+  // Same facts as the Advisory Board role on the Experience page's Volunteer tab.
+  it('describes the Community Advisory Board the same way as the Experience page', () => {
+    render(<AboutMe />);
+
+    expect(screen.getByText(/inaugural Salesforce Community Advisory Board, one of 28 community leaders worldwide and representing the UK/)).toBeInTheDocument();
+  });
 });

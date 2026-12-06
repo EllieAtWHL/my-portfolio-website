@@ -24,7 +24,7 @@ const volunteerExperience: VolunteerOrg[] = [
         title: 'Salesforce Community Advisory Board Member',
         date: 'July 2025 to present',
         description: [
-          'One of 28 community leaders on the inaugural board, representing the UK, for an 18-month term',
+          'One of 28 community leaders worldwide on the inaugural board, representing the UK, for an 18-month term',
           'Member of the Content & Learning subcommittee',
           'Providing feedback and guidance to Salesforce on community features and improvements'
         ]
@@ -159,8 +159,8 @@ export function VolunteerExperienceTab() {
             </div>
           </div>
           <div className="card-content">
-            {vol.roles.map((role, index) => (
-              <div key={index} className="role-section">
+            {vol.roles.map((role) => (
+              <div key={role.title} className="role-section">
                 <h4 className="role-title">{role.title}</h4>
                 <p className="role-date">{role.date}</p>
                 <ul className="role-description">

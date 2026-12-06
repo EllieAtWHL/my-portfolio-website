@@ -145,6 +145,11 @@
   font-weight: 500;
 }
 
+/* Optional external link under a role's bullets (e.g. Shirtforce designs) */
+.role-link {
+  margin: 0.25rem 0 0 0;
+}
+
 /* Certification specific styles */
 .cert-flex-container {
   display: flex;
