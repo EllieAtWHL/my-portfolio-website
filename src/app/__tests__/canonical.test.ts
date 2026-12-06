@@ -12,12 +12,12 @@ const APP_DIR = path.join(__dirname, '..');
  */
 function routeMetadata(route: string): Metadata {
   const dir = path.join(APP_DIR, route === '/' ? '' : route);
-  const page = require(path.join(dir, 'page.tsx')) as { metadata?: Metadata };
+  const page = jest.requireActual(path.join(dir, 'page.tsx')) as { metadata?: Metadata };
   if (page.metadata) return page.metadata;
   // Never the root layout: its metadata is inherited by every page.
   const layoutFile = path.join(dir, 'layout.tsx');
   if (route !== '/' && fs.existsSync(layoutFile)) {
-    return (require(layoutFile) as { metadata: Metadata }).metadata;
+    return (jest.requireActual(layoutFile) as { metadata: Metadata }).metadata;
   }
   throw new Error(`No metadata export found for ${route}`);
 }
