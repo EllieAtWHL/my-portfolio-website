@@ -307,7 +307,8 @@
     font-size: 1.1rem;
   }
 
-  .about-container .accent-card p {
+  .about-container .accent-card p,
+  .about-container .profile-links {
     font-size: 0.95rem;
   }
 }

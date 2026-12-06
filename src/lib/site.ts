@@ -17,6 +17,8 @@ export const SITE_DESCRIPTION =
 /** Profile photo: home page share image and the schema.org Person image. */
 export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';
 
+export const LINKTREE_URL = 'https://linktr.ee/EllieAtWHL';
+
 /**
  * External profiles that belong to Ellie. One list feeds both the schema.org
  * `sameAs` links and the visible "Find me elsewhere" links on About Me, so the
@@ -29,16 +31,16 @@ export const PROFILES = [
   { label: 'Salesforce Trailblazer', url: 'https://www.salesforce.com/trailblazer/elliematthewman' },
   { label: 'GitHub', url: 'https://github.com/EllieAtWHL' },
   { label: 'Bluesky', url: 'https://bsky.app/profile/ellieatwhl.co.uk' },
-  { label: 'Linktree', url: 'https://linktr.ee/EllieAtWHL' },
+  { label: 'Linktree', url: LINKTREE_URL },
   { label: 'Who Can I Vote For', url: 'https://whocanivotefor.co.uk/person/109539/ellie-matthewman' },
 ] as const;
 
-export const PROFILE_URLS = PROFILES.map((profile) => profile.url);
+export const PROFILE_URLS: readonly string[] = PROFILES.map((profile) => profile.url);
 
 export const LONDON_DEVELOPER_GROUP_URL =
   'https://trailblazercommunitygroups.com/salesforce-developer-group-london-united-kingdom/';
 
-/** Current role - keep in sync with WorkExperienceTab and LinkedIn. */
+/** Current role, shown on the Experience page and in the JSON-LD - keep in sync with LinkedIn. */
 export const JOB_TITLE = 'Salesforce Multi-Cloud Lead Technical Developer';
 
 const PERSON_ID = `${SITE_URL}/#person`;
@@ -57,7 +59,7 @@ export function buildHomeStructuredData() {
         image: `${SITE_URL}${SITE_IMAGE}`,
         jobTitle: JOB_TITLE,
         description:
-          `${JOB_TITLE}, Salesforce Golden Hoodie recipient and London Salesforce Developer Group co-leader. ` +
+          `${SITE_DESCRIPTION} ${JOB_TITLE} and Salesforce Golden Hoodie recipient. ` +
           "Stood as the Green Party candidate for St Martin's ward, Basildon, in 2024, 2025 and 2026, " +
           'and was treasurer of South West Essex Green Party in 2025.',
         knowsAbout: ['Salesforce', 'Salesforce development', 'Mentoring'],
@@ -74,7 +76,7 @@ export function buildHomeStructuredData() {
           '@type': 'Place',
           name: 'Basildon, Essex, United Kingdom',
         },
-        sameAs: PROFILE_URLS,
+        sameAs: [...PROFILE_URLS],
       },
       {
         '@type': 'WebSite',

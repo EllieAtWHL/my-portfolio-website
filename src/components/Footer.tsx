@@ -5,6 +5,7 @@ import { useTheme } from './ThemeProvider';
 import { useCookieConsent } from './CookieConsentProvider';
 import { Button } from './Button';
 import CookieIcon from './CookieIcon';
+import { LINKTREE_URL } from '@/lib/site';
 
 export default function Footer() {
   const { isDarkMode, toggleDarkMode } = useTheme();
@@ -16,7 +17,7 @@ export default function Footer() {
         <p>
           Find all my socials on{' '}
           <a
-            href="https://linktr.ee/EllieAtWHL"
+            href={LINKTREE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="linktree-link"

@@ -1,11 +1,12 @@
 import { Card } from '@/components/Card';
+import { JOB_TITLE } from '@/lib/site';
 
 const workExperience = [
   {
     id: 'collinson',
     company: 'Collinson Group',
     logo: '/img/collinson.png',
-    title: 'Salesforce Multi-Cloud Lead Technical Developer',
+    title: JOB_TITLE,
     date: 'January 2026 to present',
     description: [
       'Lead a team of developers',
