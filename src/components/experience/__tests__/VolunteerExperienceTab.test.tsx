@@ -47,7 +47,7 @@ describe('VolunteerExperienceTab', () => {
     expect(screen.getByText(/One of 28 community leaders worldwide on the inaugural board, representing the UK/)).toBeInTheDocument();
     expect(screen.getByText('Member of the Content & Learning subcommittee')).toBeInTheDocument();
     expect(screen.getByText('Coaching first-time speakers through their first talk')).toBeInTheDocument();
-    expect(screen.getByText(/Co-organised the Winter Megameet/)).toBeInTheDocument();
+    expect(screen.getByText(/Co-organise the annual Winter Megameet every December since 2024/)).toBeInTheDocument();
     expect(screen.getByText(/exam design and blueprint for the Platform Developer I certification/)).toBeInTheDocument();
     expect(screen.getByText(/Inbound Integration Specialist Superbadge/)).toBeInTheDocument();
   });
