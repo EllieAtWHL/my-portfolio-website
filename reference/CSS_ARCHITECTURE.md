@@ -100,6 +100,7 @@ design, so applying the same rule to them would be a false positive.
   - Footer styles (`.footer`)
   - Global page header classes (`.page-header`, `.page-title`, `.page-subtitle`, `.page-title-solid`)
   - Form label styles (`.form-label`)
+  - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media and Experience
   - Dark mode variants for all global styles
 - **Rule:** Only add styles that are used on 3+ pages
 
@@ -108,7 +109,7 @@ design, so applying the same rule to them would be a false positive.
 - **Contains:**
   - `.about-container`, `.intro`, `.profile`, `.profile-badge`
   - `.highlight`, `.intro-section`, `.accent-card`
-  - `.highlight-link`, `.cta-section`
+  - `.cta-section`
   - Dark mode variants
   - Responsive breakpoints
 - **Rule:** Only styles used exclusively on the about-me page
@@ -165,7 +166,7 @@ design, so applying the same rule to them would be a false positive.
   - `.speaking-container`, `.speaking-heading`, and the dated `.speaking-list`/`.speaking-item` rows used for talks and media
   - Dark mode variants
   - A single-column layout under 600px
-- **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse `.highlight-link` from `about-me.css` - if a third page needs `.highlight-link`, move it to `main-theme.css`.
+- **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.
 
 ### `not-found.css`
 - **Purpose:** 404 Not Found page specific styles (main site, green theme with football game)
