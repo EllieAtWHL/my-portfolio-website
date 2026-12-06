@@ -11,8 +11,17 @@ export const SITE_NAME = 'Ellie Matthewman';
 
 export const SITE_TITLE = 'Ellie Matthewman | Salesforce Developer & Mentor';
 
-export const SITE_DESCRIPTION =
-  'Ellie Matthewman (EllieAtWHL) - 12x certified Salesforce developer with 15+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.';
+/**
+ * Headline numbers, shared by the home page credentials strip, About Me, the
+ * Experience page and SITE_DESCRIPTION, so updating one place updates them all
+ * (WEB-274). Update when they change: years in Salesforce count from Nov 2011,
+ * and the certification count must match the Salesforce entries on the
+ * Experience page's Certifications tab (a test checks this).
+ */
+export const SALESFORCE_YEARS = 15;
+export const SALESFORCE_CERTIFICATIONS = 12;
+
+export const SITE_DESCRIPTION = `Ellie Matthewman (EllieAtWHL) - ${SALESFORCE_CERTIFICATIONS}x certified Salesforce developer with ${SALESFORCE_YEARS}+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.`;
 
 /** Profile photo: home page share image and the schema.org Person image. */
 export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';

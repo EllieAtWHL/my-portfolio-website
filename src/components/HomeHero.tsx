@@ -5,6 +5,23 @@ import Link from 'next/link';
 import { Button } from '@/components/Button';
 import { useEffect } from 'react';
 import { trackEvent, trackPageView } from '@/lib/fullstory';
+import { SALESFORCE_CERTIFICATIONS, SALESFORCE_YEARS } from '@/lib/site';
+
+/**
+ * Credentials strip under the hero (WEB-274): who Ellie is at a glance, each
+ * item linking to the on-site page that backs it up. Internal links only.
+ */
+export const HIGHLIGHTS = [
+  { title: 'Golden Hoodie', detail: 'Salesforce, 2026', href: '/experience#awards' },
+  { title: 'Community Advisory Board', detail: 'Inaugural member', href: '/experience#volunteer' },
+  {
+    title: `${SALESFORCE_YEARS}+ years in Salesforce`,
+    detail: `${SALESFORCE_CERTIFICATIONS} certifications`,
+    href: '/experience#certs',
+  },
+  { title: 'Conference speaker', detail: 'UK, Ireland & France', href: '/speaking' },
+  { title: 'London Developer Group', detail: 'Co-leader', href: '/about-me' },
+] as const;
 
 /**
  * Client half of the home page (tracking + animated hero). The page itself
@@ -44,6 +61,16 @@ export default function HomeHero() {
               </Link>
             </Button>
           </div>
+          <ul className="home-highlights" aria-label="Highlights">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item.href + item.title}>
+                <Link href={item.href} className="home-highlight">
+                  <span className="home-highlight-title">{item.title}</span>
+                  <span className="home-highlight-detail">{item.detail}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </MainSitePage>

@@ -145,6 +145,7 @@
 @import "../styles/salesforce.css" layer(base);
 @import "../styles/not-found.css" layer(base);
 @import "../styles/speaking.css" layer(base);
+@import "../styles/home.css" layer(base);
 
 /* This whole block, through to the next @layer base { below, was left
    unlayered - contradicting an earlier commit's claim that all of this
