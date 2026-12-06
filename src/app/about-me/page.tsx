@@ -123,9 +123,6 @@ export default function AboutMe() {
                       I also enjoy playing games and spending time with my family. My passion of games led me to combine my passions by developing a digital version of the card game{' '}
                       <a href="/regicide" className="highlight-link">Regicide</a>.
                     </p>
-                    <p>
-                      Thank you for stopping by my &quot;About Me&quot; page!
-                    </p>
                   </Card>
 
                   <div className="cta-section">
