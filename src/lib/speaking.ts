@@ -3,7 +3,8 @@
  *
  * Talks carry a date and are split into upcoming/past at render time (the
  * page revalidates daily), so a talk moves to "past" on its own without an
- * edit. Dates are `YYYY-MM-DD` when the day is known, otherwise `YYYY-MM`.
+ * edit. Dates are `YYYY-MM-DD` when the day is known, otherwise `YYYY-MM`
+ * (or just `YYYY` for older media where only the year is known).
  *
  * Wording rules (from Ellie): Salesforce Ben pieces are articles she was
  * featured/quoted in, never ones she wrote. No vanity metrics (views,
@@ -273,12 +274,18 @@ export function formatDate(date: string): string {
   return day ? `${Number(day)} ${monthYear}` : monthYear;
 }
 
-/** The last day a talk could have happened, as YYYY-MM-DD (end of month when only the month is known). */
+/** The last day a talk could have happened, as YYYY-MM-DD (end of month/year when only that is known). */
 function lastPossibleDay(date: string): string {
   const [year, month, day] = date.split('-');
   if (day) return date;
+  if (!month) return `${year}-12-31`;
   const lastDay = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
   return `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+}
+
+/** User group sessions in the same shape as conference talks, so they can be split by date too. */
+export function userGroupTalksAsTalks(talks: UserGroupTalk[] = USER_GROUP_TALKS): Talk[] {
+  return talks.map(({ date, group, title }) => ({ date, event: group, title }));
 }
 
 /** Splits talks into upcoming (soonest first) and past (most recent first) relative to `now`. */

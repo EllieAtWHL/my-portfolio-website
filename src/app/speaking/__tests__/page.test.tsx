@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import Speaking, { metadata } from '../page';
-import { FEATURED_IN, TALKS } from '@/lib/speaking';
+import { FEATURED_IN, TALKS, splitTalks } from '@/lib/speaking';
 
 jest.mock('@/components/MainSitePage', () => {
   return function MockMainSitePage({ children }: { children: React.ReactNode }) {
@@ -44,7 +44,7 @@ describe('Speaking & Media page', () => {
     ).toBeInTheDocument();
     expect(within(upcoming).queryByText('Seeing Clearly: Introduction to Observability')).not.toBeInTheDocument();
 
-    const pastCount = TALKS.filter((t) => t.date < '2026-12').length;
+    const pastCount = splitTalks(TALKS, new Date('2026-12-06T12:00:00Z')).past.length;
     const past = screen.getByRole('heading', { name: 'Conference Talks & Panels' }).parentElement!;
     expect(within(past).getAllByRole('listitem')).toHaveLength(pastCount);
   });

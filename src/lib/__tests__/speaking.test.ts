@@ -6,6 +6,7 @@ import {
   VIDEOS_AND_PODCASTS,
   formatDate,
   splitTalks,
+  userGroupTalksAsTalks,
   type Talk,
 } from '../speaking';
 
@@ -35,10 +36,24 @@ describe('splitTalks', () => {
     expect(splitTalks(talks, new Date('2027-01-29T08:00:00Z')).past).toHaveLength(1);
   });
 
+  it('treats a year-only date as lasting until the end of that year', () => {
+    const talks = [talk('2027')];
+    expect(splitTalks(talks, new Date('2027-12-31T12:00:00Z')).upcoming).toHaveLength(1);
+    expect(splitTalks(talks, new Date('2028-01-01T12:00:00Z')).past).toHaveLength(1);
+  });
+
   it('keeps a month-only talk upcoming until that month ends', () => {
     const talks = [talk('2027-02')];
     expect(splitTalks(talks, new Date('2027-02-28T12:00:00Z')).upcoming).toHaveLength(1);
     expect(splitTalks(talks, new Date('2027-03-01T12:00:00Z')).past).toHaveLength(1);
+  });
+});
+
+describe('userGroupTalksAsTalks', () => {
+  it('maps a group session onto the talk shape so it can be split by date', () => {
+    expect(userGroupTalksAsTalks([{ date: '2027-02', group: 'London Developer Group', title: 'Talk' }])).toEqual([
+      { date: '2027-02', event: 'London Developer Group', title: 'Talk' },
+    ]);
   });
 });
 

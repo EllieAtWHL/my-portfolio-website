@@ -6,10 +6,10 @@ import {
   ARTICLES,
   FEATURED_IN,
   TALKS,
-  USER_GROUP_TALKS,
   VIDEOS_AND_PODCASTS,
   formatDate,
   splitTalks,
+  userGroupTalksAsTalks,
   type MediaItem,
   type Talk,
 } from '@/lib/speaking';
@@ -95,7 +95,11 @@ function MediaList({ items }: { items: MediaItem[] }) {
 }
 
 export default function Speaking() {
-  const { upcoming, past } = splitTalks(TALKS);
+  const conferences = splitTalks(TALKS);
+  const userGroups = splitTalks(userGroupTalksAsTalks());
+  // Upcoming user group sessions sit with upcoming conference talks.
+  const upcoming = splitTalks([...conferences.upcoming, ...userGroups.upcoming]).upcoming;
+  const past = conferences.past;
 
   return (
     <MainSitePage>
@@ -112,7 +116,7 @@ export default function Speaking() {
                 <h2 className="speaking-heading">Upcoming Talks</h2>
                 <ul className="speaking-list">
                   {upcoming.map((talk) => (
-                    <TalkItem key={`${talk.date}-${talk.event}`} talk={talk} />
+                    <TalkItem key={`${talk.date}-${talk.event}-${talk.title}`} talk={talk} />
                   ))}
                 </ul>
               </Card>
@@ -130,16 +134,8 @@ export default function Speaking() {
             <Card variant="accent" padding="md" className="mb-6">
               <h2 className="speaking-heading">User Groups</h2>
               <ul className="speaking-list">
-                {USER_GROUP_TALKS.map((talk) => (
-                  <li key={`${talk.date}-${talk.group}-${talk.title}`} className="speaking-item">
-                    <time className="speaking-date" dateTime={talk.date}>
-                      {formatDate(talk.date)}
-                    </time>
-                    <div>
-                      <p className="speaking-title">{talk.title}</p>
-                      <p className="speaking-meta">{talk.group}</p>
-                    </div>
-                  </li>
+                {userGroups.past.map((talk) => (
+                  <TalkItem key={`${talk.date}-${talk.event}-${talk.title}`} talk={talk} />
                 ))}
               </ul>
             </Card>
