@@ -3,12 +3,13 @@ import { WorkExperienceTab } from '../WorkExperienceTab';
 import { JOB_TITLE } from '@/lib/site';
 
 describe('WorkExperienceTab', () => {
-  it('shows the current Collinson role with its scope (WEB-272)', () => {
+  it('shows the current Collinson role from LinkedIn, with its platform scope (WEB-272)', () => {
     render(<WorkExperienceTab />);
 
     expect(screen.getByRole('heading', { name: 'Collinson Group' })).toBeInTheDocument();
     expect(screen.getByText(JOB_TITLE)).toBeInTheDocument();
-    expect(screen.getByText('Lead all Salesforce developers across multiple global squads')).toBeInTheDocument();
+    expect(screen.getByText(/Lead all Salesforce developers across multiple global squads/)).toBeInTheDocument();
+    expect(screen.getByText(/Architecture Round Table, Salesforce Round Table and Scrum of Scrums/)).toBeInTheDocument();
     expect(screen.getByText(/Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud/)).toBeInTheDocument();
   });
 

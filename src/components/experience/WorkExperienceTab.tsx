@@ -9,8 +9,12 @@ const workExperience = [
     title: JOB_TITLE,
     date: 'January 2026 to present',
     description: [
-      'Lead all Salesforce developers across multiple global squads',
-      'Work across Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud'
+      'Lead all Salesforce developers across multiple global squads, providing hands-on technical leadership through guidance, pairing and coaching',
+      'Lead multi-cloud delivery across Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud',
+      'Drive development standards, CI/CD maturity, secure coding practices and technical governance across the Salesforce Centre of Excellence',
+      'Partner with Functional Consultants, Delivery Managers, Solution Architects and the Platform Manager to shape solutions, refine stories and unblock technical challenges',
+      'Contribute to governance forums including the Architecture Round Table, Salesforce Round Table and Scrum of Scrums',
+      'Troubleshoot complex cross-cloud issues and guide squads towards scalable patterns and reusable components'
     ]
   },
   {
