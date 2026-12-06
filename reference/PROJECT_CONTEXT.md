@@ -360,9 +360,10 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and
     `homeLocation` (Basildon), and `PROFILES` includes the Who Can I Vote For
-    candidate page. About Me renders the same `PROFILES` as visible
-    `rel="me"` links ("Find Me Elsewhere"), so crawlers can follow them, and
-    has a "Local Community" card. The Experience page's Volunteer tab lists
+    candidate page. About Me's intro card renders the same `PROFILES` (minus
+    Linktree, which the footer links on every page) as visible `rel="me"`
+    links, so crawlers can follow them, and a "Closer to Home" card covers
+    the Basildon community work. The Experience page's Volunteer tab lists
     the candidacies and the treasurer role. Keep these dates and titles
     matching LinkedIn.
   - No canonical in the root layout - it would be inherited by every page.

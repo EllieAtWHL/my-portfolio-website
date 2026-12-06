@@ -21,8 +21,8 @@ export const LINKTREE_URL = 'https://linktr.ee/EllieAtWHL';
 
 /**
  * External profiles that belong to Ellie. One list feeds both the schema.org
- * `sameAs` links and the visible "Find me elsewhere" links on About Me, so the
- * two can't drift (WEB-269). Linking the Salesforce profiles and the Who Can I
+ * `sameAs` links and the visible "Find me elsewhere" links on About Me (minus
+ * Linktree, which the footer already links), so the two can't drift (WEB-269). Linking the Salesforce profiles and the Who Can I
  * Vote For candidate page from the same site is what tells search engines
  * they're the same person.
  */

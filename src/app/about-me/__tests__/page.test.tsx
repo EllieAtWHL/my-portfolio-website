@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import AboutMe, { metadata } from '../page';
-import { PROFILES, SITE_IMAGE } from '@/lib/site';
+import { LINKTREE_URL, PROFILES, SITE_IMAGE } from '@/lib/site';
 
 jest.mock('@/components/MainSitePage', () => {
   return function MockMainSitePage({ children }: { children: React.ReactNode }) {
@@ -61,17 +61,18 @@ describe('About Me page', () => {
   it('mentions the Basildon community work and Green Party roles (WEB-269)', () => {
     render(<AboutMe />);
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Local Community' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Closer to Home' })).toBeInTheDocument();
     expect(
       screen.getByText(/Green Party candidate for St Martin's ward on Basildon Borough Council/)
     ).toBeInTheDocument();
     expect(screen.getByText(/treasurer of South West Essex Green Party/)).toBeInTheDocument();
   });
 
-  it('lists every profile as a crawlable rel="me" link', () => {
+  it('lists every profile except Linktree (already in the footer) as a crawlable rel="me" link', () => {
     render(<AboutMe />);
 
-    for (const profile of PROFILES) {
+    expect(screen.queryByRole('link', { name: 'Linktree' })).not.toBeInTheDocument();
+    for (const profile of PROFILES.filter((p) => p.url !== LINKTREE_URL)) {
       const link = screen.getByRole('link', { name: profile.label });
       expect(link).toHaveAttribute('href', profile.url);
       expect(link).toHaveAttribute('target', '_blank');

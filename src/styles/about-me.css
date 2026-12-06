@@ -194,9 +194,17 @@
   width: 100%;
 }
 
+.profile-links-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--brand-primary-dark);
+}
+
 .profile-links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem 1.5rem;
   list-style: none;
   margin: 0;
@@ -234,7 +242,8 @@
   border-left-color: var(--dark-accent);
 }
 
-.dark .highlight h2 {
+.dark .highlight h2,
+.dark .profile-links-title {
   color: var(--dark-accent);
 }
 
