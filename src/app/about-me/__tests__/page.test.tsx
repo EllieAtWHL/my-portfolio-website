@@ -105,7 +105,7 @@ describe('About Me page', () => {
   it('describes Supermums mentoring as past, with ongoing informal mentoring', () => {
     render(<AboutMe />);
 
-    expect(screen.getByText(/I was a Supermums mentor for around three years/)).toBeInTheDocument();
+    expect(screen.getByText(/I was a Supermums mentor from 2019 to 2021/)).toBeInTheDocument();
     expect(screen.getByText(/no longer part of that programme/)).toBeInTheDocument();
   });
 

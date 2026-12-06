@@ -20,6 +20,16 @@ describe('VolunteerExperienceTab', () => {
     expect(screen.getByText('June 2025 - December 2025')).toBeInTheDocument();
   });
 
+  // Past role - must match About Me's wording (no longer active with the programme).
+  it('lists Supermums mentoring with its logo', () => {
+    render(<VolunteerExperienceTab />);
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Supermums' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Supermums' })).toHaveAttribute('src', '/img/Supermums.png');
+    expect(screen.getByText('July 2019 - June 2021')).toBeInTheDocument();
+    expect(screen.getByText(/Still meet regularly with one of my former mentees/)).toBeInTheDocument();
+  });
+
   it('shows the South West Essex Green Party logo', () => {
     render(<VolunteerExperienceTab />);
 

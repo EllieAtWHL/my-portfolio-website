@@ -61,6 +61,21 @@ const volunteerExperience: VolunteerOrg[] = [
     ]
   },
   {
+    id: 'supermums',
+    company: 'Supermums',
+    logo: '/img/Supermums.png',
+    roles: [
+      {
+        title: 'Mentor',
+        date: 'July 2019 - June 2021',
+        description: [
+          'Mentored trainees on the Supermums Salesforce programme',
+          'Still meet regularly with one of my former mentees, years after the programme ended'
+        ]
+      }
+    ]
+  },
+  {
     id: 'pspa',
     company: 'PSPA',
     logo: '/img/pspa.png',
