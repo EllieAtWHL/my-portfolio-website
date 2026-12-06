@@ -24,7 +24,12 @@ export default function ExperienceContent() {
   const [activeTab, setActiveTab] = useState<TabId>('work');
 
   // Tabs are linkable by hash (/experience#awards), e.g. from the home page
-  // credentials strip (WEB-274). Read after mount: the server render has no hash.
+  // credentials strip (WEB-274). Read after mount, since the server render has
+  // no hash - so on a hard load of a deep link the Work tab shows for a moment
+  // first (accepted: the Work content is also what crawlers and no-JS readers
+  // should get). `hashchange` covers typed URLs and plain <a href="#...">; a
+  // Next <Link> to another tab from *this* page would use pushState, which
+  // fires no event - nothing links that way today.
   useEffect(() => {
     const showTabFromHash = () => {
       const id = window.location.hash.slice(1);

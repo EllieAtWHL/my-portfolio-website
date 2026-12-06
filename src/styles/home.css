@@ -9,8 +9,11 @@
   margin: 2rem auto 0;
   padding: 0 1rem 2rem;
   list-style: none;
-  /* Fades in after the Contact Me button (which uses .fadeIn at 1.5s). */
+  /* Fades in after the Contact Me button (which uses .fadeIn at 1.5s).
+     Hidden, not just transparent, until then so its links can't be focused
+     while invisible - globals.css's fade-in keyframes make it visible. */
   opacity: 0;
+  visibility: hidden;
   animation: fade-in 1.5s ease-out 2s forwards;
 }
 
@@ -70,6 +73,7 @@
 @media (prefers-reduced-motion: reduce) {
   .home-highlights {
     opacity: 1;
+    visibility: visible;
     animation: none;
   }
 

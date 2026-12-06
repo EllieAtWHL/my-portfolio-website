@@ -169,7 +169,6 @@ design, so applying the same rule to them would be a false positive.
   - A single-column layout under 600px
 - **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.
 
-
 ### `home.css`
 - **Purpose:** Home page (`/`) credentials strip under the hero (WEB-274)
 - **Contains:**
@@ -177,6 +176,7 @@ design, so applying the same rule to them would be a false positive.
   - Dark mode variants
   - A stacked single-column layout under 600px, and no animation under `prefers-reduced-motion`
 - **Rule:** Only styles used on the home page. The hero's headings and animations still live in `globals.css`.
+
 ### `not-found.css`
 - **Purpose:** 404 Not Found page specific styles (main site, green theme with football game)
 - **Contains:**

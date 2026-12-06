@@ -11,14 +11,27 @@ export const SITE_NAME = 'Ellie Matthewman';
 
 export const SITE_TITLE = 'Ellie Matthewman | Salesforce Developer & Mentor';
 
+/** Ellie started working in Salesforce in November 2011. */
+export const SALESFORCE_START = new Date(Date.UTC(2011, 10, 1));
+
+/** Whole years since `start` - one more only once the anniversary has passed. */
+export function fullYearsSince(start: Date, now: Date = new Date()): number {
+  const years = now.getUTCFullYear() - start.getUTCFullYear();
+  const anniversaryPassed =
+    now.getUTCMonth() > start.getUTCMonth() ||
+    (now.getUTCMonth() === start.getUTCMonth() && now.getUTCDate() >= start.getUTCDate());
+  return anniversaryPassed ? years : years - 1;
+}
+
 /**
  * Headline numbers, shared by the home page credentials strip, About Me, the
- * Experience page and SITE_DESCRIPTION, so updating one place updates them all
- * (WEB-274). Update when they change: years in Salesforce count from Nov 2011,
- * and the certification count must match the Salesforce entries on the
- * Experience page's Certifications tab (a test checks this).
+ * Experience page and SITE_DESCRIPTION, so they can't disagree (WEB-274).
+ * The years figure is worked out from SALESFORCE_START (pages pick up a new
+ * year on their next build or revalidation). The certification count must
+ * match the Salesforce entries on the Experience page's Certifications tab -
+ * a CertificationsTab test checks this.
  */
-export const SALESFORCE_YEARS = 15;
+export const SALESFORCE_YEARS = fullYearsSince(SALESFORCE_START);
 export const SALESFORCE_CERTIFICATIONS = 12;
 
 export const SITE_DESCRIPTION = `Ellie Matthewman (EllieAtWHL) - ${SALESFORCE_CERTIFICATIONS}x certified Salesforce developer with ${SALESFORCE_YEARS}+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.`;
