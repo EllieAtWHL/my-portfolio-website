@@ -119,7 +119,7 @@ export default function AboutMe() {
 
                   <Card variant="accent" padding="md" className="mb-6">
                     <h3 className="heading-3">Find Me Elsewhere</h3>
-                    <ul className="profile-links" role="list">
+                    <ul className="profile-links">
                       {PROFILES.map((profile) => (
                         <li key={profile.url}>
                           <a
