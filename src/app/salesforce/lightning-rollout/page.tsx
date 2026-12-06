@@ -1,5 +1,6 @@
 import LightningRolloutContent from '@/components/LightningRolloutContent';
 import MainSitePage from '@/components/MainSitePage';
+import { SITE_IMAGE } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/salesforce/lightning-rollout' },
@@ -10,20 +11,13 @@ export const metadata = {
     description: 'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
     url: '/salesforce/lightning-rollout',
     type: 'website',
-    images: [
-      {
-        url: '/favicon.ico',
-        width: 1200,
-        height: 630,
-        alt: 'Salesforce Lightning Rollout Series',
-      },
-    ],
+    images: [{ url: SITE_IMAGE, alt: 'Salesforce Lightning Rollout Series' }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Salesforce Lightning Rollout Series | Ellie Matthewman',
     description: 'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
-    images: ['/favicon.ico'],
+    images: [SITE_IMAGE],
   },
 };
 

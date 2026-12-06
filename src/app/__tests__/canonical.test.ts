@@ -1,32 +1,55 @@
 import fs from 'fs';
 import path from 'path';
+import type { Metadata } from 'next';
 import { CORE_SITE_ROUTES } from '../sitemap';
 
 const APP_DIR = path.join(__dirname, '..');
 
 /**
- * The source holding a route's metadata: its page.tsx, or its layout.tsx when
- * the page is a client component (e.g. contact-me).
+ * A route's exported metadata: from its page.tsx, or its own layout.tsx when
+ * the page is a client component and can't export metadata (e.g. contact-me).
+ * Imports the real modules, so a commented-out or mis-nested canonical fails.
  */
-function metadataSource(route: string): string {
+function routeMetadata(route: string): Metadata {
   const dir = path.join(APP_DIR, route === '/' ? '' : route);
-  const sources = ['page.tsx', 'layout.tsx']
-    .map((file) => path.join(dir, file))
-    .filter((file) => fs.existsSync(file))
-    .map((file) => fs.readFileSync(file, 'utf8'));
-  // Only the metadata part of a page - body copy can mention the domain.
-  return sources.map((src) => src.split('export default')[0]).join('\n');
+  const page = require(path.join(dir, 'page.tsx')) as { metadata?: Metadata };
+  if (page.metadata) return page.metadata;
+  // Never the root layout: its metadata is inherited by every page.
+  const layoutFile = path.join(dir, 'layout.tsx');
+  if (route !== '/' && fs.existsSync(layoutFile)) {
+    return (require(layoutFile) as { metadata: Metadata }).metadata;
+  }
+  throw new Error(`No metadata export found for ${route}`);
 }
 
-// WEB-270: canonicals are set per page (a root-layout canonical would be
-// inherited by every page), and URLs are relative so metadataBase resolves
-// them. Reads source rather than importing pages, like sitemap.test.ts.
+function metadataUrls(metadata: Metadata): string[] {
+  const og = metadata.openGraph as { url?: unknown; images?: unknown } | undefined;
+  const twitter = metadata.twitter as { images?: unknown } | undefined;
+  const images = [og?.images, twitter?.images].flat().filter(Boolean);
+  return [og?.url, ...images.map((image) => (typeof image === 'object' ? (image as { url: unknown }).url : image))]
+    .filter((url) => url !== undefined)
+    .map(String);
+}
+
+const ROUTES = CORE_SITE_ROUTES.map((r) => r.path);
+
+// WEB-270: canonicals are set per page, and metadata URLs are relative so
+// `metadataBase` (root layout) resolves them against SITE_URL.
 describe('core-site page metadata', () => {
-  it.each(CORE_SITE_ROUTES.map((r) => r.path))('%s has a canonical matching its own path', (route) => {
-    expect(metadataSource(route)).toContain(`canonical: '${route}'`);
+  it.each(ROUTES)('%s has a canonical matching its own path', (route) => {
+    expect(routeMetadata(route).alternates?.canonical).toBe(route);
   });
 
-  it.each(CORE_SITE_ROUTES.map((r) => r.path))('%s has no hardcoded site domain in its metadata', (route) => {
-    expect(metadataSource(route)).not.toMatch(/['"`]https:\/\/ellieatwhl\.co\.uk/);
+  it.each(ROUTES)('%s uses relative metadata URLs, not the full site domain', (route) => {
+    const absolute = metadataUrls(routeMetadata(route)).filter((url) => /^https?:\/\//.test(url));
+    expect(absolute).toEqual([]);
+  });
+
+  // A root-layout canonical would be inherited by every page that doesn't set
+  // its own, pointing them all at the home page.
+  // Read as source: the root layout pulls in next/font, which Jest can't load.
+  it('root layout sets no canonical', () => {
+    const source = fs.readFileSync(path.join(APP_DIR, 'layout.tsx'), 'utf8');
+    expect(source).not.toMatch(/canonical\s*:/);
   });
 });

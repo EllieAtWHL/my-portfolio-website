@@ -1,5 +1,6 @@
 import ProjectsContent from '@/components/ProjectsContent';
 import MainSitePage from '@/components/MainSitePage';
+import { SITE_IMAGE } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/projects' },
@@ -10,20 +11,13 @@ export const metadata = {
     description: 'Links to my various projects, from Salesforce and general web development, to blogs on some of my exciting volunteering experiences.',
     url: '/projects',
     type: 'website',
-    images: [
-      {
-        url: '/favicon.ico',
-        width: 1200,
-        height: 630,
-        alt: 'EllieAtWHL Projects',
-      },
-    ],
+    images: [{ url: SITE_IMAGE, alt: 'EllieAtWHL Projects' }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Projects | Ellie Matthewman',
     description: 'Links to my various projects, from Salesforce and general web development, to blogs on some of my exciting volunteering experiences.',
-    images: ['/favicon.ico'],
+    images: [SITE_IMAGE],
   },
 };
 

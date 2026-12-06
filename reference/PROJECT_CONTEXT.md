@@ -371,8 +371,9 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     a client-component page, e.g. `contact-me/layout.tsx`). Metadata URLs
     (`openGraph.url`, images) are relative paths resolved by `metadataBase`,
     never a typed-out `https://ellieatwhl.co.uk/...` (WEB-270).
-    `src/app/__tests__/canonical.test.ts` fails if a sitemap route lacks a
-    canonical matching its own path or hardcodes the domain.
+    `src/app/__tests__/canonical.test.ts` imports each sitemap route's metadata
+    and fails if its canonical doesn't match its own path, if any OpenGraph or
+    Twitter URL is absolute, or if the root layout sets a canonical.
   - `src/app/robots.ts` / `src/app/sitemap.ts` serve `/robots.txt` and
     `/sitemap.xml`. The sitemap is an explicit list of core-site routes;
     `src/app/__tests__/sitemap.test.ts` fails if a core-site `page.tsx` is

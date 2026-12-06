@@ -1,5 +1,6 @@
 import LightningRolloutPart3 from '@/components/LightningRolloutPart3';
 import MainSitePage from '@/components/MainSitePage';
+import { SITE_IMAGE } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/salesforce/lightning-rollout/part-3' },
@@ -10,20 +11,13 @@ export const metadata = {
     description: "We've Migrated to Lightning, Now What? This guide walks you through the steps you can take after migration to ensure that it is adopted by users successfully.",
     url: '/salesforce/lightning-rollout/part-3',
     type: 'website',
-    images: [
-      {
-        url: '/favicon.ico',
-        width: 1200,
-        height: 630,
-        alt: 'Salesforce Lightning Rollout Part 3',
-      },
-    ],
+    images: [{ url: SITE_IMAGE, alt: 'Salesforce Lightning Rollout Part 3' }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Salesforce Lightning Rollout | Part 3 | Ellie Matthewman',
     description: "We've Migrated to Lightning, Now What? This guide walks you through the steps you can take after migration to ensure that it is adopted by users successfully.",
-    images: ['/favicon.ico'],
+    images: [SITE_IMAGE],
   },
 };
 
