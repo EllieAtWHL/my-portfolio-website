@@ -38,4 +38,31 @@ describe('VolunteerExperienceTab', () => {
       '/img/sw-essex-green-party.png'
     );
   });
+
+  // WEB-272: say what each Salesforce community role actually involved.
+  it('describes the Salesforce community roles', () => {
+    render(<VolunteerExperienceTab />);
+
+    // Same facts as About Me's Advisory Board sentence.
+    expect(screen.getByText(/One of 28 community leaders worldwide on the inaugural board, representing the UK/)).toBeInTheDocument();
+    expect(screen.getByText('Member of the Content & Learning subcommittee')).toBeInTheDocument();
+    expect(screen.getByText('Coaching first-time speakers through their first talk')).toBeInTheDocument();
+    expect(screen.getByText(/Co-organise the annual Winter Megameet every December since 2024/)).toBeInTheDocument();
+    expect(screen.getByText(/summer picnic in the park every August since 2025/)).toBeInTheDocument();
+    expect(screen.getByText(/exam design and blueprint for the Platform Developer I certification/)).toBeInTheDocument();
+    expect(screen.getByText(/Inbound Integration Specialist Superbadge/)).toBeInTheDocument();
+  });
+
+  it('lists Shirtforce with its logo and a safe link to the designs', () => {
+    render(<VolunteerExperienceTab />);
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Shirtforce' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Shirtforce' })).toHaveAttribute('src', '/img/shirtforce.png');
+    expect(screen.getByText('May 2025 to present')).toBeInTheDocument();
+    expect(screen.getByText(/Mind the Gender Gap/)).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'See my designs' });
+    expect(link).toHaveAttribute('href', 'https://shirtforce.org/product-tag/ellie/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
 });

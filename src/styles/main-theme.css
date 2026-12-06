@@ -428,3 +428,44 @@
 .dark .page-title-solid {
   color: var(--dark-accent);
 }
+
+/* Highlighted inline link (About Me, Speaking & Media, Experience) */
+.highlight-link {
+  color: var(--brand-primary-dark);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.highlight-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-primary-dark), var(--dark-accent));
+  transition: width 0.3s ease;
+}
+
+.highlight-link:hover {
+  color: var(--brand-primary-darker);
+}
+
+.highlight-link:hover::after {
+  width: 100%;
+}
+
+.dark .highlight-link {
+  color: var(--dark-accent);
+}
+
+.dark .highlight-link:hover {
+  color: var(--dark-accent-bright);
+}
+
+.dark .highlight-link::after {
+  background: linear-gradient(90deg, var(--dark-accent), var(--dark-accent-bright));
+}

@@ -4,6 +4,7 @@ interface VolunteerRole {
   title: string;
   date: string;
   description: string[];
+  link?: { href: string; label: string };
 }
 
 interface VolunteerOrg {
@@ -22,17 +23,29 @@ const volunteerExperience: VolunteerOrg[] = [
       {
         title: 'Salesforce Community Advisory Board Member',
         date: 'July 2025 to present',
-        description: ['Providing feedback and guidance to Salesforce on community features and improvements']
+        description: [
+          'One of 28 community leaders worldwide on the inaugural board, representing the UK, for an 18-month term',
+          'Member of the Content & Learning subcommittee',
+          'Providing feedback and guidance to Salesforce on community features and improvements'
+        ]
       },
       {
         title: 'Trailblazer Community Group Leader for London Developer User Group',
         date: 'November 2024 to present',
-        description: ['Working alongside co-leads to organise venues, sponsors and speakers for monthly events']
+        description: [
+          'Working alongside co-leads to organise venues, sponsors and speakers for monthly events',
+          'Coaching first-time speakers through their first talk',
+          'Co-organise the annual Winter Megameet every December since 2024, bringing together the London Admin, Developer and Women in Tech groups for around 100 people',
+          'Help organise a summer picnic in the park every August since 2025, together with the London Women in Tech group'
+        ]
       },
       {
         title: 'Credential SME',
         date: 'January 2024 to present',
-        description: ['Beta Tester for Superbadges', 'SME for Certifications']
+        description: [
+          'Reviewed the exam design and blueprint for the Platform Developer I certification with the Salesforce Certification team (2025)',
+          'Beta tested the Inbound Integration Specialist Superbadge (2024) and the Agentforce for Service Superbadge Unit (2024 - 2025)'
+        ]
       },
       {
         title: 'Lightning/Platform Champion',
@@ -72,6 +85,22 @@ const volunteerExperience: VolunteerOrg[] = [
           'Mentored trainees on the Supermums Salesforce programme',
           'Still meet regularly with one of my former mentees, years after the programme ended'
         ]
+      }
+    ]
+  },
+  {
+    id: 'shirtforce',
+    company: 'Shirtforce',
+    logo: '/img/shirtforce.png',
+    roles: [
+      {
+        title: 'Ambassador and T-shirt Designer',
+        date: 'May 2025 to present',
+        description: [
+          'Designed or inspired three Shirtforce t-shirts: Mind the Gender Gap, Not Just a Pretty User Interface, and Requires No Validation',
+          'Active in the Shirtforce community, giving feedback on other designs and informal guidance'
+        ],
+        link: { href: 'https://shirtforce.org/product-tag/ellie/', label: 'See my designs' }
       }
     ]
   },
@@ -131,8 +160,8 @@ export function VolunteerExperienceTab() {
             </div>
           </div>
           <div className="card-content">
-            {vol.roles.map((role, index) => (
-              <div key={index} className="role-section">
+            {vol.roles.map((role) => (
+              <div key={role.title} className="role-section">
                 <h4 className="role-title">{role.title}</h4>
                 <p className="role-date">{role.date}</p>
                 <ul className="role-description">
@@ -140,6 +169,13 @@ export function VolunteerExperienceTab() {
                     <li key={descIndex}>{desc}</li>
                   ))}
                 </ul>
+                {role.link && (
+                  <p className="role-link">
+                    <a href={role.link.href} target="_blank" rel="noopener noreferrer" className="highlight-link">
+                      {role.link.label}
+                    </a>
+                  </p>
+                )}
               </div>
             ))}
           </div>

@@ -9,9 +9,12 @@ const workExperience = [
     title: JOB_TITLE,
     date: 'January 2026 to present',
     description: [
-      'Lead a team of developers',
-      'Implemented best practice documents to provide a baseline for all code',
-      'Set up a framework to ensure better logging within the Salesforce environment'
+      'Lead all Salesforce developers across multiple global squads, providing hands-on technical leadership through guidance, pairing and coaching',
+      'Lead multi-cloud delivery across Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud',
+      'Drive development standards, CI/CD maturity, secure coding practices and technical governance across the Salesforce Centre of Excellence',
+      'Partner with Functional Consultants, Delivery Managers, Solution Architects and the Platform Manager to shape solutions, refine stories and unblock technical challenges',
+      'Contribute to governance forums including the Architecture Round Table, Salesforce Round Table and Scrum of Scrums',
+      'Troubleshoot complex cross-cloud issues and guide squads towards scalable patterns and reusable components'
     ]
   },
   {
@@ -21,9 +24,11 @@ const workExperience = [
     title: 'Lead Salesforce Engineer',
     date: 'October 2022 to December 2025',
     description: [
-      'Lead a team of developers and administrators',
-      'Implemented best practice documents to provide a baseline for all code and configuration',
-      'Set up a framework to ensure better logging within the Salesforce environment'
+      'Oversaw a large, remote team of developers and administrators across Salesforce and NetSuite, driving effective collaboration and operational excellence',
+      'Improved cycle time by introducing tools to make the team more efficient, including an optimised CI/CD process and a robust new logging framework',
+      'Championed diversity, equality and inclusion as a member of the DE&I committee, speaking on panels and webinars',
+      'Collaborated closely with Product, Salesforce, Backend and Data teams to validate and shape the Product Roadmap, setting clear and realistic expectations',
+      'Fostered a culture of growth by supporting upskilling and encouraging hands-on use of new skills'
     ]
   },
   {
