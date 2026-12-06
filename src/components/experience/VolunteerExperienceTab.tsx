@@ -35,7 +35,8 @@ const volunteerExperience: VolunteerOrg[] = [
         description: [
           'Working alongside co-leads to organise venues, sponsors and speakers for monthly events',
           'Coaching first-time speakers through their first talk',
-          'Co-organise the annual Winter Megameet every December since 2024, bringing together the London Admin, Developer and Women in Tech groups for around 100 people'
+          'Co-organise the annual Winter Megameet every December since 2024, bringing together the London Admin, Developer and Women in Tech groups for around 100 people',
+          'Help organise a summer picnic in the park every August since 2025, together with the London Women in Tech group'
         ]
       },
       {
