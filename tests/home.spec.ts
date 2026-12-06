@@ -27,4 +27,14 @@ test.describe('Home page', () => {
 
     await expect(page).toHaveURL('/');
   });
+
+  // WEB-274: each highlight links to the page (or Experience tab) that backs it up.
+  test('credentials strip links to the Experience Awards tab', async ({ page }) => {
+    await page.goto('/');
+
+    await page.getByRole('list', { name: 'Highlights' }).getByRole('link', { name: /Golden Hoodie/ }).click();
+
+    await expect(page).toHaveURL('/experience#awards');
+    await expect(page.getByRole('tab', { name: 'Awards' })).toHaveAttribute('aria-selected', 'true');
+  });
 });

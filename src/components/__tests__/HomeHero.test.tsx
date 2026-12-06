@@ -2,6 +2,8 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import Home from '../HomeHero'
 import { trackPageView } from '@/lib/fullstory'
+import { HIGHLIGHTS } from '../HomeHero'
+import { SALESFORCE_CERTIFICATIONS, SALESFORCE_YEARS } from '@/lib/site'
 
 // Mock the fullstory module
 jest.mock('@/lib/fullstory', () => ({
@@ -99,5 +101,35 @@ describe('HomeHero', () => {
     
     expect(content).toBeInTheDocument()
     expect(scrollable).toBeInTheDocument()
+  })
+
+  // WEB-274
+  describe('credentials strip', () => {
+    it('links every highlight to an internal page', () => {
+      render(<Home />)
+      const strip = screen.getByRole('list', { name: 'Highlights' })
+      const links = Array.from(strip.querySelectorAll('a'))
+
+      expect(links).toHaveLength(HIGHLIGHTS.length)
+      expect(HIGHLIGHTS.length).toBeGreaterThanOrEqual(3)
+      expect(HIGHLIGHTS.length).toBeLessThanOrEqual(5)
+      for (const link of links) {
+        expect(link.getAttribute('href')).toMatch(/^\/[a-z]/)
+      }
+    })
+
+    it('uses the shared years and certification figures', () => {
+      render(<Home />)
+
+      expect(screen.getByText(`${SALESFORCE_YEARS}+ years in Salesforce`)).toBeInTheDocument()
+      expect(screen.getByText(`${SALESFORCE_CERTIFICATIONS} certifications`)).toBeInTheDocument()
+    })
+
+    it('links the Golden Hoodie to the Awards tab and speaking to /speaking', () => {
+      render(<Home />)
+
+      expect(screen.getByRole('link', { name: /Golden Hoodie/ })).toHaveAttribute('href', '/experience#awards')
+      expect(screen.getByRole('link', { name: /Conference speaker/ })).toHaveAttribute('href', '/speaking')
+    })
   })
 })

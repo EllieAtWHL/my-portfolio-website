@@ -3,7 +3,15 @@ import { Button } from '@/components/Button';
 import Image from 'next/image';
 import Link from 'next/link';
 import MainSitePage from '@/components/MainSitePage';
-import { JOB_TITLE, LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE } from '@/lib/site';
+import {
+  JOB_TITLE,
+  LINKTREE_URL,
+  LONDON_DEVELOPER_GROUP_URL,
+  PROFILES,
+  SALESFORCE_CERTIFICATIONS,
+  SALESFORCE_YEARS,
+  SITE_IMAGE,
+} from '@/lib/site';
 
 // Linktree is already linked (rel="me") from the footer on every page, so it
 // stays in the JSON-LD sameAs but isn't repeated here.
@@ -52,7 +60,7 @@ export default function AboutMe() {
                     priority
                   />
                   <div className="profile-badge">
-                    <span className="badge-text">15+ Years</span>
+                    <span className="badge-text">{SALESFORCE_YEARS}+ Years</span>
                     <span className="badge-subtext">Salesforce Experience</span>
                   </div>
                 </div>
@@ -61,7 +69,7 @@ export default function AboutMe() {
                   <Card variant="highlight" padding="md" className="mb-6">
                     <h2 className="heading-2">Hi there! I&apos;m Ellie Matthewman</h2>
                     <p>
-                      I&apos;m a {JOB_TITLE}{' '}at Collinson Group, with over 15 years in the Salesforce ecosystem. Outside the day job I co-organise the London Salesforce Developer Group, speak at community conferences across the UK, Ireland and France, and coach women into Salesforce development. I&apos;m always looking for new challenges and ways to grow, both personally and professionally.
+                      I&apos;m a {JOB_TITLE}{' '}at Collinson Group, with over {SALESFORCE_YEARS} years in the Salesforce ecosystem. Outside the day job I co-organise the London Salesforce Developer Group, speak at community conferences across the UK, Ireland and France, and coach women into Salesforce development. I&apos;m always looking for new challenges and ways to grow, both personally and professionally.
                     </p>
                     <h3 className="profile-links-title">Find me elsewhere</h3>
                     <ul className="profile-links">
@@ -86,7 +94,7 @@ export default function AboutMe() {
                       At Collinson I lead all of our Salesforce developers across multiple global squads, working across Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud. I&apos;ve been leading development teams since 2019, and completed a Level 3 Team Leader apprenticeship along the way.
                     </p>
                     <p>
-                      I hold 12 Salesforce certifications, including the Application Architect credential, and I&apos;m an All-Star Trailhead Ranger with 50 superbadges. I&apos;ve also worked with Salesforce&apos;s credentials team as a subject matter expert, reviewing the Platform Developer I exam and testing new superbadges before release.
+                      I hold {SALESFORCE_CERTIFICATIONS} Salesforce certifications, including the Application Architect credential, and I&apos;m an All-Star Trailhead Ranger with 50 superbadges. I&apos;ve also worked with Salesforce&apos;s credentials team as a subject matter expert, reviewing the Platform Developer I exam and testing new superbadges before release.
                     </p>
                   </Card>
 

@@ -18,6 +18,7 @@ src/styles/
 ├── blog.css              # Blog/Lightning Rollout page specific styles
 ├── salesforce.css        # Salesforce section landing page (/salesforce)
 ├── speaking.css          # Speaking & Media page (/speaking)
+├── home.css              # Home page (/) credentials strip
 ├── spurs-theme.css       # Spurs Women section theme styles
 ├── spurs-theme-layer.css # One-line wrapper that gets spurs-theme.css into @layer base - see below
 ├── groundhopper.css      # Groundhopper game (/spurs-women/groundhopper)
@@ -45,7 +46,7 @@ hand-written file was wrapped.
 **How each file gets layered:**
 - `globals.css` wraps its own rules directly in `@layer base { ... }` blocks.
 - The other `src/styles/*.css` files (`main-theme.css`, `about-me.css`,
-  `experience.css`, `projects.css`, `blog.css`, `salesforce.css`, `speaking.css`, `not-found.css`) do **not**
+  `experience.css`, `projects.css`, `blog.css`, `salesforce.css`, `speaking.css`, `home.css`, `not-found.css`) do **not**
   wrap their own content in `@layer` - they're plain CSS. They only become
   layered because `globals.css` imports each one with `@import "../styles/X.css" layer(base);`.
   This means these files must only ever be imported that way; a stray direct
@@ -167,6 +168,14 @@ design, so applying the same rule to them would be a false positive.
   - Dark mode variants
   - A single-column layout under 600px
 - **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.
+
+### `home.css`
+- **Purpose:** Home page (`/`) credentials strip under the hero (WEB-274)
+- **Contains:**
+  - `.home-highlights` (the strip, fading in after the Contact Me button) and `.home-highlight` items with `-title`/`-detail` lines
+  - Dark mode variants
+  - A stacked single-column layout under 600px, and no animation under `prefers-reduced-motion`
+- **Rule:** Only styles used on the home page. The hero's headings and animations still live in `globals.css`.
 
 ### `not-found.css`
 - **Purpose:** 404 Not Found page specific styles (main site, green theme with football game)

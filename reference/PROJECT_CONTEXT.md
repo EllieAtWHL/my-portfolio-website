@@ -342,8 +342,11 @@ Scope:
 
 Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
   - `src/lib/site.ts` is the single source for the site URL, name, default
-    title/description, current `JOB_TITLE`, and the external profiles
-    (`PROFILES`, labelled; `PROFILE_URLS` is derived from it).
+    title/description, current `JOB_TITLE`, the headline numbers
+    (`SALESFORCE_YEARS`, `SALESFORCE_CERTIFICATIONS` - used by the home page
+    credentials strip, About Me, the Experience subtitle and
+    `SITE_DESCRIPTION`; a `CertificationsTab` test checks the count), and the
+    external profiles (`PROFILES`, labelled; `PROFILE_URLS` is derived from it).
   - Root layout sets `metadataBase`, a name-first default title and the
     `%s | Ellie Matthewman` title template, so core-site pages only set their
     own short title (e.g. `'Experience'`) - don't prefix titles with
@@ -356,6 +359,10 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     `HomeHero`) has the page's only `<h1>` ("Ellie Matthewman"), a canonical
     URL, and schema.org `Person` + `WebSite` JSON-LD with `sameAs` links to
     `PROFILE_URLS`. Update `PROFILES` when a profile is added or removed.
+  - Under the hero, a credentials strip (`HIGHLIGHTS` in `HomeHero.tsx`,
+    WEB-274) links each highlight to the internal page that backs it up. The
+    Experience page's tabs are linkable by hash (`/experience#awards`,
+    `#certs`, `#volunteer`, `#work`) for this.
   - WEB-269 connects the Salesforce and Basildon/Green Party identities (Google
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and
