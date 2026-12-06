@@ -41,7 +41,7 @@ const ICON_PATHS: Record<ProjectIcon, ReactNode> = {
   ),
 };
 
-// eager: the default tab's pictures are above the fold (the page's LCP), so don't lazy-load them.
+// eager: the open tab's pictures are above the fold (the page's LCP), so don't lazy-load them.
 function ProjectCard({ project, eager }: { project: Project; eager: boolean }) {
   const comingSoon = !project.href;
   const titleId = `project-${project.id}-title`;
@@ -105,10 +105,8 @@ function ProjectCard({ project, eager }: { project: Project; eager: boolean }) {
   );
 }
 
-const DEFAULT_TAB = PROJECT_TAB_IDS[0];
-
 export default function ProjectsContent() {
-  const [activeTab, selectTab] = useHashTab(PROJECT_TAB_IDS, DEFAULT_TAB);
+  const [activeTab, selectTab] = useHashTab(PROJECT_TAB_IDS, 'salesforce');
 
   return (
     <div className="projects-container">
@@ -142,7 +140,7 @@ export default function ProjectsContent() {
           <ul className="projects-grid">
             {tab.projects.map((project) => (
               <li key={project.id}>
-                <ProjectCard project={project} eager={tab.id === DEFAULT_TAB} />
+                <ProjectCard project={project} eager={tab.id === activeTab} />
               </li>
             ))}
           </ul>

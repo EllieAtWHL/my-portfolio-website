@@ -12,8 +12,10 @@ export interface Project {
   description: string;
   /** Omitted for a "Coming soon" card, which renders without a link. */
   href?: string;
-  /** A screenshot or photo; cards without one show `icon` instead. */
-  /** `alignTop` crops from the top of a tall image instead of its middle. */
+  /**
+   * A screenshot or photo; cards without one show `icon` instead. `alignTop`
+   * crops from the top of a tall image instead of its middle.
+   */
   image?: { src: string; alt: string; alignTop?: boolean };
   icon?: ProjectIcon;
 }

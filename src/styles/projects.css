@@ -49,6 +49,14 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* Beats the global a / a:hover rules in globals.css, which would otherwise
+   underline and embolden every line of text on the card. */
+a.project-card,
+a.project-card:hover {
+  text-decoration: none;
+  font-weight: inherit;
+}
+
 a.project-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 30px var(--shadow-dark-12);

@@ -18,12 +18,13 @@ export function useHashTab<T extends string>(ids: readonly T[], defaultId: T) {
   useEffect(() => {
     const showTabFromHash = () => {
       const id = window.location.hash.slice(1);
-      if ((ids as readonly string[]).includes(id)) setActiveTab(id as T);
+      // No (or an unknown) hash means the default tab, e.g. after the hash is deleted from the URL bar.
+      setActiveTab((ids as readonly string[]).includes(id) ? (id as T) : defaultId);
     };
     showTabFromHash();
     window.addEventListener('hashchange', showTabFromHash);
     return () => window.removeEventListener('hashchange', showTabFromHash);
-    // ids is a module-level constant at every call site; re-subscribing on a
+    // ids and defaultId are constants at every call site; re-subscribing on a
     // new array identity would be harmless but pointless.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

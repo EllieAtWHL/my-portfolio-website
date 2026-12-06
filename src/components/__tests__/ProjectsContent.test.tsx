@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import ProjectsContent from '../ProjectsContent';
 import { PROJECT_TABS } from '@/lib/projects';
 
@@ -50,6 +50,18 @@ describe('ProjectsContent', () => {
       '/spurs-women/groundhopper'
     );
     expect(screen.queryByRole('tabpanel', { name: 'Salesforce' })).not.toBeInTheDocument();
+  });
+
+  it('goes back to the default tab when the hash is cleared', () => {
+    window.history.replaceState(null, '', '/projects#games');
+    render(<ProjectsContent />);
+    expect(screen.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
+
+    act(() => {
+      window.history.replaceState(null, '', '/projects');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('opens the tab named in the URL hash', () => {
