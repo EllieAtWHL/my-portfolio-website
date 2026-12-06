@@ -17,6 +17,7 @@ src/styles/
 ├── projects.css          # Projects page specific styles
 ├── blog.css              # Blog/Lightning Rollout page specific styles
 ├── salesforce.css        # Salesforce section landing page (/salesforce)
+├── speaking.css          # Speaking & Media page (/speaking)
 ├── spurs-theme.css       # Spurs Women section theme styles
 ├── spurs-theme-layer.css # One-line wrapper that gets spurs-theme.css into @layer base - see below
 ├── groundhopper.css      # Groundhopper game (/spurs-women/groundhopper)
@@ -44,7 +45,7 @@ hand-written file was wrapped.
 **How each file gets layered:**
 - `globals.css` wraps its own rules directly in `@layer base { ... }` blocks.
 - The other `src/styles/*.css` files (`main-theme.css`, `about-me.css`,
-  `experience.css`, `projects.css`, `blog.css`, `salesforce.css`, `not-found.css`) do **not**
+  `experience.css`, `projects.css`, `blog.css`, `salesforce.css`, `speaking.css`, `not-found.css`) do **not**
   wrap their own content in `@layer` - they're plain CSS. They only become
   layered because `globals.css` imports each one with `@import "../styles/X.css" layer(base);`.
   This means these files must only ever be imported that way; a stray direct
@@ -157,6 +158,14 @@ design, so applying the same rule to them would be a false positive.
   - `.spurs-wrapper` and other Spurs Women-specific theme classes
   - Imported by `src/app/spurs-women/layout.tsx` via `spurs-theme-layer.css` (not `globals.css`, and not directly - see "Cascade Layers" below for why the extra file exists), so it only loads for the `/spurs-women` route tree
 - **Rule:** Only styles used exclusively within the Spurs Women section. Never import this file directly from a `.tsx` file - always go through `spurs-theme-layer.css`.
+
+### `speaking.css`
+- **Purpose:** Speaking & Media page (`/speaking`, WEB-271)
+- **Contains:**
+  - `.speaking-container`, `.speaking-heading`, and the dated `.speaking-list`/`.speaking-item` rows used for talks and media
+  - Dark mode variants
+  - A single-column layout under 600px
+- **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse `.highlight-link` from `about-me.css` - if a third page needs `.highlight-link`, move it to `main-theme.css`.
 
 ### `not-found.css`
 - **Purpose:** 404 Not Found page specific styles (main site, green theme with football game)

@@ -1,0 +1,294 @@
+/**
+ * Talks, panels and media appearances for the Speaking & Media page (WEB-271).
+ *
+ * Talks carry a date and are split into upcoming/past at render time (the
+ * page revalidates daily), so a talk moves to "past" on its own without an
+ * edit. Dates are `YYYY-MM-DD` when the day is known, otherwise `YYYY-MM`.
+ *
+ * Wording rules (from Ellie): Salesforce Ben pieces are articles she was
+ * featured/quoted in, never ones she wrote. No vanity metrics (views,
+ * impressions) - they go stale.
+ */
+
+export interface ExternalLink {
+  href: string;
+  label: string;
+}
+
+export interface Talk {
+  date: string;
+  event: string;
+  title: string;
+  location?: string;
+  format?: 'Panel';
+  coSpeaker?: string;
+  link?: ExternalLink;
+}
+
+export interface UserGroupTalk {
+  date: string;
+  group: string;
+  title: string;
+}
+
+export interface MediaItem {
+  date: string;
+  title: string;
+  href: string;
+  outlet: string;
+  note?: string;
+}
+
+export const TALKS: Talk[] = [
+  {
+    date: '2027-03-19',
+    event: "Irish Dreamin' 2027",
+    location: 'Dublin',
+    title: 'Flow vs Apex vs Trigger Frameworks: The Benchmark Results',
+  },
+  {
+    date: '2027-01-28',
+    event: "DevOps Dreamin' 2027",
+    location: 'London',
+    title: 'Deploy Today, Release Tomorrow: Feature Flags in Salesforce',
+  },
+  {
+    date: '2026-06',
+    event: "London's Calling",
+    location: 'London',
+    title: 'Seeing Everything: Mastering Observability in Salesforce',
+    link: {
+      href: 'https://www.londonscalling.net/sessions/seeing-everything-mastering-observability-in-salesforce/',
+      label: 'Session page',
+    },
+  },
+  {
+    date: '2026-03',
+    event: "Irish Dreamin'",
+    location: 'Dublin',
+    title: 'From Chaos to Clarity: A Journey Through Salesforce Debugging and Monitoring',
+    coSpeaker: 'Richard Ivan',
+    link: { href: 'https://bio.site/erid', label: 'Slides & resources' },
+  },
+  {
+    date: '2025-11',
+    event: "DevOps Dreamin'",
+    location: 'London',
+    title: 'Seeing Clearly: Introduction to Observability',
+  },
+  {
+    date: '2025-11',
+    event: 'Salesforce Ben FinServ',
+    title: 'AI at the Crossroads: Where Do We Go From Here?',
+    format: 'Panel',
+  },
+  {
+    date: '2025-06',
+    event: "London's Calling",
+    location: 'London',
+    title: 'From Chaos to Clarity: A Journey Through Salesforce Debugging and Monitoring',
+    coSpeaker: 'Richard Ivan',
+    link: {
+      href: 'https://www.londonscalling.net/sessions/from-chaos-to-clarity-a-journey-through-salesforce-debugging-and-monitoring/',
+      label: 'Session page',
+    },
+  },
+  {
+    date: '2025-06',
+    event: 'TDX London',
+    location: 'London',
+    title: 'Supercharge Apex & LWC Development with Agentforce',
+    link: { href: 'https://linktr.ee/AgentforceForDevelopers', label: 'Slides & resources' },
+  },
+  {
+    date: '2025-03',
+    event: "Irish Dreamin'",
+    location: 'Dublin',
+    title: 'Unlocking Communication: Lightning Message Channels Demystified',
+    link: { href: 'https://www.youtube.com/watch?v=vAstdvan3DM', label: 'Recording' },
+  },
+  {
+    date: '2024-12',
+    event: "French Touch Dreamin'",
+    location: 'Paris',
+    title: 'Unlocking Communication: Lightning Message Channels Demystified',
+    link: { href: 'https://linktr.ee/LightningMessageChannels', label: 'Slides & resources' },
+  },
+  {
+    date: '2024-11',
+    event: "DevOps Dreamin'",
+    location: 'London',
+    title: 'Advanced Salesforce Logging and Monitoring with Nebula Logger',
+  },
+  {
+    date: '2024-07',
+    event: "London's Calling",
+    location: 'London',
+    title: 'Unlocking Communication: Lightning Message Channels Demystified',
+    link: {
+      href: 'https://www.londonscalling.net/sessions/unlocking-communication-lightning-message-channels-demystified/',
+      label: 'Session page',
+    },
+  },
+  {
+    date: '2023-12',
+    event: 'Gearset DevOps Summit',
+    title: 'Use Your Hobbies to Fuel Your Salesforce Learning',
+    link: {
+      href: 'https://gearset.com/video/use-your-hobbies-to-fuel-your-salesforce-learning/',
+      label: 'Recording',
+    },
+  },
+  {
+    date: '2023-11',
+    event: "DevOps Dreamin'",
+    location: 'London',
+    title: 'Use Your Hobbies to Fuel Your Salesforce Learning',
+  },
+];
+
+export const USER_GROUP_TALKS: UserGroupTalk[] = [
+  { date: '2026-05', group: 'Denver Developer Group', title: 'Seeing Everything: Mastering Observability in Salesforce' },
+  { date: '2026-05', group: 'London Admin Group', title: 'Panel: Tackling Tech Debt' },
+  { date: '2025-09', group: 'London Women in Tech', title: 'Conquering Your Inner Saboteurs!' },
+  { date: '2025-01', group: 'London Admin Group', title: 'Panel: Agentforce & AI Certification Special' },
+  { date: '2024-06', group: 'London Developer Group', title: 'Unlocking Communication: Lightning Message Channels Demystified' },
+  { date: '2024-04', group: 'Denver Women in Tech', title: 'Use Your Hobbies to Fuel Your Salesforce Learning' },
+  { date: '2023-05', group: 'London Women in Tech', title: 'Use Your Hobbies to Fuel Your Salesforce Learning (my first talk)' },
+];
+
+/** Salesforce Ben articles Ellie was asked to contribute expert input to. */
+export const FEATURED_IN: MediaItem[] = [
+  {
+    date: '2026-07',
+    outlet: 'Salesforce Ben',
+    title: "Salesforce Developers Can't Show Their Best Work, So How Do They Get Hired?",
+    href: 'https://www.salesforceben.com/salesforce-developers-cant-show-their-best-work-so-how-do-they-get-hired/',
+  },
+  {
+    date: '2026-07',
+    outlet: 'Salesforce Ben',
+    title: 'The Definitive Guide to Salesforce Careers in 2026',
+    href: 'https://www.salesforceben.com/the-definitive-guide-to-salesforce-careers-in-2026/',
+  },
+  {
+    date: '2026-01',
+    outlet: 'Salesforce Ben',
+    title: 'The Real State of DevOps in Salesforce 2026',
+    href: 'https://www.salesforceben.com/most-common-devops-struggles-across-the-salesforce-ecosystem/',
+  },
+  {
+    date: '2026-01',
+    outlet: 'Salesforce Ben',
+    title: 'The Future of Women in Salesforce Technical Roles',
+    href: 'https://www.salesforceben.com/the-future-of-women-in-salesforce-technical-roles-what-our-data-says/',
+  },
+  {
+    date: '2025-10',
+    outlet: 'Salesforce Ben',
+    title: "Why It's Harder to Start as a Salesforce Admin or Developer Today",
+    href: 'https://www.salesforceben.com/why-its-harder-to-start-as-a-salesforce-admin-or-developer-today-and-how-to-overcome-this/',
+  },
+];
+
+export const VIDEOS_AND_PODCASTS: MediaItem[] = [
+  {
+    date: '2026-05',
+    outlet: 'Salesforce Ben',
+    title: 'Salesforce Observability - See Everything Happening in Your Org in Real Time (SF Ben Deep Dive)',
+    href: 'https://www.youtube.com/watch?v=ZuzqT7p9Jdg',
+  },
+  {
+    date: '2025-07',
+    outlet: 'Livestream with Pei Mun Lim',
+    title: 'Combatting your inner saboteurs (#24in24forSams charity fundraiser)',
+    href: 'https://www.youtube.com/live/iw3FwaXZ9U4',
+  },
+  {
+    date: '2023-04',
+    outlet: 'Mason Frank International podcast',
+    title: 'Salesforce Success #3 - ED&I in the Salesforce Community',
+    href: 'https://www.youtube.com/watch?v=xQCK-rN1l3E',
+  },
+  {
+    date: '2021',
+    outlet: 'Salesforce Support YouTube',
+    title: 'Platform Quick Tip: How to Make Key Information Easier to Find',
+    href: 'https://www.youtube.com/watch?v=GWoZodkICew',
+    note: 'Recorded as a Salesforce Lightning Champion',
+  },
+  {
+    date: '2020',
+    outlet: 'Salesforce Support YouTube',
+    title: 'Platform Quick Tip: How to Access Popular Items in a Single Click',
+    href: 'https://www.youtube.com/watch?v=CfDqOJrnVmc',
+    note: 'Recorded as a Salesforce Lightning Champion',
+  },
+];
+
+/** Long-form articles Ellie wrote herself (on LinkedIn). */
+export const ARTICLES: MediaItem[] = [
+  {
+    date: '2026-02',
+    outlet: 'LinkedIn',
+    title: 'Challenging AI Bias, One Caricature at a Time',
+    href: 'https://www.linkedin.com/pulse/challenging-ai-bias-one-caricature-time-ellie-matthewman-kniqe/',
+  },
+  {
+    date: '2025-06',
+    outlet: 'LinkedIn',
+    title: 'London Salesforce "Week" - Part 2',
+    href: 'https://www.linkedin.com/pulse/london-salesforce-week-part-2-ellie-matthewman-qm9ye/',
+  },
+  {
+    date: '2025-06',
+    outlet: 'LinkedIn',
+    title: 'London Salesforce "Week" - Part 1',
+    href: 'https://www.linkedin.com/pulse/london-salesforce-week-part-1-ellie-matthewman-6pyne/',
+  },
+  {
+    date: '2025-05',
+    outlet: 'LinkedIn',
+    title: 'April 2025 Women in Tech - What Allyship Really Means',
+    href: 'https://www.linkedin.com/pulse/april-2025-women-tech-what-allyship-really-means-ellie-matthewman-zxghe/',
+  },
+  {
+    date: '2025-03',
+    outlet: 'LinkedIn',
+    title: 'March 2025 Women in Tech - Women in AI',
+    href: 'https://www.linkedin.com/pulse/march-2025-women-tech-ai-breaking-barriers-shaping-ellie-matthewman-xmoie/',
+  },
+];
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** "2026-06" -> "June 2026", "2027-01-28" -> "28 January 2027", "2021" -> "2021". */
+export function formatDate(date: string): string {
+  const [year, month, day] = date.split('-');
+  if (!month) return year;
+  const monthYear = `${MONTHS[Number(month) - 1]} ${year}`;
+  return day ? `${Number(day)} ${monthYear}` : monthYear;
+}
+
+/** The last day a talk could have happened, as YYYY-MM-DD (end of month when only the month is known). */
+function lastPossibleDay(date: string): string {
+  const [year, month, day] = date.split('-');
+  if (day) return date;
+  const lastDay = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
+  return `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+}
+
+/** Splits talks into upcoming (soonest first) and past (most recent first) relative to `now`. */
+export function splitTalks(talks: Talk[], now: Date = new Date()): { upcoming: Talk[]; past: Talk[] } {
+  const today = now.toISOString().slice(0, 10);
+  const upcoming = talks
+    .filter((talk) => lastPossibleDay(talk.date) >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const past = talks
+    .filter((talk) => lastPossibleDay(talk.date) < today)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return { upcoming, past };
+}

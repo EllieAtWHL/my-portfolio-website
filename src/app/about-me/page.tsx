@@ -123,7 +123,8 @@ export default function AboutMe() {
                       I gave my first talk at the London Women in Tech group in 2023, and since then I&apos;ve spoken at community conferences including London&apos;s Calling, Irish Dreamin&apos;, French Touch Dreamin&apos;, TDX London and DevOps Dreamin&apos;, on topics from Lightning Message Channels to observability and debugging. I&apos;ve spoken at every edition of Irish Dreamin&apos; since it began.
                     </p>
                     <p>
-                      Salesforce Ben also comes to me as a subject matter expert, asking for my input and quotes for its articles on developer careers, DevOps and women in technical roles.
+                      Salesforce Ben also comes to me as a subject matter expert, asking for my input and quotes for its articles on developer careers, DevOps and women in technical roles. You can find my talks, recordings and media features on my{' '}
+                      <Link href="/speaking" className="highlight-link">Speaking &amp; Media</Link> page.
                     </p>
                   </Card>
 

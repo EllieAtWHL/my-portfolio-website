@@ -1,0 +1,74 @@
+import {
+  ARTICLES,
+  FEATURED_IN,
+  TALKS,
+  USER_GROUP_TALKS,
+  VIDEOS_AND_PODCASTS,
+  formatDate,
+  splitTalks,
+  type Talk,
+} from '../speaking';
+
+const talk = (date: string, title = date): Talk => ({ date, event: 'Event', title });
+
+describe('formatDate', () => {
+  it('formats day, month and year-only dates', () => {
+    expect(formatDate('2027-01-28')).toBe('28 January 2027');
+    expect(formatDate('2026-06')).toBe('June 2026');
+    expect(formatDate('2021')).toBe('2021');
+  });
+});
+
+describe('splitTalks', () => {
+  it('puts future talks in upcoming (soonest first) and past talks in past (newest first)', () => {
+    const { upcoming, past } = splitTalks(
+      [talk('2027-03-19'), talk('2025-06'), talk('2027-01-28'), talk('2026-06')],
+      new Date('2026-12-06T12:00:00Z')
+    );
+    expect(upcoming.map((t) => t.date)).toEqual(['2027-01-28', '2027-03-19']);
+    expect(past.map((t) => t.date)).toEqual(['2026-06', '2025-06']);
+  });
+
+  it('moves a talk to past the day after it happens', () => {
+    const talks = [talk('2027-01-28')];
+    expect(splitTalks(talks, new Date('2027-01-28T20:00:00Z')).upcoming).toHaveLength(1);
+    expect(splitTalks(talks, new Date('2027-01-29T08:00:00Z')).past).toHaveLength(1);
+  });
+
+  it('keeps a month-only talk upcoming until that month ends', () => {
+    const talks = [talk('2027-02')];
+    expect(splitTalks(talks, new Date('2027-02-28T12:00:00Z')).upcoming).toHaveLength(1);
+    expect(splitTalks(talks, new Date('2027-03-01T12:00:00Z')).past).toHaveLength(1);
+  });
+});
+
+describe('speaking data', () => {
+  const allDates = [
+    ...TALKS,
+    ...USER_GROUP_TALKS,
+    ...FEATURED_IN,
+    ...VIDEOS_AND_PODCASTS,
+    ...ARTICLES,
+  ].map((item) => item.date);
+
+  it('uses YYYY, YYYY-MM or YYYY-MM-DD dates', () => {
+    for (const date of allDates) {
+      expect(date).toMatch(/^\d{4}(-(0[1-9]|1[0-2])(-\d{2})?)?$/);
+    }
+  });
+
+  it('only links to https URLs', () => {
+    const hrefs = [
+      ...TALKS.flatMap((t) => (t.link ? [t.link.href] : [])),
+      ...[...FEATURED_IN, ...VIDEOS_AND_PODCASTS, ...ARTICLES].map((m) => m.href),
+    ];
+    for (const href of hrefs) {
+      expect(href).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('has no duplicate media links', () => {
+    const hrefs = [...FEATURED_IN, ...VIDEOS_AND_PODCASTS, ...ARTICLES].map((m) => m.href);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+});
