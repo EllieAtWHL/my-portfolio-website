@@ -363,6 +363,13 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     WEB-274) links each highlight to the internal page that backs it up. The
     Experience page's tabs are linkable by hash (`/experience#awards`,
     `#certs`, `#volunteer`, `#work`) for this.
+  - The Projects page (WEB-275) uses the same Experience-style tabs
+    (Salesforce, Games, Speaking & Media, Volunteering), also linkable by hash
+    (`/projects#games`). Both pages share `TabNavigation` and the
+    `useHashTab` hook rather than copies. Projects content is data in
+    `src/lib/projects.ts`: add a project there as a new entry (no `href` makes
+    it a "Coming soon" card). Unlike Experience, Projects renders every panel
+    and hides the inactive ones, so all project links are in the server HTML.
   - WEB-269 connects the Salesforce and Basildon/Green Party identities (Google
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and

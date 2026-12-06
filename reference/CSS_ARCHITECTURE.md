@@ -101,7 +101,8 @@ design, so applying the same rule to them would be a false positive.
   - Footer styles (`.footer`)
   - Global page header classes (`.page-header`, `.page-title`, `.page-subtitle`, `.page-title-solid`)
   - Form label styles (`.form-label`)
-  - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media and Experience
+  - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media, Experience and Projects
+  - Tab buttons (`.tab-navigation`, `.tab-button`, `.active`), rendered by the shared `TabNavigation` component on Experience and Projects. Only two pages, but shared by a component rather than copied, so they live here instead of in either page's file
   - Dark mode variants for all global styles
 - **Rule:** Only add styles that are used on 3+ pages
 
@@ -118,7 +119,7 @@ design, so applying the same rule to them would be a false positive.
 ### `experience.css`
 - **Purpose:** Experience page specific styles
 - **Contains:**
-  - `.experience-container`, `.tab-navigation`, `.experience-grid`
+  - `.experience-container`, `.tab-content`, `.experience-grid`
   - Inner layout for the shared `Card` component: `.card-header`, `.company-logo` (plus `.photo-thumbnail` for photo crops), `.company-name`, `.role-*`
   - Modal styles (`.modal-overlay`, `.modal-content`)
   - Dark mode variants
@@ -128,9 +129,9 @@ design, so applying the same rule to them would be a false positive.
 ### `projects.css`
 - **Purpose:** Projects page specific styles
 - **Contains:**
-  - `.projects-container`, `.projects-grid`, `.project-card`
-  - `.card-header`, `.expand-icon`, `.card-description`
-  - `.links-container`, `.project-link`, `.coming-soon`
+  - `.projects-container`, `.projects-panel-intro`, `.projects-more-link`
+  - `.projects-grid` and the project cards: `.project-card` (a link, or a flatter dashed `.coming-soon` card with no link), `.project-card-media`, `.project-card-body`, `.project-tag`, `.coming-soon-tag`, `.project-card-title`, `.project-card-description`
+  - Tabs reuse the shared `.tab-navigation` from `main-theme.css`
   - Dark mode variants
   - Responsive breakpoints
 - **Rule:** Only styles used exclusively on the projects page

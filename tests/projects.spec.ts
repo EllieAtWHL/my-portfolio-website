@@ -8,21 +8,29 @@ test.describe('Projects page', () => {
     await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
   });
 
-  test('Salesforce card links to the /salesforce section', async ({ page }) => {
+  test('Salesforce tab shows its projects by default', async ({ page }) => {
     await page.goto('/projects');
-    await page.getByRole('button', { name: /Salesforce/ }).click();
 
-    await expect(page.getByRole('link', { name: 'All Salesforce projects' })).toHaveAttribute('href', '/salesforce');
+    await expect(page.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('link', { name: 'Lightning Rollout' })).toHaveAttribute('href', '/salesforce/lightning-rollout');
-    await expect(page.getByRole('link', { name: 'Fantasy Football Draft Application' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Fantasy Football Draft' })).toHaveAttribute(
       'href',
       '/salesforce/fantasy-football-draft'
     );
   });
 
-  test('Speaking & Media card opens the speaking page', async ({ page }) => {
+  test('a tab can be opened by URL hash', async ({ page }) => {
+    await page.goto('/projects#games');
+
+    await expect(page.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('link', { name: 'Regicide' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Lightning Rollout' })).toBeHidden();
+  });
+
+  test('Speaking & Media tab opens the speaking page', async ({ page }) => {
     await page.goto('/projects');
-    await page.getByRole('button', { name: /Speaking & Media/ }).click();
+    await page.getByRole('tab', { name: 'Speaking & Media' }).click();
+    await expect(page).toHaveURL(/\/projects#speaking$/);
     await page.getByRole('link', { name: 'All talks & media' }).click();
 
     await expect(page).toHaveURL(/\/speaking$/);

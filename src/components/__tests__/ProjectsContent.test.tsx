@@ -1,41 +1,133 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import ProjectsContent from '../ProjectsContent';
+import { PROJECT_TABS } from '@/lib/projects';
+
+const panel = (name: string) => screen.getByRole('tabpanel', { name });
 
 describe('ProjectsContent', () => {
-  it('links the Speaking & Media card to each section of the speaking page', () => {
-    render(<ProjectsContent />);
-    fireEvent.click(screen.getByRole('button', { name: /Speaking & Media/ }));
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
 
-    expect(screen.getByRole('link', { name: 'All talks & media' })).toHaveAttribute('href', '/speaking');
+  it('shows the Salesforce tab first, in the same order as the agreed design', () => {
+    render(<ProjectsContent />);
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Salesforce',
+      'Games',
+      'Speaking & Media',
+      'Volunteering',
+    ]);
+    expect(screen.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
+    expect(panel('Salesforce')).toBeVisible();
+  });
+
+  // Inactive panels are hidden, not unmounted, so every project link is in the server HTML.
+  it('renders every project link, with only the active tab visible', () => {
+    const { container } = render(<ProjectsContent />);
+
+    for (const tab of PROJECT_TABS) {
+      for (const project of tab.projects.filter((p) => p.href)) {
+        expect(container.querySelector(`a[href="${project.href}"]`)).not.toBeNull();
+      }
+    }
+    expect(container.querySelector('#projects-panel-games')).not.toBeVisible();
+  });
+
+  it('switches tab on click and records it in the URL hash', () => {
+    render(<ProjectsContent />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
+
+    expect(window.location.hash).toBe('#games');
+    const games = panel('Games');
+    expect(games).toBeVisible();
+    expect(within(games).getByRole('link', { name: 'Regicide' })).toHaveAttribute('href', '/regicide');
+    // Static Vite app: linked straight to /bobbin/play so it also works offline.
+    expect(within(games).getByRole('link', { name: 'Bobbin' })).toHaveAttribute('href', '/bobbin/play');
+    expect(within(games).getByRole('link', { name: 'Groundhopper' })).toHaveAttribute(
+      'href',
+      '/spurs-women/groundhopper'
+    );
+    expect(screen.queryByRole('tabpanel', { name: 'Salesforce' })).not.toBeInTheDocument();
+  });
+
+  it('goes back to the default tab when the hash is cleared', () => {
+    window.history.replaceState(null, '', '/projects#games');
+    render(<ProjectsContent />);
+    expect(screen.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
+
+    act(() => {
+      window.history.replaceState(null, '', '/projects');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('opens the tab named in the URL hash', () => {
+    window.history.replaceState(null, '', '/projects#speaking');
+    render(<ProjectsContent />);
+
+    expect(screen.getByRole('tab', { name: 'Speaking & Media' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('links the Speaking & Media cards to each section of the speaking page', () => {
+    render(<ProjectsContent />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Speaking & Media' }));
+    const speaking = panel('Speaking & Media');
+
+    expect(within(speaking).getByRole('link', { name: 'All talks & media' })).toHaveAttribute('href', '/speaking');
     for (const [name, href] of [
       ['Conference talks & panels', '/speaking#conference-talks'],
       ['User groups', '/speaking#user-groups'],
       ['Featured in', '/speaking#featured-in'],
       ['Videos & podcasts', '/speaking#videos-and-podcasts'],
       ['Articles', '/speaking#articles'],
-    ]) {
-      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    ] as const) {
+      expect(within(speaking).getByRole('link', { name })).toHaveAttribute('href', href);
     }
   });
 
-  // WEB-271: talks and videos moved to /speaking, so the Salesforce card only lists projects.
-  it('keeps talks and videos off the Salesforce card', () => {
+  it('names each card link by its title and describes it with the card text', () => {
+    render(<ProjectsContent />);
+    const regicide = screen.getByRole('link', { name: 'Regicide', hidden: true });
+    expect(regicide).toHaveAccessibleDescription('A challenging card game played with a standard 52-card deck.');
+  });
+
+  it('shows Coming soon projects as cards without a link', () => {
+    render(<ProjectsContent />);
+
+    for (const title of ['Social Deduction Game Engine', 'Euro 2020']) {
+      const heading = screen.getByRole('heading', { level: 3, name: title, hidden: true });
+      expect(heading.closest('a')).toBeNull();
+      expect(within(heading.closest('.project-card') as HTMLElement).getByText('Coming soon')).toBeInTheDocument();
+    }
+  });
+
+  it('links Volunteering to London 2012 and the Volunteer tab on the Experience page', () => {
+    render(<ProjectsContent />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Volunteering' }));
+    const volunteering = panel('Volunteering');
+
+    expect(within(volunteering).getByRole('link', { name: 'London 2012' })).toHaveAttribute('href', '/london-2012');
+    expect(within(volunteering).getByRole('link', { name: 'Community & volunteer roles' })).toHaveAttribute(
+      'href',
+      '/experience#volunteer'
+    );
+  });
+
+  // WEB-271: talks and videos live on /speaking, so this page has no external links.
+  it('has no external links', () => {
     const { container } = render(<ProjectsContent />);
     const external = Array.from(container.querySelectorAll('a')).filter((a) =>
       a.getAttribute('href')?.startsWith('http')
     );
     expect(external).toEqual([]);
-    expect(screen.getByRole('link', { name: 'All Salesforce projects' })).toHaveAttribute('href', '/salesforce');
   });
 
-  it('toggles a card open and closed', () => {
+  it('gives every picture alt text', () => {
     render(<ProjectsContent />);
-    const toggle = screen.getByRole('button', { name: /Games/ });
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.keyDown(toggle, { key: 'Enter' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    for (const img of screen.getAllByRole('img', { hidden: true })) {
+      expect(img).toHaveAttribute('alt', expect.stringMatching(/\S/));
+    }
   });
 });

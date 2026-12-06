@@ -42,7 +42,8 @@ describe('Header Component', () => {
     expect(screen.getByText('About Me')).toBeInTheDocument()
     expect(screen.getByText('Experience')).toBeInTheDocument()
     expect(screen.getByText('Projects')).toBeInTheDocument()
-    expect(screen.getByText('London 2012')).toBeInTheDocument()
+    // Reached from Projects and About Me instead (WEB-275).
+    expect(screen.queryByText('London 2012')).not.toBeInTheDocument()
     expect(screen.getByText('Spurs Women')).toBeInTheDocument()
     expect(screen.getByText('Contact Me')).toBeInTheDocument()
   })
@@ -178,7 +179,7 @@ describe('Header Component', () => {
     
     expect(nav).toBeInTheDocument()
     expect(list).toBeInTheDocument()
-    expect(listItems).toHaveLength(7) // 7 navigation items
+    expect(listItems).toHaveLength(6) // 6 navigation items
   })
 
   it('logo links to home page', () => {
