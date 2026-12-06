@@ -1,6 +1,19 @@
 import { Card } from '@/components/Card';
 
-const volunteerExperience = [
+interface VolunteerRole {
+  title: string;
+  date: string;
+  description: string[];
+}
+
+interface VolunteerOrg {
+  id: string;
+  company: string;
+  logo: string;
+  roles: VolunteerRole[];
+}
+
+const volunteerExperience: VolunteerOrg[] = [
   {
     id: 'champion',
     company: 'Salesforce',
@@ -13,7 +26,7 @@ const volunteerExperience = [
       },
       {
         title: 'Trailblazer Community Group Leader for London Developer User Group',
-        date: 'October 2024 to present',
+        date: 'November 2024 to present',
         description: ['Working alongside co-leads to organise venues, sponsors and speakers for monthly events']
       },
       {
@@ -48,6 +61,21 @@ const volunteerExperience = [
     ]
   },
   {
+    id: 'supermums',
+    company: 'Supermums',
+    logo: '/img/Supermums.png',
+    roles: [
+      {
+        title: 'Mentor',
+        date: 'July 2019 - June 2021',
+        description: [
+          'Mentored trainees on the Supermums Salesforce programme',
+          'Still meet regularly with one of my former mentees, years after the programme ended'
+        ]
+      }
+    ]
+  },
+  {
     id: 'pspa',
     company: 'PSPA',
     logo: '/img/pspa.png',
@@ -56,6 +84,30 @@ const volunteerExperience = [
         title: 'Salesforce Developer',
         date: 'September 2023 - Present',
         description: ['Converting Visualforce page to LWC']
+      }
+    ]
+  },
+  {
+    id: 'swEssexGreenParty',
+    company: 'South West Essex Green Party',
+    logo: '/img/sw-essex-green-party.png',
+    roles: [
+      {
+        title: "Green Party candidate for St Martin's ward, Basildon Borough Council",
+        date: '2024 - 2026',
+        description: [
+          'Stood in the 2024 and 2026 local elections and a 2025 by-election',
+          'Made sure residents always had the chance to vote Green'
+        ]
+      },
+      {
+        title: 'Treasurer',
+        date: 'June 2025 - December 2025',
+        description: [
+          "Reported the local party's income and spending to the national party every quarter",
+          'Built a finance tracker from scratch to support that reporting, where none existed before',
+          'Kept the finances running and accountable through a period of change, while new banking arrangements were put in place'
+        ]
       }
     ]
   }

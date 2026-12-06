@@ -194,6 +194,23 @@
   width: 100%;
 }
 
+.profile-links-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--brand-primary-dark);
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .cta-section {
   display: flex;
   gap: 1rem;
@@ -225,7 +242,8 @@
   border-left-color: var(--dark-accent);
 }
 
-.dark .highlight h2 {
+.dark .highlight h2,
+.dark .profile-links-title {
   color: var(--dark-accent);
 }
 
@@ -298,7 +316,8 @@
     font-size: 1.1rem;
   }
 
-  .about-container .accent-card p {
+  .about-container .accent-card p,
+  .about-container .profile-links {
     font-size: 0.95rem;
   }
 }

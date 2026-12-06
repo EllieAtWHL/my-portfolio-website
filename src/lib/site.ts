@@ -12,18 +12,36 @@ export const SITE_NAME = 'Ellie Matthewman';
 export const SITE_TITLE = 'Ellie Matthewman | Salesforce Developer & Mentor';
 
 export const SITE_DESCRIPTION =
-  'Ellie Matthewman (EllieAtWHL) - 11x certified Salesforce developer with 14+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.';
+  'Ellie Matthewman (EllieAtWHL) - 12x certified Salesforce developer with 15+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.';
 
 /** Profile photo: home page share image and the schema.org Person image. */
 export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';
 
-/** External profiles that belong to Ellie, for schema.org `sameAs`. */
-export const PROFILE_URLS = [
-  'https://www.linkedin.com/in/elliematthewman',
-  'https://github.com/EllieAtWHL',
-  'https://www.salesforce.com/trailblazer/elliematthewman',
-  'https://bsky.app/profile/ellieatwhl.co.uk',
+export const LINKTREE_URL = 'https://linktr.ee/EllieAtWHL';
+
+/**
+ * External profiles that belong to Ellie. One list feeds both the schema.org
+ * `sameAs` links and the visible "Find me elsewhere" links on About Me (minus
+ * Linktree, which the footer already links), so the two can't drift (WEB-269). Linking the Salesforce profiles and the Who Can I
+ * Vote For candidate page from the same site is what tells search engines
+ * they're the same person.
+ */
+export const PROFILES = [
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/elliematthewman' },
+  { label: 'Salesforce Trailblazer', url: 'https://www.salesforce.com/trailblazer/elliematthewman' },
+  { label: 'GitHub', url: 'https://github.com/EllieAtWHL' },
+  { label: 'Bluesky', url: 'https://bsky.app/profile/ellieatwhl.co.uk' },
+  { label: 'Linktree', url: LINKTREE_URL },
+  { label: 'Who Can I Vote For', url: 'https://whocanivotefor.co.uk/person/109539/ellie-matthewman' },
 ] as const;
+
+export const PROFILE_URLS: readonly string[] = PROFILES.map((profile) => profile.url);
+
+export const LONDON_DEVELOPER_GROUP_URL =
+  'https://trailblazercommunitygroups.com/salesforce-developer-group-london-united-kingdom/';
+
+/** Current role, shown on the Experience page and in the JSON-LD - keep in sync with LinkedIn. */
+export const JOB_TITLE = 'Salesforce Multi-Cloud Lead Technical Developer';
 
 const PERSON_ID = `${SITE_URL}/#person`;
 
@@ -39,10 +57,25 @@ export function buildHomeStructuredData() {
         alternateName: ['Eleanor Matthewman', 'EllieAtWHL'],
         url: SITE_URL,
         image: `${SITE_URL}${SITE_IMAGE}`,
-        jobTitle: 'Salesforce Developer',
-        description: SITE_DESCRIPTION,
+        jobTitle: JOB_TITLE,
+        description:
+          `${SITE_DESCRIPTION} She is a ${JOB_TITLE} and a Salesforce Golden Hoodie recipient. ` +
+          "She stood as the Green Party candidate for St Martin's ward, Basildon, in 2024, 2025 and 2026, " +
+          'and was treasurer of South West Essex Green Party in 2025.',
         knowsAbout: ['Salesforce', 'Salesforce development', 'Mentoring'],
         award: ['Salesforce Golden Hoodie (2026)'],
+        memberOf: [
+          {
+            '@type': 'Organization',
+            name: 'London Salesforce Developer Group',
+            url: LONDON_DEVELOPER_GROUP_URL,
+          },
+          { '@type': 'PoliticalParty', name: 'Green Party of England and Wales' },
+        ],
+        homeLocation: {
+          '@type': 'Place',
+          name: 'Basildon, Essex, United Kingdom',
+        },
         sameAs: [...PROFILE_URLS],
       },
       {
