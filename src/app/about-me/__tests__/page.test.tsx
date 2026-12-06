@@ -37,6 +37,14 @@ describe('About Me page', () => {
     ).toBeInTheDocument();
   });
 
+  // Ellie hasn't authored Salesforce Ben articles - she's quoted in them.
+  it('describes Salesforce Ben as expert input, not authorship', () => {
+    render(<AboutMe />);
+
+    expect(screen.getByText(/Salesforce Ben also comes to me as a subject matter expert/)).toBeInTheDocument();
+    expect(screen.queryByText(/write for Salesforce Ben/)).not.toBeInTheDocument();
+  });
+
   it('mentions the Golden Hoodie award', () => {
     render(<AboutMe />);
 
