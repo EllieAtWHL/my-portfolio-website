@@ -15,7 +15,7 @@ describe('About Me page', () => {
 
     expect(screen.getByTestId('main-site-page')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'About Me' })).toBeInTheDocument();
-    expect(screen.getByText('Trailblazer. Mentor. Champion.')).toBeInTheDocument();
+    expect(screen.getByText('Leader. Mentor. Advocate.')).toBeInTheDocument();
   });
 
   // The name in visible text and the photo alt is what ties this page to a

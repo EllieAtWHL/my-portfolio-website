@@ -1,4 +1,4 @@
-import { SALESFORCE_START, SALESFORCE_YEARS, SITE_DESCRIPTION, fullYearsSince } from '../site';
+import { SALESFORCE_START, SALESFORCE_YEARS, SITE_DESCRIPTION, SITE_TITLE, fullYearsSince } from '../site';
 
 describe('fullYearsSince', () => {
   const start = new Date(Date.UTC(2011, 10, 1)); // 1 Nov 2011
@@ -20,5 +20,17 @@ describe('SALESFORCE_YEARS', () => {
 
   it('feeds the site description', () => {
     expect(SITE_DESCRIPTION).toContain(`${SALESFORCE_YEARS}+ years`);
+  });
+});
+
+// WEB-276: same words as Ellie's LinkedIn headline.
+describe('SITE_TITLE and SITE_DESCRIPTION', () => {
+  it('uses the LinkedIn headline and stays short enough for Google to show in full', () => {
+    expect(SITE_TITLE).toBe('Ellie Matthewman | Technical Leader & Community Advocate');
+    expect(SITE_TITLE.length).toBeLessThanOrEqual(60);
+  });
+
+  it('describes Ellie the same way as the title', () => {
+    expect(SITE_DESCRIPTION).toContain('technical leader and community advocate');
   });
 });

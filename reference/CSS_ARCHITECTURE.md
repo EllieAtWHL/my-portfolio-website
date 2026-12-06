@@ -18,7 +18,7 @@ src/styles/
 ├── blog.css              # Blog/Lightning Rollout page specific styles
 ├── salesforce.css        # Salesforce section landing page (/salesforce)
 ├── speaking.css          # Speaking & Media page (/speaking)
-├── home.css              # Home page (/) credentials strip
+├── home.css              # Home page (/) strapline and credentials strip
 ├── spurs-theme.css       # Spurs Women section theme styles
 ├── spurs-theme-layer.css # One-line wrapper that gets spurs-theme.css into @layer base - see below
 ├── groundhopper.css      # Groundhopper game (/spurs-women/groundhopper)
@@ -170,8 +170,9 @@ design, so applying the same rule to them would be a false positive.
 - **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.
 
 ### `home.css`
-- **Purpose:** Home page (`/`) credentials strip under the hero (WEB-274)
+- **Purpose:** Home page (`/`): the strapline under the hero tagline (WEB-276) and the credentials strip under it (WEB-274)
 - **Contains:**
+  - `.home-strapline` (the LinkedIn line under the tagline)
   - `.home-highlights` (the strip, fading in after the Contact Me button) and `.home-highlight` items with `-title`/`-detail` lines
   - Dark mode variants
   - A stacked single-column layout under 600px, and no animation under `prefers-reduced-motion`

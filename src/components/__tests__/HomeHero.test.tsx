@@ -41,9 +41,18 @@ describe('HomeHero', () => {
   it('renders the main headings', () => {
     render(<Home />)
     
-    expect(screen.getByText('Trailblazer.')).toBeInTheDocument()
+    expect(screen.getByText('Leader.')).toBeInTheDocument()
     expect(screen.getByText('Mentor.')).toBeInTheDocument()
-    expect(screen.getByText('Champion.')).toBeInTheDocument()
+    expect(screen.getByText('Advocate.')).toBeInTheDocument()
+  })
+
+  // WEB-276: same words as Ellie's LinkedIn headline.
+  it('renders the LinkedIn strapline under the tagline', () => {
+    render(<Home />)
+
+    expect(
+      screen.getByText('Building scalable Salesforce solutions and the developers of tomorrow')
+    ).toHaveClass('home-strapline')
   })
 
   it('renders the contact button', () => {
@@ -77,13 +86,13 @@ describe('HomeHero', () => {
   it('has correct CSS classes for animations', () => {
     render(<Home />)
     
-    const trailblazerHeading = screen.getByText('Trailblazer.')
+    const leaderHeading = screen.getByText('Leader.')
     const mentorHeading = screen.getByText('Mentor.')
-    const championHeading = screen.getByText('Champion.')
+    const advocateHeading = screen.getByText('Advocate.')
     
-    expect(trailblazerHeading).toHaveClass('slideLeft')
+    expect(leaderHeading).toHaveClass('slideLeft')
     expect(mentorHeading).toHaveClass('slideRight')
-    expect(championHeading).toHaveClass('slideDown')
+    expect(advocateHeading).toHaveClass('slideDown')
   })
 
   it('renders within MainSitePage wrapper', () => {
@@ -96,8 +105,8 @@ describe('HomeHero', () => {
   it('has proper content structure', () => {
     render(<Home />)
     
-    const content = screen.getByText('Trailblazer.').closest('.content-with-footer')
-    const scrollable = screen.getByText('Trailblazer.').closest('.scrollable')
+    const content = screen.getByText('Leader.').closest('.content-with-footer')
+    const scrollable = screen.getByText('Leader.').closest('.scrollable')
     
     expect(content).toBeInTheDocument()
     expect(scrollable).toBeInTheDocument()
