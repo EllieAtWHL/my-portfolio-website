@@ -9,8 +9,11 @@ export const SITE_URL = 'https://ellieatwhl.co.uk';
 
 export const SITE_NAME = 'Ellie Matthewman';
 
-/** Matches Ellie's LinkedIn headline ("Technical Leader & Community Advocate"), WEB-276. */
-export const SITE_TITLE = 'Ellie Matthewman | Salesforce Technical Leader & Community Advocate';
+/**
+ * Word for word Ellie's LinkedIn headline (WEB-276). Keep it under ~60
+ * characters so Google shows it in full; "Salesforce" is in SITE_DESCRIPTION.
+ */
+export const SITE_TITLE = 'Ellie Matthewman | Technical Leader & Community Advocate';
 
 /** Ellie started working in Salesforce in November 2011. */
 export const SALESFORCE_START = new Date(Date.UTC(2011, 10, 1));
@@ -35,7 +38,7 @@ export function fullYearsSince(start: Date, now: Date = new Date()): number {
 export const SALESFORCE_YEARS = fullYearsSince(SALESFORCE_START);
 export const SALESFORCE_CERTIFICATIONS = 12;
 
-export const SITE_DESCRIPTION = `Ellie Matthewman (EllieAtWHL) - ${SALESFORCE_CERTIFICATIONS}x certified Salesforce developer with ${SALESFORCE_YEARS}+ years in the Salesforce ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.`;
+export const SITE_DESCRIPTION = `Ellie Matthewman (EllieAtWHL) - Salesforce technical leader and community advocate: ${SALESFORCE_CERTIFICATIONS}x certified, ${SALESFORCE_YEARS}+ years in the ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.`;
 
 /** Profile photo: home page share image and the schema.org Person image. */
 export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';

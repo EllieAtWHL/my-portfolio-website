@@ -4,7 +4,7 @@ test.describe('Home page', () => {
   test('loads with expected title and hero content', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle('Ellie Matthewman | Salesforce Technical Leader & Community Advocate');
+    await expect(page).toHaveTitle('Ellie Matthewman | Technical Leader & Community Advocate');
     await expect(page.getByRole('heading', { name: 'Ellie Matthewman', level: 1 })).toBeVisible();
     await expect(page.getByText('Leader.', { exact: true })).toBeVisible();
     await expect(page.getByText('Mentor.', { exact: true })).toBeVisible();

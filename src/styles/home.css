@@ -1,7 +1,8 @@
 /* Home page (/) - strapline under the hero tagline (WEB-276) and the
    credentials strip under the Contact Me button (WEB-274). */
 
-/* Fades in with the Contact Me button via globals.css's .fadeIn. */
+/* Fades in with the Contact Me button (both .fadeIn in globals.css, at 1.5s);
+   the credentials strip below follows at 2s. */
 .home-strapline {
   max-width: 48rem;
   margin: 0 auto 1.5rem;
@@ -18,7 +19,6 @@
   color: var(--dark-text);
 }
 
-
 .home-highlights {
   display: flex;
   flex-wrap: wrap;
@@ -28,7 +28,7 @@
   margin: 2rem auto 0;
   padding: 0 1rem 2rem;
   list-style: none;
-  /* Fades in after the Contact Me button (which uses .fadeIn at 1.5s).
+  /* Fades in after the strapline and Contact Me button (.fadeIn, 1.5s).
      Hidden, not just transparent, until then so its links can't be focused
      while invisible - globals.css's fade-in keyframes make it visible. */
   opacity: 0;

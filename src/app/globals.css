@@ -346,6 +346,20 @@ html {
   animation: fade-in 1.5s ease-out 1.5s forwards;
 }
 
+/* Reduced motion: show the hero straight away instead of sliding/fading it
+   in - otherwise the tagline, strapline and Contact Me button stay hidden for
+   up to 3s while the credentials strip below them (home.css) is already shown. */
+@media (prefers-reduced-motion: reduce) {
+  .slideLeft,
+  .slideRight,
+  .slideDown,
+  .fadeIn {
+    opacity: 1;
+    visibility: visible;
+    animation: none;
+  }
+}
+
 /* Button styles migrated to main-theme.css */
 
 .badge-text {
