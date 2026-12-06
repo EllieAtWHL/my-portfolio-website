@@ -62,6 +62,7 @@ describe('About Me page', () => {
     );
     expect(screen.getByRole('link', { name: 'Regicide' })).toHaveAttribute('href', '/regicide');
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
+    expect(screen.getByRole('link', { name: 'Speaking & Media' })).toHaveAttribute('href', '/speaking');
     expect(screen.getByRole('link', { name: 'Classic to Lightning blog series' })).toHaveAttribute(
       'href',
       '/salesforce/lightning-rollout'

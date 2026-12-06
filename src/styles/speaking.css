@@ -1,0 +1,91 @@
+/* Speaking & Media page (WEB-271) */
+
+.speaking-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.speaking-heading {
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+  color: var(--brand-primary-dark);
+  /* Section anchors (linked from Projects): clear the fixed navbar (80px) and the card's top padding. */
+  scroll-margin-top: 7.5rem;
+}
+
+.speaking-upcoming {
+  border: 1px solid var(--brand-opacity-10);
+  border-left: 4px solid var(--brand-primary-dark);
+}
+
+.speaking-intro {
+  color: var(--brand-primary-darkest);
+  margin: 0.5rem 0 1rem;
+}
+
+.speaking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.speaking-item {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--brand-opacity-10);
+}
+
+.speaking-item:last-child {
+  border-bottom: none;
+}
+
+.speaking-date {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+}
+
+.speaking-container .speaking-title {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--brand-primary-darkest);
+}
+
+.speaking-container .speaking-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--brand-primary-dark);
+}
+
+/* Dark mode */
+.dark .speaking-heading,
+.dark .speaking-date,
+.dark .speaking-container .speaking-meta {
+  color: var(--dark-accent);
+}
+
+.dark .speaking-container .speaking-title,
+.dark .speaking-intro {
+  color: var(--dark-text);
+}
+
+.dark .speaking-upcoming {
+  border-color: var(--accent-opacity-10);
+  border-left-color: var(--dark-accent);
+}
+
+.dark .speaking-item {
+  border-bottom-color: var(--accent-opacity-10);
+}
+
+@media (max-width: 600px) {
+  .speaking-item {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

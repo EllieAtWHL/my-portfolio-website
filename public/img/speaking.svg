@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Original flat microphone icon for the Projects page "Speaking & Media" card (WEB-271). -->
+  <!-- Sound waves -->
+  <path d="M96 150a150 150 0 0 0 0 150" fill="none" stroke="#f9c642" stroke-width="22" stroke-linecap="round"/>
+  <path d="M136 180a95 95 0 0 0 0 90" fill="none" stroke="#f9c642" stroke-width="22" stroke-linecap="round"/>
+  <path d="M416 150a150 150 0 0 1 0 150" fill="none" stroke="#cd5f62" stroke-width="22" stroke-linecap="round"/>
+  <path d="M376 180a95 95 0 0 1 0 90" fill="none" stroke="#cd5f62" stroke-width="22" stroke-linecap="round"/>
+  <!-- Microphone head -->
+  <rect x="196" y="40" width="120" height="230" rx="60" fill="#6abf9e"/>
+  <path d="M206 120h100M206 160h100M206 200h100" stroke="#4e9e80" stroke-width="12" stroke-linecap="round"/>
+  <!-- Holder -->
+  <path d="M166 220a90 90 0 0 0 180 0" fill="none" stroke="#5a5a5a" stroke-width="22" stroke-linecap="round"/>
+  <!-- Stand -->
+  <path d="M256 310v110" stroke="#5a5a5a" stroke-width="22" stroke-linecap="round"/>
+  <path d="M186 440h140" stroke="#5a5a5a" stroke-width="26" stroke-linecap="round"/>
+</svg>

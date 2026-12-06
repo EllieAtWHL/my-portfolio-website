@@ -49,31 +49,22 @@ export default function ProjectsContent() {
           title: 'Fantasy Football Draft Application',
           url: '/salesforce/fantasy-football-draft',
           isExternal: false
-        },
-        {
-          id: 'quick-tips-1',
-          title: 'Quick Tips: Access Popular Items in a Single Click',
-          url: 'https://www.youtube.com/watch?v=CfDqOJrnVmc',
-          isExternal: true
-        },
-        {
-          id: 'quick-tips-2',
-          title: 'Quick Tips: Make Key Information Easier to Find',
-          url: 'https://www.youtube.com/watch?v=GWoZodkICew',
-          isExternal: true
-        },
-        {
-          id: 'equality-diversity',
-          title: 'Equality, Diversity & Inclusion in the Salesforce Community',
-          url: 'https://www.youtube.com/watch?v=xQCK-rN1l3E',
-          isExternal: true
-        },
-        {
-          id: 'hobbies-learning',
-          title: 'Use your hobbies to fuel your Salesforce learning',
-          url: 'https://gearset.com/video/use-your-hobbies-to-fuel-your-salesforce-learning/',
-          isExternal: true
         }
+      ]
+    },
+    {
+      // Talks and videos live on /speaking (WEB-271); each link jumps to its section there.
+      id: 'speaking',
+      title: 'Speaking & Media',
+      image: '/img/speaking.svg',
+      description: 'Conference talks, user groups, videos, podcasts and articles.',
+      links: [
+        { id: 'speaking-page', title: 'All talks & media', url: '/speaking', isExternal: false },
+        { id: 'speaking-talks', title: 'Conference talks & panels', url: '/speaking#conference-talks', isExternal: false },
+        { id: 'speaking-user-groups', title: 'User groups', url: '/speaking#user-groups', isExternal: false },
+        { id: 'speaking-featured', title: 'Featured in', url: '/speaking#featured-in', isExternal: false },
+        { id: 'speaking-videos', title: 'Videos & podcasts', url: '/speaking#videos-and-podcasts', isExternal: false },
+        { id: 'speaking-articles', title: 'Articles', url: '/speaking#articles', isExternal: false }
       ]
     },
     {
@@ -123,7 +114,7 @@ export default function ProjectsContent() {
         {
           id: 'london-2012',
           title: 'London 2012',
-          url: '../london-2012',
+          url: '/london-2012',
           isExternal: false
         },
         {
