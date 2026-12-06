@@ -15,6 +15,7 @@ describe('VolunteerExperienceTab', () => {
       })
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 4, name: 'Treasurer' })).toBeInTheDocument();
+    expect(screen.getByText(/income and spending to the national party every quarter/)).toBeInTheDocument();
     // Must match LinkedIn.
     expect(screen.getByText('June 2025 - December 2025')).toBeInTheDocument();
   });

@@ -89,7 +89,11 @@ const volunteerExperience: VolunteerOrg[] = [
       {
         title: 'Treasurer',
         date: 'June 2025 - December 2025',
-        description: []
+        description: [
+          "Reported the local party's income and spending to the national party every quarter",
+          'Built a finance tracker from scratch to support that reporting, where none existed before',
+          'Kept the finances running and accountable through a period of change, while new banking arrangements were put in place'
+        ]
       }
     ]
   }
