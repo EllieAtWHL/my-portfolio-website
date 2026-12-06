@@ -93,7 +93,7 @@ export default function AboutMe() {
                   <Card variant="accent" padding="md" className="mb-6">
                     <h3 className="heading-3">Community &amp; Mentoring</h3>
                     <p>
-                      Since 2024 I&apos;ve co-organised the{' '}
+                      Since November 2024 I&apos;ve co-organised the{' '}
                       <a
                         href={LONDON_DEVELOPER_GROUP_URL}
                         target="_blank"

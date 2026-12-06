@@ -26,7 +26,7 @@ const volunteerExperience: VolunteerOrg[] = [
       },
       {
         title: 'Trailblazer Community Group Leader for London Developer User Group',
-        date: 'October 2024 to present',
+        date: 'November 2024 to present',
         description: ['Working alongside co-leads to organise venues, sponsors and speakers for monthly events']
       },
       {
