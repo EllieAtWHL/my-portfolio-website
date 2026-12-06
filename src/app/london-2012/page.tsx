@@ -4,6 +4,7 @@ import London2012Gallery from '@/components/London2012Gallery';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/london-2012' },
   title: 'London 2012',
   description: 'My journey as a volunteer performer at the London 2012 Olympic Games',
   openGraph: {

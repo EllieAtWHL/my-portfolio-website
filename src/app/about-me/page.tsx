@@ -3,7 +3,7 @@ import { Button } from '@/components/Button';
 import Image from 'next/image';
 import Link from 'next/link';
 import MainSitePage from '@/components/MainSitePage';
-import { JOB_TITLE, LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE, SITE_URL } from '@/lib/site';
+import { JOB_TITLE, LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE } from '@/lib/site';
 
 // Linktree is already linked (rel="me") from the footer on every page, so it
 // stays in the JSON-LD sameAs but isn't repeated here.
@@ -19,7 +19,7 @@ export const metadata = {
   openGraph: {
     title: 'About Me | Ellie Matthewman',
     description: DESCRIPTION,
-    url: `${SITE_URL}/about-me`,
+    url: '/about-me',
     images: [SITE_IMAGE],
   },
   twitter: {

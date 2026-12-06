@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/london-2012/an-invitation-to-audition' },
   title: 'An Invitation to Audition',
   description: 'The journey of a volunteer performer at the Olympic Ceremonies',
   openGraph: {

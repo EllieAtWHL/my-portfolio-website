@@ -2,12 +2,13 @@ import ExperienceContent from '@/components/ExperienceContent';
 import MainSitePage from '@/components/MainSitePage';
 
 export const metadata = {
+  alternates: { canonical: '/experience' },
   title: 'Experience',
   description: 'My Salesforce experience and certifications',
   openGraph: {
     title: 'Experience | Ellie Matthewman',
     description: 'My Salesforce experience and certifications',
-    url: 'https://ellieatwhl.co.uk/experience',
+    url: '/experience',
     images: ['/img/SF-Certified_Platform-Developer-II.png'],
   },
   twitter: {
