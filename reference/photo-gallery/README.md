@@ -53,11 +53,14 @@ WHERE match_id = 'your-match-id'
   AND type = 'photo album';
 ```
 
-**Note**: `media` has no `storage_source` column, despite some historical
-references to one (a TypeScript `storage_source?: 'github' | null` field on
-`Media`/`PhotoMedia` in `src/lib/data/media.ts`, threaded through in
-`MediaGallery.tsx`, and the now-removed `migrate-storage-source.js`, per
-WEB-123 - see "History" below).
+**Note**: `media` has no `storage_source` column. It never did, in fact - a
+TypeScript `storage_source?: 'github' | null` field on `Media`/`PhotoMedia`
+in `src/lib/data/media.ts` and `MediaGallery.tsx` once shadowed a column that
+didn't exist; that field, the one-time `migrate-storage-source.js` script
+that backfilled it, and the dead `stoarge_source` enum type the column was
+meant to use have all since been removed (per WEB-123 and the later
+`20260826180844_drop_unused_stoarge_source_type.sql` migration) - see
+"History" below.
 Confirmed against the live PostgREST schema
 (`GET {SUPABASE_URL}/rest/v1/` → `definitions.media`) while debugging a
 `publish-match-photos.js` failure - `storage_source` is never actually read

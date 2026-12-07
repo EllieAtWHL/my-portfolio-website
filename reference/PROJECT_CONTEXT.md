@@ -428,7 +428,7 @@ Decision (superseded):
   - That decision no longer holds: Jest + React Testing Library are now installed and automated testing is mandatory for new components/utilities (see "Testing Strategy" above and `reference/testing/README.md`).
 
 Current state:
-  - E2E testing with Playwright is now implemented: 17 spec files under `tests/` (10 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 7 under `tests/spurs-women/*`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
+  - E2E testing with Playwright is now implemented: 19 spec files under `tests/` (11 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 8 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
 
 ### Deployment Pipeline
 
@@ -539,7 +539,7 @@ Docker dependency:
     applied with `supabase migration repair --status applied <version>`
     (since it captures existing state, not a change to run).
 
-Current state (`supabase/migrations/`, 7 files as of 2026-11 - this list will
+Current state (`supabase/migrations/`, 8 files as of 2026-12 - this list will
 keep growing, so treat it as a sample of the pattern rather than an
 exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20260826173645_add_matches_fk_indexes.sql` (WEB-61) - the first
@@ -566,6 +566,11 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20261028011415_add_stadia_spurs_women_flag.sql` (WEB-224) - adds
     `stadia.spurs_women` so Groundhopper-only grounds (WEB-222) can share the
     `stadia` table without appearing on the Spurs Women pages.
+  - `20261129121500_player_stats_shots_default_null.sql` (WEB-263) - drops
+    the `0` defaults on `player_stats.shots`/`shots_on_target` (a blank must
+    never become `0`, the same rule match scores already followed) and
+    backfills the existing rows: clears the `0`s that came from the default
+    rather than from recorded data, leaving genuine zero-shot rows alone.
   - For field-level documentation of what each table/column means (not just
     its DDL), see `reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md`'s
     "Data Entities" section - that doc explains purpose and usage, the
@@ -854,7 +859,7 @@ For implementation detail on specific systems, see:
 
 The backlog/TODO list lives in Jira, not in this repo - see the "Jira is the source of truth" section in CLAUDE.md. The `WEB` project covers both the core site (`core-site` label) and Spurs Women (`spurs-women` label); every issue (not just epics) carries the label(s) for the section(s) it touches, both where work spans the whole site. The board's quick filters are built on these labels and on epic parenting - see "Labels and board filters" in CLAUDE.md.
 
-Known open tech debt at time of writing: Button migration is incomplete (16
+Known open tech debt at time of writing: Button migration is incomplete (15
 files still render raw `<button>` elements outside the shared component - see
 BUTTON_MIGRATION.md for the current list), and cache hit-rate monitoring/
 metrics collection has not been implemented (see the Technical Debt & Performance epic in Jira).

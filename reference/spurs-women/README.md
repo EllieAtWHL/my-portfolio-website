@@ -13,6 +13,7 @@ specific to the Spurs Women section.
 - **Match statistics component**: `match-stats.md`
 - **Season statistics calculations**: `SEASON_STATISTICS_CALCULATIONS.md`
 - **Public API reference**: `api/API_DOCUMENTATION.md` (see also `api/openapi-spec.yaml`)
+- **MCP servers**: `mcp/README.md`
 
 The backlog/TODO list lives in Jira (`WEB` project, `spurs-women` label), not in this repo - see "Jira is the source of truth" in the root `CLAUDE.md`.
 
@@ -29,7 +30,9 @@ src/
 │   ├── players/                 # All players + [playerId] detail pages
 │   ├── stadiums/                # All stadiums + [stadiumSlug] detail pages
 │   ├── groundhopper/            # Daily stadium map game (see groundhopper/README.md)
-│   └── admin/                   # Admin UI (see admin/ADMIN_SYSTEM_DOCUMENTATION.md)
+│   ├── admin/                   # Admin UI (see admin/ADMIN_SYSTEM_DOCUMENTATION.md)
+│   ├── login/, profile/, unauthorised/  # Supabase Auth sign-in flow for the admin system
+│   └── mcp/, mcp/admin/         # MCP server route handlers (see mcp/README.md)
 ├── components/spurs-women/      # Section-specific components
 ├── lib/data/                    # Data access layer (see below)
 └── utils/supabase.ts            # Database connection
@@ -51,6 +54,10 @@ src/
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |
 | `/spurs-women/stadiums/[stadiumSlug]` | Stadium detail: historical names, match history, capacity/location |
 | `/spurs-women/groundhopper` | Groundhopper, a daily map game on the `stadia` data (see `groundhopper/README.md`) |
+| `/spurs-women/login` | Supabase Auth sign-in (Google OAuth) for the admin system |
+| `/spurs-women/profile` | Signed-in user's email + log out; redirects to `/spurs-women/login` if not signed in |
+| `/spurs-women/unauthorised` | Shown when a signed-in user isn't the admin email; offers log out |
+| `/spurs-women/mcp`, `/spurs-women/mcp/admin` | MCP server route handlers (public read-only, and Ellie-only read/write respectively) - not pages, see `mcp/README.md` |
 
 ## Components
 
