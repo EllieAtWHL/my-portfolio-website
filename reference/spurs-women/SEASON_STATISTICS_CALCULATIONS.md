@@ -39,7 +39,7 @@ Matches are filtered into three categories based on the `competitions.name` fiel
 ## Results: extra time and penalties
 
 Every result on the site (this component, the team page's head-to-head /
-overall record, the match list's Result filter, `getSeasonStats` in
+overall record, the match list's Result filter, `getAllSeasonStats` in
 `src/lib/data/seasons.ts`, and the MCP tools) goes through the shared helpers in
 `src/lib/utils/match-result.ts` rather than comparing scores inline:
 
