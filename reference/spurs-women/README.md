@@ -14,6 +14,8 @@ specific to the Spurs Women section.
 - **Season statistics calculations**: `SEASON_STATISTICS_CALCULATIONS.md`
 - **Public API reference**: `api/API_DOCUMENTATION.md` (see also `api/openapi-spec.yaml`)
 - **MCP servers**: `mcp/README.md`
+- **Groundhopper (daily map game)**: `groundhopper/README.md`
+- **Weekly player/match stats research routine**: `player-stats-research-job.md`
 
 The backlog/TODO list lives in Jira (`WEB` project, `spurs-women` label), not in this repo - see "Jira is the source of truth" in the root `CLAUDE.md`.
 
