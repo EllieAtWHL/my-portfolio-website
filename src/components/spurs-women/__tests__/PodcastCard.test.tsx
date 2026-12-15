@@ -20,8 +20,13 @@ describe('PodcastCard', () => {
     expect(screen.getByAltText('Hometown Glory logo')).toHaveAttribute('src', '/spurs-women/HometownGloryLogo.jpeg');
   });
 
-  it('renders without a logo when the podcast has none configured', () => {
+  it('shows the Inside N17: Spurs Women logo', () => {
     render(<PodcastCard episode={episode('Inside N17: Spurs Women')} />);
+    expect(screen.getByAltText('Inside N17: Spurs Women logo')).toHaveAttribute('src', '/spurs-women/InsideN17SpursWomenLogo.jpg');
+  });
+
+  it('renders without a logo when the podcast has none configured', () => {
+    render(<PodcastCard episode={episode('Unknown podcast')} />);
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getByText('Episode title')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /listen now/i })).toHaveAttribute('href', 'https://example.com/episode');

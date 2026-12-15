@@ -51,6 +51,7 @@ export const PODCAST_FEEDS: PodcastFeed[] = [
     fallbackDescription:
       'Inside N17\'s podcast focusing on the stats, data and performances behind Spurs Women.',
     tagline: 'stats, data and performances, from Inside N17',
+    logoSrc: '/spurs-women/InsideN17SpursWomenLogo.jpg',
   },
 ];
 

@@ -32,7 +32,7 @@ describe('PODCAST_FEEDS', () => {
 describe('getPodcastLogoSrc', () => {
   it('returns the configured logo, or undefined for a podcast without one', () => {
     expect(getPodcastLogoSrc('N17 Women')).toBe('/spurs-women/N17WomenLogo.jpg');
-    expect(getPodcastLogoSrc('Inside N17: Spurs Women')).toBeUndefined();
+    expect(getPodcastLogoSrc('Inside N17: Spurs Women')).toBe('/spurs-women/InsideN17SpursWomenLogo.jpg');
     expect(getPodcastLogoSrc('Unknown')).toBeUndefined();
   });
 });
