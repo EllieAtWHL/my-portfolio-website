@@ -5,7 +5,8 @@ jest.mock('rss-parser', () => {
 });
 
 import Parser from 'rss-parser';
-import { fetchSpursWomenNews, fetchSpursWomenVideos } from '../rss';
+import { fetchSpursWomenNews, fetchSpursWomenVideos, normaliseCategories } from '../rss';
+import { DEFAULT_SOURCE_BADGE, getSourceBadgeClass, spursSources } from '../news-sources';
 
 // src/lib/rss.ts instantiates `new Parser(...)` exactly once at module load
 // time, so the single mocked instance (and its parseURL jest.fn()) can be
@@ -13,7 +14,7 @@ import { fetchSpursWomenNews, fetchSpursWomenVideos } from '../rss';
 const MockedParser = Parser as unknown as jest.Mock;
 const mockParseURL = MockedParser.mock.results[0].value.parseURL as jest.Mock;
 
-// spursSources order (from src/lib/rss.ts), used to target parseURL calls by index:
+// spursSources order (from src/lib/news-sources.ts), used to target parseURL calls by index:
 // 0: spurswomen.uk (Spurs Women Blog - always included)
 // 1: veintefutbol
 // 2: spurs-across-the-pond
@@ -80,7 +81,9 @@ describe('fetchSpursWomenNews', () => {
               contentSnippet: 'general content',
               guid: 'cfc-a',
               isoDate: '2026-01-01T00:00:00Z',
-              categories: [{ term: 'Tottenham Hotspur Women' }],
+              // CFC's feed is Atom: rss-parser leaves `categories` unset and the
+              // raw <category term="..."/> tags arrive in `categoryTags`.
+              categoryTags: [{ $: { scheme: 'https://cartilagefreecaptain.sbnation.com', term: 'Tottenham Hotspur Women' } }],
             },
           ],
         };
@@ -107,7 +110,7 @@ describe('fetchSpursWomenNews', () => {
               contentSnippet: 'transfer rumours',
               guid: 'cfc-b',
               isoDate: '2026-01-01T00:00:00Z',
-              categories: [{ term: 'Tottenham Hotspur' }],
+              categoryTags: [{ $: { scheme: 'https://cartilagefreecaptain.sbnation.com', term: 'Tottenham Hotspur' } }],
             },
           ],
         };
@@ -118,6 +121,108 @@ describe('fetchSpursWomenNews', () => {
     const result = await fetchSpursWomenNews();
 
     expect(result).toHaveLength(0);
+  });
+
+  it('includes Spurs Across the Pond articles categorised "Women\'s Team" from the plain-string RSS categories', async () => {
+    mockParseURL.mockImplementation(async (url: string) => {
+      if (url.includes('spurs-across-the-pond')) {
+        return {
+          items: [
+            {
+              title: 'Respectable Again',
+              link: 'https://spurs-across-the-pond.ghost.io/a',
+              pubDate: '2026-01-01',
+              content: 'general content',
+              contentSnippet: 'general content',
+              guid: 'satp-a',
+              isoDate: '2026-01-01T00:00:00Z',
+              // RSS 2.0: rss-parser gives plain strings in both fields.
+              categories: ["Men's Team", "Women's Team", 'News'],
+              categoryTags: ["Men's Team", "Women's Team", 'News'],
+            },
+          ],
+        };
+      }
+      return emptyFeed();
+    });
+
+    const result = await fetchSpursWomenNews();
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ source: 'Spurs Across the Pond', title: 'Respectable Again' });
+    expect(result[0].categories).toEqual(["Men's Team", "Women's Team", 'News']);
+  });
+
+  it('matches include categories case-insensitively, with curly apostrophes, and from the attributed { _ } shape', async () => {
+    mockParseURL.mockImplementation(async (url: string) => {
+      if (url.includes('spurs-across-the-pond')) {
+        return {
+          items: [
+            {
+              title: 'Curly apostrophe',
+              link: 'https://spurs-across-the-pond.ghost.io/b',
+              pubDate: '2026-01-01',
+              content: '',
+              contentSnippet: '',
+              guid: 'satp-b',
+              isoDate: '2026-01-02T00:00:00Z',
+              categories: ['WOMEN\u2019S TEAM'],
+            },
+            {
+              title: 'Attributed category',
+              link: 'https://spurs-across-the-pond.ghost.io/c',
+              pubDate: '2026-01-01',
+              content: '',
+              contentSnippet: '',
+              guid: 'satp-c',
+              isoDate: '2026-01-01T00:00:00Z',
+              categories: [{ _: "Women's Team", $: { domain: 'x' } }],
+            },
+          ],
+        };
+      }
+      return emptyFeed();
+    });
+
+    const result = await fetchSpursWomenNews();
+
+    expect(result.map(article => article.title)).toEqual(['Curly apostrophe', 'Attributed category']);
+  });
+
+  it('still runs the keyword filter on a category source\'s untagged articles', async () => {
+    mockParseURL.mockImplementation(async (url: string) => {
+      if (url.includes('spurs-across-the-pond')) {
+        return {
+          items: [
+            {
+              title: 'Tottenham Hotspur Women win in the WSL',
+              link: 'https://spurs-across-the-pond.ghost.io/d',
+              pubDate: '2026-01-01',
+              content: 'a big win',
+              contentSnippet: 'a big win',
+              guid: 'satp-d',
+              isoDate: '2026-01-02T00:00:00Z',
+              categories: ['News'],
+            },
+            {
+              title: 'Disappointing Derby',
+              link: 'https://spurs-across-the-pond.ghost.io/e',
+              pubDate: '2026-01-01',
+              content: 'the men drew again',
+              contentSnippet: 'the men drew again',
+              guid: 'satp-e',
+              isoDate: '2026-01-01T00:00:00Z',
+              categories: ["Men's Team"],
+            },
+          ],
+        };
+      }
+      return emptyFeed();
+    });
+
+    const result = await fetchSpursWomenNews();
+
+    expect(result.map(article => article.title)).toEqual(['Tottenham Hotspur Women win in the WSL']);
   });
 
   it('includes a generic source article that has both Spurs and women\'s keywords and no exclusion keywords', async () => {
@@ -348,6 +453,51 @@ describe('fetchSpursWomenNews', () => {
     expect(result).toHaveLength(20);
     expect(result[0].title).toBe('Article 24');
     expect(result[19].title).toBe('Article 5');
+  });
+});
+
+describe('normaliseCategories', () => {
+  it('reads plain strings, the attributed { _ } shape and Atom { $: { term } } tags', () => {
+    expect(
+      normaliseCategories(
+        ['News', { _: "Women's Team", $: { domain: 'x' } }],
+        [{ $: { scheme: 'https://example.com', term: 'Tottenham Hotspur Women' } }],
+      ),
+    ).toEqual(['News', "Women's Team", 'Tottenham Hotspur Women']);
+  });
+
+  it('drops duplicates across both fields, ignoring case and apostrophe style', () => {
+    expect(normaliseCategories(["Women's Team", 'News'], ['women\u2019s team', 'News'])).toEqual(["Women's Team", 'News']);
+  });
+
+  it('returns an empty array for missing, non-array or unrecognised input', () => {
+    expect(normaliseCategories(undefined, null, 'News', [42, {}, '  ', { $: {} }])).toEqual([]);
+  });
+});
+
+describe('spursSources', () => {
+  it('gives every source a unique url and display name', () => {
+    expect(new Set(spursSources.map(source => source.url)).size).toBe(spursSources.length);
+    expect(new Set(spursSources.map(source => source.name)).size).toBe(spursSources.length);
+    expect(spursSources.every(source => source.name.trim().length > 0)).toBe(true);
+  });
+
+  it('gives every source a badge colour', () => {
+    const missing = spursSources.filter(source => source.badgeClass.trim().length === 0).map(source => source.name);
+    expect(missing).toEqual([]);
+  });
+
+  it('looks up badge colours by source name, falling back to the default', () => {
+    expect(getSourceBadgeClass('Spurs Across the Pond')).toBe('bg-sky-400 text-black');
+    expect(getSourceBadgeClass('Unknown Source')).toBe(DEFAULT_SOURCE_BADGE);
+  });
+
+  it('gives every category rule at least one category', () => {
+    for (const source of spursSources) {
+      if (source.include.type === 'categories') {
+        expect(source.include.categories.length).toBeGreaterThan(0);
+      }
+    }
   });
 });
 

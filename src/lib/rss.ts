@@ -1,12 +1,21 @@
 import Parser from 'rss-parser';
 import { retryWithBackoff } from './retry';
+import { spursSources, type NewsIncludeRule } from './news-sources';
 
-const parser = new Parser({
+// Exported so tests can run the real parser with the same options.
+export const rssParserOptions: Parser.ParserOptions<Record<string, unknown>, Record<string, unknown>> = {
   timeout: 10000, // 10 second timeout for each RSS request
   customFields: {
-    item: ['pubDate', 'content', 'contentSnippet', 'categories']
+    // `categoryTags` keeps every raw <category> element. rss-parser fills
+    // `categories` itself, but only for RSS 2.0 feeds (as plain strings); Atom
+    // feeds, such as Cartilage Free Captain and Blogger, get no categories
+    // without this (their <category term="..."/> tags arrive as { $: { term } }).
+    // normaliseCategories() reads both.
+    item: ['pubDate', 'content', 'contentSnippet', ['category', 'categoryTags', { keepArray: true }]]
   }
-});
+};
+
+const parser = new Parser(rssParserOptions);
 
 export interface NewsArticle {
   title: string;
@@ -30,22 +39,99 @@ export interface YouTubeVideo {
   description: string;
 }
 
-// Sources for Spurs women's (prioritize dedicated sources but include professional coverage)
-const spursSources = [
-  'https://spurswomen.uk/feed/',
-  'https://veintefutbol.blogspot.com/feeds/posts/default',
-  'https://spurs-across-the-pond.ghost.io/rss/',
-  'https://feeds.bbci.co.uk/sport/football/womens-super-league/rss.xml',
-  'https://fawslfulltime.co.uk/feed/',
-  'https://shekicks.net/feed/',
-  'https://www.theguardian.com/football/tottenham-hotspur-women/rss',
-  'https://cartilagefreecaptain.sbnation.com/rss/index.xml',
-  'https://girlsontheball.com/feed/',
+/** Lowercased, trimmed, with curly apostrophes made straight, for category matching. */
+function normaliseCategoryName(name: string): string {
+  return name.trim().toLowerCase().replace(/[‘’]/g, "'");
+}
+
+/**
+ * Turns the category shapes rss-parser can produce into display strings:
+ * RSS 2.0 `<category>text</category>` -> `"text"`, or `{ _: "text", $: {...} }`
+ * when the tag has attributes; Atom `<category term="text"/>` -> `{ $: { term } }`.
+ * Duplicates (the same tag seen through both fields) are dropped.
+ */
+export function normaliseCategories(...sources: unknown[]): string[] {
+  const names = new Map<string, string>();
+  for (const source of sources) {
+    if (!Array.isArray(source)) continue;
+    for (const category of source) {
+      let name: unknown;
+      if (typeof category === 'string') {
+        name = category;
+      } else if (category && typeof category === 'object') {
+        const c = category as { _?: unknown; term?: unknown; $?: { term?: unknown } };
+        name = c._ ?? c.term ?? c.$?.term;
+      }
+      if (typeof name === 'string' && name.trim()) {
+        const key = normaliseCategoryName(name);
+        if (!names.has(key)) names.set(key, name.trim());
+      }
+    }
+  }
+  return [...names.values()];
+}
+
+// Keyword filter, applied to every source whose rule isn't `all` (and to
+// `categories` sources' untagged articles).
+const SPURS_KEYWORDS = ['tottenham', 'spurs', 'hotspur', 'n17', 'lilywhite'];
+
+// Names that identify Spurs Women content on general women's football sites.
+// These go stale: review them each transfer window.
+const SQUAD_NAMES = [
+  'martin ho', 'clare hunt', 'signe gaupset', 'hanna wijk', 'matilda nilden', 'toko koga',
+  'kirsty hanson', 'alice sombath', 'shekiera martinez', 'victoria pelova', 'olivia holdt',
+  'caitlin dijkstra', 'tinka tandberg', 'lisa kop',
 ];
+
+const WOMENS_KEYWORDS = [
+  'women', 'wsl', 'women\'s', 'ladies', 'female', 'barclays women\'s',
+  'super league women', 'women\'s super league'
+];
+
+// Strong men's indicators to exclude. Word-boundary matched so "women's team"
+// doesn't count as "men's team".
+const STRONG_MENS_PATTERNS = [
+  'men\'s team', 'men\'s squad', 'men\'s side', 'premier league men',
+  'male team', 'premier league', 'championship',
+  'purchase option', 'de zerbi'
+].map(keyword => new RegExp(`\\b${keyword}\\b`, 'i'));
+
+// General content to exclude (open threads, roundups, etc.)
+const GENERAL_CONTENT_KEYWORDS = [
+  'open thread', 'hoddle of coffee', 'news and links', 'roundup',
+  'transfer rumours', 'match preview', 'match report'
+];
+
+/**
+ * Has a Spurs keyword or squad name AND a women's keyword, and no strong
+ * men's indicator or general roundup/open-thread wording, in its title,
+ * snippet or content.
+ */
+function matchesKeywordFilter(article: NewsArticle): boolean {
+  const fields = [article.title, article.contentSnippet, article.content];
+  const lowered = fields.map(field => field.toLowerCase());
+  const containsAny = (keywords: string[]) =>
+    keywords.some(keyword => lowered.some(field => field.includes(keyword)));
+
+  return containsAny(SPURS_KEYWORDS.concat(SQUAD_NAMES)) &&
+    containsAny(WOMENS_KEYWORDS) &&
+    !STRONG_MENS_PATTERNS.some(pattern => fields.some(field => pattern.test(field))) &&
+    !containsAny(GENERAL_CONTENT_KEYWORDS);
+}
+
+function isIncluded(article: NewsArticle, rule: NewsIncludeRule): boolean {
+  if (rule.type === 'all') return true;
+  if (rule.type === 'categories') {
+    const wanted = rule.categories.map(normaliseCategoryName);
+    const tagged = (article.categories ?? []).some(category => wanted.includes(normaliseCategoryName(category)));
+    if (tagged) return true;
+  }
+  return matchesKeywordFilter(article);
+}
 
 export async function fetchSpursWomenNews(): Promise<NewsArticle[]> {
   // Fetch all RSS feeds in parallel instead of sequentially
-  const feedPromises = spursSources.map(async (sourceUrl) => {
+  const feedPromises = spursSources.map(async (source) => {
     try {
       // Add timeout to prevent hanging, retried with backoff on transient
       // failures (a fresh 8s timeout window per attempt) before this source
@@ -54,29 +140,18 @@ export async function fetchSpursWomenNews(): Promise<NewsArticle[]> {
         const timeoutPromise = new Promise((_, reject) =>
           setTimeout(() => reject(new Error('RSS fetch timeout')), 8000)
         );
-        return Promise.race([parser.parseURL(sourceUrl), timeoutPromise]);
+        return Promise.race([parser.parseURL(source.url), timeoutPromise]);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       }) as any;
 
       // Check if the feed is valid RSS
       if (!feed.items || feed.items.length === 0) {
-        console.error(`Invalid or empty RSS feed from ${sourceUrl}`);
+        console.error(`Invalid or empty RSS feed from ${source.url}`);
         return [];
       }
-      
-      let sourceName = 'Unknown';
-      if (sourceUrl.includes('spurswomen')) sourceName = 'Spurs Women Blog';
-      else if (sourceUrl.includes('veintefutbol')) sourceName = 'Veinte Futbol';
-      else if (sourceUrl.includes('spurs-across-the-pond')) sourceName = 'Spurs Across the Pond';
-      else if (sourceUrl.includes('bbc')) sourceName = 'BBC Sport';
-      else if (sourceUrl.includes('fawslfulltime')) sourceName = 'WSL Full-Time';
-      else if (sourceUrl.includes('shekicks')) sourceName = 'She Kicks';
-      else if (sourceUrl.includes('theguardian')) sourceName = 'The Guardian';
-      else if (sourceUrl.includes('cartilagefreecaptain')) sourceName = 'Cartilage Free Captain';
-      else if (sourceUrl.includes('girlsontheball')) sourceName = 'Girls on the Ball';
-    
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const articles = feed.items.map((item: any) => ({
+      const articles: NewsArticle[] = feed.items.map((item: any) => ({
         title: item.title || '',
         link: item.link || '',
         pubDate: item.pubDate || '',
@@ -84,98 +159,21 @@ export async function fetchSpursWomenNews(): Promise<NewsArticle[]> {
         contentSnippet: item.contentSnippet || '',
         guid: item.guid || '',
         isoDate: item.isoDate || '',
-        source: sourceName,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        categories: item.categories?.map((cat: any) => cat.term) || []
+        source: source.name,
+        categories: normaliseCategories(item.categories, item.categoryTags)
       }));
-      
-      return articles;
+
+      // Filter for Spurs women's content only
+      return articles.filter(article => isIncluded(article, source.include));
     } catch (error) {
-      console.error(`Error fetching from ${sourceUrl}:`, error);
+      console.error(`Error fetching from ${source.url}:`, error);
       return [];
     }
   });
 
   // Wait for all feeds to complete in parallel
   const allArticlesArrays = await Promise.all(feedPromises);
-  const allArticles = allArticlesArrays.flat();
-  
-  // Filter for Spurs women's content only
-  const spursWomenNews = allArticles.filter(article => {
-    const title = article.title.toLowerCase();
-    const content = article.contentSnippet.toLowerCase();
-    const contentText = article.content.toLowerCase();
-    
-    // Priority 1: Dedicated Spurs Women source - include everything
-    if (article.source === 'Spurs Women Blog') {
-      return true;
-    }
-    
-    // Priority 2: Cartilage Free Captain with Tottenham Hotspur Women category - include automatically
-    if ((article.source === 'Cartilage Free Captain' && 
-        article.categories?.includes('Tottenham Hotspur Women'))
-        ||
-        (article.source === 'Spurs Across the Pond') && 
-        article.categories?.includes('Women\'s Team')) {
-      return true;
-    }
-    
-    // Priority 3: Other sources - require explicit women's content indicators
-    const spursKeywords = [
-      'tottenham', 'spurs', 'hotspur', 'n17', 'lilywhite', 'martin ho', 'clare hunt', 'signe gaupset', 
-      'hanna wijk', 'matilda nilden', 'toko koga', 'kirsty hanson', 'alice sombath', 'shekiera martinez',
-      'victoria pelova', 'olivia holdt', 'caitlin dijkstra', 'tinka tandberg', 'lisa kop'
-    ];
-    
-    // Women's-specific keywords that must be present
-    const womensKeywords = [
-      'women', 'wsl', 'women\'s', 'ladies', 'female', 'barclays women\'s',
-      'super league women', 'wsl', 'women\'s super league'
-    ];
-    
-    // Strong men's indicators to exclude
-    const strongMensKeywords = [
-      'men\'s team', 'men\'s squad', 'men\'s side', 'premier league men',
-      'male team', 'premier league', 'championship',
-      'purchase option', 'de zerbi'
-    ];
-    
-    // General content to exclude (open threads, roundups, etc.)
-    const generalContentKeywords = [
-      'open thread', 'hoddle of coffee', 'news and links', 'roundup',
-      'transfer rumours', 'match preview', 'match report'
-    ];
-    
-    const hasSpursKeywords = spursKeywords.some(keyword => 
-      title.includes(keyword) || 
-      content.includes(keyword) || 
-      contentText.includes(keyword)
-    );
-    
-    const hasWomensKeywords = womensKeywords.some(keyword => 
-      title.includes(keyword) || 
-      content.includes(keyword) || 
-      contentText.includes(keyword)
-    );
-    
-    const hasStrongMensKeywords = strongMensKeywords.some(keyword => 
-      // Use word boundary matching to avoid false positives like "women's team" matching "men's team"
-      new RegExp(`\\b${keyword}\\b`, 'i').test(title) || 
-      new RegExp(`\\b${keyword}\\b`, 'i').test(content) || 
-      new RegExp(`\\b${keyword}\\b`, 'i').test(contentText)
-    );
-    
-    const hasGeneralContentKeywords = generalContentKeywords.some(keyword => 
-      title.includes(keyword) || 
-      content.includes(keyword) || 
-      contentText.includes(keyword)
-    );
-    
-    // Include if: (dedicated source) OR (CFC with women's category) OR (has spurs keywords AND has womens keywords AND no men's indicators AND no general content)
-    return article.source === 'Spurs Women Blog' || 
-           (article.source === 'Cartilage Free Captain' && article.categories?.includes('Tottenham Hotspur Women')) ||
-           (hasSpursKeywords && hasWomensKeywords && !hasStrongMensKeywords && !hasGeneralContentKeywords);
-  });
+  const spursWomenNews = allArticlesArrays.flat();
 
   // Sort by date (newest first) and limit to 20 to include more content
   return spursWomenNews

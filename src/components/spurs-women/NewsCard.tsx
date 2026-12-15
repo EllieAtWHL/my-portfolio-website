@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { formatDateForCard } from '@/lib/utils/date';
 import { Card } from '@/components/Card';
+import { getSourceBadgeClass } from '@/lib/news-sources';
 
 export interface NewsArticle {
   title: string;
@@ -35,19 +36,7 @@ export default function NewsCard({ article }: NewsCardProps) {
         </h3>
         {article.source && (
           <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
-            article.source === 'BBC Sport' || article.source === 'Spurs Women Blog'
-              ? 'bg-yellow-500 text-black'
-              : article.source === 'The Guardian' || article.source === 'Cartilage Free Captain'
-              ? 'bg-blue-900 text-white'
-              : article.source === 'WSL Full-Time'
-              ? 'bg-teal-400 text-black'
-              : article.source === 'She Kicks' || article.source === 'Girls on the Ball'
-              ? 'bg-purple-700 text-white'
-              : article.source === 'Spurs Across the Pond'
-              ? 'bg-sky-400 text-black'
-              : article.source === 'Veinte Futbol'
-              ? 'bg-neutral-800 text-white'
-              : 'bg-gray-100 text-gray-800'
+            getSourceBadgeClass(article.source)
           }`}>
             {article.source}
           </span>
