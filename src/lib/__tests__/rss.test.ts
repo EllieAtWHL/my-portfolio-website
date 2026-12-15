@@ -5,8 +5,8 @@ jest.mock('rss-parser', () => {
 });
 
 import Parser from 'rss-parser';
-import { fetchSpursWomenNews, fetchSpursWomenVideos, normaliseCategories, spursSources } from '../rss';
-import { SOURCE_BADGE_CLASSES } from '@/components/spurs-women/NewsCard';
+import { fetchSpursWomenNews, fetchSpursWomenVideos, normaliseCategories } from '../rss';
+import { DEFAULT_SOURCE_BADGE, getSourceBadgeClass, spursSources } from '../news-sources';
 
 // src/lib/rss.ts instantiates `new Parser(...)` exactly once at module load
 // time, so the single mocked instance (and its parseURL jest.fn()) can be
@@ -14,7 +14,7 @@ import { SOURCE_BADGE_CLASSES } from '@/components/spurs-women/NewsCard';
 const MockedParser = Parser as unknown as jest.Mock;
 const mockParseURL = MockedParser.mock.results[0].value.parseURL as jest.Mock;
 
-// spursSources order (from src/lib/rss.ts), used to target parseURL calls by index:
+// spursSources order (from src/lib/news-sources.ts), used to target parseURL calls by index:
 // 0: spurswomen.uk (Spurs Women Blog - always included)
 // 1: veintefutbol
 // 2: spurs-across-the-pond
@@ -482,9 +482,14 @@ describe('spursSources', () => {
     expect(spursSources.every(source => source.name.trim().length > 0)).toBe(true);
   });
 
-  it('has a NewsCard badge colour for every source name', () => {
-    const missing = spursSources.map(source => source.name).filter(name => !(name in SOURCE_BADGE_CLASSES));
+  it('gives every source a badge colour', () => {
+    const missing = spursSources.filter(source => source.badgeClass.trim().length === 0).map(source => source.name);
     expect(missing).toEqual([]);
+  });
+
+  it('looks up badge colours by source name, falling back to the default', () => {
+    expect(getSourceBadgeClass('Spurs Across the Pond')).toBe('bg-sky-400 text-black');
+    expect(getSourceBadgeClass('Unknown Source')).toBe(DEFAULT_SOURCE_BADGE);
   });
 
   it('gives every category rule at least one category', () => {

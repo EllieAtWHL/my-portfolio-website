@@ -1,5 +1,6 @@
 import Parser from 'rss-parser';
 import { retryWithBackoff } from './retry';
+import { spursSources, type NewsIncludeRule } from './news-sources';
 
 // Exported so tests can run the real parser with the same options.
 export const rssParserOptions: Parser.ParserOptions<Record<string, unknown>, Record<string, unknown>> = {
@@ -37,49 +38,6 @@ export interface YouTubeVideo {
   thumbnail: string;
   description: string;
 }
-
-/**
- * How a source's articles are chosen for the Spurs Women news feed.
- * - `all`: dedicated Spurs Women sources; every article is included.
- * - `categories`: articles tagged with any of these categories are included
- *   (case-insensitive); the rest still go through the keyword filter.
- * - `keywords`: only the keyword filter (`matchesKeywordFilter`) applies.
- */
-export type NewsIncludeRule =
-  | { type: 'all' }
-  | { type: 'categories'; categories: string[] }
-  | { type: 'keywords' };
-
-export interface NewsSource {
-  url: string;
-  /** Display name shown on each article, e.g. on NewsCard. */
-  name: string;
-  include: NewsIncludeRule;
-}
-
-/**
- * Every Spurs Women news source: adding one is a single entry here, plus its
- * badge colour in NewsCard's SOURCE_BADGE_CLASSES (a test checks it's there).
- */
-export const spursSources: NewsSource[] = [
-  { url: 'https://spurswomen.uk/feed/', name: 'Spurs Women Blog', include: { type: 'all' } },
-  { url: 'https://veintefutbol.blogspot.com/feeds/posts/default', name: 'Veinte Futbol', include: { type: 'keywords' } },
-  {
-    url: 'https://spurs-across-the-pond.ghost.io/rss/',
-    name: 'Spurs Across the Pond',
-    include: { type: 'categories', categories: ["Women's Team"] },
-  },
-  { url: 'https://feeds.bbci.co.uk/sport/football/womens-super-league/rss.xml', name: 'BBC Sport', include: { type: 'keywords' } },
-  { url: 'https://fawslfulltime.co.uk/feed/', name: 'WSL Full-Time', include: { type: 'keywords' } },
-  { url: 'https://shekicks.net/feed/', name: 'She Kicks', include: { type: 'keywords' } },
-  { url: 'https://www.theguardian.com/football/tottenham-hotspur-women/rss', name: 'The Guardian', include: { type: 'keywords' } },
-  {
-    url: 'https://cartilagefreecaptain.sbnation.com/rss/index.xml',
-    name: 'Cartilage Free Captain',
-    include: { type: 'categories', categories: ['Tottenham Hotspur Women'] },
-  },
-  { url: 'https://girlsontheball.com/feed/', name: 'Girls on the Ball', include: { type: 'keywords' } },
-];
 
 /** Lowercased, trimmed, with curly apostrophes made straight, for category matching. */
 function normaliseCategoryName(name: string): string {
