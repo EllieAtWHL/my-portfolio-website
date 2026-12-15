@@ -6,35 +6,17 @@ import { retryWithBackoff } from '@/lib/retry';
 
 // Podcast fetching logic extracted from API route
 import { PodcastEpisode } from '@/types/podcast';
-
-interface PodcastFeed {
-  name: string;
-  rssUrl: string;
-  latestEpisodeUrl: string;
-}
-
-const PODCAST_FEEDS: PodcastFeed[] = [
-  {
-    name: 'N17 Women',
-    rssUrl: 'https://feeds.acast.com/public/shows/62af54f51783a000139efa2f',
-    latestEpisodeUrl: 'https://shows.acast.com/n17women'
-  },
-  {
-    name: 'Hometown Glory',
-    rssUrl: 'https://feeds.acast.com/public/shows/6166a5b881a77f0012f27d9e',
-    latestEpisodeUrl: 'https://open.spotify.com/show/7meFK8F2RWHACIHjoRqso9'
-  }
-];
+import { PODCAST_FEEDS, type PodcastFeed } from '@/lib/podcast-feeds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function fetchRSSFeed(url: string, feedUrl: string): Promise<any> {
+async function fetchRSSFeed(feed: PodcastFeed): Promise<any> {
   try {
     // Retried with backoff - a transient network failure or 5xx shouldn't
     // immediately fall back to static podcast data. Parsing failures below
     // (malformed feed content) aren't retried, since a retry would just see
     // the same malformed response.
     const response = await retryWithBackoff(async () => {
-      const res = await fetch(url, {
+      const res = await fetch(feed.rssUrl, {
         headers: {
           'User-Agent': 'Mozilla/5.0 (compatible; PodcastAggregator/1.0)',
         },
@@ -63,12 +45,14 @@ async function fetchRSSFeed(url: string, feedUrl: string): Promise<any> {
     const itemContent = text.substring(itemStartIndex + 6, itemEndIndex);
     
     // Extract title (handle both CDATA and plain text)
-    const titleMatch = itemContent.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/) || 
-                      itemContent.match(/<title>(.*?)<\/title>/);
+    // [\s\S] matches across newlines: some feeds (e.g. Anchor) put line
+    // breaks inside the CDATA.
+    const titleMatch = itemContent.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/) ||
+                      itemContent.match(/<title>([\s\S]*?)<\/title>/);
     
     // Extract description (handle both CDATA and plain text, strip HTML)
-    const descriptionMatch = itemContent.match(/<description><!\[CDATA\[(.*?)\]\]><\/description>/) || 
-                           itemContent.match(/<description>(.*?)<\/description>/);
+    const descriptionMatch = itemContent.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/) ||
+                           itemContent.match(/<description>([\s\S]*?)<\/description>/);
     
     // Extract link (prefer acast:episodeUrl for proper episode links)
     const episodeUrlMatch = itemContent.match(/<acast:episodeUrl>(.*?)<\/acast:episodeUrl>/);
@@ -83,33 +67,31 @@ async function fetchRSSFeed(url: string, feedUrl: string): Promise<any> {
     // Extract enclosure (audio file URL)
     const enclosureMatch = itemContent.match(/<enclosure[^>]*url="(.*?)"/);
     
-    const title = titleMatch ? titleMatch[1].trim() : 'Unknown Title';
+    // Entities are decoded even inside CDATA, where they'd normally be
+    // literal: Anchor encodes apostrophes as &#39; inside its CDATA.
+    const title = titleMatch ? decodeEntities(titleMatch[1]).trim() : 'Unknown Title';
     let description = descriptionMatch ? descriptionMatch[1] : 'No description available';
-    
-    // Strip HTML tags from description
-    description = description.replace(/<[^>]*>/g, '').trim();
-    if (description.length > 300) {
-      description = description.substring(0, 300) + '...';
+
+    // Decode entities first, so entity-encoded markup (&lt;p&gt;) outside CDATA
+    // becomes real tags, then strip tags and collapse whitespace
+    description = decodeEntities(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    // Truncate by code point, so an emoji isn't cut in half
+    const descriptionChars = Array.from(description);
+    if (descriptionChars.length > 300) {
+      description = descriptionChars.slice(0, 300).join('') + '...';
     }
     
-    // Extract show name from the feed to construct proper URLs
-    let showName = '';
-    if (feedUrl.includes('62af54f51783a000139efa2f')) {
-      showName = 'n17women';
-    } else if (feedUrl.includes('6166a5b881a77f0012f27d9e')) {
-      showName = 'hometown-glory-a-spurs-x-culture-podcast';
-    }
-    
-    // Construct proper episode URL if we have the episode URL slug
+    // Build the Acast episode URL when the feed is configured with a show slug
     let episodeUrl = '';
-    if (episodeUrlMatch && feedUrl.includes('acast.com') && showName) {
+    if (episodeUrlMatch && feed.acastShowSlug) {
       const episodeSlug = episodeUrlMatch[1].trim();
-      episodeUrl = `https://shows.acast.com/${showName}/episodes/${episodeSlug}`;
+      episodeUrl = `https://shows.acast.com/${feed.acastShowSlug}/episodes/${episodeSlug}`;
     }
     
-    // Fallback to link or enclosure if episode URL construction fails
+    // Otherwise use the item's link or audio file, if it's a real http(s)
+    // URL, or else the show page
     if (!episodeUrl) {
-      episodeUrl = linkMatch ? linkMatch[1].trim() : (enclosureMatch ? enclosureMatch[1].trim() : '');
+      episodeUrl = httpUrlOrEmpty(linkMatch?.[1]) || httpUrlOrEmpty(enclosureMatch?.[1]) || feed.latestEpisodeUrl;
     }
     
     return {
@@ -120,9 +102,35 @@ async function fetchRSSFeed(url: string, feedUrl: string): Promise<any> {
       duration: durationMatch ? formatDuration(durationMatch[1].trim()) : 'Unknown Duration'
     };
   } catch (error) {
-    console.error(`Error fetching RSS feed from ${url}:`, error);
+    console.error(`Error fetching RSS feed from ${feed.rssUrl}:`, error);
     return null;
   }
+}
+
+/** The value if it's an absolute http(s) URL, otherwise ''. */
+function httpUrlOrEmpty(value: string | undefined): string {
+  if (!value) return '';
+  try {
+    const url = new URL(decodeEntities(value.trim()));
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+};
+
+/** Decodes the HTML entities feeds commonly use (e.g. &#39;, &amp;, &#x2019;). */
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+    if (entity[0] === '#') {
+      const code = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
+      return Number.isNaN(code) || code > 0x10ffff ? match : String.fromCodePoint(code);
+    }
+    return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+  });
 }
 
 function formatDuration(duration: string): string {
@@ -131,13 +139,13 @@ function formatDuration(duration: string): string {
     // It's already in time format, just normalize it
     const parts = duration.split(':').map(part => parseInt(part.trim()));
     
-    if (parts.length === 3) {
+    if (parts.length === 3 && parts[0] > 0) {
       // HH:MM:SS format
       const [hours, minutes, seconds] = parts;
       return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    } else if (parts.length === 2) {
-      // MM:SS format
-      const [minutes, seconds] = parts;
+    } else if (parts.length === 2 || parts.length === 3) {
+      // MM:SS, or HH:MM:SS with zero hours (e.g. Anchor's 00:25:53)
+      const [minutes, seconds] = parts.slice(-2);
       return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     }
   }
@@ -166,70 +174,44 @@ function formatDate(date: Date): string {
   return `${day} ${month} ${year}`;
 }
 
-function getFallbackDescription(podcastName: string): string {
-  switch (podcastName) {
-    case 'N17 Women':
-      return 'We are a fan-produced podcast about all things Tottenham Hotspur Women. Since 2022, we\'ve been talking about the mighty Spurs Women, from the transfer window to pre-season to cup games and everything in between.';
-    case 'Hometown Glory':
-      return 'HG is committed to covering both Tottenham men\'s and women\'s teams, tapping into the full Spurs fan experience. Women\'s team coverage is helpfully time-stamped.';
-    default:
-      return 'Regular coverage of Tottenham Hotspur Women with analysis, interviews, and fan discussion.';
+function fallbackEpisode(feed: PodcastFeed, title: string): PodcastEpisode {
+  return {
+    title,
+    episodeNumber: feed.name,
+    description: feed.fallbackDescription,
+    duration: 'Varies',
+    publishDate: 'Regular Updates',
+    url: feed.latestEpisodeUrl,
+    podcastName: feed.name
+  };
+}
+
+async function fetchPodcastEpisode(feed: PodcastFeed): Promise<PodcastEpisode> {
+  try {
+    const rssData = await fetchRSSFeed(feed);
+    if (!rssData) {
+      // Fallback to static data if the feed can't be fetched or parsed
+      return fallbackEpisode(feed, 'Current Episode');
+    }
+    return {
+      title: rssData.title,
+      episodeNumber: feed.name,
+      description: rssData.description,
+      duration: rssData.duration,
+      publishDate: rssData.publishDate,
+      url: rssData.url,
+      podcastName: feed.name
+    };
+  } catch (error) {
+    console.error(`Error processing ${feed.name}:`, error);
+    return fallbackEpisode(feed, 'Latest Episode');
   }
 }
 
+// Feeds are fetched in parallel, so one slow feed (with its retries) doesn't
+// add to the others' time. Results keep PODCAST_FEEDS order.
 async function fetchPodcastsFromAPI(): Promise<PodcastEpisode[]> {
-  const episodes: PodcastEpisode[] = [];
-  
-  for (const feed of PODCAST_FEEDS) {
-    try {
-      let episode: PodcastEpisode | null = null;
-      
-      if (feed.rssUrl) {
-        // Try to fetch from RSS feed
-        const rssData = await fetchRSSFeed(feed.rssUrl, feed.rssUrl);
-        if (rssData) {
-          episode = {
-            title: rssData.title,
-            episodeNumber: feed.name,
-            description: rssData.description,
-            duration: rssData.duration,
-            publishDate: rssData.publishDate,
-            url: rssData.url,
-            podcastName: feed.name
-          };
-        }
-      }
-      
-      // Fallback to static data if RSS fails or isn't available
-      if (!episode) {
-        episode = {
-          title: 'Current Episode',
-          episodeNumber: feed.name,
-          description: getFallbackDescription(feed.name),
-          duration: 'Varies',
-          publishDate: 'Regular Updates',
-          url: feed.latestEpisodeUrl,
-          podcastName: feed.name
-        };
-      }
-      
-      episodes.push(episode);
-    } catch (error) {
-      console.error(`Error processing ${feed.name}:`, error);
-      // Add fallback episode
-      episodes.push({
-        title: 'Latest Episode',
-        episodeNumber: feed.name,
-        description: getFallbackDescription(feed.name),
-        duration: 'Varies',
-        publishDate: 'Regular Updates',
-        url: feed.latestEpisodeUrl,
-        podcastName: feed.name
-      });
-    }
-  }
-  
-  return episodes;
+  return Promise.all(PODCAST_FEEDS.map(fetchPodcastEpisode));
 }
 
 // Raw fetch functions
@@ -275,7 +257,9 @@ export const getSpursWomenVideos = createCachedFunction(
 export const getPodcasts = createCachedFunction(
   fetchPodcastsFromAPI,
   {
-    keyParts: [CACHE_KEYS.podcasts()],
+    // The feed URLs are part of the key, so adding or removing a podcast gets
+    // a fresh cache entry instead of serving the old list for up to a day
+    keyParts: [CACHE_KEYS.podcasts(), ...PODCAST_FEEDS.map(feed => feed.rssUrl)],
     tags: [CACHE_TAGS.PODCASTS],
     revalidate: CACHE_TTL.RSS_FEEDS,
   }
@@ -295,6 +279,6 @@ export async function getHomePageContent() {
     previous: matches.previous,
     news: news.slice(0, 6), // Limit to 6 for home page
     videos,
-    podcasts: podcasts.slice(0, 2) // Limit to 2 for home page
+    podcasts // One latest episode per configured feed
   };
 }

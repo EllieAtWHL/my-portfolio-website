@@ -1,0 +1,34 @@
+import { render, screen } from '@testing-library/react';
+import PodcastCard from '../PodcastCard';
+import type { PodcastEpisode } from '@/types/podcast';
+
+function episode(podcastName: string): PodcastEpisode {
+  return {
+    title: 'Episode title',
+    episodeNumber: podcastName,
+    description: 'About the episode',
+    duration: '25:53',
+    publishDate: '15 Dec 2026',
+    url: 'https://example.com/episode',
+    podcastName,
+  };
+}
+
+describe('PodcastCard', () => {
+  it('shows the logo configured for the podcast', () => {
+    render(<PodcastCard episode={episode('Hometown Glory')} />);
+    expect(screen.getByAltText('Hometown Glory logo')).toHaveAttribute('src', '/spurs-women/HometownGloryLogo.jpeg');
+  });
+
+  it('shows the Inside N17: Spurs Women logo', () => {
+    render(<PodcastCard episode={episode('Inside N17: Spurs Women')} />);
+    expect(screen.getByAltText('Inside N17: Spurs Women logo')).toHaveAttribute('src', '/spurs-women/InsideN17SpursWomenLogo.jpg');
+  });
+
+  it('renders without a logo when the podcast has none configured', () => {
+    render(<PodcastCard episode={episode('Unknown podcast')} />);
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByText('Episode title')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /listen now/i })).toHaveAttribute('href', 'https://example.com/episode');
+  });
+});

@@ -134,6 +134,7 @@ paths:
         Currently includes:
         - N17 Women (fan-produced podcast)
         - Hometown Glory (Spurs culture podcast with women's team coverage)
+        - Inside N17: Spurs Women (Inside N17's podcast on the stats, data and performances behind Spurs Women)
       operationId: getPodcasts
       responses:
         '200':

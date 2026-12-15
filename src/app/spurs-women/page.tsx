@@ -8,6 +8,7 @@ import VideoCard from '@/components/spurs-women/VideoCard';
 import { getHomePageContent } from '@/lib/data';
 import { Match, NewsArticle, YouTubeVideo } from '@/lib/data';
 import { PodcastEpisode } from '@/types/podcast';
+import { describePodcastFeeds } from '@/lib/podcast-feeds';
 import { generatePageMetadata } from '@/lib/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -107,10 +108,10 @@ export default async function HomePage() {
           <h2 className="font-semibold mb-6 text-center">Latest Podcast Episodes</h2>
           <div className="mt-6 mb-8 text-center">
             <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-              Featuring N17 Women (dedicated Spurs Women podcast) and Hometown Glory (Spurs culture). These are independent podcast and are not affiliated with this website nor Tottenham Hotspur.
+              Featuring {describePodcastFeeds()}. These are independent podcasts and are not affiliated with this website or Tottenham Hotspur.
             </p>
           </div>
-          <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {podcasts.length > 0 ? (
               podcasts.map((episode: PodcastEpisode, index: number) => (
                 <PodcastCard key={`${episode.episodeNumber}-${index}`} episode={episode} />

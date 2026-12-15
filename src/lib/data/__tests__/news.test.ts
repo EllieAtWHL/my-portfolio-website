@@ -1,4 +1,7 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { PODCAST_FEEDS } from '@/lib/podcast-feeds';
+
+const FEED_COUNT = PODCAST_FEEDS.length;
 
 function makeRssResponse(ok: boolean, text: string, status = 200) {
   return {
@@ -18,6 +21,21 @@ const n17ItemXml = `
 <pubDate>Mon, 01 Jun 2026 10:00:00 GMT</pubDate>
 <itunes:duration>01:02:03</itunes:duration>
 <enclosure url="https://media.example.com/ep42.mp3" length="123" type="audio/mpeg"/>
+</item>
+`;
+
+// Inside N17: Spurs Women (Anchor / Spotify for Creators): multi-line CDATA,
+// HTML entities, zero-hours HH:MM:SS duration, no acast:episodeUrl
+const insideN17ItemXml = `
+<item>
+<title><![CDATA[Kirsty Hanson goal boosts Spurs' Champions League hopes | Inside N17: Spurs Women Episode 2]]></title>
+<description><![CDATA[<p>Host, Jacob Bernstein, is joined by Charlotte Davey and Tom Arch to discuss Spurs&#39; 1-0 win against Charlton.</p>
+<p>Thanks &amp; enjoy.</p>
+]]></description>
+<link>https://podcasters.spotify.com/pod/show/jacob-bernstein3/episodes/Episode-2-e3u8d6b</link>
+<pubDate>Tue, 15 Dec 2026 12:57:42 GMT</pubDate>
+<itunes:duration>00:25:53</itunes:duration>
+<enclosure url="https://anchor.fm/s/11a91ba34/podcast/play/ep2.m4a" length="1" type="audio/x-m4a"/>
 </item>
 `;
 
@@ -90,6 +108,105 @@ describe('news data layer', () => {
       expect(hg.publishDate).toBe('2 Jun 2026');
     });
 
+    it('parses an Anchor item: multi-line CDATA, decoded entities, <link> episode URL, zero-hours duration', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn((url: string) => {
+        if (url.includes('anchor.fm')) {
+          return Promise.resolve(makeRssResponse(true, xmlWith(insideN17ItemXml)));
+        }
+        return Promise.resolve(makeRssResponse(true, xmlWith(n17ItemXml)));
+      });
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const episodes = await getPodcasts();
+
+      const insideN17 = episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!;
+      expect(insideN17.title).toBe("Kirsty Hanson goal boosts Spurs' Champions League hopes | Inside N17: Spurs Women Episode 2");
+      expect(insideN17.description).toBe(
+        "Host, Jacob Bernstein, is joined by Charlotte Davey and Tom Arch to discuss Spurs' 1-0 win against Charlton. Thanks & enjoy."
+      );
+      // No Acast slug configured, so the item's <link> is used
+      expect(insideN17.url).toBe('https://podcasters.spotify.com/pod/show/jacob-bernstein3/episodes/Episode-2-e3u8d6b');
+      expect(insideN17.duration).toBe('25:53');
+      expect(insideN17.publishDate).toBe('15 Dec 2026');
+    });
+
+    it('decodes numeric, hex and named entities in titles, and leaves unknown ones alone', async () => {
+      const item = '<item><title>Spurs &#x2019;n&#8217; City &amp; &bogus; &#99999999;</title><description>d</description><link>https://example.com/ep</link></item>';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const [episode] = await getPodcasts();
+
+      expect(episode.title).toBe('Spurs \u2019n\u2019 City & &bogus; &#99999999;');
+    });
+
+    it('decodes entity-encoded markup outside CDATA before stripping it', async () => {
+      const item = '<item><title>T</title><description>&lt;p&gt;New &lt;b&gt;episode&lt;/b&gt;&lt;/p&gt;</description><link>https://example.com/ep</link></item>';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const [episode] = await getPodcasts();
+
+      expect(episode.description).toBe('New episode');
+    });
+
+    it('truncates by code point so an emoji at the cut is kept whole', async () => {
+      const description = 'x'.repeat(299) + '&#x1F3C6;' + 'y'.repeat(10);
+      const item = `<item><title>T</title><description><![CDATA[${description}]]></description><link>https://example.com/ep</link></item>`;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const [episode] = await getPodcasts();
+
+      expect(episode.description).toBe('x'.repeat(299) + '\u{1F3C6}...');
+    });
+
+    it('ignores a non-http(s) <link>, using the enclosure or else the show page', async () => {
+      const withEnclosure = '<item><title>T</title><description>d</description><link>javascript:alert(1)</link><enclosure url="https://media.example.com/ep.mp3" length="1" type="audio/mpeg"/></item>';
+      const withNothing = '<item><title>T</title><description>d</description><link>/relative/path</link></item>';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn((url: string) =>
+        Promise.resolve(makeRssResponse(true, xmlWith(url.includes('anchor.fm') ? withNothing : withEnclosure)))
+      );
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const episodes = await getPodcasts();
+
+      expect(episodes.find((e) => e.podcastName === 'Hometown Glory')!.url).toBe('https://media.example.com/ep.mp3');
+      expect(episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!.url).toBe('https://open.spotify.com/show/6V51QBSG0kwoL6pTmEsCiJ');
+    });
+
+    it('returns episodes in PODCAST_FEEDS order', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(hgItemXml))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const episodes = await getPodcasts();
+
+      expect(episodes.map((e) => e.podcastName)).toEqual(PODCAST_FEEDS.map((feed) => feed.name));
+    });
+
+    it('includes every feed URL in the podcasts cache key, so a config change gets a fresh entry', async () => {
+      const createCachedFunction = jest.fn((fn: unknown) => fn);
+      jest.doMock('@/lib/data/cache-utils', () => ({
+        ...(jest.requireActual('@/lib/data/cache-utils') as object),
+        createCachedFunction,
+      }));
+
+      await import('@/lib/data/news');
+
+      const podcastsCall = createCachedFunction.mock.calls.find(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (call: any[]) => call[1].tags.includes('podcasts')
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ) as any[];
+      expect(podcastsCall[1].keyParts).toEqual(expect.arrayContaining(PODCAST_FEEDS.map((feed) => feed.rssUrl)));
+    });
+
     it('truncates descriptions over 300 characters and appends an ellipsis', async () => {
       const longDescription = 'x'.repeat(350);
       const item = `<item><title>Long</title><description><![CDATA[${longDescription}]]></description><link>https://example.com/ep</link></item>`;
@@ -114,9 +231,9 @@ describe('news data layer', () => {
         const { getPodcasts } = await import('@/lib/data/news');
         const promise = getPodcasts();
 
-        // Each of the 2 feeds retries up to 3 times (2 real backoff delays:
-        // 300ms then 600ms) before falling back - advance past both, per feed.
-        for (let i = 0; i < 2; i++) {
+        // Each feed retries up to 3 times (2 real backoff delays: 300ms then
+        // 600ms) before falling back - advance past both, per feed.
+        for (let i = 0; i < FEED_COUNT; i++) {
           await jest.advanceTimersByTimeAsync(300);
           await jest.advanceTimersByTimeAsync(600);
         }
@@ -131,6 +248,11 @@ describe('news data layer', () => {
         expect(hg.title).toBe('Current Episode');
         expect(hg.url).toBe('https://open.spotify.com/show/7meFK8F2RWHACIHjoRqso9');
         expect(hg.description).toContain('Tottenham men\'s and women\'s teams');
+
+        const insideN17 = episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!;
+        expect(insideN17.title).toBe('Current Episode');
+        expect(insideN17.url).toBe('https://open.spotify.com/show/6V51QBSG0kwoL6pTmEsCiJ');
+        expect(insideN17.description).toContain('stats, data and performances');
       } finally {
         jest.useRealTimers();
       }
@@ -143,7 +265,7 @@ describe('news data layer', () => {
       const { getPodcasts } = await import('@/lib/data/news');
       const episodes = await getPodcasts();
 
-      expect(episodes).toHaveLength(2);
+      expect(episodes).toHaveLength(FEED_COUNT);
       episodes.forEach((e) => expect(e.title).toBe('Current Episode'));
     });
 
@@ -156,13 +278,13 @@ describe('news data layer', () => {
         const { getPodcasts } = await import('@/lib/data/news');
         const promise = getPodcasts();
 
-        for (let i = 0; i < 2; i++) {
+        for (let i = 0; i < FEED_COUNT; i++) {
           await jest.advanceTimersByTimeAsync(300);
           await jest.advanceTimersByTimeAsync(600);
         }
         const episodes = await promise;
 
-        expect(episodes).toHaveLength(2);
+        expect(episodes).toHaveLength(FEED_COUNT);
         episodes.forEach((e) => expect(e.title).toBe('Current Episode'));
       } finally {
         jest.useRealTimers();
@@ -179,14 +301,14 @@ describe('news data layer', () => {
         const { getPodcasts } = await import('@/lib/data/news');
         const promise = getPodcasts();
 
-        for (let i = 0; i < 2; i++) {
+        for (let i = 0; i < FEED_COUNT; i++) {
           await jest.advanceTimersByTimeAsync(300);
           await jest.advanceTimersByTimeAsync(600);
         }
         await promise;
 
-        // 2 feeds configured, 3 attempts each on a fetch that always rejects.
-        expect(fetchMock).toHaveBeenCalledTimes(6);
+        // 3 attempts per configured feed on a fetch that always rejects.
+        expect(fetchMock).toHaveBeenCalledTimes(FEED_COUNT * 3);
       } finally {
         jest.useRealTimers();
       }
@@ -244,7 +366,7 @@ describe('news data layer', () => {
   });
 
   describe('getHomePageContent (composition)', () => {
-    it('composes matches/news/videos/podcasts, slicing news to 6 and podcasts to 2, passing matches/videos through unchanged', async () => {
+    it('composes matches/news/videos/podcasts, slicing news to 6, one podcast episode per feed, passing matches/videos through unchanged', async () => {
       const upcoming = [{ id: 'u1' }];
       const previous = [{ id: 'p1' }];
       jest.doMock('@/lib/data/matches', () => ({
@@ -277,9 +399,8 @@ describe('news data layer', () => {
       expect(content.news).toHaveLength(6);
       expect(content.news.map((n) => n.title)).toEqual(eightNews.slice(0, 6).map((n) => n.title));
       expect(content.videos).toEqual(videos);
-      // Only 2 podcast feeds are configured, so length <= 2 is inherent -
-      // this asserts the slice doesn't somehow drop below that.
-      expect(content.podcasts).toHaveLength(2);
+      // Every configured feed gets a card on the home page.
+      expect(content.podcasts).toHaveLength(FEED_COUNT);
     });
   });
 });
