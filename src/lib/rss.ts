@@ -5,12 +5,12 @@ import { retryWithBackoff } from './retry';
 export const rssParserOptions: Parser.ParserOptions<Record<string, unknown>, Record<string, unknown>> = {
   timeout: 10000, // 10 second timeout for each RSS request
   customFields: {
-    // `categoryTags` keeps every raw <category> element. rss-parser only fills
-    // `categories` for RSS 2.0 feeds (as plain strings); Atom feeds, such as
-    // Cartilage Free Captain and Blogger, get no categories without this
-    // (their <category term="..."/> tags arrive as { $: { term } }).
+    // `categoryTags` keeps every raw <category> element. rss-parser fills
+    // `categories` itself, but only for RSS 2.0 feeds (as plain strings); Atom
+    // feeds, such as Cartilage Free Captain and Blogger, get no categories
+    // without this (their <category term="..."/> tags arrive as { $: { term } }).
     // normaliseCategories() reads both.
-    item: ['pubDate', 'content', 'contentSnippet', 'categories', ['category', 'categoryTags', { keepArray: true }]]
+    item: ['pubDate', 'content', 'contentSnippet', ['category', 'categoryTags', { keepArray: true }]]
   }
 };
 
@@ -58,8 +58,8 @@ export interface NewsSource {
 }
 
 /**
- * Every Spurs Women news source. This is the only place a source is defined:
- * adding one is a single entry here.
+ * Every Spurs Women news source: adding one is a single entry here, plus its
+ * badge colour in NewsCard's SOURCE_BADGE_CLASSES (a test checks it's there).
  */
 export const spursSources: NewsSource[] = [
   { url: 'https://spurswomen.uk/feed/', name: 'Spurs Women Blog', include: { type: 'all' } },

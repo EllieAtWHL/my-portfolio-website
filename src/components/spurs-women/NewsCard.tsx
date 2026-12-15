@@ -19,6 +19,23 @@ interface NewsCardProps {
   article: NewsArticle;
 }
 
+// Badge colours per news source, keyed by the display `name` in spursSources
+// (src/lib/rss.ts). A test there checks every source has an entry, so a new
+// or renamed source can't silently fall back to DEFAULT_SOURCE_BADGE.
+export const SOURCE_BADGE_CLASSES: Record<string, string> = {
+  'Spurs Women Blog': 'bg-yellow-500 text-black',
+  'BBC Sport': 'bg-yellow-500 text-black',
+  'The Guardian': 'bg-blue-900 text-white',
+  'Cartilage Free Captain': 'bg-blue-900 text-white',
+  'WSL Full-Time': 'bg-teal-400 text-black',
+  'She Kicks': 'bg-purple-700 text-white',
+  'Girls on the Ball': 'bg-purple-700 text-white',
+  'Spurs Across the Pond': 'bg-sky-400 text-black',
+  'Veinte Futbol': 'bg-neutral-800 text-white',
+};
+
+const DEFAULT_SOURCE_BADGE = 'bg-gray-100 text-gray-800';
+
 export default function NewsCard({ article }: NewsCardProps) {
   return (
     <Card variant="spursAccent" padding="md">
@@ -35,19 +52,7 @@ export default function NewsCard({ article }: NewsCardProps) {
         </h3>
         {article.source && (
           <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
-            article.source === 'BBC Sport' || article.source === 'Spurs Women Blog'
-              ? 'bg-yellow-500 text-black'
-              : article.source === 'The Guardian' || article.source === 'Cartilage Free Captain'
-              ? 'bg-blue-900 text-white'
-              : article.source === 'WSL Full-Time'
-              ? 'bg-teal-400 text-black'
-              : article.source === 'She Kicks' || article.source === 'Girls on the Ball'
-              ? 'bg-purple-700 text-white'
-              : article.source === 'Spurs Across the Pond'
-              ? 'bg-sky-400 text-black'
-              : article.source === 'Veinte Futbol'
-              ? 'bg-neutral-800 text-white'
-              : 'bg-gray-100 text-gray-800'
+            SOURCE_BADGE_CLASSES[article.source] ?? DEFAULT_SOURCE_BADGE
           }`}>
             {article.source}
           </span>

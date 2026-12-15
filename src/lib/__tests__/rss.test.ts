@@ -6,6 +6,7 @@ jest.mock('rss-parser', () => {
 
 import Parser from 'rss-parser';
 import { fetchSpursWomenNews, fetchSpursWomenVideos, normaliseCategories, spursSources } from '../rss';
+import { SOURCE_BADGE_CLASSES } from '@/components/spurs-women/NewsCard';
 
 // src/lib/rss.ts instantiates `new Parser(...)` exactly once at module load
 // time, so the single mocked instance (and its parseURL jest.fn()) can be
@@ -479,6 +480,11 @@ describe('spursSources', () => {
     expect(new Set(spursSources.map(source => source.url)).size).toBe(spursSources.length);
     expect(new Set(spursSources.map(source => source.name)).size).toBe(spursSources.length);
     expect(spursSources.every(source => source.name.trim().length > 0)).toBe(true);
+  });
+
+  it('has a NewsCard badge colour for every source name', () => {
+    const missing = spursSources.map(source => source.name).filter(name => !(name in SOURCE_BADGE_CLASSES));
+    expect(missing).toEqual([]);
   });
 
   it('gives every category rule at least one category', () => {
