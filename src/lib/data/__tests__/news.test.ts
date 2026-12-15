@@ -142,6 +142,71 @@ describe('news data layer', () => {
       expect(episode.title).toBe('Spurs \u2019n\u2019 City & &bogus; &#99999999;');
     });
 
+    it('decodes entity-encoded markup outside CDATA before stripping it', async () => {
+      const item = '<item><title>T</title><description>&lt;p&gt;New &lt;b&gt;episode&lt;/b&gt;&lt;/p&gt;</description><link>https://example.com/ep</link></item>';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const [episode] = await getPodcasts();
+
+      expect(episode.description).toBe('New episode');
+    });
+
+    it('truncates by code point so an emoji at the cut is kept whole', async () => {
+      const description = 'x'.repeat(299) + '&#x1F3C6;' + 'y'.repeat(10);
+      const item = `<item><title>T</title><description><![CDATA[${description}]]></description><link>https://example.com/ep</link></item>`;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const [episode] = await getPodcasts();
+
+      expect(episode.description).toBe('x'.repeat(299) + '\u{1F3C6}...');
+    });
+
+    it('ignores a non-http(s) <link>, using the enclosure or else the show page', async () => {
+      const withEnclosure = '<item><title>T</title><description>d</description><link>javascript:alert(1)</link><enclosure url="https://media.example.com/ep.mp3" length="1" type="audio/mpeg"/></item>';
+      const withNothing = '<item><title>T</title><description>d</description><link>/relative/path</link></item>';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn((url: string) =>
+        Promise.resolve(makeRssResponse(true, xmlWith(url.includes('anchor.fm') ? withNothing : withEnclosure)))
+      );
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const episodes = await getPodcasts();
+
+      expect(episodes.find((e) => e.podcastName === 'Hometown Glory')!.url).toBe('https://media.example.com/ep.mp3');
+      expect(episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!.url).toBe('https://open.spotify.com/show/6V51QBSG0kwoL6pTmEsCiJ');
+    });
+
+    it('returns episodes in PODCAST_FEEDS order', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(hgItemXml))));
+
+      const { getPodcasts } = await import('@/lib/data/news');
+      const episodes = await getPodcasts();
+
+      expect(episodes.map((e) => e.podcastName)).toEqual(PODCAST_FEEDS.map((feed) => feed.name));
+    });
+
+    it('includes every feed URL in the podcasts cache key, so a config change gets a fresh entry', async () => {
+      const createCachedFunction = jest.fn((fn: unknown) => fn);
+      jest.doMock('@/lib/data/cache-utils', () => ({
+        ...(jest.requireActual('@/lib/data/cache-utils') as object),
+        createCachedFunction,
+      }));
+
+      await import('@/lib/data/news');
+
+      const podcastsCall = createCachedFunction.mock.calls.find(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (call: any[]) => call[1].tags.includes('podcasts')
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ) as any[];
+      expect(podcastsCall[1].keyParts).toEqual(expect.arrayContaining(PODCAST_FEEDS.map((feed) => feed.rssUrl)));
+    });
+
     it('truncates descriptions over 300 characters and appends an ellipsis', async () => {
       const longDescription = 'x'.repeat(350);
       const item = `<item><title>Long</title><description><![CDATA[${longDescription}]]></description><link>https://example.com/ep</link></item>`;

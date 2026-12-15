@@ -67,13 +67,18 @@ async function fetchRSSFeed(feed: PodcastFeed): Promise<any> {
     // Extract enclosure (audio file URL)
     const enclosureMatch = itemContent.match(/<enclosure[^>]*url="(.*?)"/);
     
+    // Entities are decoded even inside CDATA, where they'd normally be
+    // literal: Anchor encodes apostrophes as &#39; inside its CDATA.
     const title = titleMatch ? decodeEntities(titleMatch[1]).trim() : 'Unknown Title';
     let description = descriptionMatch ? descriptionMatch[1] : 'No description available';
 
-    // Strip HTML tags, then decode entities (e.g. &#39;) and collapse whitespace
-    description = decodeEntities(description.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-    if (description.length > 300) {
-      description = description.substring(0, 300) + '...';
+    // Decode entities first, so entity-encoded markup (&lt;p&gt;) outside CDATA
+    // becomes real tags, then strip tags and collapse whitespace
+    description = decodeEntities(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    // Truncate by code point, so an emoji isn't cut in half
+    const descriptionChars = Array.from(description);
+    if (descriptionChars.length > 300) {
+      description = descriptionChars.slice(0, 300).join('') + '...';
     }
     
     // Build the Acast episode URL when the feed is configured with a show slug
@@ -83,9 +88,10 @@ async function fetchRSSFeed(feed: PodcastFeed): Promise<any> {
       episodeUrl = `https://shows.acast.com/${feed.acastShowSlug}/episodes/${episodeSlug}`;
     }
     
-    // Fallback to link or enclosure if episode URL construction fails
+    // Otherwise use the item's link or audio file, if it's a real http(s)
+    // URL, or else the show page
     if (!episodeUrl) {
-      episodeUrl = linkMatch ? linkMatch[1].trim() : (enclosureMatch ? enclosureMatch[1].trim() : '');
+      episodeUrl = httpUrlOrEmpty(linkMatch?.[1]) || httpUrlOrEmpty(enclosureMatch?.[1]) || feed.latestEpisodeUrl;
     }
     
     return {
@@ -98,6 +104,17 @@ async function fetchRSSFeed(feed: PodcastFeed): Promise<any> {
   } catch (error) {
     console.error(`Error fetching RSS feed from ${feed.rssUrl}:`, error);
     return null;
+  }
+}
+
+/** The value if it's an absolute http(s) URL, otherwise ''. */
+function httpUrlOrEmpty(value: string | undefined): string {
+  if (!value) return '';
+  try {
+    const url = new URL(decodeEntities(value.trim()));
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+  } catch {
+    return '';
   }
 }
 
@@ -157,59 +174,44 @@ function formatDate(date: Date): string {
   return `${day} ${month} ${year}`;
 }
 
-async function fetchPodcastsFromAPI(): Promise<PodcastEpisode[]> {
-  const episodes: PodcastEpisode[] = [];
-  
-  for (const feed of PODCAST_FEEDS) {
-    try {
-      let episode: PodcastEpisode | null = null;
-      
-      if (feed.rssUrl) {
-        // Try to fetch from RSS feed
-        const rssData = await fetchRSSFeed(feed);
-        if (rssData) {
-          episode = {
-            title: rssData.title,
-            episodeNumber: feed.name,
-            description: rssData.description,
-            duration: rssData.duration,
-            publishDate: rssData.publishDate,
-            url: rssData.url,
-            podcastName: feed.name
-          };
-        }
-      }
-      
-      // Fallback to static data if RSS fails or isn't available
-      if (!episode) {
-        episode = {
-          title: 'Current Episode',
-          episodeNumber: feed.name,
-          description: feed.fallbackDescription,
-          duration: 'Varies',
-          publishDate: 'Regular Updates',
-          url: feed.latestEpisodeUrl,
-          podcastName: feed.name
-        };
-      }
-      
-      episodes.push(episode);
-    } catch (error) {
-      console.error(`Error processing ${feed.name}:`, error);
-      // Add fallback episode
-      episodes.push({
-        title: 'Latest Episode',
-        episodeNumber: feed.name,
-        description: feed.fallbackDescription,
-        duration: 'Varies',
-        publishDate: 'Regular Updates',
-        url: feed.latestEpisodeUrl,
-        podcastName: feed.name
-      });
+function fallbackEpisode(feed: PodcastFeed, title: string): PodcastEpisode {
+  return {
+    title,
+    episodeNumber: feed.name,
+    description: feed.fallbackDescription,
+    duration: 'Varies',
+    publishDate: 'Regular Updates',
+    url: feed.latestEpisodeUrl,
+    podcastName: feed.name
+  };
+}
+
+async function fetchPodcastEpisode(feed: PodcastFeed): Promise<PodcastEpisode> {
+  try {
+    const rssData = await fetchRSSFeed(feed);
+    if (!rssData) {
+      // Fallback to static data if the feed can't be fetched or parsed
+      return fallbackEpisode(feed, 'Current Episode');
     }
+    return {
+      title: rssData.title,
+      episodeNumber: feed.name,
+      description: rssData.description,
+      duration: rssData.duration,
+      publishDate: rssData.publishDate,
+      url: rssData.url,
+      podcastName: feed.name
+    };
+  } catch (error) {
+    console.error(`Error processing ${feed.name}:`, error);
+    return fallbackEpisode(feed, 'Latest Episode');
   }
-  
-  return episodes;
+}
+
+// Feeds are fetched in parallel, so one slow feed (with its retries) doesn't
+// add to the others' time. Results keep PODCAST_FEEDS order.
+async function fetchPodcastsFromAPI(): Promise<PodcastEpisode[]> {
+  return Promise.all(PODCAST_FEEDS.map(fetchPodcastEpisode));
 }
 
 // Raw fetch functions
@@ -255,7 +257,9 @@ export const getSpursWomenVideos = createCachedFunction(
 export const getPodcasts = createCachedFunction(
   fetchPodcastsFromAPI,
   {
-    keyParts: [CACHE_KEYS.podcasts()],
+    // The feed URLs are part of the key, so adding or removing a podcast gets
+    // a fresh cache entry instead of serving the old list for up to a day
+    keyParts: [CACHE_KEYS.podcasts(), ...PODCAST_FEEDS.map(feed => feed.rssUrl)],
     tags: [CACHE_TAGS.PODCASTS],
     revalidate: CACHE_TTL.RSS_FEEDS,
   }
