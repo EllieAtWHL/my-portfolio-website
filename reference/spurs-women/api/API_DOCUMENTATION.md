@@ -108,7 +108,7 @@ Fetches the latest episode from each Spurs Women related podcast.
 #### Details
 - **Caching**: 24 hours, server-side, tag-based revalidation (`getPodcasts` in `src/lib/data/news.ts`, tag `podcasts`) — a cache miss fetches each feed live
 - **Rate limiting**: 30 requests/minute per IP (`src/lib/rate-limit.ts`); returns `429` with a `Retry-After` header when exceeded
-- **Podcasts**: N17 Women, Hometown Glory
+- **Podcasts**: N17 Women, Hometown Glory, Inside N17: Spurs Women (configured in `PODCAST_FEEDS` in `src/lib/podcast-feeds.ts`)
 - **Episodes**: Latest episode from each podcast (not a combined, paginated feed)
 - **`episodeNumber`**: Despite the name, this currently just holds the podcast's name (e.g. `"N17 Women"`), the same value as `podcastName` — not a numbered episode identifier
 
@@ -294,7 +294,7 @@ curl "https://www.ellieatwhl.co.uk/api/cache/matches/previous?limit=10"
 
 - **News**: Multiple RSS feeds (BBC Sport, The Guardian, Spurs Women Blog, and others — see [Spurs Women News](#1-spurs-women-news))
 - **Videos**: Official Tottenham Hotspur Women YouTube channel
-- **Podcasts**: N17 Women, Hometown Glory (via Acast)
+- **Podcasts**: N17 Women, Hometown Glory (via Acast), Inside N17: Spurs Women (via Spotify for Creators)
 - **Matches/Seasons**: Internal Supabase database
 
 ## Support

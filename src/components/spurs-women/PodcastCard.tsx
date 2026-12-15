@@ -4,24 +4,14 @@ import Link from 'next/link';
 import { Card } from '@/components/Card';
 
 import { PodcastEpisode } from '@/types/podcast';
+import { getPodcastLogoSrc } from '@/lib/podcast-feeds';
 
 interface PodcastCardProps {
   episode: PodcastEpisode;
 }
 
 export default function PodcastCard({ episode }: PodcastCardProps) {
-  const getLogoSrc = () => {
-    switch (episode.podcastName) {
-      case 'N17 Women':
-        return '/spurs-women/N17WomenLogo.jpg';
-      case 'Hometown Glory':
-        return '/spurs-women/HometownGloryLogo.jpeg';
-      default:
-        return null;
-    }
-  };
-
-  const logoSrc = getLogoSrc();
+  const logoSrc = getPodcastLogoSrc(episode.podcastName);
 
   return (
     <Card variant="spursAccent" padding="md">
