@@ -9,11 +9,28 @@
  * Wording rules (from Ellie): Salesforce Ben pieces are articles she was
  * featured/quoted in, never ones she wrote. No vanity metrics (views,
  * impressions) - they go stale.
+ *
+ * Talk pages (WEB-304): a talk with a `slug` gets its own page at
+ * /speaking/<slug> (embedded slides plus resources), replacing the
+ * Linktree/bio.site hubs the QR codes on older decks point to. The URL never
+ * changes, so a QR code for it can go on the slides before the deck is
+ * finished. To add one: give the talk a `slug` (it must never change once the
+ * QR code is printed), and add `slides` and `resources` when they're ready.
+ * `slides` is the Google Slides "Publish to web" embed URL (File > Share >
+ * Publish to web > Embed, the iframe's `src`: .../pubembed, or .../embed on
+ * older decks); only those are accepted,
+ * because the CSP's frame-src only allows docs.google.com/presentation/.
  */
 
 export interface ExternalLink {
   href: string;
   label: string;
+}
+
+export interface TalkResource {
+  href: string;
+  label: string;
+  description?: string;
 }
 
 export interface Talk {
@@ -24,6 +41,13 @@ export interface Talk {
   format?: 'Panel';
   coSpeaker?: string;
   link?: ExternalLink;
+  /** Gives the talk a page at /speaking/<slug>. Never change it once a QR code points at it. */
+  slug?: string;
+  /** A short description for the talk page and its link previews. */
+  summary?: string;
+  /** Google Slides "Publish to web" embed URL (see the comment at the top of this file). */
+  slides?: string;
+  resources?: TalkResource[];
 }
 
 export interface UserGroupTalk {
@@ -52,6 +76,9 @@ export const TALKS: Talk[] = [
     event: "DevOps Dreamin' 2027",
     location: 'London',
     title: 'Deploy Today, Release Tomorrow: Feature Flags in Salesforce',
+    slug: 'feature-flags',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vSMMgepLbzXxZtPeXjvAB5VLq1Y9Uf5AG6W_p_NKTpDXGzZRzFrfDns3ewbaMqPTHiDQe-cwyeXlb1k/pubembed?start=false&loop=false&delayms=3000',
   },
   {
     date: '2026-06',
@@ -298,4 +325,24 @@ export function splitTalks(talks: Talk[], now: Date = new Date()): { upcoming: T
     .filter((talk) => lastPossibleDay(talk.date) < today)
     .sort((a, b) => b.date.localeCompare(a.date));
   return { upcoming, past };
+}
+
+/** Google Slides "Publish to web" embed URLs, the only slides the CSP's frame-src allows. */
+const GOOGLE_SLIDES_EMBED = /^https:\/\/docs\.google\.com\/presentation\/d\/e\/[\w-]+\/(pub)?embed(\?.*)?$/;
+
+export function isGoogleSlidesEmbed(url: string): boolean {
+  return GOOGLE_SLIDES_EMBED.test(url);
+}
+
+/** Talks that have their own page (WEB-304). */
+export function talksWithPages(talks: Talk[] = TALKS): Array<Talk & { slug: string }> {
+  return talks.filter((talk): talk is Talk & { slug: string } => Boolean(talk.slug));
+}
+
+export function getTalkBySlug(slug: string, talks: Talk[] = TALKS): Talk | undefined {
+  return talks.find((talk) => talk.slug === slug);
+}
+
+export function talkPath(slug: string): string {
+  return `/speaking/${slug}`;
 }

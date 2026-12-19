@@ -14,7 +14,7 @@ interface EmbedConsentFallbackProps {
 }
 
 // Shown in place of a third-party embed that sets cookies (YouTube, Spotify,
-// Instagram) until the visitor allows the "Embedded content" category - the
+// Instagram, Google Slides) until the visitor allows the "Embedded content" category - the
 // content stays reachable via a plain link, and the button reopens the
 // banner rather than silently opting the visitor in from here.
 export function EmbedConsentFallback({ service, href, linkLabel, theme = 'main' }: EmbedConsentFallbackProps) {

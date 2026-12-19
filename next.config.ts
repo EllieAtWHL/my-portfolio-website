@@ -30,6 +30,9 @@ const scriptSrc = ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : 
 // Web-to-Lead (form-action 'self'), so no contact form message got through.
 // The reCAPTCHA sources are Google's documented path-scoped ones
 // (developers.google.com/recaptcha/docs/faq#im-using-content-security-policy-csp-on-my-website.-how-can-i-configure-it-to-work-with-recaptcha).
+// WEB-304: talk pages (/speaking/[slug]) embed Google Slides' "Publish to web"
+// iframe, served from docs.google.com/presentation/d/e/.../embed. Scoped to the
+// /presentation/ path so no other Google Docs content can be framed.
 // Verify any change here against a production build (`next build && next
 // start`) served on a non-localhost hostname, e.g. http://127.0.0.1:3000.
 const CSP_DIRECTIVES = [
@@ -39,7 +42,7 @@ const CSP_DIRECTIVES = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co https://www.youtube.com https://noembed.com https://*.fullstory.com https://public.api.bsky.app",
-  "frame-src https://www.youtube.com https://open.spotify.com https://www.openstreetmap.org https://embed.bsky.app https://www.instagram.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/",
+  "frame-src https://www.youtube.com https://open.spotify.com https://www.openstreetmap.org https://embed.bsky.app https://www.instagram.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://docs.google.com/presentation/",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://webto.salesforce.com",

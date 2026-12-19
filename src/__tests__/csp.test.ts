@@ -36,4 +36,11 @@ describe('Content-Security-Policy', () => {
 
     expect(csp.get('form-action')).toEqual(["'self'", 'https://webto.salesforce.com']);
   });
+
+  it('lets talk pages embed Google Slides, and only its presentations (WEB-304)', async () => {
+    const csp = await cspDirectives();
+
+    expect(csp.get('frame-src')).toContain('https://docs.google.com/presentation/');
+    expect(csp.get('frame-src')).not.toContain('https://docs.google.com');
+  });
 });

@@ -95,6 +95,14 @@ describe('Speaking & Media page', () => {
     );
   });
 
+  it('links each talk that has its own page to it (WEB-304)', () => {
+    render(<Speaking />);
+
+    for (const talk of TALKS.filter((t) => t.slug)) {
+      expect(screen.getByRole('link', { name: talk.title })).toHaveAttribute('href', `/speaking/${talk.slug}`);
+    }
+  });
+
   it('has a canonical and revalidates daily', async () => {
     expect(metadata.alternates.canonical).toBe('/speaking');
     const { revalidate } = await import('../page');

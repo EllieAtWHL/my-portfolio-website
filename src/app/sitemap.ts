@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
+import { talkPath, talksWithPages } from '@/lib/speaking';
 
 /**
  * Core-site pages listed in /sitemap.xml (WEB-238). Kept as an explicit list
@@ -44,8 +45,13 @@ export const CORE_SITE_ROUTES: ReadonlyArray<{
 /** Core-site pages deliberately left out of the sitemap (noindex'd). */
 export const EXCLUDED_ROUTES = ['/contact-me/thank-you'] as const;
 
+/** Data-driven core-site pages: one per talk with a page (WEB-304, /speaking/[slug]). */
+export function dynamicCoreSiteRoutes(): typeof CORE_SITE_ROUTES {
+  return talksWithPages().map(({ slug }) => ({ path: talkPath(slug), priority: 0.6, changeFrequency: 'monthly' }));
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return CORE_SITE_ROUTES.map(({ path, priority, changeFrequency }) => ({
+  return [...CORE_SITE_ROUTES, ...dynamicCoreSiteRoutes()].map(({ path, priority, changeFrequency }) => ({
     url: path === '/' ? SITE_URL : `${SITE_URL}${path}`,
     changeFrequency,
     priority,
