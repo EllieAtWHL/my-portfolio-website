@@ -372,14 +372,122 @@ export const TALKS: Talk[] = [
     event: "Irish Dreamin'",
     location: 'Dublin',
     title: 'Unlocking Communication: Lightning Message Channels Demystified',
+    slug: 'lightning-message-channels',
+    summary:
+      'Lightning Message Service lets Lightning web components, Aura components and Visualforce pages talk to each other, even when they sit in different parts of the page with no parent-child relationship between them. This talk explains how Lightning Message Channels work, walks through practical use cases, and covers best practices for building dynamic, interactive user interfaces with them, along with the limitations to know about before you start.',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vR9tNQ2Rmw_HpliXa6jLF9TuL2MbBSYRMKA_1d2RrW22Sjme2ArbcTH5ekX8rs3FgZ5mJqRJmWAyeoE/pubembed?start=false&loop=false&delayms=3000',
     link: { href: 'https://www.youtube.com/watch?v=vAstdvan3DM', label: 'Recording' },
+    resources: [
+      {
+        label: "Irish Dreamin' 2025 recording",
+        href: 'https://www.youtube.com/watch?v=vAstdvan3DM',
+        description: 'YouTube',
+      },
+      {
+        label: "London's Calling 2024 recording",
+        href: 'https://youtu.be/7m0g9O-b8Y0',
+        description: 'YouTube',
+      },
+      {
+        label: "London's Calling 2024 session page",
+        href: 'https://www.londonscalling.net/sessions/unlocking-communication-lightning-message-channels-demystified/',
+      },
+      {
+        group: 'Code',
+        label: 'lightningMessageChannel',
+        href: 'https://github.com/EllieAtWHL/lightningMessageChannel',
+        description: "This talk's demo code, GitHub",
+      },
+      {
+        group: 'Code',
+        label: 'lwc-recipes',
+        href: 'https://github.com/trailheadapps/lwc-recipes',
+        description: 'GitHub',
+      },
+      {
+        group: 'Code',
+        label: 'lms-scoped-messaging',
+        href: 'https://github.com/pchittum/lms-scoped-messaging',
+        description: 'GitHub',
+      },
+      {
+        group: 'Documentation',
+        label: 'Lightning Message Service',
+        href: 'https://developer.salesforce.com/docs/platform/lwc/guide/use-message-channel.html',
+        description: 'Salesforce Developers docs',
+      },
+      {
+        group: 'Documentation',
+        label: 'LightningMessageChannel',
+        href: 'https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_lightningmessagechannel.htm',
+        description: 'Metadata API Developer Guide',
+      },
+      {
+        group: 'Documentation',
+        label: 'lightning-message-service',
+        href: 'https://developer.salesforce.com/docs/component-library/bundle/lightning-message-service/documentation',
+        description: 'Component Library',
+      },
+      {
+        group: 'Documentation',
+        label: 'Lightning Message Service Limitations',
+        href: 'https://developer.salesforce.com/docs/atlas.en-us.lightning.meta/lightning/message_channel_considerations.htm',
+        description: 'Salesforce Developers docs',
+      },
+      {
+        group: 'Documentation',
+        label: 'Lightning Message Service in LWC and Aura',
+        href: 'https://www.youtube.com/watch?v=TiTze4Qh4hc',
+        description: 'Developer Quick Takes, YouTube',
+      },
+      {
+        group: 'Documentation',
+        label: 'Lightning Message Service in Visualforce',
+        href: 'https://www.youtube.com/watch?v=nKxSdi58UF8',
+        description: 'Developer Quick Takes, YouTube',
+      },
+      {
+        group: 'Documentation',
+        label: 'Window: postMessage() method',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage',
+        description: 'MDN Web Docs',
+      },
+      {
+        group: 'Further reading',
+        label: "Learn MOAR: Lightning Message Service Generally Available in Summer '20",
+        href: 'https://developer.salesforce.com/blogs/2020/06/learn-moar-lightning-message-service-generally-available-in-summer-20',
+        description: 'Salesforce Developers Blog',
+      },
+      {
+        group: 'Further reading',
+        label: 'Lightning Message Service',
+        href: 'https://www.apexhours.com/lightning-message-service-lms-messagechannel/',
+        description: 'Apex Hours',
+      },
+      {
+        group: 'Further reading',
+        label: 'What is Lightning Message Service?',
+        href: 'https://www.salesforceben.com/lightning-message-service/',
+        description: 'Salesforce Ben',
+      },
+      {
+        group: 'Further reading',
+        label: "Implementing Lightning Message Service, with Peter Chittum (London's Calling 2021)",
+        href: 'https://www.youtube.com/watch?v=433u4miZLtk',
+        description: 'YouTube',
+      },
+    ],
   },
   {
     date: '2024-12',
     event: "French Touch Dreamin'",
     location: 'Paris',
     title: 'Unlocking Communication: Lightning Message Channels Demystified',
-    link: { href: 'https://linktr.ee/LightningMessageChannels', label: 'Slides & resources' },
+    // No link: its Linktree (the deck's QR code) now points at this talk's page.
+    slug: 'lightning-message-channels',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vTJbu55IZGIE3qx97UOdzmmZN9oYSJ24-3dPMJ1IIRLvxoFV6tWeiGIf6PUKDcECUiJk8tQAMis9AiL/pubembed?start=false&loop=false&delayms=3000',
   },
   {
     date: '2024-11',
@@ -392,6 +500,9 @@ export const TALKS: Talk[] = [
     event: "London's Calling",
     location: 'London',
     title: 'Unlocking Communication: Lightning Message Channels Demystified',
+    slug: 'lightning-message-channels',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vQ8_RdJcqs_kNuu0SdiDfe1NKm8_B8TNdCkUveBZEpERVdpbQh3VyQw6gOsyVxQi_R2nkzaz_uEchBh/pubembed?start=false&loop=false&delayms=3000',
     link: {
       href: 'https://www.londonscalling.net/sessions/unlocking-communication-lightning-message-channels-demystified/',
       label: 'Session page',
