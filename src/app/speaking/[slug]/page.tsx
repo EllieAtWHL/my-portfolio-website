@@ -102,23 +102,19 @@ function SingleEventSubtitle({ delivery }: { delivery: Talk }) {
   );
 }
 
-/** A talk given at several events (WEB-308): one row per event, newest first, in the /speaking list style. */
-function EventsCard({ deliveries, embedded }: { deliveries: Talk[]; embedded?: string }) {
+/**
+ * A talk given at several events (WEB-308): one row per event, newest first, in the /speaking list style.
+ * An event that used a different title from the page's (an earlier version of the talk, WEB-310) shows it.
+ * No links: each event's deck is embedded below, and its `link` is one of the talk's resources (a test checks).
+ */
+function EventsCard({ title, deliveries }: { title: string; deliveries: Talk[] }) {
   return (
     <Card variant="accent" padding="md" className="mb-6">
       <h2 id="events" className="speaking-heading">Events</h2>
       <ul className="speaking-list">
         {deliveries.map((delivery) => {
           const details = [delivery.location, delivery.format].filter(Boolean).join(' · ');
-          const slides = validSlides(delivery);
-          const meta = [
-            details,
-            delivery.coSpeaker && `with ${delivery.coSpeaker}`,
-          ].filter(Boolean);
-          const links: Array<{ href: string; label: string }> = [];
-          if (delivery.link) links.push(delivery.link);
-          // The embedded deck is on the page already; only link to a different one.
-          if (slides && slides !== embedded) links.push({ href: slidesPageUrl(slides), label: 'Slides' });
+          const meta = [details, delivery.coSpeaker && `with ${delivery.coSpeaker}`].filter(Boolean);
           return (
             <li key={`${delivery.date}-${delivery.event}`} className="speaking-item">
               <time className="speaking-date" dateTime={delivery.date}>
@@ -126,17 +122,8 @@ function EventsCard({ deliveries, embedded }: { deliveries: Talk[]; embedded?: s
               </time>
               <div>
                 <p className="speaking-title">{delivery.event}</p>
-                {(meta.length > 0 || links.length > 0) && (
-                  <p className="speaking-meta">
-                    {meta.join(' · ')}
-                    {links.map((link, i) => (
-                      <Fragment key={link.href}>
-                        {(meta.length > 0 || i > 0) && ' · '}
-                        <ExternalLink href={link.href}>{link.label}</ExternalLink>
-                      </Fragment>
-                    ))}
-                  </p>
-                )}
+                {delivery.title !== title && <p className="speaking-meta">As “{delivery.title}”</p>}
+                {meta.length > 0 && <p className="speaking-meta">{meta.join(' · ')}</p>}
               </div>
             </li>
           );
@@ -153,9 +140,12 @@ export default async function TalkPage({ params }: TalkPageProps) {
 
   const { deliveries } = talk;
   const repeated = deliveries.length > 1;
-  // The newest event with a deck: an upcoming event without slides yet doesn't hide an earlier one's.
-  const slidesFrom = deliveries.find(validSlides);
-  const slides = slidesFrom && validSlides(slidesFrom);
+  // Every event's deck, newest first (WEB-310); an event reusing an earlier event's deck doesn't embed it twice.
+  const decks: Array<{ from: Talk; slides: string }> = [];
+  for (const delivery of deliveries) {
+    const slides = validSlides(delivery);
+    if (slides && !decks.some((deck) => deck.slides === slides)) decks.push({ from: delivery, slides });
+  }
   const allPast = splitTalks(deliveries).upcoming.length === 0;
 
   return (
@@ -182,30 +172,42 @@ export default async function TalkPage({ params }: TalkPageProps) {
 
             {talk.summary && <p className="speaking-intro talk-summary">{talk.summary}</p>}
 
-            {repeated && <EventsCard deliveries={deliveries} embedded={slides} />}
+            {repeated && <EventsCard title={talk.title} deliveries={deliveries} />}
 
             <Card variant="accent" padding="md" className="mb-6">
               <h2 id="slides" className="speaking-heading">Slides</h2>
-              {slides ? (
-                // Google sets cookies from the embed, so it waits for "Embedded content" consent like YouTube does.
-                <ConsentGatedEmbed service="Google Slides" href={slidesPageUrl(slides)} linkLabel="View the slides on Google Slides">
-                  <div className="talk-slides">
-                    <iframe
-                      src={slides}
-                      title={`Slides: ${talk.title}`}
-                      loading="lazy"
-                      allowFullScreen
-                    />
-                  </div>
-                  <p className="speaking-meta talk-slides-link">
-                    {repeated && slidesFrom && (
-                      <>
-                        From {slidesFrom.event}, {formatDate(slidesFrom.date)} ·{' '}
-                      </>
-                    )}
-                    <ExternalLink href={slidesPageUrl(slides)}>Open the slides in a new tab</ExternalLink>
-                  </p>
-                </ConsentGatedEmbed>
+              {decks.length > 0 ? (
+                decks.map(({ from, slides }) => {
+                  // A talk given at several events names which event each deck is from, even if only one has a deck.
+                  const labelled = repeated;
+                  return (
+                    <div key={slides} className="talk-deck">
+                      {labelled && (
+                        <h3 className="talk-subheading">
+                          {from.event} · {formatDate(from.date)}
+                        </h3>
+                      )}
+                      {/* Google sets cookies from the embed, so it waits for "Embedded content" consent like YouTube does. */}
+                      <ConsentGatedEmbed
+                        service="Google Slides"
+                        href={slidesPageUrl(slides)}
+                        linkLabel={labelled ? `View the ${from.event} slides on Google Slides` : 'View the slides on Google Slides'}
+                      >
+                        <div className="talk-slides">
+                          <iframe
+                            src={slides}
+                            title={labelled ? `Slides from ${from.event}: ${from.title}` : `Slides: ${talk.title}`}
+                            loading="lazy"
+                            allowFullScreen
+                          />
+                        </div>
+                        <p className="speaking-meta talk-slides-link">
+                          <ExternalLink href={slidesPageUrl(slides)}>Open the slides in a new tab</ExternalLink>
+                        </p>
+                      </ConsentGatedEmbed>
+                    </div>
+                  );
+                })
               ) : (
                 <p className="speaking-intro">
                   {allPast ? 'The slides will be shared here soon.' : 'The slides will be shared here after the talk.'}
@@ -218,7 +220,7 @@ export default async function TalkPage({ params }: TalkPageProps) {
                 <h2 id="resources" className="speaking-heading">Resources</h2>
                 {groupResources(talk.resources).map(({ group, resources }) => (
                   <Fragment key={group ?? ''}>
-                    {group && <h3 className="talk-resource-group">{group}</h3>}
+                    {group && <h3 className="talk-subheading">{group}</h3>}
                     <ul className="speaking-list talk-resource-list">
                       {resources.map((resource) => (
                         <li key={resource.href} className="talk-resource">

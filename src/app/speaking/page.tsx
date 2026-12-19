@@ -70,7 +70,8 @@ function TalkItem({ talk }: { talk: Talk }) {
         <p className="speaking-meta">
           {details}
           {talk.coSpeaker && <> · with {talk.coSpeaker}</>}
-          {talk.link && (
+          {/* A talk with its own page keeps its link there, among its resources (WEB-310). */}
+          {talk.link && !talk.slug && (
             <>
               {' · '}
               <ExternalLink href={talk.link.href}>{talk.link.label}</ExternalLink>

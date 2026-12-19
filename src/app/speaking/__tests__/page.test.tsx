@@ -98,11 +98,27 @@ describe('Speaking & Media page', () => {
   it('links each talk that has its own page to it, every event of a repeated talk to the same page (WEB-304, WEB-308)', () => {
     render(<Speaking />);
 
-    for (const { slug, title, deliveries } of talksWithPages()) {
-      const links = screen.getAllByRole('link', { name: title });
-      expect(links).toHaveLength(deliveries.length);
-      for (const link of links) expect(link).toHaveAttribute('href', `/speaking/${slug}`);
+    for (const { slug, deliveries } of talksWithPages()) {
+      // Each event links under the title it was given with, which can differ between events (WEB-310).
+      for (const title of new Set(deliveries.map((d) => d.title))) {
+        const links = screen.getAllByRole('link', { name: title });
+        expect(links).toHaveLength(deliveries.filter((d) => d.title === title).length);
+        for (const link of links) expect(link).toHaveAttribute('href', `/speaking/${slug}`);
+      }
     }
+  });
+
+  it("leaves out the event link for a talk with its own page, which lists it among its resources (WEB-310)", () => {
+    render(<Speaking />);
+
+    for (const { deliveries } of talksWithPages()) {
+      for (const { link } of deliveries) {
+        if (link) expect(document.querySelector(`a[href="${link.href}"]`)).toBeNull();
+      }
+    }
+    // Talks without a page keep theirs.
+    const linked = TALKS.find((t) => t.link && !t.slug)!;
+    expect(document.querySelector(`a[href="${linked.link!.href}"]`)).not.toBeNull();
   });
 
   it('shows where Speaking & Media sits: under Projects (WEB-306)', () => {
