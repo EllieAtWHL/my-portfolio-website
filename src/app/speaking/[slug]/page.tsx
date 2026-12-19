@@ -219,7 +219,7 @@ export default async function TalkPage({ params }: TalkPageProps) {
                 {groupResources(talk.resources).map(({ group, resources }) => (
                   <Fragment key={group ?? ''}>
                     {group && <h3 className="talk-resource-group">{group}</h3>}
-                    <ul className="speaking-list">
+                    <ul className="speaking-list talk-resource-list">
                       {resources.map((resource) => (
                         <li key={resource.href} className="talk-resource">
                           <p className="speaking-title">

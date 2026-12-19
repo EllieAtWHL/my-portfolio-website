@@ -105,9 +105,14 @@
   border-bottom: none;
 }
 
+/* Resource groups (WEB-310): a divider closes each group before the next subheading. */
+.talk-resource-list:not(:last-of-type) {
+  border-bottom: 1px solid var(--brand-opacity-10);
+}
+
 /* Resource subheadings (WEB-310), e.g. one per section of the talk. */
 .speaking-container .talk-resource-group {
-  margin: 1.5rem 0 0;
+  margin: 1.25rem 0 0;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -178,7 +183,8 @@
 }
 
 .dark .speaking-item,
-.dark .talk-resource {
+.dark .talk-resource,
+.dark .talk-resource-list {
   border-bottom-color: var(--accent-opacity-10);
 }
 
