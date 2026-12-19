@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { notFound } from 'next/navigation';
-import TalkPage, { dynamicParams, generateMetadata, generateStaticParams } from '../page';
+import TalkPage, { dynamicParams, generateMetadata, generateStaticParams, revalidate } from '../page';
 import type { Talk } from '@/lib/speaking';
 import { useCookieConsent } from '@/components/CookieConsentProvider';
 
@@ -49,6 +49,33 @@ const FIXTURE_TALKS: Talk[] = [
   { date: '2027-03', event: 'Some Conf', title: 'No Slides Yet', slug: 'no-slides' },
   { date: '2026-06', event: 'Other Conf', title: 'Bad Slides', slug: 'bad-slides', slides: 'https://example.com/x' },
   { date: '2025-06', event: 'Old Conf', title: 'No Page' },
+  // One talk at three events (WEB-308): the newest has no deck yet, the middle one's is embedded.
+  {
+    date: '2025-03',
+    event: "Irish Dreamin'",
+    location: 'Dublin',
+    title: 'Repeated',
+    slug: 'repeated',
+    link: { href: 'https://www.youtube.com/watch?v=abc', label: 'Recording' },
+  },
+  {
+    date: '2024-12',
+    event: "French Touch Dreamin'",
+    location: 'Paris',
+    title: 'Repeated',
+    slug: 'repeated',
+    coSpeaker: 'A. Colleague',
+    slides: EMBED,
+  },
+  {
+    date: '2024-07',
+    event: "London's Calling",
+    location: 'London',
+    title: 'Repeated',
+    slug: 'repeated',
+    slides: 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed',
+    resources: [{ label: 'Demo repo', href: 'https://github.com/example/demo' }],
+  },
 ];
 
 jest.mock('@/lib/speaking', () => {
@@ -56,22 +83,30 @@ jest.mock('@/lib/speaking', () => {
   return {
     ...actual,
     talksWithPages: () => actual.talksWithPages(FIXTURE_TALKS),
-    getTalkBySlug: (slug: string) => actual.getTalkBySlug(slug, FIXTURE_TALKS),
+    getTalkPage: (slug: string) => actual.getTalkPage(slug, FIXTURE_TALKS),
   };
 });
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
 
 describe('Talk page', () => {
-  beforeEach(() => allowEmbeds(true));
+  beforeEach(() => {
+    allowEmbeds(true);
+    // Fixed, so the fixtures' upcoming/past split (the slides placeholder) doesn't change as time passes.
+    jest.useFakeTimers({ now: new Date('2026-12-19T12:00:00Z') });
+  });
+
+  afterEach(() => jest.useRealTimers());
 
   it('builds a page for each talk with a slug, and 404s anything else', () => {
     expect(generateStaticParams()).toEqual([
       { slug: 'with-slides' },
       { slug: 'no-slides' },
       { slug: 'bad-slides' },
+      { slug: 'repeated' },
     ]);
     expect(dynamicParams).toBe(false);
+    expect(revalidate).toBe(86400);
   });
 
   it('renders the talk details, embedded slides and resources', async () => {
@@ -103,6 +138,49 @@ describe('Talk page', () => {
     expect(breadcrumbs.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects#speaking');
     expect(breadcrumbs.getByRole('link', { name: 'Speaking & Media' })).toHaveAttribute('href', '/speaking');
     expect(breadcrumbs.getByText('With Slides')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows a single-event talk in the subtitle, with no events list', async () => {
+    render(await TalkPage(params('with-slides')));
+
+    expect(screen.queryByRole('heading', { name: 'Events' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^From /)).not.toBeInTheDocument();
+  });
+
+  it('gives a talk given at several events one page listing each event, newest first (WEB-308)', async () => {
+    render(await TalkPage(params('repeated')));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Repeated' })).toBeInTheDocument();
+    expect(screen.getByText(/^3 events/)).toHaveTextContent('3 events · July 2024 to March 2025');
+
+    const events = within(screen.getByRole('heading', { level: 2, name: 'Events' }).closest('.accent-card') as HTMLElement);
+    const rows = events.getAllByRole('listitem');
+    expect(rows.map((row) => within(row).getByText(/Dreamin'|Calling/).textContent)).toEqual([
+      "Irish Dreamin'",
+      "French Touch Dreamin'",
+      "London's Calling",
+    ]);
+    expect(within(rows[0]).getByRole('link', { name: 'Recording' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc');
+    expect(rows[1]).toHaveTextContent('Paris · with A. Colleague');
+    // The embedded deck isn't linked again; a different deck from another event is.
+    expect(within(rows[1]).queryByRole('link', { name: 'Slides' })).not.toBeInTheDocument();
+    expect(within(rows[2]).getByRole('link', { name: 'Slides' })).toHaveAttribute(
+      'href',
+      'https://docs.google.com/presentation/d/e/2PACX-older/pub'
+    );
+
+    // The newest event has no deck yet, so the newest one that does is embedded, and says where it's from.
+    expect(screen.getByTitle('Slides: Repeated')).toHaveAttribute('src', EMBED);
+    expect(screen.getByText(/^From French Touch Dreamin', December 2024/)).toBeInTheDocument();
+    // Resources set on an older entry still show.
+    expect(screen.getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
+    expect(screen.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/repeated')).toBeInTheDocument();
+  });
+
+  it('says the slides are coming soon, not "after the talk", once every event has happened', async () => {
+    render(await TalkPage(params('bad-slides')));
+
+    expect(screen.getByText('The slides will be shared here soon.')).toBeInTheDocument();
   });
 
   it('builds the new-tab link from an older /embed URL too', async () => {
@@ -181,6 +259,14 @@ describe('Talk page', () => {
 
     expect(metadata.description).toBe(
       'Slides and resources for "No Slides Yet", Ellie Matthewman\'s talk at Some Conf.'
+    );
+  });
+
+  it('names every event in the generated description of a repeated talk', async () => {
+    const metadata = await generateMetadata(params('repeated'));
+
+    expect(metadata.description).toBe(
+      'Slides and resources for "Repeated", Ellie Matthewman\'s talk at Irish Dreamin\', French Touch Dreamin\' and London\'s Calling.'
     );
   });
 });

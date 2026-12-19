@@ -370,6 +370,17 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     `src/lib/projects.ts`: add a project there as a new entry (no `href` makes
     it a "Coming soon" card). Unlike Experience, Projects renders every panel
     and hides the inactive ones, so all project links are in the server HTML.
+  - Speaking & Media (`/speaking`, WEB-271) and its talk pages
+    (`/speaking/[slug]`, WEB-304) are data in `src/lib/speaking.ts`, whose
+    top comment explains how to add a talk, slides and resources. A talk with
+    a `slug` gets a page, plus share links and a branded QR code at
+    `/speaking/<slug>/qr.svg`/`qr.png` (WEB-306), so the slug must never
+    change once printed. A talk given at several events (WEB-308) keeps one
+    `TALKS` entry per event, all with the same `slug` and `title`:
+    `talksWithPages()` groups them into one page that lists each event
+    (newest first) with its own link, co-speaker and deck, and embeds the
+    newest deck. `summary` and `resources` describe the talk, so they go on
+    just one of its entries (a test checks this).
   - WEB-269 connects the Salesforce and Basildon/Green Party identities (Google
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and

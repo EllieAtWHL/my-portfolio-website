@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -8,15 +9,17 @@ import { SITE_IMAGE } from '@/lib/site';
 import { ShareLinks } from '@/components/ShareLinks';
 import {
   formatDate,
-  getTalkBySlug,
+  getTalkPage,
   isGoogleSlidesEmbed,
   SPEAKING_BREADCRUMBS,
+  splitTalks,
   talkPath,
   talkQrFileName,
   talkQrPath,
   talkUrl,
   talksWithPages,
   type Talk,
+  type TalkPage as TalkPageData,
 } from '@/lib/speaking';
 
 interface TalkPageProps {
@@ -26,17 +29,23 @@ interface TalkPageProps {
 // Only talks with a slug have a page; anything else 404s rather than rendering on demand.
 export const dynamicParams = false;
 
+// Rebuild daily, like /speaking, so the slides placeholder changes once a talk's last event has happened.
+export const revalidate = 86400;
+
 export function generateStaticParams() {
   return talksWithPages().map(({ slug }) => ({ slug }));
 }
 
-function talkDescription(talk: Talk): string {
-  return talk.summary ?? `Slides and resources for "${talk.title}", Ellie Matthewman's talk at ${talk.event}.`;
+const LIST_FORMAT = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+
+function talkDescription(talk: TalkPageData): string {
+  const events = LIST_FORMAT.format(new Set(talk.deliveries.map((d) => d.event)));
+  return talk.summary ?? `Slides and resources for "${talk.title}", Ellie Matthewman's talk at ${events}.`;
 }
 
 export async function generateMetadata({ params }: TalkPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const talk = getTalkBySlug(slug);
+  const talk = getTalkPage(slug);
   if (!talk) return {};
 
   const path = talkPath(slug);
@@ -74,13 +83,79 @@ function slidesPageUrl(embedUrl: string): string {
   return embedUrl.replace(/\/(pub)?embed(\?|$)/, '/pub$2');
 }
 
+function validSlides(delivery: Talk): string | undefined {
+  return delivery.slides && isGoogleSlidesEmbed(delivery.slides) ? delivery.slides : undefined;
+}
+
+function eventDetails(delivery: Talk): string {
+  return [delivery.event, delivery.location, delivery.format].filter(Boolean).join(' · ');
+}
+
+/** A single event's details, as the subtitle under the title. */
+function SingleEventSubtitle({ delivery }: { delivery: Talk }) {
+  return (
+    <div className="page-subtitle">
+      {eventDetails(delivery)} · <time dateTime={delivery.date}>{formatDate(delivery.date)}</time>
+      {delivery.coSpeaker && <> · with {delivery.coSpeaker}</>}
+    </div>
+  );
+}
+
+/** A talk given at several events (WEB-308): one row per event, newest first, in the /speaking list style. */
+function EventsCard({ deliveries, embedded }: { deliveries: Talk[]; embedded?: string }) {
+  return (
+    <Card variant="accent" padding="md" className="mb-6">
+      <h2 id="events" className="speaking-heading">Events</h2>
+      <ul className="speaking-list">
+        {deliveries.map((delivery) => {
+          const details = [delivery.location, delivery.format].filter(Boolean).join(' · ');
+          const slides = validSlides(delivery);
+          const meta = [
+            details,
+            delivery.coSpeaker && `with ${delivery.coSpeaker}`,
+          ].filter(Boolean);
+          const links: Array<{ href: string; label: string }> = [];
+          if (delivery.link) links.push(delivery.link);
+          // The embedded deck is on the page already; only link to a different one.
+          if (slides && slides !== embedded) links.push({ href: slidesPageUrl(slides), label: 'Slides' });
+          return (
+            <li key={`${delivery.date}-${delivery.event}`} className="speaking-item">
+              <time className="speaking-date" dateTime={delivery.date}>
+                {formatDate(delivery.date)}
+              </time>
+              <div>
+                <p className="speaking-title">{delivery.event}</p>
+                {(meta.length > 0 || links.length > 0) && (
+                  <p className="speaking-meta">
+                    {meta.join(' · ')}
+                    {links.map((link, i) => (
+                      <Fragment key={link.href}>
+                        {(meta.length > 0 || i > 0) && ' · '}
+                        <ExternalLink href={link.href}>{link.label}</ExternalLink>
+                      </Fragment>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
 export default async function TalkPage({ params }: TalkPageProps) {
   const { slug } = await params;
-  const talk = getTalkBySlug(slug);
+  const talk = getTalkPage(slug);
   if (!talk) notFound();
 
-  const details = [talk.event, talk.location, talk.format].filter(Boolean).join(' · ');
-  const slides = talk.slides && isGoogleSlidesEmbed(talk.slides) ? talk.slides : undefined;
+  const { deliveries } = talk;
+  const repeated = deliveries.length > 1;
+  // The newest event with a deck: an upcoming event without slides yet doesn't hide an earlier one's.
+  const slidesFrom = deliveries.find(validSlides);
+  const slides = slidesFrom && validSlides(slidesFrom);
+  const allPast = splitTalks(deliveries).upcoming.length === 0;
 
   return (
     <MainSitePage>
@@ -90,13 +165,23 @@ export default async function TalkPage({ params }: TalkPageProps) {
             <Breadcrumbs items={[...SPEAKING_BREADCRUMBS, { label: talk.title, href: talkPath(slug) }]} />
             <div className="page-header">
               <h1 className="page-title">{talk.title}</h1>
-              <div className="page-subtitle">
-                {details} · <time dateTime={talk.date}>{formatDate(talk.date)}</time>
-                {talk.coSpeaker && <> · with {talk.coSpeaker}</>}
-              </div>
+              {repeated ? (
+                <div className="page-subtitle">
+                  {deliveries.length} events ·{' '}
+                  <time dateTime={deliveries[deliveries.length - 1].date}>
+                    {formatDate(deliveries[deliveries.length - 1].date)}
+                  </time>
+                  {' to '}
+                  <time dateTime={deliveries[0].date}>{formatDate(deliveries[0].date)}</time>
+                </div>
+              ) : (
+                <SingleEventSubtitle delivery={deliveries[0]} />
+              )}
             </div>
 
             {talk.summary && <p className="speaking-intro talk-summary">{talk.summary}</p>}
+
+            {repeated && <EventsCard deliveries={deliveries} embedded={slides} />}
 
             <Card variant="accent" padding="md" className="mb-6">
               <h2 id="slides" className="speaking-heading">Slides</h2>
@@ -112,11 +197,18 @@ export default async function TalkPage({ params }: TalkPageProps) {
                     />
                   </div>
                   <p className="speaking-meta talk-slides-link">
+                    {repeated && slidesFrom && (
+                      <>
+                        From {slidesFrom.event}, {formatDate(slidesFrom.date)} ·{' '}
+                      </>
+                    )}
                     <ExternalLink href={slidesPageUrl(slides)}>Open the slides in a new tab</ExternalLink>
                   </p>
                 </ConsentGatedEmbed>
               ) : (
-                <p className="speaking-intro">The slides will be shared here after the talk.</p>
+                <p className="speaking-intro">
+                  {allPast ? 'The slides will be shared here soon.' : 'The slides will be shared here after the talk.'}
+                </p>
               )}
             </Card>
 

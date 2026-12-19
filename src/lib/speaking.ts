@@ -20,6 +20,14 @@
  * Publish to web > Embed, the iframe's `src`: .../pubembed, or .../embed on
  * older decks); only those are accepted,
  * because the CSP's frame-src only allows docs.google.com/presentation/.
+ *
+ * A talk given at several events (WEB-308) keeps one entry per event, so each
+ * still shows on /speaking, and every entry gets the same `slug` and `title`:
+ * they share one page, which lists each event with its own date, co-speaker,
+ * link and (if it differs) deck. To repeat a talk, copy its entry, change the
+ * event details and keep the slug. `summary` and `resources` describe the talk
+ * rather than one event, so set each on just one of the entries (a test
+ * checks); `slides` belongs to each event, and the page embeds the newest deck.
  */
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
@@ -44,13 +52,27 @@ export interface Talk {
   format?: 'Panel';
   coSpeaker?: string;
   link?: ExternalLink;
-  /** Gives the talk a page at /speaking/<slug>. Never change it once a QR code points at it. */
+  /**
+   * Gives the talk a page at /speaking/<slug>. Never change it once a QR code points at it.
+   * Entries for the same talk at different events share it (WEB-308).
+   */
   slug?: string;
-  /** A short description for the talk page and its link previews. */
+  /** A short description for the talk page and its link previews. Set on one entry per slug. */
   summary?: string;
-  /** Google Slides "Publish to web" embed URL (see the comment at the top of this file). */
+  /** Google Slides "Publish to web" embed URL (see the comment at the top of this file), for this event's deck. */
   slides?: string;
+  /** Set on one entry per slug. */
   resources?: TalkResource[];
+}
+
+/** One talk page (WEB-304): every `TALKS` entry sharing a slug (WEB-308). */
+export interface TalkPage {
+  slug: string;
+  title: string;
+  summary?: string;
+  resources?: TalkResource[];
+  /** Every event the talk was (or will be) given at, newest first. */
+  deliveries: Talk[];
 }
 
 export interface UserGroupTalk {
@@ -337,13 +359,27 @@ export function isGoogleSlidesEmbed(url: string): boolean {
   return GOOGLE_SLIDES_EMBED.test(url);
 }
 
-/** Talks that have their own page (WEB-304). */
-export function talksWithPages(talks: Talk[] = TALKS): Array<Talk & { slug: string }> {
-  return talks.filter((talk): talk is Talk & { slug: string } => Boolean(talk.slug));
+/** One page per slug (WEB-304), grouping every event a talk was given at (WEB-308). */
+export function talksWithPages(talks: Talk[] = TALKS): TalkPage[] {
+  const bySlug = new Map<string, Talk[]>();
+  for (const talk of talks) {
+    if (!talk.slug) continue;
+    bySlug.set(talk.slug, [...(bySlug.get(talk.slug) ?? []), talk]);
+  }
+  return Array.from(bySlug, ([slug, entries]) => {
+    const deliveries = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+    return {
+      slug,
+      title: deliveries[0].title,
+      summary: deliveries.find((d) => d.summary)?.summary,
+      resources: deliveries.find((d) => d.resources)?.resources,
+      deliveries,
+    };
+  });
 }
 
-export function getTalkBySlug(slug: string, talks: Talk[] = TALKS): Talk | undefined {
-  return talks.find((talk) => talk.slug === slug);
+export function getTalkPage(slug: string, talks: Talk[] = TALKS): TalkPage | undefined {
+  return talksWithPages(talks).find((page) => page.slug === slug);
 }
 
 export function talkPath(slug: string): string {
