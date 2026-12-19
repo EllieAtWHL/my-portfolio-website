@@ -470,7 +470,7 @@ Runs every Monday at 08:00 UTC. Routine:
 there to disable/update the schedule or prompt.
 
 Depends on the claude.ai connectors attached to the routine: **Spurs Women**
-(survey and player ids), **Kernel** (research) and **Atlassian-Rovo** (the
+(survey and player ids), **Kernel** (research) and **Atlassian** (v2, the
 Jira issue). If the Spurs Women connector is missing, the routine posts a
 comment on WEB-114 saying so and does nothing else, rather than failing
 silently. Connectors are attached in the routine's settings at
