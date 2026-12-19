@@ -277,9 +277,12 @@ uploaded, resized, and committed automatically:
    file could not be read" (`NotReadableError`), both when compressing and
    when sending uncompressed, and Retry failed the same way (WEB-244). The
    copy holds the photo's encoded bytes, not a decoded bitmap, so it doesn't
-   bring back the WEB-173 memory problem below. A photo that's already
-   unreadable when picked fails straight away with a "choose it again"
-   message, and Retry tries reading it once more.
+   bring back the WEB-173 memory problem below, and it's dropped as soon as
+   that photo has uploaded. The screen wake lock covers the reads as well as
+   the uploads. Photos picked while a batch is still uploading are read
+   before the batch is published, so they go in the same single push. A
+   photo that's already unreadable when picked fails straight away with a
+   "choose it again" message, and Retry tries reading it once more.
 1. The browser compresses the photo client-side (capped at 2000px, JPEG)
    before sending it, to keep the upload itself fast on a mobile connection
    and under Vercel's ~4.5MB request-body limit. Each photo is decoded in

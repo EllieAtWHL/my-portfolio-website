@@ -210,6 +210,103 @@ describe('usePhotoUploadModal', () => {
     ]);
   });
 
+  it('drops a photo\'s copied bytes once it has uploaded', async () => {
+    mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 100)], [finalizeSuccess()]);
+
+    const { result } = renderHook(() =>
+      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+    );
+
+    act(() => {
+      result.current.addFiles([makeFile('a.jpg')] as unknown as FileList);
+    });
+
+    await waitFor(() => {
+      expect(result.current.photoQueue[0].status).toBe('done');
+    });
+    expect(result.current.photoQueue[0].file.size).toBe(0);
+    expect(result.current.photoQueue[0].file.name).toBe('a.jpg');
+  });
+
+  it('publishes photos added mid-batch in the same single finalize, once their reads finish', async () => {
+    let releaseFirstUpload: (response: Response) => void = () => {};
+    let releaseSecondRead: (file: File) => void = () => {};
+    let uploadCall = 0;
+    global.fetch = jest.fn((url: string) => {
+      if (url === '/api/admin/photo-upload/finalize') return Promise.resolve(finalizeSuccess());
+      uploadCall += 1;
+      if (uploadCall === 1) return new Promise<Response>((resolve) => { releaseFirstUpload = resolve; });
+      return Promise.resolve(uploadSuccess('folder/b.webp', 'sha-b', 200));
+    }) as unknown as typeof fetch;
+
+    const { result } = renderHook(() =>
+      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+    );
+
+    act(() => {
+      result.current.addFiles([makeFile('a.jpg')] as unknown as FileList);
+    });
+    await waitFor(() => expect(result.current.photoQueue[0].status).toBe('uploading'));
+
+    // b.jpg is picked while a.jpg is uploading, and its read is still going
+    // when a.jpg finishes.
+    mockSnapshot.mockImplementationOnce(() => new Promise<File>((resolve) => { releaseSecondRead = resolve; }));
+    act(() => {
+      result.current.addFiles([makeFile('b.jpg')] as unknown as FileList);
+    });
+    await act(async () => {
+      releaseFirstUpload(uploadSuccess('folder/a.webp', 'sha-a', 100));
+    });
+    await waitFor(() => expect(result.current.photoQueue[0].status).toBe('done'));
+    expect((global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize')).toHaveLength(0);
+
+    await act(async () => {
+      releaseSecondRead(await copyOf(makeFile('b.jpg')));
+    });
+    await waitFor(() => {
+      expect(result.current.photoQueue.every((item) => item.status === 'done' && item.published)).toBe(true);
+    });
+
+    const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize');
+    expect(finalizeCalls).toHaveLength(1);
+    expect(JSON.parse(finalizeCalls[0][1].body).blobs).toEqual([
+      { path: 'folder/a.webp', sha: 'sha-a' },
+      { path: 'folder/b.webp', sha: 'sha-b' },
+    ]);
+  });
+
+  it('holds the screen wake lock while photos are being read, not only while uploading', async () => {
+    const release = jest.fn().mockResolvedValue(undefined);
+    const request = jest.fn().mockResolvedValue({ release });
+    Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+    mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 100)], [finalizeSuccess()]);
+
+    let releaseRead: (file: File) => void = () => {};
+    mockSnapshot.mockImplementationOnce(() => new Promise<File>((resolve) => { releaseRead = resolve; }));
+
+    const { result } = renderHook(() =>
+      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+    );
+
+    try {
+      act(() => {
+        result.current.addFiles([makeFile('a.jpg')] as unknown as FileList);
+      });
+      await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+      expect(result.current.photoQueue[0].status).toBe('reading');
+      expect(release).not.toHaveBeenCalled();
+
+      await act(async () => {
+        releaseRead(await copyOf(makeFile('a.jpg')));
+      });
+      await waitFor(() => expect(result.current.photoQueue[0].published).toBe(true));
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(release).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (navigator as unknown as { wakeLock?: unknown }).wakeLock;
+    }
+  });
+
   it('surfaces a finalize failure without losing the already-uploaded photos, and allows a manual retry', async () => {
     mockFetchRouter(
       [uploadSuccess('folder/a.webp', 'sha-a', 100)],

@@ -8,7 +8,9 @@ export interface PhotoQueueItem {
   id: string;
   /**
    * The picked file - replaced by a browser-owned copy once `snapshotted`
-   * is true (WEB-244, see src/lib/photo-file-snapshot.ts).
+   * is true (WEB-244, see src/lib/photo-file-snapshot.ts), and by an empty
+   * placeholder once the photo is done, so a finished photo's bytes aren't
+   * held in memory for the rest of the batch.
    */
   file: File;
   snapshotted?: boolean;
@@ -55,7 +57,10 @@ interface UsePhotoUploadModalArgs {
  * Every picked photo is first copied into a browser-owned File (status
  * 'reading') before any of them is compressed or uploaded, because Android
  * can revoke the picker's read access to the originals partway through a
- * long batch (WEB-244, see src/lib/photo-file-snapshot.ts).
+ * long batch (WEB-244, see src/lib/photo-file-snapshot.ts). The wake lock
+ * is held while they're read too, and the batch isn't finalized while any
+ * photo is still being read, so photos added mid-batch are published with
+ * the rest rather than in a separate push.
  *
  * Each per-photo request only resizes the photo and creates a git blob -
  * it does not push to the gallery repo. Once every queued photo has
@@ -88,6 +93,7 @@ export function usePhotoUploadModal({
 
   const queueRef = useRef<PhotoQueueItem[]>([]);
   const processingRef = useRef(false);
+  const finalizeInFlightRef = useRef<Promise<void> | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
   const commit = useCallback(() => {
@@ -218,7 +224,15 @@ export function usePhotoUploadModal({
       // for nothing (WEB-173).
       const compressed = await compressItem(item);
       const { path, blobSha, optimisedSizeBytes } = await withOneAutoRetry(() => sendPhoto(item, compressed));
-      updateItem(item.id, { status: 'done', path, blobSha, optimisedSizeBytes });
+      // The copy is no longer needed once uploaded - drop it so a long
+      // batch doesn't keep every finished photo's bytes in memory.
+      updateItem(item.id, {
+        status: 'done',
+        path,
+        blobSha,
+        optimisedSizeBytes,
+        file: new File([], item.name, { type: item.file.type }),
+      });
     } catch (error) {
       // Append what was actually attempted client-side, since a "Failed to
       // fetch" that never reaches the server (see WEB-149 findings) leaves
@@ -236,7 +250,7 @@ export function usePhotoUploadModal({
     }
   }, [editingMatchId, updateItem, snapshotItem, compressItem, sendPhoto, withOneAutoRetry]);
 
-  const finalizeBatch = useCallback(async () => {
+  const publishPending = useCallback(async () => {
     const toPublish = queueRef.current.filter((item) => item.status === 'done' && !item.published && item.path && item.blobSha);
     if (toPublish.length === 0) return;
 
@@ -268,6 +282,27 @@ export function usePhotoUploadModal({
     }
   }, [editingMatchId, updateItem, withOneAutoRetry, refreshRelatedMedia]);
 
+  // Finalize calls run one at a time: a second call waits for the one in
+  // flight, then publishes only what it didn't, so the same blobs are never
+  // sent twice (which would duplicate their media rows).
+  const finalizeBatch = useCallback(async () => {
+    while (finalizeInFlightRef.current) {
+      await finalizeInFlightRef.current;
+    }
+    const run = publishPending();
+    finalizeInFlightRef.current = run;
+    try {
+      await run;
+    } finally {
+      if (finalizeInFlightRef.current === run) finalizeInFlightRef.current = null;
+    }
+  }, [publishPending]);
+
+  const isStillReading = useCallback(
+    () => queueRef.current.some((item) => item.status === 'reading'),
+    [],
+  );
+
   const processQueue = useCallback(async () => {
     if (processingRef.current) return;
     processingRef.current = true;
@@ -281,10 +316,15 @@ export function usePhotoUploadModal({
       }
     } finally {
       processingRef.current = false;
-      await releaseWakeLock();
-      await finalizeBatch();
+      // Photos added mid-batch may still be being read. Leave the wake lock
+      // and the finalize to the processQueue run that their read loop starts
+      // once it's done, so the whole batch is published in one push.
+      if (!isStillReading()) {
+        await releaseWakeLock();
+        await finalizeBatch();
+      }
     }
-  }, [uploadOne, acquireWakeLock, releaseWakeLock, finalizeBatch]);
+  }, [uploadOne, acquireWakeLock, releaseWakeLock, finalizeBatch, isStillReading]);
 
   const addFiles = useCallback((files: FileList | File[]) => {
     const items: PhotoQueueItem[] = Array.from(files).map((file) => ({
@@ -299,8 +339,11 @@ export function usePhotoUploadModal({
 
     // Read every photo up front, while the picker's access is fresh, rather
     // than when the queue reaches it (WEB-244). One at a time, so only one
-    // photo's bytes are held as a plain ArrayBuffer at once.
+    // photo's bytes are held as a plain ArrayBuffer at once. The wake lock is
+    // taken first: if the screen locked during the reads, Android could
+    // suspend the page and the remaining reads would fail.
     void (async () => {
+      await acquireWakeLock();
       for (const item of items) {
         if (await snapshotItem(item)) {
           updateItem(item.id, { status: 'queued' });
@@ -308,7 +351,7 @@ export function usePhotoUploadModal({
       }
       void processQueue();
     })();
-  }, [commit, snapshotItem, updateItem, processQueue]);
+  }, [commit, acquireWakeLock, snapshotItem, updateItem, processQueue]);
 
   const retryItem = useCallback((id: string) => {
     updateItem(id, { status: 'queued', error: undefined });
