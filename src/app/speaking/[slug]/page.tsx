@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
+import { CoSpeaker } from '@/components/CoSpeaker';
 import { ConsentGatedEmbed } from '@/components/ConsentGatedEmbed';
 import MainSitePage from '@/components/MainSitePage';
 import { SITE_IMAGE } from '@/lib/site';
@@ -97,7 +98,12 @@ function SingleEventSubtitle({ delivery }: { delivery: Talk }) {
   return (
     <div className="page-subtitle">
       {eventDetails(delivery)} · <time dateTime={delivery.date}>{formatDate(delivery.date)}</time>
-      {delivery.coSpeaker && <> · with {delivery.coSpeaker}</>}
+      {delivery.coSpeaker && (
+        <>
+          {' · with '}
+          <CoSpeaker name={delivery.coSpeaker} />
+        </>
+      )}
     </div>
   );
 }
@@ -105,7 +111,8 @@ function SingleEventSubtitle({ delivery }: { delivery: Talk }) {
 /**
  * A talk given at several events (WEB-308): one row per event, newest first, in the /speaking list style.
  * An event that used a different title from the page's (an earlier version of the talk, WEB-310) shows it.
- * No links: each event's deck is embedded below, and its `link` is one of the talk's resources (a test checks).
+ * No event links: each event's deck is embedded below, and its `link` is one of the talk's resources (a test checks).
+ * The only link is a co-speaker's name, to their profile (WEB-311).
  */
 function EventsCard({ title, deliveries }: { title: string; deliveries: Talk[] }) {
   return (
@@ -114,7 +121,6 @@ function EventsCard({ title, deliveries }: { title: string; deliveries: Talk[] }
       <ul className="speaking-list">
         {deliveries.map((delivery) => {
           const details = [delivery.location, delivery.format].filter(Boolean).join(' · ');
-          const meta = [details, delivery.coSpeaker && `with ${delivery.coSpeaker}`].filter(Boolean);
           return (
             <li key={`${delivery.date}-${delivery.event}`} className="speaking-item">
               <time className="speaking-date" dateTime={delivery.date}>
@@ -123,7 +129,17 @@ function EventsCard({ title, deliveries }: { title: string; deliveries: Talk[] }
               <div>
                 <p className="speaking-title">{delivery.event}</p>
                 {delivery.title !== title && <p className="speaking-meta">As “{delivery.title}”</p>}
-                {meta.length > 0 && <p className="speaking-meta">{meta.join(' · ')}</p>}
+                {(details || delivery.coSpeaker) && (
+                  <p className="speaking-meta">
+                    {details}
+                    {details && delivery.coSpeaker && ' · '}
+                    {delivery.coSpeaker && (
+                      <>
+                        with <CoSpeaker name={delivery.coSpeaker} />
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
             </li>
           );

@@ -37,6 +37,10 @@
  *
  * Resources can be split into sections with `group` (WEB-310), shown as
  * subheadings in the order each group first appears, after any ungrouped ones.
+ *
+ * Co-speakers (WEB-311): add a co-speaker's profile to `CO_SPEAKER_PROFILES`
+ * once, and their name links to it wherever it's shown, on /speaking and on
+ * talk pages, rather than as a separate resource.
  */
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
@@ -102,6 +106,11 @@ export interface MediaItem {
   outlet: string;
   note?: string;
 }
+
+/** Co-speakers' profile links by name, matching `Talk.coSpeaker` exactly (WEB-311). */
+export const CO_SPEAKER_PROFILES: Record<string, string> = {
+  'Richard Ivan': 'https://www.linkedin.com/in/richard-ivan/',
+};
 
 export const TALKS: Talk[] = [
   {
@@ -227,8 +236,8 @@ export const TALKS: Talk[] = [
       },
       {
         group: 'Previous talks',
-        label: "From Chaos to Clarity (London's Calling 2025)",
-        href: 'https://bio.site/erlc',
+        label: "From Chaos to Clarity (London's Calling 2025, Irish Dreamin' 2026)",
+        href: 'https://ellieatwhl.co.uk/speaking/chaos-to-clarity',
         description: 'Slides and resources',
       },
       {
@@ -245,7 +254,81 @@ export const TALKS: Talk[] = [
     location: 'Dublin',
     title: 'From Chaos to Clarity: A Journey Through Salesforce Debugging and Monitoring',
     coSpeaker: 'Richard Ivan',
-    link: { href: 'https://bio.site/erid', label: 'Slides & resources' },
+    slug: 'chaos-to-clarity',
+    summary:
+      "Discover how observability can revolutionise Salesforce debugging and monitoring. We'll share how admin-developer collaboration transformed fragmented error tracking into a unified, proactive system. By leveraging internal tools and external applications, we moved from reactive troubleshooting to real-time monitoring. Gain practical insights and strategies for improving collaboration, streamlining workflows, and establishing an effective observability framework.",
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vT9em8nwzNut_x6ABDqwd-ggtFDMdeBY3VPT_LcOxXOP--NbCVxY7oFriWAGRPF6960OidEzF4qIm29/pubembed?start=false&loop=false&delayms=3000',
+    resources: [
+      {
+        label: "London's Calling 2025 session page",
+        href: 'https://www.londonscalling.net/sessions/from-chaos-to-clarity-a-journey-through-salesforce-debugging-and-monitoring/',
+      },
+      {
+        group: 'Further reading',
+        label: 'What is Observability?',
+        href: 'https://grafana.com/docs/grafana-cloud/introduction/what-is-observability/',
+        description: 'Grafana docs',
+      },
+      {
+        group: 'Further reading',
+        label: 'Why You Need to Understand Observability in Salesforce',
+        href: 'https://www.salesforceben.com/why-you-need-to-understand-observability-in-salesforce-logs-alerts-and-monitoring/',
+        description: 'Salesforce Ben',
+      },
+      {
+        group: 'Further reading',
+        label: 'Easily Debug Salesforce Using Nebula Logger',
+        href: 'https://www.salesforceben.com/easily-debug-salesforce-using-nebula-logger/',
+        description: 'Salesforce Ben',
+      },
+      {
+        group: 'Further reading',
+        label: 'Create HTTP Callouts with Flow Builder',
+        href: 'https://trailhead.salesforce.com/content/learn/projects/quick-start-create-http-callouts-with-flow-builder',
+        description: 'Trailhead project',
+      },
+      {
+        group: 'Further reading',
+        label: 'Find Problems Faster with the Apex Log Analyzer',
+        href: 'https://developer.salesforce.com/blogs/2022/09/find-problems-faster-with-the-apex-log-analyzer-2',
+        description: 'Salesforce Developers Blog',
+      },
+      {
+        group: 'Further reading',
+        label: 'Error Console: The New Salesforce Debugging Tool',
+        href: 'https://dev.to/tanweerislam/error-console-the-new-salesforce-debugging-tool-7fd',
+        description: 'DEV Community',
+      },
+      {
+        group: 'Tools mentioned',
+        label: 'Nebula Logger',
+        href: 'https://github.com/jongpie/NebulaLogger',
+        description: 'GitHub',
+      },
+      {
+        group: 'Tools mentioned',
+        label: 'RFLIB',
+        href: 'https://github.com/j-fischer/rflib',
+        description: 'GitHub',
+      },
+      {
+        group: 'Tools mentioned',
+        label: 'Apex Log Analyzer',
+        href: 'https://marketplace.visualstudio.com/items?itemName=financialforce.lana',
+        description: 'VS Code extension',
+      },
+      {
+        group: 'Tools mentioned',
+        label: 'Datadog',
+        href: 'https://www.datadoghq.com/',
+      },
+      {
+        group: 'Tools mentioned',
+        label: 'Fullstory',
+        href: 'https://www.fullstory.com/',
+      },
+    ],
   },
   {
     date: '2025-11',
@@ -269,6 +352,9 @@ export const TALKS: Talk[] = [
     location: 'London',
     title: 'From Chaos to Clarity: A Journey Through Salesforce Debugging and Monitoring',
     coSpeaker: 'Richard Ivan',
+    slug: 'chaos-to-clarity',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vSPqwlNxfgO-hpSLdstUaiCpXmaZ2ykn_v60CLmLY9FeKS7Z0A87enYnxvDPeXZU7V7MJHk9Wcw7CrR/pubembed?start=false&loop=false&delayms=3000',
     link: {
       href: 'https://www.londonscalling.net/sessions/from-chaos-to-clarity-a-journey-through-salesforce-debugging-and-monitoring/',
       label: 'Session page',

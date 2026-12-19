@@ -164,7 +164,8 @@ describe('Talk page', () => {
       "French Touch Dreamin'",
       "London's Calling",
     ]);
-    // No links in the events list: decks are embedded below and event links belong in the resources (WEB-310).
+    // No event links in the events list: decks are embedded below and event links belong in the resources (WEB-310).
+    // (A. Colleague has no profile in CO_SPEAKER_PROFILES, so their name isn't a link either; see CoSpeaker.test.tsx.)
     for (const row of rows) expect(within(row).queryByRole('link')).not.toBeInTheDocument();
     expect(rows[1]).toHaveTextContent('Paris · with A. Colleague');
     // An event given under a different title shows it; the others don't repeat the page's (WEB-310).
