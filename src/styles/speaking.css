@@ -96,9 +96,23 @@
   margin-top: 0.75rem;
 }
 
-/* No divider between resources: only between groups (below). */
+/* One line per resource (WEB-310): the link, then where it's from as a small tag. Wraps on narrow screens. */
 .talk-resource {
-  padding: 0.5rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.4rem 0;
+}
+
+.talk-resource-source {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--brand-primary-dark);
+  background: var(--brand-opacity-10);
+  white-space: nowrap;
 }
 
 /* Resource groups (WEB-310): a divider closes each group before the next subheading. */
@@ -181,6 +195,11 @@
 .dark .speaking-item,
 .dark .talk-resource-list {
   border-bottom-color: var(--accent-opacity-10);
+}
+
+.dark .talk-resource-source {
+  color: var(--dark-accent);
+  background: var(--accent-opacity-10);
 }
 
 .dark .talk-slides {

@@ -222,10 +222,10 @@ export default async function TalkPage({ params }: TalkPageProps) {
                     <ul className="speaking-list talk-resource-list">
                       {resources.map((resource) => (
                         <li key={resource.href} className="talk-resource">
-                          <p className="speaking-title">
+                          <span className="speaking-title">
                             <ExternalLink href={resource.href}>{resource.label}</ExternalLink>
-                          </p>
-                          {resource.description && <p className="speaking-meta">{resource.description}</p>}
+                          </span>
+                          {resource.description && <span className="talk-resource-source">{resource.description}</span>}
                         </li>
                       ))}
                     </ul>
