@@ -30,8 +30,10 @@ export function ShareLinks({ url, title }: ShareLinksProps) {
   const canNativeShare = useSyncExternalStore(subscribeToNothing, hasNativeShare, noNativeShareOnServer);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 
+  // Only the confirmation clears itself. The failure message holds the URL for
+  // the visitor to copy by hand, so it stays until they try again.
   useEffect(() => {
-    if (copyStatus === 'idle') return;
+    if (copyStatus !== 'copied') return;
     const timer = setTimeout(() => setCopyStatus('idle'), 3000);
     return () => clearTimeout(timer);
   }, [copyStatus]);

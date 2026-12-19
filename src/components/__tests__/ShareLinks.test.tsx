@@ -65,11 +65,15 @@ describe('ShareLinks (WEB-306)', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
-  it('shows the link to copy by hand if the clipboard is unavailable', async () => {
+  it('shows the link to copy by hand if the clipboard is unavailable, and keeps it there', async () => {
+    jest.useFakeTimers();
     setNavigator('clipboard', { writeText: jest.fn().mockRejectedValue(new Error('denied')) });
     render(<ShareLinks url={URL_TO_SHARE} title={TITLE} />);
 
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
+    expect(screen.getByRole('status')).toHaveTextContent(`Couldn't copy the link: ${URL_TO_SHARE}`);
+
+    act(() => jest.advanceTimersByTime(10000));
     expect(screen.getByRole('status')).toHaveTextContent(`Couldn't copy the link: ${URL_TO_SHARE}`);
   });
 });
