@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
+import { CoSpeaker } from '@/components/CoSpeaker';
 import MainSitePage from '@/components/MainSitePage';
 import { SITE_IMAGE } from '@/lib/site';
 import {
@@ -69,7 +70,12 @@ function TalkItem({ talk }: { talk: Talk }) {
         </p>
         <p className="speaking-meta">
           {details}
-          {talk.coSpeaker && <> · with {talk.coSpeaker}</>}
+          {talk.coSpeaker && (
+            <>
+              {' · with '}
+              <CoSpeaker name={talk.coSpeaker} />
+            </>
+          )}
           {/* A talk with its own page keeps its link there, among its resources (WEB-310). */}
           {talk.link && !talk.slug && (
             <>

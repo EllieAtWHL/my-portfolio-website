@@ -387,7 +387,10 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     (its title links to the page instead), so each event's link goes in its
     `resources` (a test checks this too). A resource's optional
     `group` (WEB-310) lists it under a subheading on the talk page, e.g. one
-    per section of the talk; ungrouped resources come first.
+    per section of the talk; ungrouped resources come first. A co-speaker
+    in `CO_SPEAKER_PROFILES` (WEB-311) has their name linked to their
+    profile wherever it's shown (the `CoSpeaker` component), rather than
+    listed as a resource.
   - WEB-269 connects the Salesforce and Basildon/Green Party identities (Google
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and

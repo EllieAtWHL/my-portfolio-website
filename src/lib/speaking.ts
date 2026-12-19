@@ -37,7 +37,10 @@
  *
  * Resources can be split into sections with `group` (WEB-310), shown as
  * subheadings in the order each group first appears, after any ungrouped ones.
-
+ *
+ * Co-speakers (WEB-311): add a co-speaker's profile to `CO_SPEAKER_PROFILES`
+ * once, and their name links to it wherever it's shown, on /speaking and on
+ * talk pages, rather than as a separate resource.
  */
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
@@ -103,6 +106,11 @@ export interface MediaItem {
   outlet: string;
   note?: string;
 }
+
+/** Co-speakers' profile links by name, matching `Talk.coSpeaker` exactly (WEB-311). */
+export const CO_SPEAKER_PROFILES: Record<string, string> = {
+  'Richard Ivan': 'https://www.linkedin.com/in/richard-ivan/',
+};
 
 export const TALKS: Talk[] = [
   {

@@ -1,5 +1,6 @@
 import {
   ARTICLES,
+  CO_SPEAKER_PROFILES,
   FEATURED_IN,
   TALKS,
   USER_GROUP_TALKS,
@@ -172,6 +173,14 @@ describe('talk pages (WEB-304)', () => {
         // Keyed by slug so a failure names the talk.
         if (link) expect({ [slug]: hrefs.has(link.href) }).toEqual({ [slug]: true });
       }
+    }
+  });
+
+  it('links every co-speaker profile over https, keyed by a name some talk actually uses (WEB-311)', () => {
+    const coSpeakers = new Set(TALKS.map((t) => t.coSpeaker));
+    for (const [name, href] of Object.entries(CO_SPEAKER_PROFILES)) {
+      expect(href).toMatch(/^https:\/\//);
+      expect({ [name]: coSpeakers.has(name) }).toEqual({ [name]: true });
     }
   });
 
