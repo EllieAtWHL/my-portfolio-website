@@ -167,6 +167,7 @@ design, so applying the same rule to them would be a false positive.
 - **Contains:**
   - `.speaking-container`, `.speaking-heading`, and the dated `.speaking-list`/`.speaking-item` rows used for talks and media
   - Talk pages: `.talk-slides` (the Google Slides iframe wrapper, sized with percentage padding to a 16:9 slide plus Google's 36px control bar), `.talk-summary`, `.talk-slides-link` and the `.talk-resource` rows
+  - Share card (WEB-306): `.share-links-list`/`.share-links-status` for `ShareLinks`, and `.talk-qr` for the collapsible QR code. The QR image keeps a `--bg-white` background in dark mode so it stays scannable
   - Dark mode variants
   - A single-column layout under 600px
 - **Rule:** Only styles used on the Speaking & Media page and talk pages. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.

@@ -31,6 +31,37 @@ test.describe('Talk pages', () => {
     await expect(page.getByRole('link', { name: 'Open the slides in a new tab' })).toBeVisible();
   });
 
+  test('offers share links and the branded QR code (WEB-306)', async ({ page }) => {
+    await page.goto('/speaking/feature-flags');
+    await page.getByRole('region', { name: 'Cookie consent' }).getByRole('button', { name: 'Reject all' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Share this talk', level: 2 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://ellieatwhl.co.uk/speaking/feature-flags')}`
+    );
+    await expect(page.getByRole('link', { name: 'Bluesky' })).toHaveAttribute('href', /^https:\/\/bsky\.app\/intent\/compose\?text=/);
+
+    await page.getByText('QR code', { exact: true }).click();
+    const qr = page.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/feature-flags');
+    await expect(qr).toBeVisible();
+    await expect.poll(() => qr.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByRole('link', { name: 'PNG' })).toHaveAttribute('download', 'ellieatwhl-qr-feature-flags.png');
+  });
+
+  test('serves the QR code as SVG and PNG (WEB-306)', async ({ request }) => {
+    const svg = await request.get('/speaking/feature-flags/qr.svg');
+    expect(svg.status()).toBe(200);
+    expect(svg.headers()['content-type']).toBe('image/svg+xml');
+    expect(await svg.text()).toMatch(/^<svg /);
+
+    const png = await request.get('/speaking/feature-flags/qr.png');
+    expect(png.status()).toBe(200);
+    expect(png.headers()['content-type']).toBe('image/png');
+
+    expect((await request.get('/speaking/not-a-talk/qr.svg')).status()).toBe(404);
+  });
+
   test('an unknown talk slug is a 404', async ({ page }) => {
     const response = await page.goto('/speaking/not-a-talk');
     expect(response?.status()).toBe(404);

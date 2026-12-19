@@ -22,6 +22,8 @@
  * because the CSP's frame-src only allows docs.google.com/presentation/.
  */
 
+import { SITE_URL } from '@/lib/site';
+
 export interface ExternalLink {
   href: string;
   label: string;
@@ -345,4 +347,19 @@ export function getTalkBySlug(slug: string, talks: Talk[] = TALKS): Talk | undef
 
 export function talkPath(slug: string): string {
   return `/speaking/${slug}`;
+}
+
+/** The talk page's full URL: what share links and the QR code point to. */
+export function talkUrl(slug: string): string {
+  return `${SITE_URL}${talkPath(slug)}`;
+}
+
+/** The talk page's branded QR code (WEB-306), as served by /speaking/<slug>/qr.svg and qr.png. */
+export function talkQrPath(slug: string, format: 'svg' | 'png'): string {
+  return `${talkPath(slug)}/qr.${format}`;
+}
+
+/** The file name the QR code downloads as, e.g. ellieatwhl-qr-feature-flags.png. */
+export function talkQrFileName(slug: string, format: 'svg' | 'png'): string {
+  return `ellieatwhl-qr-${slug}.${format}`;
 }

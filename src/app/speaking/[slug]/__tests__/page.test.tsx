@@ -140,6 +140,24 @@ describe('Talk page', () => {
     expect(screen.queryByTitle(/^Slides:/)).not.toBeInTheDocument();
   });
 
+  it('offers share links and the branded QR code for the talk (WEB-306)', async () => {
+    render(await TalkPage(params('with-slides')));
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Share this talk' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://ellieatwhl.co.uk/speaking/with-slides')}`
+    );
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+
+    expect(screen.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/with-slides')).toHaveAttribute(
+      'src',
+      '/speaking/with-slides/qr.svg'
+    );
+    expect(screen.getByRole('link', { name: 'SVG' })).toHaveAttribute('download', 'ellieatwhl-qr-with-slides.svg');
+    expect(screen.getByRole('link', { name: 'PNG' })).toHaveAttribute('href', '/speaking/with-slides/qr.png');
+  });
+
   it('calls notFound for an unknown slug', async () => {
     await expect(TalkPage(params('no-page'))).rejects.toThrow('NEXT_NOT_FOUND');
     expect(notFound).toHaveBeenCalled();

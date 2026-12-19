@@ -105,6 +105,45 @@
   border-bottom: none;
 }
 
+/* Share card (WEB-306) */
+.share-links-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Flex, so the inline-block link buttons don't sit on a text line and make
+   their rows taller than the <button> ones. */
+.share-links-list > li {
+  display: flex;
+}
+
+.share-links-status {
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--brand-primary-dark);
+}
+
+.talk-qr summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+}
+
+/* The QR code keeps its own white tile in dark mode too, so it stays scannable. */
+.talk-qr img {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 0.75rem 0;
+  border-radius: 0.5rem;
+  background: var(--bg-white);
+}
+
 /* Dark mode */
 .dark .speaking-heading,
 .dark .speaking-date,
@@ -129,6 +168,11 @@
 
 .dark .talk-slides {
   background: var(--accent-opacity-10);
+}
+
+.dark .share-links-status,
+.dark .talk-qr summary {
+  color: var(--dark-accent);
 }
 
 @media (max-width: 600px) {

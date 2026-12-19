@@ -9,6 +9,9 @@ import {
   isGoogleSlidesEmbed,
   splitTalks,
   talkPath,
+  talkQrFileName,
+  talkQrPath,
+  talkUrl,
   talksWithPages,
   userGroupTalksAsTalks,
   type Talk,
@@ -99,6 +102,13 @@ describe('talk pages (WEB-304)', () => {
     expect(getTalkBySlug('a', talks)?.date).toBe('2027-01-28');
     expect(getTalkBySlug('missing', talks)).toBeUndefined();
     expect(talkPath('a')).toBe('/speaking/a');
+  });
+
+  it('builds the full URL and QR code paths for a talk (WEB-306)', () => {
+    expect(talkUrl('a')).toBe('https://ellieatwhl.co.uk/speaking/a');
+    expect(talkQrPath('a', 'svg')).toBe('/speaking/a/qr.svg');
+    expect(talkQrPath('a', 'png')).toBe('/speaking/a/qr.png');
+    expect(talkQrFileName('a', 'png')).toBe('ellieatwhl-qr-a.png');
   });
 
   it('accepts only Google Slides "Publish to web" embed URLs', () => {
