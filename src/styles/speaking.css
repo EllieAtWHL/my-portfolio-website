@@ -105,6 +105,21 @@
   border-bottom: none;
 }
 
+/* Resource subheadings (WEB-310), e.g. one per section of the talk. */
+.speaking-container .talk-resource-group {
+  margin: 1.5rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-primary-dark);
+}
+
+/* Straight under the card heading (no ungrouped resources above it). */
+.speaking-container .speaking-heading + .talk-resource-group {
+  margin-top: 0;
+}
+
 /* Share card (WEB-306) */
 .share-links-list {
   display: flex;
@@ -146,6 +161,7 @@
 
 /* Dark mode */
 .dark .speaking-heading,
+.dark .speaking-container .talk-resource-group,
 .dark .speaking-date,
 .dark .speaking-container .speaking-meta {
   color: var(--dark-accent);

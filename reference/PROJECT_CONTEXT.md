@@ -380,7 +380,9 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     `talksWithPages()` groups them into one page that lists each event
     (newest first) with its own link, co-speaker and deck, and embeds the
     newest deck. `summary` and `resources` describe the talk, so they go on
-    just one of its entries (a test checks this).
+    just one of its entries (a test checks this). A resource's optional
+    `group` (WEB-310) lists it under a subheading on the talk page, e.g. one
+    per section of the talk; ungrouped resources come first.
   - WEB-269 connects the Salesforce and Basildon/Green Party identities (Google
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and

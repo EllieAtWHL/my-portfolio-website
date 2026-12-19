@@ -6,6 +6,7 @@ import {
   VIDEOS_AND_PODCASTS,
   formatDate,
   getTalkPage,
+  groupResources,
   isGoogleSlidesEmbed,
   splitTalks,
   talkPath,
@@ -129,6 +130,18 @@ describe('talk pages (WEB-304)', () => {
     expect(talkQrPath('a', 'svg')).toBe('/speaking/a/qr.svg');
     expect(talkQrPath('a', 'png')).toBe('/speaking/a/qr.png');
     expect(talkQrFileName('a', 'png')).toBe('ellieatwhl-qr-a.png');
+  });
+
+  it('groups resources, ungrouped first, then groups in the order they first appear (WEB-310)', () => {
+    const r = (label: string, group?: string) => ({ label, href: `https://example.com/${label}`, group });
+    const grouped = groupResources([r('a', 'Logs'), r('b'), r('c', 'Traces'), r('d', 'Logs')]);
+    expect(grouped.map(({ group, resources }) => [group, resources.map((x) => x.label)])).toEqual([
+      [undefined, ['b']],
+      ['Logs', ['a', 'd']],
+      ['Traces', ['c']],
+    ]);
+    expect(groupResources([r('a', 'Logs')]).map(({ group }) => group)).toEqual(['Logs']);
+    expect(groupResources([])).toEqual([]);
   });
 
   it('accepts only Google Slides "Publish to web" embed URLs', () => {
