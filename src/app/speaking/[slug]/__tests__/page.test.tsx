@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { notFound } from 'next/navigation';
 import TalkPage, { dynamicParams, generateMetadata, generateStaticParams, revalidate } from '../page';
 import type { Talk } from '@/lib/speaking';
@@ -173,18 +173,30 @@ describe('Talk page', () => {
     expect(within(rows[0]).queryByText(/^As /)).not.toBeInTheDocument();
     expect(within(rows[1]).queryByText(/^As /)).not.toBeInTheDocument();
 
-    // Every event's deck is embedded, newest first, each under the event it's from (WEB-310).
-    const decks = screen.getAllByTitle(/^Slides from /);
-    expect(decks.map((d) => [d.getAttribute('title'), d.getAttribute('src')])).toEqual([
-      ["Slides from French Touch Dreamin': Repeated", EMBED],
+    // Every event's deck has a tab, newest first, named for the event it's from (WEB-310, WEB-314).
+    const tabs = within(screen.getByRole('tablist', { name: 'Slides by event' })).getAllByRole('tab');
+    expect(tabs.map((t) => [t.textContent, t.getAttribute('aria-selected')])).toEqual([
+      ["French Touch Dreamin' · December 2024", 'true'],
+      ["London's Calling · July 2024", 'false'],
+    ]);
+    // Only the selected deck is embedded, so the page loads one Google Slides iframe rather than every deck.
+    const deck = () => screen.getAllByTitle(/^Slides from /).map((d) => [d.getAttribute('title'), d.getAttribute('src')]);
+    expect(deck()).toEqual([["Slides from French Touch Dreamin': Repeated", EMBED]]);
+    expect(screen.getByRole('link', { name: 'Open the slides in a new tab' })).toHaveAttribute(
+      'href',
+      'https://docs.google.com/presentation/d/e/2PACX-test/pub?start=false&loop=false&delayms=3000',
+    );
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[0].id);
+
+    fireEvent.click(tabs[1]);
+    expect(deck()).toEqual([
       ["Slides from London's Calling: Repeated (Earlier Title)", 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed'],
     ]);
-    expect(screen.getByRole('heading', { level: 3, name: "French Touch Dreamin' · December 2024" })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: "London's Calling · July 2024" })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Open the slides in a new tab' }).map((l) => l.getAttribute('href'))).toEqual([
-      'https://docs.google.com/presentation/d/e/2PACX-test/pub?start=false&loop=false&delayms=3000',
+    expect(screen.getByRole('link', { name: 'Open the slides in a new tab' })).toHaveAttribute(
+      'href',
       'https://docs.google.com/presentation/d/e/2PACX-older/pub',
-    ]);
+    );
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[1].id);
     // Resources set on an older entry still show.
     const resources = within(screen.getByRole('heading', { level: 2, name: 'Resources' }).closest('.accent-card') as HTMLElement);
     expect(resources.getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();

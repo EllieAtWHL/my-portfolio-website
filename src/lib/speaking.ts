@@ -24,7 +24,7 @@
  * A talk given at several events (WEB-308) keeps one entry per event, so each
  * still shows on /speaking, and every entry gets the same `slug`: they share
  * one page, which lists each event with its own date and co-speaker, and embeds
- * every event's deck, newest first. Keep each event's `title` as it was given
+ * every event's deck, newest first, one tab per deck when there are several (WEB-314). Keep each event's `title` as it was given
  * there: the page is headed by the newest one, and an event that used a
  * different title shows it in the events list (WEB-310). To repeat a talk, copy its entry, change the
  * event details and keep the slug. `summary` and `resources` describe the talk

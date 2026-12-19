@@ -101,6 +101,28 @@
   margin-bottom: 0.75rem;
 }
 
+/* One tab per event's deck (WEB-314): the shared Experience-style tabs, compact and left-aligned inside the card. */
+.speaking-container .talk-deck .tab-navigation {
+  justify-content: flex-start;
+  padding: 0;
+  margin-bottom: 1rem;
+}
+
+.speaking-container .talk-deck .tab-navigation .tab-button {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+/* On a phone the event names don't fit side by side, so each tab takes its own row rather than wrapping mid-name. */
+@media (max-width: 480px) {
+  .speaking-container .talk-deck .tab-navigation .tab-button {
+    flex: 1 1 100%;
+    padding-inline: 0.75rem;
+    text-align: left;
+  }
+}
+
 /* One line per resource (WEB-310): the link, then where it's from as a small tag. Wraps on narrow screens. */
 .talk-resource {
   display: flex;
