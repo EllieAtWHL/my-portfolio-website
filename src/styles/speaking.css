@@ -96,6 +96,11 @@
   margin-top: 0.75rem;
 }
 
+/* Which event a deck is from (WEB-310): more room above the embed than above a resource. */
+.speaking-container .talk-deck .talk-subheading {
+  margin-bottom: 0.75rem;
+}
+
 /* One line per resource (WEB-310): the link, then where it's from as a small tag. Wraps on narrow screens. */
 .talk-resource {
   display: flex;
@@ -120,8 +125,8 @@
   border-bottom: 1px solid var(--brand-opacity-10);
 }
 
-/* Resource subheadings (WEB-310), e.g. one per section of the talk. */
-.speaking-container .talk-resource-group {
+/* Subheadings inside a card (WEB-310): a resource group, or which event a deck is from. */
+.speaking-container .talk-subheading {
   margin: 1.25rem 0 0;
   font-size: 0.8rem;
   font-weight: 700;
@@ -131,7 +136,8 @@
 }
 
 /* Straight under the card heading (no ungrouped resources above it). */
-.speaking-container .speaking-heading + .talk-resource-group {
+.speaking-container .speaking-heading + .talk-subheading,
+.speaking-container .speaking-heading + .talk-deck .talk-subheading {
   margin-top: 0;
 }
 
@@ -176,7 +182,7 @@
 
 /* Dark mode */
 .dark .speaking-heading,
-.dark .speaking-container .talk-resource-group,
+.dark .speaking-container .talk-subheading,
 .dark .speaking-date,
 .dark .speaking-container .speaking-meta {
   color: var(--dark-accent);

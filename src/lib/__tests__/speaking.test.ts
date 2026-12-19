@@ -165,6 +165,16 @@ describe('talk pages (WEB-304)', () => {
     }
   });
 
+  it("lists each event's link among the talk's resources, since talk pages and /speaking don't show it (WEB-310)", () => {
+    for (const { slug, resources, deliveries } of talksWithPages()) {
+      const hrefs = new Set((resources ?? []).map((r) => r.href));
+      for (const { link } of deliveries) {
+        // Keyed by slug so a failure names the talk.
+        if (link) expect({ [slug]: hrefs.has(link.href) }).toEqual({ [slug]: true });
+      }
+    }
+  });
+
   it('sets summary and resources once per slug (WEB-308)', () => {
     for (const { deliveries } of talksWithPages()) {
       expect(deliveries.filter((d) => d.summary).length).toBeLessThanOrEqual(1);

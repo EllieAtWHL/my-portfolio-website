@@ -380,9 +380,12 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     title it was given under (WEB-310: the page is headed by the newest, and
     an event with a different title shows it in its events row).
     `talksWithPages()` groups them into one page that lists each event
-    (newest first) with its own link, co-speaker and deck, and embeds the
-    newest deck. `summary` and `resources` describe the talk, so they go on
-    just one of its entries (a test checks this). A resource's optional
+    (newest first) with its co-speaker, and embeds every event's deck, each
+    under the event it's from (WEB-310). `summary` and `resources` describe
+    the talk, so they go on just one of its entries (a test checks this). A
+    talk with a page doesn't show its events' `link` there or on `/speaking`
+    (its title links to the page instead), so each event's link goes in its
+    `resources` (a test checks this too). A resource's optional
     `group` (WEB-310) lists it under a subheading on the talk page, e.g. one
     per section of the talk; ungrouped resources come first.
   - WEB-269 connects the Salesforce and Basildon/Green Party identities (Google

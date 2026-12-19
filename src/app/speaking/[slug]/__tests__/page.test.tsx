@@ -164,25 +164,31 @@ describe('Talk page', () => {
       "French Touch Dreamin'",
       "London's Calling",
     ]);
-    expect(within(rows[0]).getByRole('link', { name: 'Recording' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc');
+    // No links in the events list: decks are embedded below and event links belong in the resources (WEB-310).
+    for (const row of rows) expect(within(row).queryByRole('link')).not.toBeInTheDocument();
     expect(rows[1]).toHaveTextContent('Paris · with A. Colleague');
     // An event given under a different title shows it; the others don't repeat the page's (WEB-310).
     expect(within(rows[2]).getByText('As “Repeated (Earlier Title)”')).toBeInTheDocument();
     expect(within(rows[0]).queryByText(/^As /)).not.toBeInTheDocument();
     expect(within(rows[1]).queryByText(/^As /)).not.toBeInTheDocument();
-    // The embedded deck isn't linked again; a different deck from another event is.
-    expect(within(rows[1]).queryByRole('link', { name: 'Slides' })).not.toBeInTheDocument();
-    expect(within(rows[2]).getByRole('link', { name: 'Slides' })).toHaveAttribute(
-      'href',
-      'https://docs.google.com/presentation/d/e/2PACX-older/pub'
-    );
 
-    // The newest event has no deck yet, so the newest one that does is embedded, and says where it's from.
-    expect(screen.getByTitle('Slides: Repeated')).toHaveAttribute('src', EMBED);
-    expect(screen.getByText(/^From French Touch Dreamin', December 2024/)).toBeInTheDocument();
+    // Every event's deck is embedded, newest first, each under the event it's from (WEB-310).
+    const decks = screen.getAllByTitle(/^Slides from /);
+    expect(decks.map((d) => [d.getAttribute('title'), d.getAttribute('src')])).toEqual([
+      ["Slides from French Touch Dreamin': Repeated", EMBED],
+      ["Slides from London's Calling: Repeated (Earlier Title)", 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed'],
+    ]);
+    expect(screen.getByRole('heading', { level: 3, name: "French Touch Dreamin' · December 2024" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: "London's Calling · July 2024" })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Open the slides in a new tab' }).map((l) => l.getAttribute('href'))).toEqual([
+      'https://docs.google.com/presentation/d/e/2PACX-test/pub?start=false&loop=false&delayms=3000',
+      'https://docs.google.com/presentation/d/e/2PACX-older/pub',
+    ]);
     // Resources set on an older entry still show.
-    expect(screen.getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+    const resources = within(screen.getByRole('heading', { level: 2, name: 'Resources' }).closest('.accent-card') as HTMLElement);
+    expect(resources.getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
+    // Ungrouped resources have no subheading.
+    expect(resources.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
     expect(screen.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/repeated')).toBeInTheDocument();
   });
 

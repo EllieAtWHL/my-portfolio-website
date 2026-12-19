@@ -108,6 +108,19 @@ describe('Speaking & Media page', () => {
     }
   });
 
+  it("leaves out the event link for a talk with its own page, which lists it among its resources (WEB-310)", () => {
+    render(<Speaking />);
+
+    for (const { deliveries } of talksWithPages()) {
+      for (const { link } of deliveries) {
+        if (link) expect(document.querySelector(`a[href="${link.href}"]`)).toBeNull();
+      }
+    }
+    // Talks without a page keep theirs.
+    const linked = TALKS.find((t) => t.link && !t.slug)!;
+    expect(document.querySelector(`a[href="${linked.link!.href}"]`)).not.toBeNull();
+  });
+
   it('shows where Speaking & Media sits: under Projects (WEB-306)', () => {
     render(<Speaking />);
     const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
