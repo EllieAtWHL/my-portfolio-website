@@ -78,6 +78,23 @@ test.describe('Talk pages', () => {
     await expect(page.getByRole('tab', { name: 'Speaking & Media' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  test('on a phone the breadcrumbs leave out the talk title, which the heading repeats (WEB-306)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/speaking/feature-flags');
+    const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+
+    await expect(breadcrumbs.getByRole('link', { name: 'Speaking & Media' })).toBeVisible();
+    // Still there for screen readers, just not on screen.
+    const current = breadcrumbs.locator('[aria-current="page"]');
+    await expect(current).toHaveText('Deploy Today, Release Tomorrow: Feature Flags in Salesforce');
+    expect(await current.evaluate((el) => el.closest('li')!.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+    // The trail fits on one line.
+    const rows = await breadcrumbs.locator('li').evaluateAll((items) =>
+      new Set(items.filter((li) => li.getBoundingClientRect().width > 1).map((li) => Math.round(li.getBoundingClientRect().top))).size
+    );
+    expect(rows).toBe(1);
+  });
+
   test('an unknown talk slug is a 404', async ({ page }) => {
     const response = await page.goto('/speaking/not-a-talk');
     expect(response?.status()).toBe(404);

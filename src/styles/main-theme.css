@@ -512,6 +512,20 @@
   color: var(--dark-text);
 }
 
+/* On narrower screens the current page (always the last step) repeats the
+   heading right below it, so it's hidden from view to keep the trail to one
+   line. Screen readers still hear it, so the trail still ends at this page. */
+@media (max-width: 768px) {
+  .breadcrumbs li:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* Tab navigation (Experience, Projects) - pair with the TabNavigation component */
 .tab-navigation {
   display: flex;
