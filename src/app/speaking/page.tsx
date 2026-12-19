@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
 import MainSitePage from '@/components/MainSitePage';
 import { SITE_IMAGE } from '@/lib/site';
 import {
   ARTICLES,
   FEATURED_IN,
+  SPEAKING_BREADCRUMBS,
   TALKS,
   VIDEOS_AND_PODCASTS,
   formatDate,
@@ -115,6 +117,7 @@ export default function Speaking() {
       <div className="content-with-footer">
         <div className="scrollable">
           <div className="speaking-container">
+            <Breadcrumbs items={SPEAKING_BREADCRUMBS} />
             <div className="page-header">
               <h1 className="page-title">Speaking &amp; Media</h1>
               <div className="page-subtitle">Talks, panels, videos and articles</div>

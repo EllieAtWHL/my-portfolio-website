@@ -65,3 +65,6 @@ node_modules/
 # Salesforce CLI local state
 .sfdx/
 .sf/
+
+# Branded QR codes from `npm run qr` (WEB-306)
+qr-codes/

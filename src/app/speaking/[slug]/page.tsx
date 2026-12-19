@@ -1,11 +1,23 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
 import { ConsentGatedEmbed } from '@/components/ConsentGatedEmbed';
 import MainSitePage from '@/components/MainSitePage';
 import { SITE_IMAGE } from '@/lib/site';
-import { formatDate, getTalkBySlug, isGoogleSlidesEmbed, talkPath, talksWithPages, type Talk } from '@/lib/speaking';
+import { ShareLinks } from '@/components/ShareLinks';
+import {
+  formatDate,
+  getTalkBySlug,
+  isGoogleSlidesEmbed,
+  SPEAKING_BREADCRUMBS,
+  talkPath,
+  talkQrFileName,
+  talkQrPath,
+  talkUrl,
+  talksWithPages,
+  type Talk,
+} from '@/lib/speaking';
 
 interface TalkPageProps {
   params: Promise<{ slug: string }>;
@@ -75,6 +87,7 @@ export default async function TalkPage({ params }: TalkPageProps) {
       <div className="content-with-footer">
         <div className="scrollable">
           <div className="speaking-container">
+            <Breadcrumbs items={[...SPEAKING_BREADCRUMBS, { label: talk.title, href: talkPath(slug) }]} />
             <div className="page-header">
               <h1 className="page-title">{talk.title}</h1>
               <div className="page-subtitle">
@@ -123,11 +136,33 @@ export default async function TalkPage({ params }: TalkPageProps) {
               </Card>
             )}
 
-            <p className="speaking-intro">
-              <Link href="/speaking" className="highlight-link">
-                All talks &amp; media
-              </Link>
-            </p>
+            <Card variant="accent" padding="md" className="mb-6">
+              <h2 id="share" className="speaking-heading">Share this talk</h2>
+              <ShareLinks url={talkUrl(slug)} title={talk.title} />
+              {/* The branded QR code (WEB-306) is built per talk by the qr.svg/qr.png routes. */}
+              <details className="talk-qr">
+                <summary>QR code</summary>
+                {/* A plain img: it's a small static SVG from this site, so next/image has nothing to optimise. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={talkQrPath(slug, 'svg')}
+                  alt={`QR code linking to ${talkUrl(slug)}`}
+                  width={200}
+                  height={200}
+                  loading="lazy"
+                />
+                <p className="speaking-meta">
+                  Download:{' '}
+                  <a href={talkQrPath(slug, 'svg')} download={talkQrFileName(slug, 'svg')} className="highlight-link">
+                    SVG
+                  </a>
+                  {' · '}
+                  <a href={talkQrPath(slug, 'png')} download={talkQrFileName(slug, 'png')} className="highlight-link">
+                    PNG
+                  </a>
+                </p>
+              </details>
+            </Card>
           </div>
         </div>
       </div>

@@ -470,6 +470,62 @@
   background: linear-gradient(90deg, var(--dark-accent), var(--dark-accent-bright));
 }
 
+/* Breadcrumb trail - pair with the shared Breadcrumbs component (WEB-306, first used on talk pages) */
+.breadcrumbs {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand-primary-dark);
+}
+
+.breadcrumbs-separator {
+  display: inline-flex;
+  margin: 0 0.35rem;
+  opacity: 0.6;
+}
+
+.breadcrumbs-chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.breadcrumbs [aria-current='page'] {
+  color: var(--brand-primary-darker);
+}
+
+.dark .breadcrumbs li,
+.dark .breadcrumbs [aria-current='page'] {
+  color: var(--dark-text);
+}
+
+/* On narrower screens the current page (always the last step) repeats the
+   heading right below it, so it's hidden from view to keep the trail to one
+   line. Screen readers still hear it, so the trail still ends at this page. */
+@media (max-width: 768px) {
+  .breadcrumbs li:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* Tab navigation (Experience, Projects) - pair with the TabNavigation component */
 .tab-navigation {
   display: flex;

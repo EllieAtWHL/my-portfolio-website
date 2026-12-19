@@ -102,6 +102,7 @@ design, so applying the same rule to them would be a false positive.
   - Global page header classes (`.page-header`, `.page-title`, `.page-subtitle`, `.page-title-solid`)
   - Form label styles (`.form-label`)
   - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media, Experience and Projects
+  - Breadcrumb trail (`.breadcrumbs`, `.breadcrumbs-separator`, `.breadcrumbs-chevron`), rendered by the shared `Breadcrumbs` component, first used on talk pages (WEB-306). Under 768px the current page (the last step) is visually hidden, since it repeats the page heading, but stays readable by screen readers. In this file because any page can use the component, like `TabNavigation` below
   - Tab buttons (`.tab-navigation`, `.tab-button`, `.active`), rendered by the shared `TabNavigation` component on Experience and Projects. Only two pages, but shared by a component rather than copied, so they live here instead of in either page's file
   - Dark mode variants for all global styles
 - **Rule:** Only add styles that are used on 3+ pages
@@ -167,6 +168,7 @@ design, so applying the same rule to them would be a false positive.
 - **Contains:**
   - `.speaking-container`, `.speaking-heading`, and the dated `.speaking-list`/`.speaking-item` rows used for talks and media
   - Talk pages: `.talk-slides` (the Google Slides iframe wrapper, sized with percentage padding to a 16:9 slide plus Google's 36px control bar), `.talk-summary`, `.talk-slides-link` and the `.talk-resource` rows
+  - Share card (WEB-306): `.share-links-list`/`.share-links-status` for `ShareLinks`, and `.talk-qr` for the collapsible QR code. The QR image keeps a `--bg-white` background in dark mode so it stays scannable
   - Dark mode variants
   - A single-column layout under 600px
 - **Rule:** Only styles used on the Speaking & Media page and talk pages. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.

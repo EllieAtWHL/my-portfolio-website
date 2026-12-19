@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { notFound } from 'next/navigation';
 import TalkPage, { dynamicParams, generateMetadata, generateStaticParams } from '../page';
 import type { Talk } from '@/lib/speaking';
@@ -98,7 +98,11 @@ describe('Talk page', () => {
     expect(repo).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('The code from the demo')).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: 'All talks & media' })).toHaveAttribute('href', '/speaking');
+    const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(breadcrumbs.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects#speaking');
+    expect(breadcrumbs.getByRole('link', { name: 'Speaking & Media' })).toHaveAttribute('href', '/speaking');
+    expect(breadcrumbs.getByText('With Slides')).toHaveAttribute('aria-current', 'page');
   });
 
   it('builds the new-tab link from an older /embed URL too', async () => {
@@ -138,6 +142,24 @@ describe('Talk page', () => {
     render(await TalkPage(params('bad-slides')));
 
     expect(screen.queryByTitle(/^Slides:/)).not.toBeInTheDocument();
+  });
+
+  it('offers share links and the branded QR code for the talk (WEB-306)', async () => {
+    render(await TalkPage(params('with-slides')));
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Share this talk' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://ellieatwhl.co.uk/speaking/with-slides')}`
+    );
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+
+    expect(screen.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/with-slides')).toHaveAttribute(
+      'src',
+      '/speaking/with-slides/qr.svg'
+    );
+    expect(screen.getByRole('link', { name: 'SVG' })).toHaveAttribute('download', 'ellieatwhl-qr-with-slides.svg');
+    expect(screen.getByRole('link', { name: 'PNG' })).toHaveAttribute('href', '/speaking/with-slides/qr.png');
   });
 
   it('calls notFound for an unknown slug', async () => {

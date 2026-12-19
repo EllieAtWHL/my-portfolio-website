@@ -22,6 +22,9 @@
  * because the CSP's frame-src only allows docs.google.com/presentation/.
  */
 
+import type { BreadcrumbItem } from '@/lib/breadcrumbs';
+import { SITE_URL } from '@/lib/site';
+
 export interface ExternalLink {
   href: string;
   label: string;
@@ -345,4 +348,31 @@ export function getTalkBySlug(slug: string, talks: Talk[] = TALKS): Talk | undef
 
 export function talkPath(slug: string): string {
   return `/speaking/${slug}`;
+}
+
+/**
+ * Where Speaking & Media sits for visitors (WEB-306): it isn't in the navbar,
+ * so the way there is Projects' Speaking tab. The breadcrumbs follow that
+ * route rather than the URL, so visitors arriving from a QR code see where
+ * talks live in the menu.
+ */
+export const SPEAKING_BREADCRUMBS: BreadcrumbItem[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects#speaking' },
+  { label: 'Speaking & Media', href: '/speaking' },
+];
+
+/** The talk page's full URL: what share links and the QR code point to. */
+export function talkUrl(slug: string): string {
+  return `${SITE_URL}${talkPath(slug)}`;
+}
+
+/** The talk page's branded QR code (WEB-306), as served by /speaking/<slug>/qr.svg and qr.png. */
+export function talkQrPath(slug: string, format: 'svg' | 'png'): string {
+  return `${talkPath(slug)}/qr.${format}`;
+}
+
+/** The file name the QR code downloads as, e.g. ellieatwhl-qr-feature-flags.png. */
+export function talkQrFileName(slug: string, format: 'svg' | 'png'): string {
+  return `ellieatwhl-qr-${slug}.${format}`;
 }
