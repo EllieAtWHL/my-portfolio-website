@@ -102,8 +102,11 @@ function SingleEventSubtitle({ delivery }: { delivery: Talk }) {
   );
 }
 
-/** A talk given at several events (WEB-308): one row per event, newest first, in the /speaking list style. */
-function EventsCard({ deliveries, embedded }: { deliveries: Talk[]; embedded?: string }) {
+/**
+ * A talk given at several events (WEB-308): one row per event, newest first, in the /speaking list style.
+ * An event that used a different title from the page's (an earlier version of the talk, WEB-310) shows it.
+ */
+function EventsCard({ title, deliveries, embedded }: { title: string; deliveries: Talk[]; embedded?: string }) {
   return (
     <Card variant="accent" padding="md" className="mb-6">
       <h2 id="events" className="speaking-heading">Events</h2>
@@ -126,6 +129,7 @@ function EventsCard({ deliveries, embedded }: { deliveries: Talk[]; embedded?: s
               </time>
               <div>
                 <p className="speaking-title">{delivery.event}</p>
+                {delivery.title !== title && <p className="speaking-meta">As “{delivery.title}”</p>}
                 {(meta.length > 0 || links.length > 0) && (
                   <p className="speaking-meta">
                     {meta.join(' · ')}
@@ -182,7 +186,7 @@ export default async function TalkPage({ params }: TalkPageProps) {
 
             {talk.summary && <p className="speaking-intro talk-summary">{talk.summary}</p>}
 
-            {repeated && <EventsCard deliveries={deliveries} embedded={slides} />}
+            {repeated && <EventsCard title={talk.title} deliveries={deliveries} embedded={slides} />}
 
             <Card variant="accent" padding="md" className="mb-6">
               <h2 id="slides" className="speaking-heading">Slides</h2>

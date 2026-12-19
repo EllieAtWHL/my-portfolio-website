@@ -71,7 +71,7 @@ const FIXTURE_TALKS: Talk[] = [
     date: '2024-07',
     event: "London's Calling",
     location: 'London',
-    title: 'Repeated',
+    title: 'Repeated (Earlier Title)',
     slug: 'repeated',
     slides: 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed',
     resources: [{ label: 'Demo repo', href: 'https://github.com/example/demo' }],
@@ -166,6 +166,10 @@ describe('Talk page', () => {
     ]);
     expect(within(rows[0]).getByRole('link', { name: 'Recording' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc');
     expect(rows[1]).toHaveTextContent('Paris · with A. Colleague');
+    // An event given under a different title shows it; the others don't repeat the page's (WEB-310).
+    expect(within(rows[2]).getByText('As “Repeated (Earlier Title)”')).toBeInTheDocument();
+    expect(within(rows[0]).queryByText(/^As /)).not.toBeInTheDocument();
+    expect(within(rows[1]).queryByText(/^As /)).not.toBeInTheDocument();
     // The embedded deck isn't linked again; a different deck from another event is.
     expect(within(rows[1]).queryByRole('link', { name: 'Slides' })).not.toBeInTheDocument();
     expect(within(rows[2]).getByRole('link', { name: 'Slides' })).toHaveAttribute(

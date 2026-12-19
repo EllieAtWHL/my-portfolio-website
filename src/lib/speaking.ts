@@ -22,9 +22,11 @@
  * because the CSP's frame-src only allows docs.google.com/presentation/.
  *
  * A talk given at several events (WEB-308) keeps one entry per event, so each
- * still shows on /speaking, and every entry gets the same `slug` and `title`:
- * they share one page, which lists each event with its own date, co-speaker,
- * link and (if it differs) deck. To repeat a talk, copy its entry, change the
+ * still shows on /speaking, and every entry gets the same `slug`: they share
+ * one page, which lists each event with its own date, co-speaker, link and (if
+ * it differs) deck. Keep each event's `title` as it was given there: the page
+ * is headed by the newest one, and an event that used a different title shows
+ * it in the events list (WEB-310). To repeat a talk, copy its entry, change the
  * event details and keep the slug. `summary` and `resources` describe the talk
  * rather than one event, so set each on just one of the entries (a test
  * checks); `slides` belongs to each event, and the page embeds the newest deck.
@@ -221,12 +223,6 @@ export const TALKS: Talk[] = [
       },
       {
         group: 'Previous talks',
-        label: "Seeing Clearly: Introduction to Observability (DevOps Dreamin' 2025)",
-        href: 'https://docs.google.com/presentation/d/1TYqcvOzgQgqyKSWifYOskxB9aK7Iey5uXW3FQ5hZFx4/edit?usp=sharing',
-        description: 'Slides',
-      },
-      {
-        group: 'Previous talks',
         label: "From Chaos to Clarity (London's Calling 2025)",
         href: 'https://bio.site/erlc',
         description: 'Slides and resources',
@@ -252,6 +248,10 @@ export const TALKS: Talk[] = [
     event: "DevOps Dreamin'",
     location: 'London',
     title: 'Seeing Clearly: Introduction to Observability',
+    // An earlier version of the London's Calling 2026 talk, so it shares that page (WEB-310).
+    slug: 'mastering-observability',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vR-YURn9NE1I2gaVugm3AMAnKO5o36dFL5xvfBn0tT3CL6H1hQXMNP3HX2-2Ze42RBbX_-htXCAfOHv/pubembed?start=false&loop=false&delayms=3000',
   },
   {
     date: '2025-11',

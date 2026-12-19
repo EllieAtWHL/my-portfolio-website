@@ -108,7 +108,8 @@ describe('talk pages (WEB-304)', () => {
   it('groups entries sharing a slug into one page, newest delivery first (WEB-308)', () => {
     const resources = [{ label: 'Repo', href: 'https://example.com/repo' }];
     const talks: Talk[] = [
-      { ...talk('2024-07', 'Repeated'), event: 'First', slug: 'r' },
+      // Given under an earlier title (WEB-310): the page takes the newest one.
+      { ...talk('2024-07', 'Earlier Title'), event: 'First', slug: 'r' },
       { ...talk('2026-01', 'Single'), slug: 's' },
       { ...talk('2025-03', 'Repeated'), event: 'Latest', slug: 'r' },
       { ...talk('2024-12', 'Repeated'), event: 'Middle', slug: 'r', summary: 'About it.', resources },
@@ -164,10 +165,8 @@ describe('talk pages (WEB-304)', () => {
     }
   });
 
-  it('gives entries sharing a slug the same title, and sets summary and resources once per slug (WEB-308)', () => {
-    for (const { slug, deliveries } of talksWithPages()) {
-      // Keyed by slug so a failure names the talk.
-      expect({ [slug]: new Set(deliveries.map((d) => d.title)).size }).toEqual({ [slug]: 1 });
+  it('sets summary and resources once per slug (WEB-308)', () => {
+    for (const { deliveries } of talksWithPages()) {
       expect(deliveries.filter((d) => d.summary).length).toBeLessThanOrEqual(1);
       expect(deliveries.filter((d) => d.resources).length).toBeLessThanOrEqual(1);
     }
