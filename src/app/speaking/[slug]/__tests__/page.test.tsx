@@ -100,6 +100,7 @@ describe('Talk page', () => {
 
     const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(breadcrumbs.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects#speaking');
     expect(breadcrumbs.getByRole('link', { name: 'Speaking & Media' })).toHaveAttribute('href', '/speaking');
     expect(breadcrumbs.getByText('With Slides')).toHaveAttribute('aria-current', 'page');
   });

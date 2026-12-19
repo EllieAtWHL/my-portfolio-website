@@ -103,6 +103,15 @@ describe('Speaking & Media page', () => {
     }
   });
 
+  it('shows where Speaking & Media sits: under Projects (WEB-306)', () => {
+    render(<Speaking />);
+    const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+
+    expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(breadcrumbs.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects#speaking');
+    expect(breadcrumbs.getByText('Speaking & Media')).toHaveAttribute('aria-current', 'page');
+  });
+
   it('has a canonical and revalidates daily', async () => {
     expect(metadata.alternates.canonical).toBe('/speaking');
     const { revalidate } = await import('../page');

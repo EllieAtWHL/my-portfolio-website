@@ -16,4 +16,9 @@ describe('breadcrumbStructuredData (WEB-306)', () => {
       ],
     });
   });
+
+  it('names the page, not the section, for a link to part of one', () => {
+    const [item] = breadcrumbStructuredData([{ label: 'Projects', href: '/projects#speaking' }]).itemListElement;
+    expect(item.item).toBe('https://ellieatwhl.co.uk/projects');
+  });
 });

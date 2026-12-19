@@ -16,11 +16,15 @@ export function breadcrumbStructuredData(items: BreadcrumbItem[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.label,
-      item: item.href === '/' ? SITE_URL : `${SITE_URL}${item.href}`,
-    })),
+    itemListElement: items.map((item, index) => {
+      // A crumb names a page, so a link to a section of one (e.g. a tab, /projects#speaking) is the page itself.
+      const path = item.href.split('#')[0];
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.label,
+        item: path === '/' ? SITE_URL : `${SITE_URL}${path}`,
+      };
+    }),
   };
 }

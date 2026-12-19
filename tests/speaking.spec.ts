@@ -71,6 +71,13 @@ test.describe('Talk pages', () => {
     await expect(page).toHaveURL(/\/speaking$/);
   });
 
+  test('the Projects breadcrumb opens the Speaking tab (WEB-306)', async ({ page }) => {
+    await page.goto('/speaking/feature-flags');
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Projects' }).click();
+    await expect(page).toHaveURL(/\/projects#speaking$/);
+    await expect(page.getByRole('tab', { name: 'Speaking & Media' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   test('an unknown talk slug is a 404', async ({ page }) => {
     const response = await page.goto('/speaking/not-a-talk');
     expect(response?.status()).toBe(404);

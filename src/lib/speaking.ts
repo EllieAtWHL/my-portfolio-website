@@ -22,6 +22,7 @@
  * because the CSP's frame-src only allows docs.google.com/presentation/.
  */
 
+import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { SITE_URL } from '@/lib/site';
 
 export interface ExternalLink {
@@ -348,6 +349,18 @@ export function getTalkBySlug(slug: string, talks: Talk[] = TALKS): Talk | undef
 export function talkPath(slug: string): string {
   return `/speaking/${slug}`;
 }
+
+/**
+ * Where Speaking & Media sits for visitors (WEB-306): it isn't in the navbar,
+ * so the way there is Projects' Speaking tab. The breadcrumbs follow that
+ * route rather than the URL, so visitors arriving from a QR code see where
+ * talks live in the menu.
+ */
+export const SPEAKING_BREADCRUMBS: BreadcrumbItem[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects#speaking' },
+  { label: 'Speaking & Media', href: '/speaking' },
+];
 
 /** The talk page's full URL: what share links and the QR code point to. */
 export function talkUrl(slug: string): string {

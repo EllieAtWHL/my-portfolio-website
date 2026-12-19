@@ -10,6 +10,7 @@ import {
   formatDate,
   getTalkBySlug,
   isGoogleSlidesEmbed,
+  SPEAKING_BREADCRUMBS,
   talkPath,
   talkQrFileName,
   talkQrPath,
@@ -86,13 +87,7 @@ export default async function TalkPage({ params }: TalkPageProps) {
       <div className="content-with-footer">
         <div className="scrollable">
           <div className="speaking-container">
-            <Breadcrumbs
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'Speaking & Media', href: '/speaking' },
-                { label: talk.title, href: talkPath(slug) },
-              ]}
-            />
+            <Breadcrumbs items={[...SPEAKING_BREADCRUMBS, { label: talk.title, href: talkPath(slug) }]} />
             <div className="page-header">
               <h1 className="page-title">{talk.title}</h1>
               <div className="page-subtitle">
