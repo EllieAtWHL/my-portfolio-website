@@ -5,7 +5,11 @@ import {
   USER_GROUP_TALKS,
   VIDEOS_AND_PODCASTS,
   formatDate,
+  getTalkBySlug,
+  isGoogleSlidesEmbed,
   splitTalks,
+  talkPath,
+  talksWithPages,
   userGroupTalksAsTalks,
   type Talk,
 } from '../speaking';
@@ -85,5 +89,37 @@ describe('speaking data', () => {
   it('has no duplicate media links', () => {
     const hrefs = [...FEATURED_IN, ...VIDEOS_AND_PODCASTS, ...ARTICLES].map((m) => m.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+});
+
+describe('talk pages (WEB-304)', () => {
+  it('only gives talks with a slug a page', () => {
+    const talks: Talk[] = [{ ...talk('2027-01-28'), slug: 'a' }, talk('2026-06')];
+    expect(talksWithPages(talks).map((t) => t.slug)).toEqual(['a']);
+    expect(getTalkBySlug('a', talks)?.date).toBe('2027-01-28');
+    expect(getTalkBySlug('missing', talks)).toBeUndefined();
+    expect(talkPath('a')).toBe('/speaking/a');
+  });
+
+  it('accepts only Google Slides "Publish to web" embed URLs', () => {
+    expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc-123/embed')).toBe(true);
+    expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc-123/pubembed?start=false')).toBe(true);
+    expect(
+      isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc/embed?start=false&loop=false&delayms=3000')
+    ).toBe(true);
+    // The editor link, not the published embed - would need sign-in and isn't public.
+    expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/1abc/edit')).toBe(false);
+    expect(isGoogleSlidesEmbed('https://evil.example/presentation/d/e/abc/embed')).toBe(false);
+    expect(isGoogleSlidesEmbed('http://docs.google.com/presentation/d/e/abc/embed')).toBe(false);
+  });
+
+  it('has unique slugs, valid slides URLs and https resource links in the real data', () => {
+    const pages = talksWithPages();
+    expect(new Set(pages.map((t) => t.slug)).size).toBe(pages.length);
+    for (const t of pages) {
+      expect(t.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      if (t.slides) expect(isGoogleSlidesEmbed(t.slides)).toBe(true);
+      for (const r of t.resources ?? []) expect(r.href).toMatch(/^https:\/\//);
+    }
   });
 });

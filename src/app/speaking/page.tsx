@@ -9,6 +9,7 @@ import {
   VIDEOS_AND_PODCASTS,
   formatDate,
   splitTalks,
+  talkPath,
   userGroupTalksAsTalks,
   type MediaItem,
   type Talk,
@@ -55,7 +56,15 @@ function TalkItem({ talk }: { talk: Talk }) {
         {formatDate(talk.date)}
       </time>
       <div>
-        <p className="speaking-title">{talk.title}</p>
+        <p className="speaking-title">
+          {talk.slug ? (
+            <Link href={talkPath(talk.slug)} className="highlight-link">
+              {talk.title}
+            </Link>
+          ) : (
+            talk.title
+          )}
+        </p>
         <p className="speaking-meta">
           {details}
           {talk.coSpeaker && <> · with {talk.coSpeaker}</>}

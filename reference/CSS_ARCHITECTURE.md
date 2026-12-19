@@ -163,12 +163,13 @@ design, so applying the same rule to them would be a false positive.
 - **Rule:** Only styles used exclusively within the Spurs Women section. Never import this file directly from a `.tsx` file - always go through `spurs-theme-layer.css`.
 
 ### `speaking.css`
-- **Purpose:** Speaking & Media page (`/speaking`, WEB-271)
+- **Purpose:** Speaking & Media page (`/speaking`, WEB-271) and the per-talk pages (`/speaking/[slug]`, WEB-304)
 - **Contains:**
   - `.speaking-container`, `.speaking-heading`, and the dated `.speaking-list`/`.speaking-item` rows used for talks and media
+  - Talk pages: `.talk-slides` (the Google Slides iframe wrapper, sized with percentage padding to a 16:9 slide plus Google's 36px control bar), `.talk-summary`, `.talk-slides-link` and the `.talk-resource` rows
   - Dark mode variants
   - A single-column layout under 600px
-- **Rule:** Only styles used on the Speaking & Media page. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.
+- **Rule:** Only styles used on the Speaking & Media page and talk pages. Cards come from the shared `Card` (`.accent-card`) and links reuse the shared `.highlight-link` from `main-theme.css`.
 
 ### `home.css`
 - **Purpose:** Home page (`/`): the strapline under the hero tagline (WEB-276) and the credentials strip under it (WEB-274)

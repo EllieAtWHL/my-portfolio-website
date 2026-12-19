@@ -9,7 +9,7 @@ allows it, with a separate choice per purpose (WEB-104):
 | `sessionRecording` | Session recording | **FullStory** |
 | `analytics` | Analytics | **Vercel Analytics** and **Vercel Speed Insights** (WEB-64) |
 | `spamProtection` | Spam protection | Google **reCAPTCHA** on the contact form |
-| `embeds` | Embedded content | **Instagram post embeds** on Spurs Women match pages (WEB-147), **YouTube** videos (Lightning Rollout parts 1 and 2) and the **Spotify** track on London 2012's "My First Audition" (WEB-104) |
+| `embeds` | Embedded content | **Instagram post embeds** on Spurs Women match pages (WEB-147), **YouTube** videos (Lightning Rollout parts 1 and 2), the **Spotify** track on London 2012's "My First Audition" (WEB-104), and **Google Slides** decks on talk pages, `/speaking/[slug]` (WEB-304) |
 
 See `fullstory/README.md` for FullStory's own integration details -
 this doc covers the consent layer that gates it (and the other trackers)
@@ -24,7 +24,7 @@ rather than duplicating that content.
 | `src/components/FullStoryLoader.tsx` | Loads `/public/fullstory-init.js` only once `hasConsent('sessionRecording')`. |
 | `src/components/ConsentGatedVercelScripts.tsx` | Renders `@vercel/analytics/next`'s `<Analytics />` and `@vercel/speed-insights/next`'s `<SpeedInsights />` only once `hasConsent('analytics')`. |
 | `src/app/contact-me/page.tsx` | Gates the Google reCAPTCHA script on `hasConsent('spamProtection')` (see "reCAPTCHA" below). |
-| `src/components/ConsentGatedEmbed.tsx` | `ConsentGatedEmbed` renders its children (an iframe) only once `hasConsent('embeds')`, otherwise `EmbedConsentFallback`: a link to the content on the service, a note, and a "Cookie preferences" button. Used for YouTube and Spotify (see "Embedded content" below). |
+| `src/components/ConsentGatedEmbed.tsx` | `ConsentGatedEmbed` renders its children (an iframe) only once `hasConsent('embeds')`, otherwise `EmbedConsentFallback`: a link to the content on the service, a note, and a "Cookie preferences" button. Used for YouTube, Spotify and Google Slides (see "Embedded content" below). |
 | `src/components/spurs-women/InstagramPost.tsx` | Gates Meta's Instagram embed script on `hasConsent('embeds')`, using the same `EmbedConsentFallback` (see "Embedded content" below). |
 | `src/components/Footer.tsx` / `src/components/spurs-women/SpursFooter.tsx` | Render a "Cookie preferences" icon control that reopens the banner. |
 | `src/components/CookieIcon.tsx` | The icon used by that control. |
@@ -277,7 +277,7 @@ instead of rendering nothing: a plain link to the content on the service
 the visitor in by itself, so every consent choice still goes through the
 banner. `theme="spurs"` switches the link and button to Spurs Women styling.
 
-### YouTube and Spotify (`ConsentGatedEmbed`)
+### YouTube, Spotify and Google Slides (`ConsentGatedEmbed`)
 
 The Lightning Rollout YouTube videos (`LightningRolloutPart1.tsx`,
 `LightningRolloutPart2.tsx`) use `<YouTubeEmbed videoId />`
@@ -285,9 +285,11 @@ The Lightning Rollout YouTube videos (`LightningRolloutPart1.tsx`,
 `ConsentGatedEmbed` and builds both the embed URL and the fallback's watch
 link from the one ID, so the two can't drift apart. The London 2012
 Spotify track (`src/app/london-2012/my-first-audition/page.tsx`) wraps its
-iframe in `<ConsentGatedEmbed service href linkLabel>` directly. The iframe isn't rendered at
-all until `embeds` is allowed, so nothing is requested from YouTube or
-Spotify before then. Like `InstagramPost`, it renders nothing while
+iframe in `<ConsentGatedEmbed service href linkLabel>` directly, and so do
+talk pages (`src/app/speaking/[slug]/page.tsx`) for their Google Slides deck,
+with the deck's published `/pub` page as the fallback link. The iframe isn't
+rendered at all until `embeds` is allowed, so nothing is requested from
+YouTube, Spotify or Google before then. Like `InstagramPost`, it renders nothing while
 `isConsentKnown` is false.
 
 To gate a new iframe embed, wrap it the same way. `ConsentGatedEmbed` is a
@@ -319,6 +321,7 @@ cookies cleared, scrolled into view, without pressing play.
 |---|---|---|
 | YouTube (`www.youtube.com/embed`) | `VISITOR_INFO1_LIVE`, `VISITOR_PRIVACY_METADATA`, `__Secure-YNID`, `__Secure-ROLLOUT_TOKEN` (180 days), `YSC` | Gated |
 | Spotify (`open.spotify.com/embed`) | `sp_t` (365 days), `sp_landing` | Gated |
+| Google Slides (`docs.google.com/presentation/.../pubembed`, checked 2026-12-19 for WEB-304) | `NID` on `.google.com` (~6 months), plus `punchv-*` localStorage | Gated |
 | Bluesky (`embed.bsky.app`) | None, and no iframe storage | Ungated |
 | OpenStreetMap (`openstreetmap.org/export/embed.html`) | None, and no iframe storage | Ungated |
 | YouTube thumbnails (`img.youtube.com`, Spurs Women home video grid) | None | Ungated |

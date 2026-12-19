@@ -1,0 +1,136 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Card } from '@/components/Card';
+import { ConsentGatedEmbed } from '@/components/ConsentGatedEmbed';
+import MainSitePage from '@/components/MainSitePage';
+import { SITE_IMAGE } from '@/lib/site';
+import { formatDate, getTalkBySlug, isGoogleSlidesEmbed, talkPath, talksWithPages, type Talk } from '@/lib/speaking';
+
+interface TalkPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+// Only talks with a slug have a page; anything else 404s rather than rendering on demand.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return talksWithPages().map(({ slug }) => ({ slug }));
+}
+
+function talkDescription(talk: Talk): string {
+  return talk.summary ?? `Slides and resources for "${talk.title}", Ellie Matthewman's talk at ${talk.event}.`;
+}
+
+export async function generateMetadata({ params }: TalkPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const talk = getTalkBySlug(slug);
+  if (!talk) return {};
+
+  const path = talkPath(slug);
+  const description = talkDescription(talk);
+  return {
+    alternates: { canonical: path },
+    title: talk.title,
+    description,
+    openGraph: {
+      title: `${talk.title} | Ellie Matthewman`,
+      description,
+      url: path,
+      type: 'website',
+      images: [SITE_IMAGE],
+    },
+    twitter: {
+      card: 'summary',
+      title: `${talk.title} | Ellie Matthewman`,
+      description,
+      images: [SITE_IMAGE],
+    },
+  };
+}
+
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="highlight-link">
+      {children}
+    </a>
+  );
+}
+
+/** The embed URL's /pubembed (or /embed) swapped for /pub: the same published deck, full-page in a new tab. */
+function slidesPageUrl(embedUrl: string): string {
+  return embedUrl.replace(/\/(pub)?embed(\?|$)/, '/pub$2');
+}
+
+export default async function TalkPage({ params }: TalkPageProps) {
+  const { slug } = await params;
+  const talk = getTalkBySlug(slug);
+  if (!talk) notFound();
+
+  const details = [talk.event, talk.location, talk.format].filter(Boolean).join(' · ');
+  const slides = talk.slides && isGoogleSlidesEmbed(talk.slides) ? talk.slides : undefined;
+
+  return (
+    <MainSitePage>
+      <div className="content-with-footer">
+        <div className="scrollable">
+          <div className="speaking-container">
+            <div className="page-header">
+              <h1 className="page-title">{talk.title}</h1>
+              <div className="page-subtitle">
+                {details} · <time dateTime={talk.date}>{formatDate(talk.date)}</time>
+                {talk.coSpeaker && <> · with {talk.coSpeaker}</>}
+              </div>
+            </div>
+
+            {talk.summary && <p className="speaking-intro talk-summary">{talk.summary}</p>}
+
+            <Card variant="accent" padding="md" className="mb-6">
+              <h2 id="slides" className="speaking-heading">Slides</h2>
+              {slides ? (
+                // Google sets cookies from the embed, so it waits for "Embedded content" consent like YouTube does.
+                <ConsentGatedEmbed service="Google Slides" href={slidesPageUrl(slides)} linkLabel="View the slides on Google Slides">
+                  <div className="talk-slides">
+                    <iframe
+                      src={slides}
+                      title={`Slides: ${talk.title}`}
+                      loading="lazy"
+                      allowFullScreen
+                    />
+                  </div>
+                  <p className="speaking-meta talk-slides-link">
+                    <ExternalLink href={slidesPageUrl(slides)}>Open the slides in a new tab</ExternalLink>
+                  </p>
+                </ConsentGatedEmbed>
+              ) : (
+                <p className="speaking-intro">The slides will be shared here after the talk.</p>
+              )}
+            </Card>
+
+            {talk.resources && talk.resources.length > 0 && (
+              <Card variant="accent" padding="md" className="mb-6">
+                <h2 id="resources" className="speaking-heading">Resources</h2>
+                <ul className="speaking-list">
+                  {talk.resources.map((resource) => (
+                    <li key={resource.href} className="talk-resource">
+                      <p className="speaking-title">
+                        <ExternalLink href={resource.href}>{resource.label}</ExternalLink>
+                      </p>
+                      {resource.description && <p className="speaking-meta">{resource.description}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+
+            <p className="speaking-intro">
+              <Link href="/speaking" className="highlight-link">
+                All talks &amp; media
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </MainSitePage>
+  );
+}

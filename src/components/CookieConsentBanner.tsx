@@ -31,7 +31,7 @@ const CATEGORY_COPY: Record<ConsentCategory, { label: string; description: strin
   embeds: {
     label: 'Embedded content',
     description:
-      'Shows YouTube videos, a Spotify track and Instagram posts in place, instead of as links. Those services set their own cookies.',
+      'Shows YouTube videos, a Spotify track, Instagram posts and talk slides (Google Slides) in place, instead of as links. Those services set their own cookies.',
   },
 };
 
@@ -153,7 +153,7 @@ function BannerContent({ isSpursSection }: { isSpursSection: boolean }) {
           or expanding it would read every description out unprompted. */}
       <p className="text-sm flex-1" aria-live="polite">
         This site uses optional cookies for session recording, analytics, spam protection and
-        embedded videos and posts. They stay off unless you allow them, and you can change your mind
+        embedded videos, posts and slides. They stay off unless you allow them, and you can change your mind
         any time with the cookie icon in the footer. More in the{' '}
         <Link href="/privacy-policy" className="underline text-inherit">
           privacy policy

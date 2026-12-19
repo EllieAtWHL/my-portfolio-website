@@ -7,7 +7,7 @@ import { SITE_IMAGE } from '@/lib/site';
 // Bump this whenever the policy's substance changes (see
 // reference/COOKIE_CONSENT.md - "Privacy policy"). Kept as a plain string so
 // it reads the same in every locale/timezone.
-const LAST_UPDATED = '29 November 2026';
+const LAST_UPDATED = '19 December 2026';
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -147,17 +147,18 @@ export default function PrivacyPolicyPage() {
                 </Card>
 
                 <Card variant="accent" padding="lg" className="topic-block">
-                  <h3 className="topic-title">Embedded content (YouTube, Spotify, Instagram)</h3>
+                  <h3 className="topic-title">Embedded content (YouTube, Spotify, Instagram, Google Slides)</h3>
                   <p>
                     Some pages show content from other sites in place: YouTube videos in the
-                    Lightning Rollout articles, a Spotify track in the London 2012 blog, and
-                    Instagram posts on Spurs Women match pages. These services set their own
+                    Lightning Rollout articles, a Spotify track in the London 2012 blog,
+                    Instagram posts on Spurs Women match pages, and Google Slides decks on talk
+                    pages under Speaking &amp; Media. These services set their own
                     cookies as soon as the content loads, and may link your visit to an account if
                     you&apos;re signed in with them. Until you allow this category, you&apos;ll see
                     a link to the content instead.
                   </p>
                   <p>
-                    <ExternalLink href="https://policies.google.com/privacy">YouTube (Google)</ExternalLink>
+                    <ExternalLink href="https://policies.google.com/privacy">YouTube and Google Slides (Google)</ExternalLink>
                     {' · '}
                     <ExternalLink href="https://www.spotify.com/uk/legal/privacy-policy/">Spotify</ExternalLink>
                     {' · '}

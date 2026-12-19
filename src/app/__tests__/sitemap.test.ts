@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import sitemap, { CORE_SITE_ROUTES, EXCLUDED_ROUTES } from '../sitemap';
+import sitemap, { CORE_SITE_ROUTES, EXCLUDED_ROUTES, dynamicCoreSiteRoutes } from '../sitemap';
+import { talksWithPages } from '@/lib/speaking';
 import robots from '../robots';
 import { SITE_URL } from '@/lib/site';
 
@@ -20,11 +21,27 @@ function findCoreSitePageRoutes(dir: string, route = ''): string[] {
   return routes;
 }
 
+/** Dynamic core-site routes, listed via dynamicCoreSiteRoutes() rather than CORE_SITE_ROUTES. */
+const DYNAMIC_ROUTES = ['/speaking/[slug]'];
+const isDynamic = (route: string) => route.includes('[');
+
 describe('sitemap', () => {
   it('lists every core-site page (or explicitly excludes it)', () => {
     const listed = new Set<string>([...CORE_SITE_ROUTES.map((r) => r.path), ...EXCLUDED_ROUTES]);
-    const missing = findCoreSitePageRoutes(APP_DIR).filter((r) => !listed.has(r));
+    const missing = findCoreSitePageRoutes(APP_DIR).filter((r) => !isDynamic(r) && !listed.has(r));
     expect(missing).toEqual([]);
+  });
+
+  it('knows how to list every dynamic core-site route', () => {
+    expect(findCoreSitePageRoutes(APP_DIR).filter(isDynamic)).toEqual(DYNAMIC_ROUTES);
+  });
+
+  it('lists a page for every talk with a slug', () => {
+    const slugs = talksWithPages().map((t) => t.slug);
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(dynamicCoreSiteRoutes().map((r) => r.path)).toEqual(slugs.map((slug) => `/speaking/${slug}`));
+    const urls = sitemap().map((e) => e.url);
+    for (const slug of slugs) expect(urls).toContain(`${SITE_URL}/speaking/${slug}`);
   });
 
   it('only lists pages that exist', () => {
