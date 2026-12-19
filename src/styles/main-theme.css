@@ -470,6 +470,48 @@
   background: linear-gradient(90deg, var(--dark-accent), var(--dark-accent-bright));
 }
 
+/* Breadcrumb trail - pair with the shared Breadcrumbs component (WEB-306, first used on talk pages) */
+.breadcrumbs {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand-primary-dark);
+}
+
+.breadcrumbs-separator {
+  display: inline-flex;
+  margin: 0 0.35rem;
+  opacity: 0.6;
+}
+
+.breadcrumbs-chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.breadcrumbs [aria-current='page'] {
+  color: var(--brand-primary-darker);
+}
+
+.dark .breadcrumbs li,
+.dark .breadcrumbs [aria-current='page'] {
+  color: var(--dark-text);
+}
+
 /* Tab navigation (Experience, Projects) - pair with the TabNavigation component */
 .tab-navigation {
   display: flex;

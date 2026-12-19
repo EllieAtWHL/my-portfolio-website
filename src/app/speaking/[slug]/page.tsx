@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
 import { ConsentGatedEmbed } from '@/components/ConsentGatedEmbed';
 import MainSitePage from '@/components/MainSitePage';
@@ -86,6 +86,13 @@ export default async function TalkPage({ params }: TalkPageProps) {
       <div className="content-with-footer">
         <div className="scrollable">
           <div className="speaking-container">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Speaking & Media', href: '/speaking' },
+                { label: talk.title, href: talkPath(slug) },
+              ]}
+            />
             <div className="page-header">
               <h1 className="page-title">{talk.title}</h1>
               <div className="page-subtitle">
@@ -161,12 +168,6 @@ export default async function TalkPage({ params }: TalkPageProps) {
                 </p>
               </details>
             </Card>
-
-            <p className="speaking-intro">
-              <Link href="/speaking" className="highlight-link">
-                All talks &amp; media
-              </Link>
-            </p>
           </div>
         </div>
       </div>

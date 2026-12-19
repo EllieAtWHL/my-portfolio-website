@@ -102,6 +102,7 @@ design, so applying the same rule to them would be a false positive.
   - Global page header classes (`.page-header`, `.page-title`, `.page-subtitle`, `.page-title-solid`)
   - Form label styles (`.form-label`)
   - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media, Experience and Projects
+  - Breadcrumb trail (`.breadcrumbs`, `.breadcrumbs-separator`, `.breadcrumbs-chevron`), rendered by the shared `Breadcrumbs` component, first used on talk pages (WEB-306). In this file because any page can use the component, like `TabNavigation` below
   - Tab buttons (`.tab-navigation`, `.tab-button`, `.active`), rendered by the shared `TabNavigation` component on Experience and Projects. Only two pages, but shared by a component rather than copied, so they live here instead of in either page's file
   - Dark mode variants for all global styles
 - **Rule:** Only add styles that are used on 3+ pages

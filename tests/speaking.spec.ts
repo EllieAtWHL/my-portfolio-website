@@ -62,6 +62,15 @@ test.describe('Talk pages', () => {
     expect((await request.get('/speaking/not-a-talk/qr.svg')).status()).toBe(404);
   });
 
+  test('breadcrumbs lead back to Speaking & Media (WEB-306)', async ({ page }) => {
+    await page.goto('/speaking/feature-flags');
+    await page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Speaking & Media' })
+      .click();
+    await expect(page).toHaveURL(/\/speaking$/);
+  });
+
   test('an unknown talk slug is a 404', async ({ page }) => {
     const response = await page.goto('/speaking/not-a-talk');
     expect(response?.status()).toBe(404);

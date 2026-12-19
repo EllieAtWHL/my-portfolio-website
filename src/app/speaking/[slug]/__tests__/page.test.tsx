@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { notFound } from 'next/navigation';
 import TalkPage, { dynamicParams, generateMetadata, generateStaticParams } from '../page';
 import type { Talk } from '@/lib/speaking';
@@ -98,7 +98,10 @@ describe('Talk page', () => {
     expect(repo).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('The code from the demo')).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: 'All talks & media' })).toHaveAttribute('href', '/speaking');
+    const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(breadcrumbs.getByRole('link', { name: 'Speaking & Media' })).toHaveAttribute('href', '/speaking');
+    expect(breadcrumbs.getByText('With Slides')).toHaveAttribute('aria-current', 'page');
   });
 
   it('builds the new-tab link from an older /embed URL too', async () => {
