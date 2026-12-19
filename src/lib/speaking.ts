@@ -28,6 +28,9 @@
  * event details and keep the slug. `summary` and `resources` describe the talk
  * rather than one event, so set each on just one of the entries (a test
  * checks); `slides` belongs to each event, and the page embeds the newest deck.
+ *
+ * Resources can be split into sections with `group` (WEB-310), shown as
+ * subheadings in the order each group first appears, after any ungrouped ones.
  */
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
@@ -42,6 +45,11 @@ export interface TalkResource {
   href: string;
   label: string;
   description?: string;
+  /**
+   * A subheading on the talk page (WEB-310), e.g. one per section of the talk. Resources sharing a group are
+   * listed together under it, groups in the order they first appear; ungrouped resources come first.
+   */
+  group?: string;
 }
 
 export interface Talk {
@@ -114,6 +122,122 @@ export const TALKS: Talk[] = [
       href: 'https://www.londonscalling.net/sessions/seeing-everything-mastering-observability-in-salesforce/',
       label: 'Session page',
     },
+    slug: 'mastering-observability',
+    summary:
+      "Observability means understanding what's happening inside a system without having to open it up. This talk works through its three pillars in Salesforce (traces, metrics and logs). It starts with the tools Salesforce already gives you: debug logs, the Apex Log Analyzer and Replay Debugger, org and transaction limits, and Event Monitoring. It then shows how to extend them with logging frameworks like Nebula Logger and platforms like Datadog. It closes with what changes when the thing you're observing is an AI agent.",
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vTcXariFlF6195ySyNfQs7WkIxUY94vdSz7AOxzFiHiByxSzjQxKI49n5pSxWhUfn4awrzJlbYzTjsp/pubembed?start=false&loop=false&delayms=3000',
+    resources: [
+      {
+        label: "London's Calling 2026 session page",
+        href: 'https://www.londonscalling.net/sessions/seeing-everything-mastering-observability-in-salesforce/',
+      },
+      {
+        group: 'Traces',
+        label: 'Developer Console Basics',
+        href: 'https://trailhead.salesforce.com/content/learn/modules/developer_console',
+        description: 'Trailhead module',
+      },
+      {
+        group: 'Traces',
+        label: 'Apex Log Analyzer',
+        href: 'https://marketplace.visualstudio.com/items?itemName=financialforce.lana',
+        description: 'VS Code extension',
+      },
+      {
+        group: 'Traces',
+        label: 'Find Problems Faster with the Apex Log Analyzer',
+        href: 'https://developer.salesforce.com/blogs/2022/09/find-problems-faster-with-the-apex-log-analyzer-2',
+        description: 'Salesforce Developers Blog',
+      },
+      {
+        group: 'Traces',
+        label: 'Apex Replay Debugger',
+        href: 'https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/replay-debugger.html',
+        description: 'Salesforce Extensions for VS Code docs',
+      },
+      {
+        group: 'Metrics',
+        label: 'Limits Dashboard',
+        href: 'https://appexchange.salesforce.com/appxListingDetail?listingId=a0N3A00000FMiIfUAL',
+        description: 'AppExchange',
+      },
+      {
+        group: 'Logs',
+        label: 'Nebula Logger',
+        href: 'https://github.com/jongpie/NebulaLogger',
+        description: 'GitHub',
+      },
+      {
+        group: 'Logs',
+        label: 'RFLIB',
+        href: 'https://github.com/j-fischer/rflib',
+        description: 'GitHub',
+      },
+      {
+        group: 'Logs',
+        label: 'Logging Utility',
+        href: 'https://appexchange.salesforce.com/appxListingDetail?listingId=6d808675-ff25-4a00-aa64-248a72727a25&tab=d',
+        description: 'AppExchange',
+      },
+      {
+        group: 'Logs',
+        label: 'Event Monitoring Insights for Salesforce Users',
+        href: 'https://trailhead.salesforce.com/content/learn/modules/event_monitoring',
+        description: 'Trailhead module',
+      },
+      {
+        group: 'Logs',
+        label: 'Set Up Cross-System Observability with Correlation IDs',
+        href: 'https://developer.salesforce.com/blogs/2026/03/set-up-cross-system-observability-with-correlation-ids',
+        description: 'Salesforce Developers Blog',
+      },
+      {
+        group: 'Observability tools',
+        label: 'Gearset Observability',
+        href: 'https://gearset.com/solutions/observability',
+      },
+      {
+        group: 'Observability tools',
+        label: 'Datadog Learning Center',
+        href: 'https://learn.datadoghq.com',
+      },
+      {
+        group: 'Observability tools',
+        label: 'Grafana',
+        href: 'https://grafana.com',
+      },
+      {
+        group: 'Agentforce',
+        label: 'Agentforce Observability',
+        href: 'https://www.salesforce.com/agentforce/observability',
+        description: 'Salesforce',
+      },
+      {
+        group: 'Agentforce',
+        label: 'See What Your Agents Are Doing: Agentforce Observability in Action',
+        href: 'https://invite.salesforce.com/agentforcedemoseries2',
+        description: 'Salesforce demo series',
+      },
+      {
+        group: 'Previous talks',
+        label: "Seeing Clearly: Introduction to Observability (DevOps Dreamin' 2025)",
+        href: 'https://docs.google.com/presentation/d/1TYqcvOzgQgqyKSWifYOskxB9aK7Iey5uXW3FQ5hZFx4/edit?usp=sharing',
+        description: 'Slides',
+      },
+      {
+        group: 'Previous talks',
+        label: "From Chaos to Clarity (London's Calling 2025)",
+        href: 'https://bio.site/erlc',
+        description: 'Slides and resources',
+      },
+      {
+        group: 'Previous talks',
+        label: "Advanced Salesforce Logging and Monitoring with Nebula Logger (DevOps Dreamin' 2024)",
+        href: 'https://linktr.ee/NebulaLogger',
+        description: 'Slides and resources',
+      },
+    ],
   },
   {
     date: '2026-03',
@@ -380,6 +504,17 @@ export function talksWithPages(talks: Talk[] = TALKS): TalkPage[] {
 
 export function getTalkPage(slug: string, talks: Talk[] = TALKS): TalkPage | undefined {
   return talksWithPages(talks).find((page) => page.slug === slug);
+}
+
+/** A talk page's resources by `group` (WEB-310): ungrouped ones first, then each group in the order it first appears. */
+export function groupResources(resources: TalkResource[]): Array<{ group?: string; resources: TalkResource[] }> {
+  const groups = new Map<string | undefined, TalkResource[]>([[undefined, []]]);
+  for (const resource of resources) {
+    const list = groups.get(resource.group);
+    if (list) list.push(resource);
+    else groups.set(resource.group, [resource]);
+  }
+  return [...groups].filter(([, list]) => list.length > 0).map(([group, list]) => ({ group, resources: list }));
 }
 
 export function talkPath(slug: string): string {

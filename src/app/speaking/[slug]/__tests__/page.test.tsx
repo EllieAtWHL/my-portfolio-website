@@ -43,7 +43,7 @@ const FIXTURE_TALKS: Talk[] = [
     slides: EMBED,
     resources: [
       { label: 'Demo repo', href: 'https://github.com/example/demo', description: 'The code from the demo' },
-      { label: 'Docs', href: 'https://example.com/docs' },
+      { label: 'Docs', href: 'https://example.com/docs', group: 'Further reading' },
     ],
   },
   { date: '2027-03', event: 'Some Conf', title: 'No Slides Yet', slug: 'no-slides' },
@@ -132,6 +132,10 @@ describe('Talk page', () => {
     expect(repo).toHaveAttribute('target', '_blank');
     expect(repo).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('The code from the demo')).toBeInTheDocument();
+    // Grouped resources go under a subheading; ungrouped ones come first, without one (WEB-310).
+    const group = screen.getByRole('heading', { level: 3, name: 'Further reading' });
+    expect(within(group.nextElementSibling as HTMLElement).getByRole('link', { name: 'Docs' })).toBeInTheDocument();
+    expect(within(group.previousElementSibling as HTMLElement).getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
 
     const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
@@ -174,6 +178,7 @@ describe('Talk page', () => {
     expect(screen.getByText(/^From French Touch Dreamin', December 2024/)).toBeInTheDocument();
     // Resources set on an older entry still show.
     expect(screen.getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
     expect(screen.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/repeated')).toBeInTheDocument();
   });
 

@@ -10,6 +10,7 @@ import { ShareLinks } from '@/components/ShareLinks';
 import {
   formatDate,
   getTalkPage,
+  groupResources,
   isGoogleSlidesEmbed,
   SPEAKING_BREADCRUMBS,
   splitTalks,
@@ -215,16 +216,21 @@ export default async function TalkPage({ params }: TalkPageProps) {
             {talk.resources && talk.resources.length > 0 && (
               <Card variant="accent" padding="md" className="mb-6">
                 <h2 id="resources" className="speaking-heading">Resources</h2>
-                <ul className="speaking-list">
-                  {talk.resources.map((resource) => (
-                    <li key={resource.href} className="talk-resource">
-                      <p className="speaking-title">
-                        <ExternalLink href={resource.href}>{resource.label}</ExternalLink>
-                      </p>
-                      {resource.description && <p className="speaking-meta">{resource.description}</p>}
-                    </li>
-                  ))}
-                </ul>
+                {groupResources(talk.resources).map(({ group, resources }) => (
+                  <Fragment key={group ?? ''}>
+                    {group && <h3 className="talk-resource-group">{group}</h3>}
+                    <ul className="speaking-list talk-resource-list">
+                      {resources.map((resource) => (
+                        <li key={resource.href} className="talk-resource">
+                          <span className="speaking-title">
+                            <ExternalLink href={resource.href}>{resource.label}</ExternalLink>
+                          </span>
+                          {resource.description && <span className="talk-resource-source">{resource.description}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </Fragment>
+                ))}
               </Card>
             )}
 

@@ -96,13 +96,43 @@
   margin-top: 0.75rem;
 }
 
+/* One line per resource (WEB-310): the link, then where it's from as a small tag. Wraps on narrow screens. */
 .talk-resource {
-  padding: 0.75rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.4rem 0;
+}
+
+.talk-resource-source {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--brand-primary-dark);
+  background: var(--brand-opacity-10);
+  white-space: nowrap;
+}
+
+/* Resource groups (WEB-310): a divider closes each group before the next subheading. */
+.talk-resource-list:not(:last-of-type) {
   border-bottom: 1px solid var(--brand-opacity-10);
 }
 
-.talk-resource:last-child {
-  border-bottom: none;
+/* Resource subheadings (WEB-310), e.g. one per section of the talk. */
+.speaking-container .talk-resource-group {
+  margin: 1.25rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-primary-dark);
+}
+
+/* Straight under the card heading (no ungrouped resources above it). */
+.speaking-container .speaking-heading + .talk-resource-group {
+  margin-top: 0;
 }
 
 /* Share card (WEB-306) */
@@ -146,6 +176,7 @@
 
 /* Dark mode */
 .dark .speaking-heading,
+.dark .speaking-container .talk-resource-group,
 .dark .speaking-date,
 .dark .speaking-container .speaking-meta {
   color: var(--dark-accent);
@@ -162,8 +193,13 @@
 }
 
 .dark .speaking-item,
-.dark .talk-resource {
+.dark .talk-resource-list {
   border-bottom-color: var(--accent-opacity-10);
+}
+
+.dark .talk-resource-source {
+  color: var(--dark-accent);
+  background: var(--accent-opacity-10);
 }
 
 .dark .talk-slides {
