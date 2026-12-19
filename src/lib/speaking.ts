@@ -365,7 +365,47 @@ export const TALKS: Talk[] = [
     event: 'TDX London',
     location: 'London',
     title: 'Supercharge Apex & LWC Development with Agentforce',
-    link: { href: 'https://linktr.ee/AgentforceForDevelopers', label: 'Slides & resources' },
+    slug: 'agentforce-for-developers',
+    summary:
+      "Agentforce for Developers is Salesforce's AI assistant for Apex and LWC, built into VS Code. This talk starts with the everyday problems that slow Salesforce developers down: unfamiliar methods and APIs, constant tab-switching, undocumented codebases, unclear errors and writing good unit tests. It then works through the features that address each one. These are inline code completions that know your org, the Dev Assistant for explaining code to developers and non-developers alike, test case generation, and AI customisation rules that apply your team's coding standards every time code is generated. It closes with the benefits seen from using it on a real project.",
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vS5xKE-1QO0x4mBPCNU984t-EfOaUHKiNkUWpv9nyYDS5jdDCopHcDADdGP7mSBkTFB0IkXWRjE6TOp/pubembed?start=false&loop=false&delayms=3000',
+    resources: [
+      {
+        label: 'Salesforce Extension Pack',
+        href: 'https://marketplace.visualstudio.com/items?itemName=salesforce.salesforcedx-vscode',
+        description: 'VS Code extension',
+      },
+      {
+        label: 'Agentforce for Developers',
+        href: 'https://trailhead.salesforce.com/content/learn/modules/einstein-for-developers',
+        description: 'Trailhead module',
+      },
+      {
+        group: 'Documentation',
+        label: 'Introducing Agentforce for Developers: Now Generally Available',
+        href: 'https://developer.salesforce.com/blogs/2024/09/introducing-agentforce-for-developers',
+        description: 'Salesforce Developers Blog',
+      },
+      {
+        group: 'Documentation',
+        label: 'Agentforce for Developers Extension',
+        href: 'https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html',
+        description: 'Salesforce Developers docs',
+      },
+      {
+        group: 'Videos',
+        label: 'Deep Dive into Agentforce for Developers',
+        href: 'https://www.salesforce.com/plus/experience/tdx_2025/series/developers_at_tdx_2025/episode/episode-s1e24',
+        description: 'Salesforce+, TDX 2025',
+      },
+      {
+        group: 'Videos',
+        label: 'Streamline AI Code Generation with Agentforce for Developers',
+        href: 'https://www.youtube.com/watch?v=F0K1NjZPT6o',
+        description: 'YouTube',
+      },
+    ],
   },
   {
     date: '2025-03',
