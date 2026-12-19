@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import Speaking, { metadata } from '../page';
-import { FEATURED_IN, TALKS, splitTalks } from '@/lib/speaking';
+import { FEATURED_IN, TALKS, splitTalks, talksWithPages } from '@/lib/speaking';
 
 jest.mock('@/components/MainSitePage', () => {
   return function MockMainSitePage({ children }: { children: React.ReactNode }) {
@@ -95,11 +95,13 @@ describe('Speaking & Media page', () => {
     );
   });
 
-  it('links each talk that has its own page to it (WEB-304)', () => {
+  it('links each talk that has its own page to it, every event of a repeated talk to the same page (WEB-304, WEB-308)', () => {
     render(<Speaking />);
 
-    for (const talk of TALKS.filter((t) => t.slug)) {
-      expect(screen.getByRole('link', { name: talk.title })).toHaveAttribute('href', `/speaking/${talk.slug}`);
+    for (const { slug, title, deliveries } of talksWithPages()) {
+      const links = screen.getAllByRole('link', { name: title });
+      expect(links).toHaveLength(deliveries.length);
+      for (const link of links) expect(link).toHaveAttribute('href', `/speaking/${slug}`);
     }
   });
 

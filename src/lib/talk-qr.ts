@@ -1,5 +1,5 @@
 import { brandedQrPng, brandedQrSvg } from '@/lib/branded-qr';
-import { getTalkBySlug, talkQrFileName, talkUrl, talksWithPages } from '@/lib/speaking';
+import { getTalkPage, talkQrFileName, talkUrl, talksWithPages } from '@/lib/speaking';
 
 /**
  * Shared by the /speaking/<slug>/qr.svg and qr.png route handlers (WEB-306):
@@ -13,7 +13,7 @@ export function talkQrStaticParams(): Array<{ slug: string }> {
 const CONTENT_TYPES = { svg: 'image/svg+xml', png: 'image/png' } as const;
 
 export async function talkQrResponse(slug: string, format: 'svg' | 'png'): Promise<Response> {
-  if (!getTalkBySlug(slug)) return new Response('Not found', { status: 404 });
+  if (!getTalkPage(slug)) return new Response('Not found', { status: 404 });
 
   const url = talkUrl(slug);
   const body = format === 'svg' ? brandedQrSvg(url) : new Uint8Array(await brandedQrPng(url));

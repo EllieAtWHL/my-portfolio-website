@@ -5,7 +5,7 @@ import {
   USER_GROUP_TALKS,
   VIDEOS_AND_PODCASTS,
   formatDate,
-  getTalkBySlug,
+  getTalkPage,
   isGoogleSlidesEmbed,
   splitTalks,
   talkPath,
@@ -99,9 +99,29 @@ describe('talk pages (WEB-304)', () => {
   it('only gives talks with a slug a page', () => {
     const talks: Talk[] = [{ ...talk('2027-01-28'), slug: 'a' }, talk('2026-06')];
     expect(talksWithPages(talks).map((t) => t.slug)).toEqual(['a']);
-    expect(getTalkBySlug('a', talks)?.date).toBe('2027-01-28');
-    expect(getTalkBySlug('missing', talks)).toBeUndefined();
+    expect(getTalkPage('a', talks)?.deliveries.map((d) => d.date)).toEqual(['2027-01-28']);
+    expect(getTalkPage('missing', talks)).toBeUndefined();
     expect(talkPath('a')).toBe('/speaking/a');
+  });
+
+  it('groups entries sharing a slug into one page, newest delivery first (WEB-308)', () => {
+    const resources = [{ label: 'Repo', href: 'https://example.com/repo' }];
+    const talks: Talk[] = [
+      { ...talk('2024-07', 'Repeated'), event: 'First', slug: 'r' },
+      { ...talk('2026-01', 'Single'), slug: 's' },
+      { ...talk('2025-03', 'Repeated'), event: 'Latest', slug: 'r' },
+      { ...talk('2024-12', 'Repeated'), event: 'Middle', slug: 'r', summary: 'About it.', resources },
+    ];
+    const pages = talksWithPages(talks);
+
+    expect(pages.map((p) => p.slug)).toEqual(['r', 's']);
+    const repeated = getTalkPage('r', talks)!;
+    expect(repeated.title).toBe('Repeated');
+    expect(repeated.deliveries.map((d) => d.event)).toEqual(['Latest', 'Middle', 'First']);
+    // Talk-level fields come from whichever entry sets them, not only the newest.
+    expect(repeated.summary).toBe('About it.');
+    expect(repeated.resources).toBe(resources);
+    expect(getTalkPage('s', talks)?.summary).toBeUndefined();
   });
 
   it('builds the full URL and QR code paths for a talk (WEB-306)', () => {
@@ -123,13 +143,20 @@ describe('talk pages (WEB-304)', () => {
     expect(isGoogleSlidesEmbed('http://docs.google.com/presentation/d/e/abc/embed')).toBe(false);
   });
 
-  it('has unique slugs, valid slides URLs and https resource links in the real data', () => {
-    const pages = talksWithPages();
-    expect(new Set(pages.map((t) => t.slug)).size).toBe(pages.length);
-    for (const t of pages) {
-      expect(t.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      if (t.slides) expect(isGoogleSlidesEmbed(t.slides)).toBe(true);
-      for (const r of t.resources ?? []) expect(r.href).toMatch(/^https:\/\//);
+  it('has valid slugs, slides URLs and https resource links in the real data', () => {
+    for (const page of talksWithPages()) {
+      expect(page.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      for (const d of page.deliveries) if (d.slides) expect(isGoogleSlidesEmbed(d.slides)).toBe(true);
+      for (const r of page.resources ?? []) expect(r.href).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('gives entries sharing a slug the same title, and sets summary and resources once per slug (WEB-308)', () => {
+    for (const { slug, deliveries } of talksWithPages()) {
+      // Keyed by slug so a failure names the talk.
+      expect({ [slug]: new Set(deliveries.map((d) => d.title)).size }).toEqual({ [slug]: 1 });
+      expect(deliveries.filter((d) => d.summary).length).toBeLessThanOrEqual(1);
+      expect(deliveries.filter((d) => d.resources).length).toBeLessThanOrEqual(1);
     }
   });
 });
