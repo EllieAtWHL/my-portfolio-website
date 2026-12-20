@@ -49,7 +49,7 @@ const FIXTURE_TALKS: Talk[] = [
   { date: '2027-03', event: 'Some Conf', title: 'No Slides Yet', slug: 'no-slides' },
   { date: '2026-06', event: 'Other Conf', title: 'Bad Slides', slug: 'bad-slides', slides: 'https://example.com/x' },
   { date: '2025-06', event: 'Old Conf', title: 'No Page' },
-  // One talk at three events (WEB-308): the newest has no deck yet, the middle one's is embedded.
+  // One talk at four events (WEB-308, WEB-314): the newest has no deck yet, the oldest reuses the one before's.
   {
     date: '2025-03',
     event: "Irish Dreamin'",
@@ -75,6 +75,14 @@ const FIXTURE_TALKS: Talk[] = [
     slug: 'repeated',
     slides: 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed',
     resources: [{ label: 'Demo repo', href: 'https://github.com/example/demo' }],
+  },
+  // A user group session given with the London's Calling deck (WEB-314), as userGroupTalksAsTalks maps it.
+  {
+    date: '2024-06',
+    event: 'London Developer Group',
+    title: 'Repeated (Earlier Title)',
+    slug: 'repeated',
+    slides: 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed',
   },
 ];
 
@@ -155,14 +163,15 @@ describe('Talk page', () => {
     render(await TalkPage(params('repeated')));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Repeated' })).toBeInTheDocument();
-    expect(screen.getByText(/^3 events/)).toHaveTextContent('3 events · July 2024 to March 2025');
+    expect(screen.getByText(/^4 events/)).toHaveTextContent('4 events · June 2024 to March 2025');
 
     const events = within(screen.getByRole('heading', { level: 2, name: 'Events' }).closest('.accent-card') as HTMLElement);
     const rows = events.getAllByRole('listitem');
-    expect(rows.map((row) => within(row).getByText(/Dreamin'|Calling/).textContent)).toEqual([
+    expect(rows.map((row) => within(row).getByText(/Dreamin'|Calling|Group/).textContent)).toEqual([
       "Irish Dreamin'",
       "French Touch Dreamin'",
       "London's Calling",
+      'London Developer Group',
     ]);
     // No event links in the events list: decks are embedded below and event links belong in the resources (WEB-310).
     // (A. Colleague has no profile in CO_SPEAKER_PROFILES, so their name isn't a link either; see CoSpeaker.test.tsx.)
@@ -188,7 +197,10 @@ describe('Talk page', () => {
     );
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[0].id);
 
+    // The deck London's Calling shared with a user group is one tab, noting the other event (WEB-314).
+    expect(screen.queryByText(/^Also used at/)).not.toBeInTheDocument();
     fireEvent.click(tabs[1]);
+    expect(screen.getByText('Also used at London Developer Group, June 2024.')).toBeInTheDocument();
     expect(deck()).toEqual([
       ["Slides from London's Calling: Repeated (Earlier Title)", 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed'],
     ]);
@@ -294,7 +306,7 @@ describe('Talk page', () => {
     const metadata = await generateMetadata(params('repeated'));
 
     expect(metadata.description).toBe(
-      'Slides and resources for "Repeated", Ellie Matthewman\'s talk at Irish Dreamin\', French Touch Dreamin\' and London\'s Calling.'
+      'Slides and resources for "Repeated", Ellie Matthewman\'s talk at Irish Dreamin\', French Touch Dreamin\', London\'s Calling and London Developer Group.'
     );
   });
 });

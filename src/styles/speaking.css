@@ -114,6 +114,11 @@
   min-width: 0;
 }
 
+/* The other events a deck was used at (WEB-314), between the tabs and the deck. */
+.speaking-container .talk-deck-also {
+  margin-bottom: 0.75rem;
+}
+
 /* On a phone the event names don't fit side by side, so each tab takes its own row rather than wrapping mid-name. */
 @media (max-width: 480px) {
   .speaking-container .talk-deck .tab-navigation .tab-button {

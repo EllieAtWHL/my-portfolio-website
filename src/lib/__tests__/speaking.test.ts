@@ -64,6 +64,19 @@ describe('userGroupTalksAsTalks', () => {
       { date: '2027-02', event: 'London Developer Group', title: 'Talk' },
     ]);
   });
+
+  it("carries a session's slug and slides, so it joins that talk's page (WEB-314)", () => {
+    const slides = 'https://docs.google.com/presentation/d/e/2PACX-x/pubembed';
+    expect(
+      userGroupTalksAsTalks([{ date: '2024-06', group: 'London Developer Group', title: 'Talk', slug: 'talk', slides }]),
+    ).toEqual([{ date: '2024-06', event: 'London Developer Group', title: 'Talk', slug: 'talk', slides }]);
+  });
+
+  it('lists user group sessions on their talk pages in the real data (WEB-314)', () => {
+    const events = (slug: string) => getTalkPage(slug)?.deliveries.map((d) => d.event);
+    expect(events('lightning-message-channels')).toContain('London Developer Group');
+    expect(events('mastering-observability')).toContain('Denver Developer Group');
+  });
 });
 
 describe('speaking data', () => {

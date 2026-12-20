@@ -38,6 +38,10 @@
  * Resources can be split into sections with `group` (WEB-310), shown as
  * subheadings in the order each group first appears, after any ungrouped ones.
  *
+ * A user group session (`USER_GROUP_TALKS`) of a talk with a page gets the same `slug` (WEB-314), so the page
+ * lists it among its events and its row on /speaking links there. If it reused a conference's deck, give it the
+ * same `slides` URL: the page shows that deck once, noting the other events that used it.
+ *
  * Co-speakers (WEB-311): add a co-speaker's profile to `CO_SPEAKER_PROFILES`
  * once, and their name links to it wherever it's shown, on /speaking and on
  * talk pages, rather than as a separate resource.
@@ -97,6 +101,10 @@ export interface UserGroupTalk {
   date: string;
   group: string;
   title: string;
+  /** The talk page it was given as, so it's listed among that page's events (WEB-314). See `Talk.slug`. */
+  slug?: string;
+  /** This session's deck, if it had one: often the same URL as a conference's, which the page shows once. */
+  slides?: string;
 }
 
 export interface MediaItem {
@@ -526,11 +534,24 @@ export const TALKS: Talk[] = [
 ];
 
 export const USER_GROUP_TALKS: UserGroupTalk[] = [
-  { date: '2026-05', group: 'Denver Developer Group', title: 'Seeing Everything: Mastering Observability in Salesforce' },
+  {
+    date: '2026-05',
+    group: 'Denver Developer Group',
+    title: 'Seeing Everything: Mastering Observability in Salesforce',
+    slug: 'mastering-observability',
+  },
   { date: '2026-05', group: 'London Admin Group', title: 'Panel: Tackling Tech Debt' },
   { date: '2025-09', group: 'London Women in Tech', title: 'Conquering Your Inner Saboteurs!' },
   { date: '2025-01', group: 'London Admin Group', title: 'Panel: Agentforce & AI Certification Special' },
-  { date: '2024-06', group: 'London Developer Group', title: 'Unlocking Communication: Lightning Message Channels Demystified' },
+  {
+    date: '2024-06',
+    group: 'London Developer Group',
+    title: 'Unlocking Communication: Lightning Message Channels Demystified',
+    slug: 'lightning-message-channels',
+    // The London's Calling 2024 deck.
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vQ8_RdJcqs_kNuu0SdiDfe1NKm8_B8TNdCkUveBZEpERVdpbQh3VyQw6gOsyVxQi_R2nkzaz_uEchBh/pubembed?start=false&loop=false&delayms=3000',
+  },
   { date: '2024-04', group: 'Denver Women in Tech', title: 'Use Your Hobbies to Fuel Your Salesforce Learning' },
   { date: '2023-05', group: 'London Women in Tech', title: 'Use Your Hobbies to Fuel Your Salesforce Learning (my first talk)' },
 ];
@@ -662,7 +683,13 @@ function lastPossibleDay(date: string): string {
 
 /** User group sessions in the same shape as conference talks, so they can be split by date too. */
 export function userGroupTalksAsTalks(talks: UserGroupTalk[] = USER_GROUP_TALKS): Talk[] {
-  return talks.map(({ date, group, title }) => ({ date, event: group, title }));
+  return talks.map(({ date, group, title, slug, slides }) => ({
+    date,
+    event: group,
+    title,
+    ...(slug && { slug }),
+    ...(slides && { slides }),
+  }));
 }
 
 /** Splits talks into upcoming (soonest first) and past (most recent first) relative to `now`. */
@@ -684,8 +711,13 @@ export function isGoogleSlidesEmbed(url: string): boolean {
   return GOOGLE_SLIDES_EMBED.test(url);
 }
 
-/** One page per slug (WEB-304), grouping every event a talk was given at (WEB-308). */
-export function talksWithPages(talks: Talk[] = TALKS): TalkPage[] {
+/** Conference talks and user group sessions together: every event a talk page can list (WEB-314). */
+function allTalks(): Talk[] {
+  return [...TALKS, ...userGroupTalksAsTalks()];
+}
+
+/** One page per slug (WEB-304), grouping every event a talk was given at (WEB-308), user groups included (WEB-314). */
+export function talksWithPages(talks: Talk[] = allTalks()): TalkPage[] {
   const bySlug = new Map<string, Talk[]>();
   for (const talk of talks) {
     if (!talk.slug) continue;
@@ -703,7 +735,7 @@ export function talksWithPages(talks: Talk[] = TALKS): TalkPage[] {
   });
 }
 
-export function getTalkPage(slug: string, talks: Talk[] = TALKS): TalkPage | undefined {
+export function getTalkPage(slug: string, talks: Talk[] = allTalks()): TalkPage | undefined {
   return talksWithPages(talks).find((page) => page.slug === slug);
 }
 

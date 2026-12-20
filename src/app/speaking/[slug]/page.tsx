@@ -156,11 +156,15 @@ export default async function TalkPage({ params }: TalkPageProps) {
 
   const { deliveries } = talk;
   const repeated = deliveries.length > 1;
-  // Every event's deck, newest first (WEB-310); an event reusing an earlier event's deck doesn't embed it twice.
-  const decks: Array<{ from: Talk; slides: string }> = [];
+  // Every event's deck, newest first (WEB-310). A deck used at several events is shown once, under the newest,
+  // noting the others (WEB-314), e.g. a user group session given with a conference's slides.
+  const decks: Array<{ from: Talk; slides: string; alsoAt: Talk[] }> = [];
   for (const delivery of deliveries) {
     const slides = validSlides(delivery);
-    if (slides && !decks.some((deck) => deck.slides === slides)) decks.push({ from: delivery, slides });
+    if (!slides) continue;
+    const shared = decks.find((deck) => deck.slides === slides);
+    if (shared) shared.alsoAt.push(delivery);
+    else decks.push({ from: delivery, slides, alsoAt: [] });
   }
   const allPast = splitTalks(deliveries).upcoming.length === 0;
 
@@ -194,13 +198,16 @@ export default async function TalkPage({ params }: TalkPageProps) {
               <h2 id="slides" className="speaking-heading">Slides</h2>
               {decks.length > 0 ? (
                 <TalkDecks
-                  decks={decks.map(({ from, slides }) => ({
+                  decks={decks.map(({ from, slides, alsoAt }) => ({
                     // A talk given at several events names which event each deck is from, even if only one has a deck.
                     label: repeated ? `${from.event} · ${formatDate(from.date)}` : undefined,
                     src: slides,
                     href: slidesPageUrl(slides),
                     title: repeated ? `Slides from ${from.event}: ${from.title}` : `Slides: ${talk.title}`,
                     linkLabel: repeated ? `View the ${from.event} slides on Google Slides` : 'View the slides on Google Slides',
+                    alsoUsedAt: alsoAt.length
+                      ? `Also used at ${alsoAt.map((d) => `${d.event}, ${formatDate(d.date)}`).join('; ')}.`
+                      : undefined,
                   }))}
                 />
               ) : (

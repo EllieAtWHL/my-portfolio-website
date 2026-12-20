@@ -15,21 +15,26 @@ export interface TalkDeck {
   title: string;
   /** The fallback link's text while embedded content isn't allowed. */
   linkLabel: string;
+  /** Other events that used this deck, e.g. "Also used at London Developer Group, June 2024." (WEB-314). */
+  alsoUsedAt?: string;
 }
 
 function Deck({ deck }: { deck: TalkDeck }) {
   return (
-    // Google sets cookies from the embed, so it waits for "Embedded content" consent like YouTube does.
-    <ConsentGatedEmbed service="Google Slides" href={deck.href} linkLabel={deck.linkLabel}>
-      <div className="talk-slides">
-        <iframe src={deck.src} title={deck.title} loading="lazy" allowFullScreen />
-      </div>
-      <p className="speaking-meta talk-slides-link">
-        <a href={deck.href} target="_blank" rel="noopener noreferrer" className="highlight-link">
-          Open the slides in a new tab
-        </a>
-      </p>
-    </ConsentGatedEmbed>
+    <>
+      {deck.alsoUsedAt && <p className="speaking-meta talk-deck-also">{deck.alsoUsedAt}</p>}
+      {/* Google sets cookies from the embed, so it waits for "Embedded content" consent like YouTube does. */}
+      <ConsentGatedEmbed service="Google Slides" href={deck.href} linkLabel={deck.linkLabel}>
+        <div className="talk-slides">
+          <iframe src={deck.src} title={deck.title} loading="lazy" allowFullScreen />
+        </div>
+        <p className="speaking-meta talk-slides-link">
+          <a href={deck.href} target="_blank" rel="noopener noreferrer" className="highlight-link">
+            Open the slides in a new tab
+          </a>
+        </p>
+      </ConsentGatedEmbed>
+    </>
   );
 }
 
