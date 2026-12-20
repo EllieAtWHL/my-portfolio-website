@@ -251,7 +251,7 @@ export const TALKS: Talk[] = [
       {
         group: 'Previous talks',
         label: "Advanced Salesforce Logging and Monitoring with Nebula Logger (DevOps Dreamin' 2024)",
-        href: 'https://linktr.ee/NebulaLogger',
+        href: 'https://ellieatwhl.co.uk/speaking/nebula-logger',
         description: 'Slides and resources',
       },
     ],
@@ -542,6 +542,56 @@ export const TALKS: Talk[] = [
     event: "DevOps Dreamin'",
     location: 'London',
     title: 'Advanced Salesforce Logging and Monitoring with Nebula Logger',
+    // No link: its Linktree (the deck's QR code) should point at this talk's page.
+    slug: 'nebula-logger',
+    summary:
+      "When something goes wrong in a Salesforce org, debug logs alone rarely tell you what happened. This talk shows how Nebula Logger, the open-source logging framework, gives you consistent, searchable logs across Apex, Flow and Lightning components, and how to add monitoring on top so you hear about problems before your users do.",
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vSED3dvNwSJK8lmaVGSgfCn4A8ngOlTPb0fJIjjk8_b-wRPmaTiqCxNShmoSHiUcEU7CRFIzomMqlj6/pubembed?start=false&loop=false&delayms=3000',
+    resources: [
+      {
+        group: 'Logging',
+        label: 'Nebula Logger',
+        href: 'https://github.com/jongpie/NebulaLogger',
+        description: 'GitHub',
+      },
+      {
+        group: 'Logging',
+        label: 'Easily Debug Salesforce Using Nebula Logger',
+        href: 'https://www.salesforceben.com/easily-debug-salesforce-using-nebula-logger/',
+        description: 'Salesforce Ben',
+      },
+      {
+        group: 'Logging',
+        label: "Advanced Monitoring and Logging with Nebula Logger (DevOps Dreamin' Chicago 2024)",
+        href: 'https://devopsdreamin.com/past-events/2024/chicago/?wvideo=76qfjdo96p',
+        description: 'Recording',
+      },
+      {
+        group: 'Logging',
+        label: 'DevOps Quick Bites: Apex Error Handling',
+        href: 'https://www.youtube.com/watch?v=s0CLfQ5ltz4',
+        description: 'YouTube',
+      },
+      {
+        group: 'Logging',
+        label: 'Dive Deep into Advanced Apex Best Practices (Dreamforce 2024)',
+        href: 'https://www.salesforce.com/plus/experience/dreamforce_2024/series/developers_at_dreamforce_2024/episode/episode-s1e4',
+        description: 'Salesforce+',
+      },
+      {
+        group: 'Monitoring',
+        label: 'Datadog Learning Center',
+        href: 'https://learn.datadoghq.com/',
+        description: 'Datadog',
+      },
+      {
+        group: 'Monitoring',
+        label: 'Save the day by monitoring your Salesforce org with open source tools! (Dreamforce 2024)',
+        href: 'https://www.youtube.com/watch?v=NxiLiYeo11A',
+        description: 'YouTube',
+      },
+    ],
   },
   {
     date: '2024-07',
