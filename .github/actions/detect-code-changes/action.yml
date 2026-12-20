@@ -41,8 +41,8 @@ runs:
         # EXEMPT_PATTERN: files/folders that can be changed WITHOUT affecting the outcome of
         # lint/typecheck/test/build/e2e. If every changed file matches this pattern, `code`
         # is set to 'false' and ci.yml/playwright.yml skip their real jobs (they still report
-        # "success" with steps skipped, so required PR status checks are satisfied - see the
-        # "CI" section of CLAUDE.md for why that matters).
+        # "success" with steps skipped, so required PR status checks are satisfied - see
+        # reference/decisions/0007-ci-change-gating-at-job-and-step-level.md for why that matters).
         #
         # This is an ERE (extended regex) passed to `grep -vE`, so each alternative is checked
         # against the full relative path of a changed file, and a file is exempt if it matches

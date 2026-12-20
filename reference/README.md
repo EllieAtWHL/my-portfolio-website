@@ -2,7 +2,8 @@
 
 This is the index for all project documentation. Start with
 [`PROJECT_CONTEXT.md`](./PROJECT_CONTEXT.md) - it's the source of truth for
-architecture, technical decisions, and project boundaries, for both humans and
+architecture and project boundaries, with the reasoning behind each decision in
+the [decision log](./decisions/README.md), for both humans and
 AI agents working in this codebase.
 
 ## Site-Wide
@@ -10,6 +11,7 @@ AI agents working in this codebase.
 | Doc | Covers |
 |-----|--------|
 | [`PROJECT_CONTEXT.md`](./PROJECT_CONTEXT.md) | Architecture, tech stack, decisions, rules for coding agents |
+| [`decisions/README.md`](./decisions/README.md) | Decision log: one entry per architectural/technical decision, with its context, reasoning and Jira links |
 | [`ellieatwhl-design-system/README.md`](./ellieatwhl-design-system/README.md) | Design philosophy, visual language, and component library conventions |
 | [`CSS_ARCHITECTURE.md`](./CSS_ARCHITECTURE.md) | Modular CSS file structure and conventions |
 | [`TAILWIND_MIGRATION_PLAN.md`](./TAILWIND_MIGRATION_PLAN.md) | Tailwind/hand-written-CSS coexistence, cascade-layers fix, open next steps |

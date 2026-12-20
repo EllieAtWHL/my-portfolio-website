@@ -242,20 +242,18 @@ Guiding principles:
   - Treat this codebase as something that will be returned to in years, not weeks.
 
 ## Technical Decisions
+
+The reasoning behind each decision lives in the [decision log](./decisions/README.md).
+This section summarises what holds today and links to the entry for the why.
+
 ### Error Handling & Error Boundaries
 
-Decision (revised 2026-08, WEB-63/WEB-44):
-  - Use Next.js route-level `error.tsx` and `not-found.tsx` files as the primary boundary mechanism - still no bespoke React error-boundary abstraction layered on top of Next's own.
-  - Errors should fail loudly in development and degrade gracefully in production.
-  - Centralised error logging, user-facing error messaging, retry handling for flaky external fetches, and basic offline awareness are now in scope (previously deferred) - tracked as a set of separately-sized issues under epic WEB-44 rather than one large ticket, so each can be reviewed and shipped independently.
-
-Approach:
-  - Add `error.tsx` per route group with real data dependencies (especially under `/spurs-women`, where fetches to Supabase/YouTube/RSS can fail) rather than only "where needed" ad hoc - the original wording undersold how many routes already fetch external data.
-  - Activate the existing-but-unused `trackError()` helper in `src/lib/fullstory.ts` from client-rendered code (error boundaries) instead of leaving errors in `console.error` only. FullStory here is a browser-only session-recording snippet (`window.FS`, no server SDK/API key) - `trackError()` is a guaranteed no-op anywhere it's called server-side (API route handlers, `cache-utils.ts`), so it's deliberately *not* called from those, to avoid shipping dead code that looks like it's tracking errors while doing nothing. Server-side errors remain `console.error`-only for now; a real server-side error-tracking integration would be separate, larger scope than reactivating this helper. This doesn't require new infrastructure or CSP changes - FullStory's hosts are already allowlisted.
-  - Replace silent-failure patterns in client-fetching components (e.g. `MatchesClient`, `MediaGallery`, `TeamClient`, `StadiumClient`) that currently catch, log, and render the same empty state as genuine no-data, with a visible, reusable `ErrorState` component - a fetch failure should look different from "no data exists."
-  - Add retry-with-backoff to outbound fetches most likely to hit transient failures: the external proxy routes (`spurs-women-news`, `spurs-women-videos`, `podcasts`) and their underlying `src/lib/data/*.ts` fetchers.
-  - Offline functionality is scoped narrowly: a service worker/manifest sufficient for basic offline awareness (e.g. a cached fallback page, `navigator.onLine`-driven messaging), not full PWA installability/asset precaching - this is a personal site, not an app users expect to work offline-first.
-  - Avoid try/catch in components unless handling a known failure case; prefer clear error states over silent fallbacks.
+Next.js route-level `error.tsx`/`not-found.tsx` boundaries (no bespoke
+error-boundary abstraction), `trackError()` from client-rendered boundaries
+only, a visible `ErrorState` for fetch failures instead of a silent empty
+state, retry with backoff on external fetches, and a narrow offline fallback
+rather than a full PWA (Bobbin is the deliberate exception). Why:
+[0002](./decisions/0002-route-level-error-boundaries.md).
 
 Current state:
   - `src/app/not-found.tsx` exists and is in use. `src/app/spurs-women/error.tsx` (WEB-96) was the first `error.tsx` boundary in the codebase, sitting above every `/spurs-women` route (matches, players, teams, stadiums, seasons, admin, etc.). Since then, WEB-125 (2026-08) added `src/app/error.tsx` and `src/app/global-error.tsx` (a root boundary for core-site routes, plus the top-level fallback Next.js requires for errors thrown in the root layout itself) and `src/app/spurs-women/admin/error.tsx` (a nested boundary that now catches admin-route errors before they'd reach `spurs-women/error.tsx`, per Next.js's nested-boundary precedence). `src/components/ErrorBoundary.tsx` is also available as a reusable component-level boundary (used where a component tree needs to fail independently of a route-level boundary) with a `context` prop for `trackError()` attribution.
@@ -264,69 +262,27 @@ Current state:
   - `src/lib/retry.ts` (WEB-99) provides `retryWithBackoff()`, wrapping the outbound RSS/YouTube fetches in `src/lib/rss.ts` and the podcast RSS fetch in `src/lib/data/news.ts` - the external proxy routes (`spurs-women-news`, `spurs-women-videos`, `podcasts`) inherit it automatically since they call these same data-layer functions rather than fetching directly. Bounded at 3 attempts with exponential backoff by default; doesn't touch `src/lib/rate-limit.ts` (inbound) at all.
   - `public/sw.js` (WEB-100) is a minimal service worker that precaches exactly one file, `public/offline.html` (a self-contained static page, no JS/CSS dependencies), and serves it only for failed navigation requests - everything else (assets, API calls) passes straight through, untouched. Its cache cleanup on `activate` only deletes caches carrying its own `site-offline-fallback-` prefix (WEB-194): Cache Storage is shared by every service worker on the origin, so a "delete everything that isn't mine" cleanup would also wipe other workers' caches (e.g. Bobbin's `/bobbin/` precache) - any future worker must follow the same own-prefix-only rule. Registered client-side by `src/components/ServiceWorkerRegistration.tsx`, production builds only (a dev-registered SW fights Next's own hot-reloading). `src/components/OfflineBanner.tsx` shows a fixed, site-wide banner via `useSyncExternalStore` subscribed to the browser's `online`/`offline` events - fixed positioning (`z-[200]`, matching `SkipLink`'s convention) is required because the core site's navbar is itself `position: fixed` (`z-index: 100` in `main-theme.css`), so a normal in-flow banner would render correctly in the DOM but sit invisibly behind it.
 
-Why this fits the project:
-  - Next.js primitives remain the foundation; this adds the logging/UX/resilience layer on top rather than replacing them.
-  - Splitting into smaller issues keeps each change reviewable despite the combined scope being larger than the original "keep complexity low" stance assumed.
-  - Still deliberately excludes a custom error-boundary abstraction and full offline-first/installable PWA behaviour - out of proportion for a personal site without SLAs.
-  - One deliberate exception: the Bobbin puzzle game (`/bobbin`, epic WEB-192) is a self-contained static app with its own service worker that precaches the whole game for offline play - it's a game meant to be installed on a phone, not a content page. It sits alongside the root `sw.js` rather than replacing it: Bobbin's worker (`/bobbin/sw.js`, generated by its Vite build) is scoped to `/bobbin/` and uses `bobbin-`-prefixed caches. The page is served at `/bobbin/play` by a rewrite to the static build in `public/bobbin/`, and `/bobbin` redirects there (WEB-197). It can't be `/bobbin/` because Next strips trailing slashes, and a slash-less scope broke installing on Android. See `reference/bobbin/README.md` for how the two workers coexist, including the shared-Cache-Storage cleanup rule fixed in WEB-194.
+Bobbin's own service worker (`/bobbin/sw.js`, scoped to `/bobbin/`, `bobbin-`-prefixed caches) sits alongside the root `sw.js`; the page is served at `/bobbin/play` by a rewrite to the static build in `public/bobbin/`, and `/bobbin` redirects there (WEB-197). It can't be `/bobbin/` because Next strips trailing slashes, and a slash-less scope broke installing on Android. See `reference/bobbin/README.md` for how the two workers coexist.
 
 ### Internationalisation / Localisation (i18n)
 
-Decision:
-  - No internationalisation or localisation at MVP.
-  - Site is English-only.
-
-Rationale:
-  - Content is personal and UK-centric.
-  - No strong user need for multiple languages.
-  - Introducing i18n adds significant complexity (routing, content duplication).
-
-Future stance:
-  - If needed later, use Next.js built-in i18n routing or a lightweight library.
-  - Content should avoid hard-coding locale assumptions where easy to avoid.
+None: the site is English-only. If ever needed, use Next.js built-in i18n
+routing or a lightweight library. Why: [0003](./decisions/0003-no-internationalisation.md).
 
 ### Image Optimisation Beyond Next.js Defaults
 
-Decision:
-  - Use next/image everywhere possible.
-  - Rely on Next.js defaults for formats, lazy loading, and responsive sizing.
-  - No custom image CDN logic beyond what Vercel provides.
-
-Additional conventions:
-  - Always specify sizes for responsive images.
-  - Prefer static imports for local images.
-  - Spurs Women media should be optimised at source where possible.
-
-Why this fits:
-  - Next.js already solves 90% of the problem.
-  - Avoids premature optimisation.
+Use `next/image` everywhere possible on its defaults, with no custom image CDN
+logic beyond Vercel's. Always specify `sizes` for responsive images, prefer
+static imports for local images, and optimise Spurs Women media at source where
+possible. Why: [0004](./decisions/0004-next-image-defaults.md).
 
 ## Content Strategy
 ### CMS for Content Management
 
-Decision:
-  - No CMS at MVP.
-  - Content is managed in-code or via Supabase where data-driven.
-
-Rationale:
-  - This is a personal and fan site.
-  - CMS overhead outweighs benefits initially.
-  - Git-based content is acceptable and transparent.
-
-Future options (explicitly optional):
-  - Headless CMS (Sanity, Contentful) only if content volume grows significantly.
-  - Supabase tables for structured data (matches, players, results).
-
-### Blog Posts & Dynamic Content
-
-Decision:
-  - Blog-style content handled via:
-    - Static Markdown (if needed), or
-    - Supabase-backed content for structured feeds (already partially implemented via RSS).
-
-Approach:
-  - Prefer static generation.
-  - Avoid building a full blogging engine unless genuinely required.
+No CMS: content lives in code, or in Supabase where it's data-driven.
+Blog-style content is static Markdown if needed, or Supabase/RSS for
+structured feeds; prefer static generation, and no full blogging engine. Why:
+[0005](./decisions/0005-no-cms.md).
 
 ### SEO Optimisation
 
@@ -451,24 +407,21 @@ This prevents the shell from interpreting the square brackets as pattern matchin
 
 ### Automated Testing
 
-Decision (superseded):
-  - This section originally decided against automated testing at MVP, relying on TypeScript + manual testing.
-  - That decision no longer holds: Jest + React Testing Library are now installed and automated testing is mandatory for new components/utilities (see "Testing Strategy" above and `reference/testing/README.md`).
+Mandatory for new code (see "Testing Strategy" above and
+`reference/testing/README.md`). This reversed the original MVP decision of no
+automated testing: [0014](./decisions/0014-automated-testing-is-mandatory.md).
 
 Current state:
   - E2E testing with Playwright is now implemented: 19 spec files under `tests/` (11 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 8 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
 
 ### Deployment Pipeline
 
-Decision:
-  - Direct deployment via Vercel.
-  - Git-based deploys from main branch.
-  - A lightweight GitHub Actions CI setup now exists: `.github/workflows/ci.yml` runs lint, typecheck, the Jest suite + coverage, and a production build (as separate jobs) on PRs to `main` and on pushes to `main` or `develop`; `.github/workflows/playwright.yml` runs the Playwright E2E suite across chromium/firefox/webkit; `.github/workflows/validate-manifest.yml` regenerates and validates the photo manifest (it does not run a production build - that's covered by `ci.yml`'s `build` job). None of these gate the Vercel deploy itself - still no staged/enterprise-grade pipeline.
-
-Rationale:
-  - Solo developer
-  - Low-risk changes
-  - Easy rollback via Vercel
+Direct git-push-to-deploy from `main` via Vercel. GitHub Actions CI
+(`ci.yml`: lint, typecheck, Jest + coverage, production build as separate
+jobs; `playwright.yml`: E2E across chromium/firefox/webkit;
+`validate-manifest.yml`: photo manifest) runs on PRs and pushes but doesn't
+gate the deploy. Why: [0006](./decisions/0006-direct-vercel-deploys.md); how CI
+skips doc-only changes: [0007](./decisions/0007-ci-change-gating-at-job-and-step-level.md).
 
 ### Environment Configuration
 
@@ -484,28 +437,16 @@ Rules:
 
 ### Database Connection Pooling (WEB-61)
 
-Decision:
-  - No app-managed Postgres connection pool, and none is needed.
-
-Rationale:
-  - All database access goes through `@supabase/supabase-js` and `@supabase/ssr`
-    (see `src/lib/supabase/`), which talk to Supabase's PostgREST API over HTTP -
-    the app never opens a raw Postgres connection to pool in the first place.
-  - Supabase's own infrastructure (Supavisor) already pools connections between
-    PostgREST and Postgres on Supabase's side; this is confirmed by the
-    `pooler-url` entry the Supabase CLI caches for the linked project.
-  - Raised during the WEB-61 "database optimization" investigation, which found
-    the original ticket's "add database connection pooling" item didn't map onto
-    this architecture - documented here rather than left as an open question to
-    re-investigate later.
+None, and none is needed: the app only talks to Supabase over HTTP via
+PostgREST, and Supabase pools Postgres connections on its side. Why:
+[0008](./decisions/0008-no-app-managed-connection-pool.md).
 
 ### Database Schema Management (WEB-135)
 
-Decision:
-  - The Postgres schema is now tracked in git as SQL migration files under
-    `supabase/migrations/`, applied via the Supabase CLI. This reverses the
-    prior practice (schema managed entirely via the Supabase dashboard, with
-    no record of it anywhere in the repo).
+The Postgres schema is tracked in git as SQL migration files under
+`supabase/migrations/`, applied via the Supabase CLI, and automatically on
+merge to `main`. Why (including no Supabase Branching and no Docker):
+[0009](./decisions/0009-schema-migrations-in-git.md).
 
 Workflow going forward:
   - New schema change: `supabase migration new <name>` creates an empty
@@ -530,24 +471,15 @@ GitHub integration (WEB-137):
     every push/merge to `main`, Supabase runs any migrations in
     `supabase/migrations/` that haven't already been applied - the same
     effect as running `supabase db push` by hand, just automatic.
-  - This is a free-tier feature (available on any plan) - **not** to be
-    confused with Supabase Branching (ephemeral per-PR preview databases),
-    which requires the Pro plan plus metered per-branch-hour cost on top and
-    is deliberately not enabled here; not worth it at this project's scale.
-    Only the "deploy migrations to production on merge" half of the GitHub
-    integration is turned on.
-  - Trade-off worth knowing: this removes the manual confirmation step that
-    existed between "PR merged" and "migration actually applied to
-    production" (previously a separate `db push` requiring explicit
-    approval). The review gate is now the PR merge itself - be as careful
-    merging a migration-containing PR as you would running `db push`
-    directly, since it'll apply within moments of landing on `main`.
-  - `supabase/config.toml` (added for this) is deliberately trimmed from
-    `supabase init`'s ~385-line default - the full default scaffolds local
-    dev stack settings (auth email templates, storage buckets, Edge
-    Functions, Studio, Inbucket) for `supabase start`, which this project
-    never runs (no Docker). Kept: `project_id` and `[db.migrations]` only -
-    what the CLI/integration actually need.
+  - This is a free-tier feature. Supabase Branching (per-PR preview
+    databases, Pro plan) is deliberately not enabled; only "deploy migrations
+    to production on merge" is on.
+  - The review gate is the PR merge itself: there's no manual step between
+    merging and the migration applying to production, so merge a
+    migration-containing PR as carefully as you'd run `db push` directly.
+  - `supabase/config.toml` is deliberately trimmed to `project_id` and
+    `[db.migrations]`, since this project never runs the local stack
+    (`supabase start`).
 
 Docker dependency:
   - `supabase db pull` and `supabase db diff` **do** require Docker (they run
@@ -604,27 +536,12 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
     "Data Entities" section - that doc explains purpose and usage, the
     migrations are the authoritative source for exact structure.
 
-Rationale:
-  - Recreatability (rebuilding the schema from the repo alone, without
-    depending on Supabase's dashboard/backups) is itself a form of backup,
-    and came up during the WEB-61 database-optimization investigation as a
-    cheap, code-only complement to the actual data-backup solution below.
-  - A real migrations workflow is a bigger commitment than a one-off fix,
-    but was judged worth it for a project with zero prior schema history -
-    the alternative was staying at zero indefinitely.
-
 ### Database Backups (WEB-135)
 
-Decision:
-  - Staying on the Supabase **free plan** - no platform-managed backups, no
-    PITR (Pro is $25/mo for 7 days of rolling daily backups; PITR is a
-    further $100/mo add-on on top of Pro, metered separately from Pro's
-    compute credit). Not worth it for a personal, non-commercial fan site
-    with hand-entered match/player data, not high-value transactional
-    records.
-  - Instead: a **free, self-managed weekly backup** via a scheduled GitHub
-    Action in a separate private repo,
-    [`spurs-women-db-backup`](https://github.com/EllieAtWHL/spurs-women-db-backup).
+Supabase free plan (no platform backups or PITR), plus a free, self-managed
+weekly backup via a scheduled GitHub Action in a separate private repo,
+[`spurs-women-db-backup`](https://github.com/EllieAtWHL/spurs-women-db-backup).
+Why: [0010](./decisions/0010-self-managed-database-backups.md).
 
 What it covers, and what doesn't overlap:
   - `supabase/migrations/` (this repo) - schema **structure** only (tables,
@@ -651,20 +568,10 @@ How the weekly backup works (full detail in that repo's own README):
     history, `git diff` between any two backups for exactly what changed),
     rather than a pile of timestamped files needing manual cleanup.
 
-Rationale:
-  - A scheduled `pg_dump` covers real disaster-recovery need (rebuilding
-    both schema and data from scratch) for $0, with better auditability
-    (reviewable diffs) than Supabase's opaque platform snapshots would give
-    even on Pro.
-  - PITR's minute-level restore granularity solves a problem this app
-    doesn't have - data changes via occasional admin-panel entries, not
-    continuous transactional writes, so weekly is an appropriate cadence and
-    daily/minute-level recovery wouldn't add meaningful protection here.
-
 ## Performance & Monitoring
 ### Performance Monitoring (Core Web Vitals)
 
-Decision (revised 2026-09, WEB-64):
+Current state (why: [0011](./decisions/0011-consent-gated-analytics-and-monitoring.md)):
   - `@vercel/analytics` (pageviews) and `@vercel/speed-insights` (Core Web
     Vitals) are both in use, consent-gated together via
     `src/components/ConsentGatedVercelScripts.tsx` - see
@@ -679,29 +586,16 @@ Decision (revised 2026-09, WEB-64):
   - Still no bespoke dashboarding/alerting beyond what the Vercel dashboard
     provides - that remains out of scope for a solo-maintained site.
 
-Original MVP decision (superseded by the above):
-  - No dedicated performance monitoring tooling at MVP.
-  - Rely on:
-    - Next.js build output
-    - Browser dev tools
-    - Vercel analytics if enabled
-
 ### Bundle Size Budget & Monitoring
 
-Decision:
-  - No formal bundle size budget.
-  - Manual awareness only.
-
-Practices:
-  - Avoid unnecessary dependencies.
-  - Prefer native APIs and framework features.
-  - Review large imports deliberately.
+No formal budget, manual awareness only: avoid unnecessary dependencies, prefer
+native APIs and framework features, and review large imports deliberately. Why:
+[0011](./decisions/0011-consent-gated-analytics-and-monitoring.md).
 
 ### Analytics & User Tracking
 
-Current state (this superseded the original MVP-era "minimal or no
-analytics" plan below it - kept for the rationale, not as a description of
-what's actually running):
+Current state (why, including the original MVP plan this replaced:
+[0011](./decisions/0011-consent-gated-analytics-and-monitoring.md)):
   - **FullStory** (session recording) and **Vercel Analytics/Speed
     Insights** are both in use - see `reference/fullstory/README.md`.
   - **Google reCAPTCHA** on the contact form, and the **Instagram**,
@@ -715,17 +609,6 @@ what's actually running):
   - Visitors get a plain-language explanation of all of this at
     `/privacy-policy` (WEB-103), which covers both site sections.
 
-Original MVP decision (superseded by the above):
-  - Minimal or no analytics initially.
-  - If added, privacy-conscious and lightweight.
-  - No behavioural tracking, no third-party ad/tracking pixels.
-
-Rationale (still holds - now honored via consent-gating rather than by not
-tracking at all):
-  - Fan site
-  - Personal project
-  - Respect user privacy
-
 ## Open Questions
 
 **Resolved:**
@@ -736,11 +619,11 @@ tracking at all):
 
 ## Explicit Non-Goals (for Now)
 The following are intentionally out of scope for MVP:
-  - Multi-language support
-  - Enterprise-grade CI/CD pipelines (a lightweight GitHub Actions test/build check does exist - see Deployment Pipeline above - but there's no staged/gated deployment pipeline)
-  - Advanced analytics or tracking
-  - Full CMS integration
-  - Automated testing - NOW IMPLEMENTED (see Testing Strategy above)
+  - Multi-language support ([0003](./decisions/0003-no-internationalisation.md))
+  - Enterprise-grade CI/CD pipelines: a lightweight GitHub Actions test/build check exists, but there's no staged/gated deployment pipeline ([0006](./decisions/0006-direct-vercel-deploys.md))
+  - Advanced analytics or tracking ([0011](./decisions/0011-consent-gated-analytics-and-monitoring.md))
+  - Full CMS integration ([0005](./decisions/0005-no-cms.md))
+  - Automated testing - NOW IMPLEMENTED ([0014](./decisions/0014-automated-testing-is-mandatory.md))
 
 These may be revisited only if the project’s scope or audience changes significantly.
 
