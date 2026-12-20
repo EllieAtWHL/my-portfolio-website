@@ -286,8 +286,9 @@ The Lightning Rollout YouTube videos (`LightningRolloutPart1.tsx`,
 link from the one ID, so the two can't drift apart. The London 2012
 Spotify track (`src/app/london-2012/my-first-audition/page.tsx`) wraps its
 iframe in `<ConsentGatedEmbed service href linkLabel>` directly, and so do
-talk pages (`src/app/speaking/[slug]/page.tsx`) for their Google Slides deck,
-with the deck's published `/pub` page as the fallback link. The iframe isn't
+talk pages for their Google Slides decks (`src/components/TalkDecks.tsx`,
+used by `src/app/speaking/[slug]/page.tsx`), with each deck's published `/pub`
+page as the fallback link. The iframe isn't
 rendered at all until `embeds` is allowed, so nothing is requested from
 YouTube, Spotify or Google before then. Like `InstagramPost`, it renders nothing while
 `isConsentKnown` is false.

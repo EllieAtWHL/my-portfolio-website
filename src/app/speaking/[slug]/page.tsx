@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
 import { CoSpeaker } from '@/components/CoSpeaker';
-import { ConsentGatedEmbed } from '@/components/ConsentGatedEmbed';
 import MainSitePage from '@/components/MainSitePage';
 import { SITE_IMAGE } from '@/lib/site';
 import { ShareLinks } from '@/components/ShareLinks';
+import { TalkDecks } from '@/components/TalkDecks';
 import {
   formatDate,
   getTalkPage,
@@ -156,11 +156,15 @@ export default async function TalkPage({ params }: TalkPageProps) {
 
   const { deliveries } = talk;
   const repeated = deliveries.length > 1;
-  // Every event's deck, newest first (WEB-310); an event reusing an earlier event's deck doesn't embed it twice.
-  const decks: Array<{ from: Talk; slides: string }> = [];
+  // Every event's deck, newest first (WEB-310). A deck used at several events is shown once, under the newest,
+  // noting the others (WEB-314), e.g. a user group session given with a conference's slides.
+  const decks: Array<{ from: Talk; slides: string; alsoAt: Talk[] }> = [];
   for (const delivery of deliveries) {
     const slides = validSlides(delivery);
-    if (slides && !decks.some((deck) => deck.slides === slides)) decks.push({ from: delivery, slides });
+    if (!slides) continue;
+    const shared = decks.find((deck) => deck.slides === slides);
+    if (shared) shared.alsoAt.push(delivery);
+    else decks.push({ from: delivery, slides, alsoAt: [] });
   }
   const allPast = splitTalks(deliveries).upcoming.length === 0;
 
@@ -193,37 +197,19 @@ export default async function TalkPage({ params }: TalkPageProps) {
             <Card variant="accent" padding="md" className="mb-6">
               <h2 id="slides" className="speaking-heading">Slides</h2>
               {decks.length > 0 ? (
-                decks.map(({ from, slides }) => {
-                  // A talk given at several events names which event each deck is from, even if only one has a deck.
-                  const labelled = repeated;
-                  return (
-                    <div key={slides} className="talk-deck">
-                      {labelled && (
-                        <h3 className="talk-subheading">
-                          {from.event} · {formatDate(from.date)}
-                        </h3>
-                      )}
-                      {/* Google sets cookies from the embed, so it waits for "Embedded content" consent like YouTube does. */}
-                      <ConsentGatedEmbed
-                        service="Google Slides"
-                        href={slidesPageUrl(slides)}
-                        linkLabel={labelled ? `View the ${from.event} slides on Google Slides` : 'View the slides on Google Slides'}
-                      >
-                        <div className="talk-slides">
-                          <iframe
-                            src={slides}
-                            title={labelled ? `Slides from ${from.event}: ${from.title}` : `Slides: ${talk.title}`}
-                            loading="lazy"
-                            allowFullScreen
-                          />
-                        </div>
-                        <p className="speaking-meta talk-slides-link">
-                          <ExternalLink href={slidesPageUrl(slides)}>Open the slides in a new tab</ExternalLink>
-                        </p>
-                      </ConsentGatedEmbed>
-                    </div>
-                  );
-                })
+                <TalkDecks
+                  decks={decks.map(({ from, slides, alsoAt }) => ({
+                    // A talk given at several events names which event each deck is from, even if only one has a deck.
+                    label: repeated ? `${from.event} · ${formatDate(from.date)}` : undefined,
+                    src: slides,
+                    href: slidesPageUrl(slides),
+                    title: repeated ? `Slides from ${from.event}: ${from.title}` : `Slides: ${talk.title}`,
+                    linkLabel: repeated ? `View the ${from.event} slides on Google Slides` : 'View the slides on Google Slides',
+                    alsoUsedAt: alsoAt.length
+                      ? `Also used at ${alsoAt.map((d) => `${d.event}, ${formatDate(d.date)}`).join('; ')}.`
+                      : undefined,
+                  }))}
+                />
               ) : (
                 <p className="speaking-intro">
                   {allPast ? 'The slides will be shared here soon.' : 'The slides will be shared here after the talk.'}

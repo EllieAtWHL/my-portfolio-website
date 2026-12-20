@@ -381,7 +381,14 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     an event with a different title shows it in its events row).
     `talksWithPages()` groups them into one page that lists each event
     (newest first) with its co-speaker, and embeds every event's deck, each
-    under the event it's from (WEB-310). `summary` and `resources` describe
+    under the event it's from (WEB-310). Two or more decks get a tab each,
+    labelled with the event and newest first, and only the selected deck's
+    iframe is rendered (WEB-314, `src/components/TalkDecks.tsx`, reusing the
+    shared `TabNavigation`). A user group session (`USER_GROUP_TALKS`) of a
+    talk with a page takes the same `slug` (WEB-314), so the page lists it
+    among its events and its `/speaking` row links there; given the same
+    `slides` URL as a conference, that deck is shown once, under the newest
+    event, with an "Also used at" note naming the others. `summary` and `resources` describe
     the talk, so they go on just one of its entries (a test checks this). A
     talk with a page doesn't show its events' `link` there or on `/speaking`
     (its title links to the page instead), so each event's link goes in its
