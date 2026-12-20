@@ -564,12 +564,41 @@ export const TALKS: Talk[] = [
       href: 'https://gearset.com/video/use-your-hobbies-to-fuel-your-salesforce-learning/',
       label: 'Recording',
     },
+    slug: 'hobbies-fuel-learning',
+    summary:
+      "How do you get Salesforce experience when nobody will hire you without it? This talk makes the case for personal projects built around a hobby you already care about. You have full control over the design, you work through the whole development lifecycle from requirements to testing, and you hit real problems you have to solve. It covers where to find project ideas, then demos three hobby projects: a portfolio site on Experience Cloud, an app for logging board game plays, and a draft app for a fantasy football league.",
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vTjxvA51Ls0Jdavk3qOBi-R1gMMJICcmPaQEtUhaB9ogFN8OGjU7dFoiZq3c6NGk1m7zGgBzNB-ByAg/pubembed?start=false&loop=false&delayms=3000',
+    // The deck's "Free Resources" QR code points to an out-of-date Google Doc of free orgs, so it isn't listed:
+    // /salesforce/free-and-trial-orgs is added here once WEB-49 has refreshed it.
+    resources: [
+      {
+        label: 'Gearset DevOps Summit 2023 recording',
+        href: 'https://gearset.com/video/use-your-hobbies-to-fuel-your-salesforce-learning/',
+        description: 'Gearset',
+      },
+      {
+        group: 'Projects from the talk',
+        label: 'Salesforce portfolio site',
+        href: 'https://ellieatwhl-dev-ed.my.site.com/portfolio/s/',
+        description: 'Experience Cloud',
+      },
+      {
+        group: 'Projects from the talk',
+        label: 'Fantasy Football Draft Application',
+        href: `${SITE_URL}/salesforce/fantasy-football-draft`,
+        description: 'How it was built',
+      },
+    ],
   },
   {
     date: '2023-11',
     event: "DevOps Dreamin'",
     location: 'London',
     title: 'Use Your Hobbies to Fuel Your Salesforce Learning',
+    slug: 'hobbies-fuel-learning',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vRdTalnofE8_fcwaPyi8hkaE3e4-m7qto0kbcgGCRnEOOR3Tly9iVD_Ly2c0PTGET1Rk7WbuIGIUQ3e/pubembed?start=false&loop=false&delayms=3000',
   },
 ];
 
@@ -595,8 +624,23 @@ export const USER_GROUP_TALKS: UserGroupTalk[] = [
     slides:
       'https://docs.google.com/presentation/d/e/2PACX-1vQ8_RdJcqs_kNuu0SdiDfe1NKm8_B8TNdCkUveBZEpERVdpbQh3VyQw6gOsyVxQi_R2nkzaz_uEchBh/pubembed?start=false&loop=false&delayms=3000',
   },
-  { date: '2024-04', group: 'Denver Women in Tech', title: 'Use Your Hobbies to Fuel Your Salesforce Learning' },
-  { date: '2023-05', group: 'London Women in Tech', title: 'Use Your Hobbies to Fuel Your Salesforce Learning (my first talk)' },
+  {
+    date: '2024-04',
+    group: 'Denver Women in Tech',
+    title: 'Use Your Hobbies to Fuel Your Salesforce Learning',
+    slug: 'hobbies-fuel-learning',
+    // The Gearset DevOps Summit 2023 deck.
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vTjxvA51Ls0Jdavk3qOBi-R1gMMJICcmPaQEtUhaB9ogFN8OGjU7dFoiZq3c6NGk1m7zGgBzNB-ByAg/pubembed?start=false&loop=false&delayms=3000',
+  },
+  {
+    date: '2023-05',
+    group: 'London Women in Tech',
+    title: 'Use Your Hobbies to Fuel Your Salesforce Learning',
+    slug: 'hobbies-fuel-learning',
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vTzukyhIbXzlZihpFtCBb1ECiRoMFriRC0mYpzCC0YXvCOC5Akk2WbV4aslw15czdq2AXV4o2IavCHz/pubembed?start=false&loop=false&delayms=3000',
+  },
 ];
 
 /** Salesforce Ben articles Ellie was asked to contribute expert input to. */

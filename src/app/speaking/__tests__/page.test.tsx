@@ -109,16 +109,26 @@ describe('Speaking & Media page', () => {
   });
 
   it("leaves out the event link for a talk with its own page, which lists it among its resources (WEB-310)", () => {
-    render(<Speaking />);
+    // Talks without a page keep theirs. Every linked talk in the real data has a page now (WEB-316), so add one.
+    const linked = {
+      date: '2020-01',
+      event: 'Example Conference',
+      title: 'A Talk Without a Page',
+      link: { href: 'https://example.com/recording', label: 'Recording' },
+    };
+    TALKS.push(linked);
+    try {
+      render(<Speaking />);
 
-    for (const { deliveries } of talksWithPages()) {
-      for (const { link } of deliveries) {
-        if (link) expect(document.querySelector(`a[href="${link.href}"]`)).toBeNull();
+      for (const { deliveries } of talksWithPages()) {
+        for (const { link } of deliveries) {
+          if (link) expect(document.querySelector(`a[href="${link.href}"]`)).toBeNull();
+        }
       }
+      expect(document.querySelector(`a[href="${linked.link.href}"]`)).not.toBeNull();
+    } finally {
+      TALKS.pop();
     }
-    // Talks without a page keep theirs.
-    const linked = TALKS.find((t) => t.link && !t.slug)!;
-    expect(document.querySelector(`a[href="${linked.link!.href}"]`)).not.toBeNull();
   });
 
   it('shows where Speaking & Media sits: under Projects (WEB-306)', () => {
