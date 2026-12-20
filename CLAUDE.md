@@ -8,6 +8,8 @@ This is a personal, non-commercial Next.js site that consolidates Ellie's person
 
 **Read `reference/PROJECT_CONTEXT.md` first** for architecture and technical decisions — it and `reference/README.md` (the doc index) are the source of truth for this repo. If code and docs disagree, update the docs deliberately rather than leaving the mismatch. Docs describe current, living behavior; completed migration plans and one-off bug write-ups are archived to Confluence, then deleted from the repo once superseded, rather than kept around indefinitely — see "Confluence documentation" below.
 
+The root `README.md` is the entry point for anyone cloning the repo (setup, commands, environment variables, deployment) and links into `reference/` for everything else. Keep it current in the same piece of work whenever a change adds, removes or renames an npm script, an environment variable the code reads, or a top-level section of the site. It drifted badly once already because no rule covered it (WEB-320).
+
 Because the Spurs Women section is an unofficial fan site: avoid using official club logos/crests/branding as primary design elements, prefer original or licensed imagery, and don't create visuals that could read as official merchandise or marketing material.
 
 ## Working conventions

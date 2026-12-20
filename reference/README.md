@@ -61,3 +61,7 @@ AI agents working in this codebase.
   stale.
 - If code and docs disagree, update the docs deliberately rather than leaving
   the mismatch.
+- The root [`README.md`](../README.md) is the getting-started entry point
+  (setup, commands, environment variables, deployment). Update it whenever an
+  npm script, an environment variable or a top-level section changes, and keep
+  detail here rather than repeating it there.
