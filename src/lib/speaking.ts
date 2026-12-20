@@ -539,6 +539,9 @@ export const USER_GROUP_TALKS: UserGroupTalk[] = [
     group: 'Denver Developer Group',
     title: 'Seeing Everything: Mastering Observability in Salesforce',
     slug: 'mastering-observability',
+    // The London's Calling 2026 deck.
+    slides:
+      'https://docs.google.com/presentation/d/e/2PACX-1vTcXariFlF6195ySyNfQs7WkIxUY94vdSz7AOxzFiHiByxSzjQxKI49n5pSxWhUfn4awrzJlbYzTjsp/pubembed?start=false&loop=false&delayms=3000',
   },
   { date: '2026-05', group: 'London Admin Group', title: 'Panel: Tackling Tech Debt' },
   { date: '2025-09', group: 'London Women in Tech', title: 'Conquering Your Inner Saboteurs!' },
