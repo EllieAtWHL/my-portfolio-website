@@ -1,0 +1,55 @@
+# Decision Log
+
+Architectural and technical decisions for this repo, one file per decision
+(lightweight [ADRs](https://adr.github.io/)). Other docs and code comments
+link to the relevant entry rather than re-explaining why something was done.
+
+## When to add an entry
+
+Add one when you make a choice someone could reasonably undo later without
+knowing why it was made: picking one approach over a plausible alternative,
+deliberately *not* doing something, or keeping two things separate that look
+like they should be merged.
+
+Not everything needs one:
+
+- A one-line "deliberately X because Y" comment next to the code it explains
+  can stay as a comment. Move it here once it grows past a few lines or
+  applies beyond that one spot.
+- How something works today (setup steps, workflows, file maps) stays in its
+  normal `reference/` doc. The decision entry says *why*; the doc says *how*.
+
+## Format
+
+Copy [`TEMPLATE.md`](./TEMPLATE.md) to `NNNN-short-slug.md`, using the next
+number in the index below, and add a row to the index.
+
+- **Status** is one of `Accepted`, `Superseded by [NNNN](...)`, or
+  `Revised YYYY-MM` (for an entry updated in place because the decision
+  changed but its subject didn't).
+- **Date** is when the decision was made (or last revised), not when the
+  entry was written.
+- **Jira** links every issue the decision came from.
+- When a decision changes, either revise the entry and add a line to its
+  **History** section, or (for a real reversal) mark it superseded and write a
+  new entry. Don't delete entries: an overturned decision is still the answer
+  to "why did we used to do it that way?"
+
+## Index
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0001](./0001-record-decisions-in-a-decision-log.md) | Record decisions in a decision log | Accepted |
+| [0002](./0002-route-level-error-boundaries.md) | Route-level error boundaries, client-only error tracking, narrow offline scope | Revised 2026-08 |
+| [0003](./0003-no-internationalisation.md) | No internationalisation: English only | Accepted |
+| [0004](./0004-next-image-defaults.md) | Images use `next/image` defaults, no custom CDN | Accepted |
+| [0005](./0005-no-cms.md) | No CMS: content in code or Supabase | Accepted |
+| [0006](./0006-direct-vercel-deploys.md) | Direct Vercel deploys from `main`, CI doesn't gate them | Accepted |
+| [0007](./0007-ci-change-gating-at-job-and-step-level.md) | CI skips doc-only changes at job/step level, with a hand-rolled diff | Accepted |
+| [0008](./0008-no-app-managed-connection-pool.md) | No app-managed Postgres connection pool | Accepted |
+| [0009](./0009-schema-migrations-in-git.md) | Schema tracked as migrations in git, applied on merge | Accepted |
+| [0010](./0010-self-managed-database-backups.md) | Free plan with a self-managed weekly database backup | Accepted |
+| [0011](./0011-consent-gated-analytics-and-monitoring.md) | Consent-gated analytics and Vercel monitoring, no bespoke dashboards | Revised 2026-09 |
+| [0012](./0012-hand-written-css-in-layer-base.md) | All hand-written CSS lives in `@layer base` | Accepted |
+| [0013](./0013-relatedlist-not-merged-into-datatable.md) | `RelatedList` stays separate from `DataTable` | Accepted |
+| [0014](./0014-automated-testing-is-mandatory.md) | Automated testing is mandatory for new code | Accepted |
