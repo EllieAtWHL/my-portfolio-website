@@ -61,7 +61,6 @@ Set these in `.env.local` for development and in Vercel's environment settings f
 | `SPURS_IMAGES_BASE_PATH` | Local folder of match photos, for the photo-publishing scripts | For those scripts | [Photo gallery](./reference/photo-gallery/README.md) |
 | `MICROBREW_ENABLED` | Set to `true` to launch Microbrew in production. It's always on outside production. | No | [Microbrew](./reference/microbrew/README.md) |
 | `SITE_URL` | Base URL for the data-import scripts' cache calls | No: defaults to the live site | [Player stats research job](./reference/spurs-women/player-stats-research-job.md) |
-| `NEXT_PUBLIC_SUPABASE_DEV_URL`, `NEXT_PUBLIC_SUPABASE_DEV_ANON_KEY` | Under `npm run dev`, points only the public data-layer reads (`src/utils/supabase.ts`) at another Supabase project. Auth, the admin system and admin writes still use the main variables, so this does **not** isolate dev from production. | No: falls back to the main Supabase variables | (this table) |
 
 FullStory, Vercel Analytics and Speed Insights need no environment variables. All three load only after a visitor consents; see [Cookie consent](./reference/COOKIE_CONSENT.md) and [FullStory](./reference/fullstory/README.md).
 

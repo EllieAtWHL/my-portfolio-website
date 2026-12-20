@@ -23,5 +23,3 @@ if (typeof Response !== 'undefined' && typeof Response.json !== 'function') {
 // Mock environment variables for tests
 process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co'
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key'
-process.env.NEXT_PUBLIC_SUPABASE_DEV_URL = 'https://test-dev.supabase.co'
-process.env.NEXT_PUBLIC_SUPABASE_DEV_ANON_KEY = 'test-dev-anon-key'
