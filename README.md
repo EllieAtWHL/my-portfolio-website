@@ -32,6 +32,7 @@ Create a `.env.local` with at least the required variables under [Environment va
 | Command | What it does |
 |---------|--------------|
 | `npm run dev` | Start the dev server |
+| `npm run dev:live` | Start the dev server with `.env.local` exported into the shell environment (for local tooling that reads `process.env` outside Next's own `.env` loading) |
 | `npm run build` | Production build (builds Bobbin first) |
 | `npm run lint` | ESLint |
 | `npm run lint:css` | Stylelint rule keeping `globals.css` inside cascade layers |
