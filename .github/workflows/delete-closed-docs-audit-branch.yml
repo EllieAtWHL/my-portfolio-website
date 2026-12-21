@@ -3,43 +3,63 @@ name: Delete closed docs-audit branch
 # The weekly docs audit routine (a Claude Code cloud scheduled task, WEB-326)
 # closes earlier unmerged docs-audit-* PRs when it opens a new one, but its
 # session can't delete branches. GitHub's "automatically delete head branches"
-# setting only covers merged PRs, so this deletes the branch of a docs-audit-*
-# PR that's closed without merging, whoever closed it.
+# setting only covers merged PRs. So this sweeps the docs-audit-* branches and
+# deletes each one that has PRs but none of them still open.
 #
-# pull_request, not pull_request_target: GitHub blocks pull_request_target on
-# public repos unless an Actions policy allows it (it ended in startup_failure
-# here). pull_request runs the copy of this file in the PR's merge ref, so it
-# only fires for PRs whose branch already contains this workflow, which every
-# audit PR does, since they branch from main. Same-repo PRs still get the
-# contents: write token. The branch name only reaches the shell through an env
-# var.
+# Triggers:
+# - pull_request closed: the quick path. pull_request, not pull_request_target,
+#   because GitHub blocks pull_request_target on public repos unless an Actions
+#   policy allows it (it ended in startup_failure here). But GitHub doesn't run
+#   pull_request workflows for a PR with merge conflicts, which a superseded
+#   audit PR often has, so this path alone isn't enough.
+# - schedule: Mondays 09:00 UTC, an hour after the audit runs. It runs from
+#   main, so it also catches branches whose PR conflicted.
+# - workflow_dispatch: to run the sweep by hand.
+#
+# A docs-audit-* branch with no PR at all is kept: the audit may have pushed it
+# and not opened its PR yet.
 
 on:
   pull_request:
     types: [closed]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
-  delete-branch:
+  sweep:
     if: >-
-      github.event.pull_request.merged == false &&
-      startsWith(github.event.pull_request.head.ref, 'docs-audit-') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event_name != 'pull_request' || (
+        startsWith(github.event.pull_request.head.ref, 'docs-audit-') &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
     runs-on: ubuntu-latest
     steps:
-      - name: Delete the PR's head branch
+      - name: Delete docs-audit branches whose PRs are all closed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
+          OWNER: ${{ github.repository_owner }}
         run: |
-          if gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" 2>err.txt; then
-            echo "Deleted $BRANCH"
-          elif grep -q "Reference does not exist" err.txt; then
-            echo "$BRANCH was already deleted"
-          else
-            cat err.txt
-            exit 1
-          fi
+          set -euo pipefail
+          branches=$(gh api "repos/$REPO/git/matching-refs/heads/docs-audit-" --paginate --jq '.[].ref | sub("^refs/heads/"; "")')
+          for branch in $branches; do
+            states=$(gh api "repos/$REPO/pulls?state=all&per_page=100&head=$OWNER:$branch" \
+              --jq '[.[] | if .state == "open" then "open" else "closed" end] | join(" ")')
+            if [ -z "$states" ]; then
+              echo "Keeping $branch: no PR yet"
+            elif [[ " $states " == *" open "* ]]; then
+              echo "Keeping $branch: its PR is still open"
+            elif gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" 2>err.txt; then
+              echo "Deleted $branch"
+            elif grep -q "Reference does not exist" err.txt; then
+              echo "$branch was already deleted"
+            else
+              cat err.txt
+              exit 1
+            fi
+          done

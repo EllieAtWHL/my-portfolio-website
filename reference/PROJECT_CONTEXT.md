@@ -428,7 +428,10 @@ GitHub Action) checks `README.md` and `reference/` against the code and opens a
 `docs-audit-<date>` PR with any fixes. It then closes, without merging, any
 earlier `docs-audit-*` PR still open, since each run audits `main` from scratch.
 Its session can't delete branches, so `delete-closed-docs-audit-branch.yml`
-deletes the branch of any `docs-audit-*` PR closed without merging (WEB-326).
+deletes every `docs-audit-*` branch whose PRs are all closed (WEB-326). It runs
+when a `docs-audit-*` PR closes, but GitHub skips `pull_request` workflows for a
+PR with merge conflicts, so it also runs every Monday at 09:00 UTC (and on
+demand) to catch those.
 
 ### Environment Configuration
 
