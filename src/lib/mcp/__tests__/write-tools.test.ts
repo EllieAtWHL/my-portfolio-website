@@ -17,6 +17,7 @@ jest.mock('@/lib/admin/services', () => {
     createStadiumName: jest.fn(),
     createMedia: jest.fn(),
     findMediaIdsByUrl: jest.fn(),
+    findMediaRow: jest.fn(),
     updateMedia: jest.fn(),
   };
 });
@@ -79,6 +80,7 @@ beforeEach(() => {
   mocked.findPlayerStatsId.mockResolvedValue(null);
   // ...and the match has no media yet.
   mocked.findMediaIdsByUrl.mockResolvedValue([]);
+  mocked.findMediaRow.mockResolvedValue({ id: MEDIA_ID, match_id: MATCH_ID, type: 'video-external', url: 'https://youtu.be/stored' });
 });
 
 describe('tool registry', () => {
@@ -446,6 +448,58 @@ describe('media tools', () => {
     await call('update_media', { media_id: MEDIA_ID, title: 'Extended highlights', caption: null });
 
     expect(mocked.updateMedia).toHaveBeenCalledWith({ id: MEDIA_ID, title: 'Extended highlights', caption: null });
+    // Neither the match nor the url changed, so there's no duplicate to check for.
+    expect(mocked.findMediaIdsByUrl).not.toHaveBeenCalled();
+  });
+
+  it('update_media allows a row to keep or re-save its own url', async () => {
+    mocked.findMediaIdsByUrl.mockResolvedValue([MEDIA_ID]);
+
+    await call('update_media', { media_id: MEDIA_ID, url: 'https://youtu.be/stored' });
+
+    expect(mocked.updateMedia).toHaveBeenCalled();
+  });
+
+  it('update_media refuses a new url that another row on the match already has', async () => {
+    const OTHER_ID = '0a0b0c0d-3333-4444-8555-666677778888';
+    mocked.findMediaIdsByUrl.mockResolvedValue([OTHER_ID]);
+
+    const result: ToolOutput = await callWriteTool(tool('update_media'), { media_id: MEDIA_ID, url: link.url });
+
+    expect(mocked.findMediaIdsByUrl).toHaveBeenCalledWith({ match_id: MATCH_ID, url: link.url });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(OTHER_ID);
+    expect(mocked.updateMedia).not.toHaveBeenCalled();
+  });
+
+  it('update_media checks the stored url on the new match when moving a link', async () => {
+    const OTHER_MATCH = '5e6f7a8b-9999-4aaa-8bbb-cccccccccccc';
+
+    await call('update_media', { media_id: MEDIA_ID, match_id: OTHER_MATCH });
+
+    expect(mocked.findMediaIdsByUrl).toHaveBeenCalledWith({ match_id: OTHER_MATCH, url: 'https://youtu.be/stored' });
+    expect(mocked.updateMedia).toHaveBeenCalledWith({ id: MEDIA_ID, match_id: OTHER_MATCH });
+  });
+
+  it('update_media leaves photos and photo albums to the admin UI', async () => {
+    for (const type of ['photo', 'photo album']) {
+      mocked.findMediaRow.mockResolvedValue({ id: MEDIA_ID, match_id: MATCH_ID, type, url: '2023-24/folder' });
+
+      const result: ToolOutput = await callWriteTool(tool('update_media'), { media_id: MEDIA_ID, title: 'Gallery' });
+
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('admin UI');
+    }
+    expect(mocked.updateMedia).not.toHaveBeenCalled();
+  });
+
+  it('update_media reports a missing row', async () => {
+    mocked.findMediaRow.mockResolvedValue(null);
+
+    const result: ToolOutput = await callWriteTool(tool('update_media'), { media_id: MEDIA_ID, title: 'x' });
+
+    expect(result.content[0].text).toBe('Media not found. Nothing was saved.');
+    expect(mocked.updateMedia).not.toHaveBeenCalled();
   });
 });
 

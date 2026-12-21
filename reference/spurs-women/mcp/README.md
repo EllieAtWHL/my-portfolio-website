@@ -103,7 +103,7 @@ To add a read tool, add a `defineTool({...})` entry to `readTools`, with a test 
 | `create_team` | `name`, optional `short_name` and colours | A new opponent. `is_tottenham` deliberately isn't accepted |
 | `add_stadium_name` | `stadium_id`, `name`, `valid_from`, optional `valid_to`, `is_primary` | A new (e.g. sponsored) name for an existing ground |
 | `add_media` | `match_id`, `type` (`article`, `social media` or `video-external`), `url`, optional `title`, `caption`, `sort_order` | Links an article, social post or video to a match ([WEB-324](https://eleanormatthewman.atlassian.net/browse/WEB-324)). Refuses a url already linked to that match, naming the existing row: `findMediaIdsByUrl` reads uncached with the service-role client, like `findPlayerStatsId`. Photos and photo albums aren't accepted, since they come from the admin upload flow |
-| `update_media` | `media_id` (from `get_match` media) plus any media field | Changes only the fields passed |
+| `update_media` | `media_id` (from `get_match` media) plus any media field | Changes only the fields passed. Refuses a photo or photo album row (`findMediaRow`), and a new url or match that would duplicate another row's link |
 
 How they work:
 

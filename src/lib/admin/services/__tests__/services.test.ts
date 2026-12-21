@@ -341,6 +341,23 @@ describe('media service', () => {
     await expectServiceError(services.createMedia({ ...media, type: 'podcast' }), 400, /type/);
   });
 
+  describe('findMediaRow', () => {
+    it('looks the row up by id', async () => {
+      const row = { id: UUID_A, match_id: MATCH_ID, type: 'article', url: media.url };
+      respond = () => ({ data: row, error: null });
+
+      expect(await services.findMediaRow({ id: UUID_A })).toEqual(row);
+      expect(queries).toEqual([expect.objectContaining({ table: 'media', op: 'select', filters: [['id', UUID_A]] })]);
+    });
+
+    it('returns null for an unknown id, and rejects a malformed one without querying', async () => {
+      expect(await services.findMediaRow({ id: UUID_A })).toBeNull();
+      queries.length = 0;
+      await expectServiceError(services.findMediaRow({ id: 'nope' }), 400, /id/);
+      expect(queries).toEqual([]);
+    });
+  });
+
   describe('findMediaIdsByUrl', () => {
     it('looks the link up by match and trimmed url', async () => {
       respond = () => ({ data: [{ id: UUID_A }, { id: UUID_B }], error: null });

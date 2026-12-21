@@ -28,6 +28,7 @@ import {
   createTeam,
   createMedia,
   findMediaIdsByUrl,
+  findMediaRow,
   updateMatch,
   updateMedia,
   updatePlayer,
@@ -409,6 +410,16 @@ const addStadiumNameTool = defineTool({
 // upload flow, so these tools only handle links (WEB-324).
 const LINK_MEDIA_TYPES = ['article', 'social media', 'video-external'] as const;
 
+/** Refuses a link that's already on the match, other than the row being changed. */
+async function refuseDuplicateLink(match_id: string, url: string, ownId?: string) {
+  const existing = (await findMediaIdsByUrl({ match_id, url: url.trim() })).filter((id) => id !== ownId);
+  if (existing.length > 0) {
+    throw new ToolInputError(
+      `That url is already linked to this match (media id ${existing[0]}). Use update_media to change it.`
+    );
+  }
+}
+
 const mediaShape = {
   title: nullableText('Title shown on the match page, e.g. the article headline or video title.'),
   caption: nullableText('Optional caption or short description.'),
@@ -431,12 +442,7 @@ const addMediaTool = defineTool({
     ...mediaShape,
   }),
   handler: async ({ match_id, url, ...media }) => {
-    const existing = await findMediaIdsByUrl({ match_id, url: url.trim() });
-    if (existing.length > 0) {
-      throw new ToolInputError(
-        `That url is already linked to this match (media id ${existing[0]}). Use update_media to change it.`
-      );
-    }
+    await refuseDuplicateLink(match_id, url);
     return saved(await createMedia({ match_id, url, ...media }));
   },
 });
@@ -447,7 +453,8 @@ const updateMediaTool = defineTool({
   description:
     'Correct an existing media link by its id (the id on each item in get_match\'s media). Call get_match first. ' +
     'Only the fields you pass change; pass null to clear the title or caption. ' +
-    'To move a link to another match, pass match_id.',
+    'To move a link to another match, pass match_id. Only article, social media and video links can be changed ' +
+    'here: photos and photo albums are managed in the admin UI.',
   annotations: OVERWRITES,
   inputSchema: z.object({
     media_id: recordId('The media row'),
@@ -456,7 +463,17 @@ const updateMediaTool = defineTool({
     url: z.string().optional().describe('The link (http/https).'),
     ...mediaShape,
   }),
-  handler: async ({ media_id, ...changes }) => saved(await updateMedia({ id: media_id, ...changes })),
+  handler: async ({ media_id, ...changes }) => {
+    const current = await findMediaRow({ id: media_id });
+    if (!current) throw new AdminServiceError('Media not found', 404);
+    if (!(LINK_MEDIA_TYPES as readonly string[]).includes(current.type)) {
+      throw new ToolInputError(`That media row is a ${current.type}, which is managed in the admin UI, not here.`);
+    }
+    if (changes.match_id !== undefined || changes.url !== undefined) {
+      await refuseDuplicateLink(changes.match_id ?? current.match_id, changes.url ?? current.url, media_id);
+    }
+    return saved(await updateMedia({ id: media_id, ...changes }));
+  },
 });
 
 export const writeTools: WriteTool[] = [

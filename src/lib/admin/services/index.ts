@@ -8,7 +8,7 @@ export { createPlayer, updatePlayer, deletePlayer, playerFields, PLAYER_POSITION
 export { createTeam, updateTeam, deleteTeam, teamFields } from './teams';
 export { createStadium, updateStadium, deleteStadium, stadiumFields } from './stadia';
 export { createStadiumName, updateStadiumName, deleteStadiumName, stadiumNameFields } from './stadium-names';
-export { createMedia, updateMedia, deleteMedia, findMediaIdsByUrl, mediaFields, MEDIA_TYPES } from './media';
+export { createMedia, updateMedia, deleteMedia, findMediaIdsByUrl, findMediaRow, mediaFields, MEDIA_TYPES } from './media';
 export { createPlayerHistory, updatePlayerHistory, deletePlayerHistory, playerHistoryFields } from './player-history';
 export { createPlayerStats, updatePlayerStats, deletePlayerStats, findPlayerStatsId, playerStatsFields } from './player-stats';
 export { AdminServiceError } from './errors';

@@ -52,6 +52,29 @@ export async function findMediaIdsByUrl(input: unknown): Promise<string[]> {
   return ((data ?? []) as { id: string }[]).map((row) => row.id);
 }
 
+export interface MediaRow {
+  id: string;
+  match_id: string;
+  type: (typeof MEDIA_TYPES)[number];
+  url: string;
+}
+
+/**
+ * One media row's match, type and url, or null if there's no such row. Read
+ * uncached with the service-role client. The admin MCP update_media tool uses
+ * it to leave photos alone and to refuse a change that would duplicate a link.
+ */
+export async function findMediaRow(input: unknown): Promise<MediaRow | null> {
+  const { id } = parseInput(z.object({ id: uuid }), input);
+  const { data, error } = await supabaseAdmin
+    .from('media')
+    .select('id, match_id, type, url')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw fromDatabaseError(error);
+  return (data as MediaRow | null) ?? null;
+}
+
 export const createMedia = mediaService.create;
 export const updateMedia = mediaService.update;
 export const deleteMedia = mediaService.remove;
