@@ -31,7 +31,7 @@ src/
 │   ├── stadiums/                # All stadiums + [stadiumSlug] detail pages
 │   ├── groundhopper/            # Daily stadium map game (see groundhopper/README.md)
 │   ├── admin/                   # Admin UI (see admin/ADMIN_SYSTEM_DOCUMENTATION.md)
-│   ├── login/, profile/, unauthorised/  # Supabase Auth sign-in flow for the admin system
+│   ├── login/, auth/callback/, profile/, unauthorised/  # Supabase Auth sign-in flow for the admin system
 │   └── mcp/, mcp/admin/         # MCP server route handlers (see mcp/README.md)
 ├── components/spurs-women/      # Section-specific components
 ├── lib/data/                    # Data access layer (see below)
@@ -54,8 +54,9 @@ src/
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |
 | `/spurs-women/stadiums/[stadiumSlug]` | Stadium detail: historical names, match history, capacity/location |
 | `/spurs-women/groundhopper` | Groundhopper, a daily map game on the `stadia` data (see `groundhopper/README.md`) |
-| `/spurs-women/login` | Supabase Auth sign-in (Google OAuth) for the admin system |
-| `/spurs-women/profile` | Signed-in user's email + log out; redirects to `/spurs-women/login` if not signed in |
+| `/spurs-women/login` | Supabase Auth sign-in (Google OAuth) for the admin system. Takes an optional `?next=` (the page to return to after signing in) and `?error=` |
+| `/spurs-women/auth/callback` | Route handler, not a page: Google OAuth returns here to swap its one-time code for a session, then redirects to `next` (see `admin/ADMIN_SYSTEM_DOCUMENTATION.md`, "Sign-in flow") |
+| `/spurs-women/profile` | Signed-in user's email, role (Admin/User) + log out, and a link to the admin panel for the admin; redirects to `/spurs-women/login` if not signed in |
 | `/spurs-women/unauthorised` | Shown when a signed-in user isn't the admin email; offers log out |
 | `/spurs-women/mcp`, `/spurs-women/mcp/admin` | MCP server route handlers (public read-only, and Ellie-only read/write respectively) - not pages, see `mcp/README.md` |
 
