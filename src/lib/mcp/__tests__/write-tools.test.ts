@@ -22,7 +22,7 @@ jest.mock('@/lib/admin/services', () => {
   };
 });
 jest.mock('@/lib/data/teams', () => ({ getAllTeams: jest.fn() }));
-jest.mock('@/lib/data/cache-server', () => ({ revalidateCacheTags: jest.fn() }));
+jest.mock('../revalidate-site', () => ({ revalidateSiteTags: jest.fn() }));
 // write-tools imports ToolInputError from read-tools, which imports the whole
 // data layer; stub the rest so nothing reaches Supabase.
 jest.mock('@/lib/data/matches', () => ({}));
@@ -35,7 +35,7 @@ jest.mock('@/lib/data/news', () => ({}));
 import * as services from '@/lib/admin/services';
 import { AdminServiceError } from '@/lib/admin/services/errors';
 import { getAllTeams } from '@/lib/data/teams';
-import { revalidateCacheTags } from '@/lib/data/cache-server';
+import { revalidateSiteTags } from '../revalidate-site';
 import { CACHE_TAGS } from '@/lib/data/cache-utils';
 import { readTools } from '../read-tools';
 import { callWriteTool, registerWriteTools, writeTools } from '../write-tools';
@@ -510,19 +510,19 @@ describe('media tools', () => {
 describe('refresh_cache', () => {
   it('clears the tags given', async () => {
     expect(await call('refresh_cache', { tags: ['media'] })).toEqual({ refreshed: ['media'] });
-    expect(revalidateCacheTags).toHaveBeenCalledWith(['media']);
+    expect(revalidateSiteTags).toHaveBeenCalledWith(['media']);
   });
 
   it('clears every tag when none are given', async () => {
     await call('refresh_cache', {});
-    expect(revalidateCacheTags).toHaveBeenCalledWith(Object.values(CACHE_TAGS));
+    expect(revalidateSiteTags).toHaveBeenCalledWith(Object.values(CACHE_TAGS));
   });
 
   it('rejects an unknown tag without clearing anything', async () => {
     const result: ToolOutput = await callWriteTool(tool('refresh_cache'), { tags: ['everything'] });
 
     expect(result.isError).toBe(true);
-    expect(revalidateCacheTags).not.toHaveBeenCalled();
+    expect(revalidateSiteTags).not.toHaveBeenCalled();
   });
 });
 

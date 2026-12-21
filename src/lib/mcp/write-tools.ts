@@ -38,7 +38,7 @@ import {
 import { buildMatchPayload } from '@/lib/admin-match-payload';
 import { getAllTeams } from '@/lib/data/teams';
 import { CACHE_TAGS } from '@/lib/data/cache-utils';
-import { revalidateCacheTags } from '@/lib/data/cache-server';
+import { revalidateSiteTags } from './revalidate-site';
 import { ToolInputError } from './read-tools';
 
 interface ToolAnnotations {
@@ -496,7 +496,7 @@ const refreshCacheTool = defineTool({
   }),
   handler: async ({ tags }) => {
     const refreshed = tags ?? CACHE_TAG_VALUES;
-    revalidateCacheTags(refreshed);
+    await revalidateSiteTags(refreshed);
     return { refreshed };
   },
 });
