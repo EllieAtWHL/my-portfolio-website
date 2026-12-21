@@ -26,7 +26,10 @@ import {
   findPlayerStatsId,
   createStadiumName,
   createTeam,
+  createMedia,
+  findMediaIdsByUrl,
   updateMatch,
+  updateMedia,
   updatePlayer,
   updatePlayerStats,
   type ServiceResult,
@@ -400,6 +403,62 @@ const addStadiumNameTool = defineTool({
   handler: async (stadiumName) => saved(await createStadiumName(stadiumName)),
 });
 
+// --- media ---------------------------------------------------------------
+
+// Photos and photo albums come from Ellie's own photos through the admin
+// upload flow, so these tools only handle links (WEB-324).
+const LINK_MEDIA_TYPES = ['article', 'social media', 'video-external'] as const;
+
+const mediaShape = {
+  title: nullableText('Title shown on the match page, e.g. the article headline or video title.'),
+  caption: nullableText('Optional caption or short description.'),
+  sort_order: z.number().int().optional().describe('Display order within the match\'s media, lower first (default 0).'),
+};
+
+const addMediaTool = defineTool({
+  name: 'add_media',
+  title: 'Add a media link to a match',
+  description:
+    'Link an article, social media post or video to a match. Call get_match first: its media list shows what is ' +
+    'already linked, and the same url can\'t be added twice to one match. ' +
+    'type "video-external" is a YouTube (or other) video link, "social media" a post (e.g. Bluesky), "article" a ' +
+    'news report or blog post. Photos and photo albums are added through the admin upload flow, not here.',
+  annotations: CREATES,
+  inputSchema: z.object({
+    match_id: recordId('Match'),
+    type: z.enum(LINK_MEDIA_TYPES).describe('What the link is.'),
+    url: z.string().describe('The link (http/https).'),
+    ...mediaShape,
+  }),
+  handler: async ({ match_id, url, ...media }) => {
+    const existing = await findMediaIdsByUrl({ match_id, url: url.trim() });
+    if (existing.length > 0) {
+      throw new ToolInputError(
+        `That url is already linked to this match (media id ${existing[0]}). Use update_media to change it.`
+      );
+    }
+    return saved(await createMedia({ match_id, url, ...media }));
+  },
+});
+
+const updateMediaTool = defineTool({
+  name: 'update_media',
+  title: 'Update a match media link',
+  description:
+    'Correct an existing media link by its id (the id on each item in get_match\'s media). Call get_match first. ' +
+    'Only the fields you pass change; pass null to clear the title or caption. ' +
+    'To move a link to another match, pass match_id.',
+  annotations: OVERWRITES,
+  inputSchema: z.object({
+    media_id: recordId('The media row'),
+    match_id: recordId('Match').optional(),
+    type: z.enum(LINK_MEDIA_TYPES).optional().describe('What the link is.'),
+    url: z.string().optional().describe('The link (http/https).'),
+    ...mediaShape,
+  }),
+  handler: async ({ media_id, ...changes }) => saved(await updateMedia({ id: media_id, ...changes })),
+});
+
 export const writeTools: WriteTool[] = [
   createMatchTool,
   updateMatchTool,
@@ -410,6 +469,8 @@ export const writeTools: WriteTool[] = [
   updatePlayerTool,
   createTeamTool,
   addStadiumNameTool,
+  addMediaTool,
+  updateMediaTool,
 ];
 
 /** Appends "Nothing was saved." as its own sentence, e.g. "Match not found. Nothing was saved." */

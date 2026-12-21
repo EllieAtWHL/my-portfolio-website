@@ -136,11 +136,13 @@ export function summariseLineupPlayer(player: MatchPlayer) {
 
 export function summariseMedia(media: Media) {
   return {
+    // The admin MCP's update_media tool takes this id (WEB-324).
+    id: media.id,
     type: media.type,
     title: media.title,
     url: media.url,
-    source: media.source,
-    date: media.date,
+    caption: media.caption,
+    sort_order: media.sort_order,
   };
 }
 

@@ -15,6 +15,9 @@ jest.mock('@/lib/admin/services', () => {
     updatePlayer: jest.fn(),
     createTeam: jest.fn(),
     createStadiumName: jest.fn(),
+    createMedia: jest.fn(),
+    findMediaIdsByUrl: jest.fn(),
+    updateMedia: jest.fn(),
   };
 });
 jest.mock('@/lib/data/teams', () => ({ getAllTeams: jest.fn() }));
@@ -42,6 +45,7 @@ const SEASON_ID = 'b94b8778-6dbc-4cc3-b6fc-dc78f9b31eac';
 const COMPETITION_ID = '6f1c1e0e-2f43-4c55-9f43-5b1f3b8e2a10';
 const STADIUM_ID = '0c1f9a36-7d3e-4c0c-8a43-0d0f6f4d6a22';
 const STATS_ID = '9a2b3c4d-1111-4222-8333-444455556666';
+const MEDIA_ID = '7d8e9f00-2222-4333-8444-555566667777';
 const SPURS_ID = 1;
 const ARSENAL_ID = 4;
 
@@ -73,12 +77,15 @@ beforeEach(() => {
   }
   // By default the player has no stats for the match yet.
   mocked.findPlayerStatsId.mockResolvedValue(null);
+  // ...and the match has no media yet.
+  mocked.findMediaIdsByUrl.mockResolvedValue([]);
 });
 
 describe('tool registry', () => {
   it('has the write tools from the ticket, with unique names that never look like read tools', () => {
     const names = writeTools.map((t) => t.name);
     expect(names.sort()).toEqual([
+      'add_media',
       'add_player_stats',
       'add_stadium_name',
       'create_match',
@@ -86,6 +93,7 @@ describe('tool registry', () => {
       'create_team',
       'set_match_score',
       'update_match',
+      'update_media',
       'update_player',
       'update_player_stats',
     ]);
@@ -116,7 +124,7 @@ describe('tool registry', () => {
 
   it('marks tools that can overwrite data as destructive', () => {
     const destructive = writeTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).sort();
-    expect(destructive).toEqual(['add_player_stats', 'set_match_score', 'update_match', 'update_player', 'update_player_stats']);
+    expect(destructive).toEqual(['add_player_stats', 'set_match_score', 'update_match', 'update_media', 'update_player', 'update_player_stats']);
   });
 
   it('wires the registered callback to the tool', async () => {
@@ -391,6 +399,53 @@ describe('player, team and stadium name tools', () => {
     await call('add_stadium_name', name);
 
     expect(mocked.createStadiumName).toHaveBeenCalledWith(name);
+  });
+});
+
+describe('media tools', () => {
+  const link = { match_id: MATCH_ID, type: 'video-external', url: 'https://www.youtube.com/watch?v=abc123', title: 'Highlights' };
+
+  it('add_media links a new url to the match', async () => {
+    const result = await call('add_media', link);
+
+    expect(mocked.findMediaIdsByUrl).toHaveBeenCalledWith({ match_id: MATCH_ID, url: link.url });
+    expect(mocked.createMedia).toHaveBeenCalledWith(link);
+    expect(result).toEqual({ saved: { id: 'saved-row' }, warnings: [] });
+  });
+
+  it('add_media refuses a url already linked to the match, with nothing saved', async () => {
+    mocked.findMediaIdsByUrl.mockResolvedValue([MEDIA_ID]);
+
+    const result: ToolOutput = await callWriteTool(tool('add_media'), { ...link, url: ` ${link.url} ` });
+
+    expect(mocked.findMediaIdsByUrl).toHaveBeenCalledWith({ match_id: MATCH_ID, url: link.url });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(MEDIA_ID);
+    expect(result.content[0].text).toMatch(/Nothing was saved\.$/);
+    expect(mocked.createMedia).not.toHaveBeenCalled();
+  });
+
+  it('add_media only takes links: photos and albums go through the upload flow', async () => {
+    for (const type of ['photo', 'photo album']) {
+      const result: ToolOutput = await callWriteTool(tool('add_media'), { ...link, type });
+      expect(result.isError).toBe(true);
+    }
+    expect(mocked.createMedia).not.toHaveBeenCalled();
+  });
+
+  it('add_media passes a service validation failure back to the model', async () => {
+    mocked.createMedia.mockRejectedValue(new AdminServiceError('url: must be an http(s) link.'));
+
+    const result: ToolOutput = await callWriteTool(tool('add_media'), { ...link, url: 'javascript:alert(1)' });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe('url: must be an http(s) link. Nothing was saved.');
+  });
+
+  it('update_media changes only the fields given, by the media id', async () => {
+    await call('update_media', { media_id: MEDIA_ID, title: 'Extended highlights', caption: null });
+
+    expect(mocked.updateMedia).toHaveBeenCalledWith({ id: MEDIA_ID, title: 'Extended highlights', caption: null });
   });
 });
 
