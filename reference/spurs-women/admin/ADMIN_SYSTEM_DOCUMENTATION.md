@@ -47,13 +47,24 @@ The admin system provides a web-based interface for managing Spurs Women's footb
 ## Authentication & Authorization
 
 ### Authentication
-- Uses Supabase Auth for user authentication
+- Uses Supabase Auth for user authentication (Google OAuth)
 - User must be logged in to access admin features
 - Session managed via cookies
 
+### Sign-in flow
+Signing in brings you back to the page you were trying to reach (WEB-322):
+
+1. A signed-out request to `/spurs-women/admin/*` or `/spurs-women/profile/*` is redirected by `updateSession` to `/spurs-women/login?next=<original path and query>`. `next` is left off when it would just be the profile, which is the default.
+2. The login page passes `next` to Google OAuth through the `redirectTo` URL, `/spurs-women/auth/callback?next=…`.
+3. That route handler (`src/app/spurs-women/auth/callback/route.ts`) exchanges the OAuth `code` for a session on the server, which sets the auth cookies, then redirects to `next`. If there's no code or the exchange fails, it goes back to the login page with `?error=auth_callback_failed`, keeping `next`.
+
+`next` is user-controlled, so every step runs it through `safeNextPath` (`src/lib/supabase/auth-redirect.ts`): anything that isn't a path on this site (`//host`, `/\host`, `https://…`), or that points back into the login flow, becomes `/spurs-women/profile`. The callback also sends a relative `Location`, because under `next start` `request.url` carries the server's listening hostname rather than the `Host` the browser used.
+
+**Supabase dashboard:** the callback URL must be in Authentication → URL Configuration → Redirect URLs for every host sign-in is used on (production, Vercel previews, localhost). If it isn't, Supabase silently sends people to the project's Site URL instead.
+
 ### Authorization
 - Admin access restricted to a single email address
-- Configured via `ADMIN_EMAIL` environment variable
+- Configured via `ADMIN_EMAIL` environment variable. It's server-only (no `NEXT_PUBLIC_` prefix), so any check against it must run on the server: the profile page is a server component for that reason
 - Enforced centrally for every `/api/admin/*` request in `src/lib/supabase/middleware.ts#updateSession` - not per-route-handler. Individual route handlers under `src/app/api/admin/*/route.ts` don't check auth themselves; they can assume the request already passed the check below and just call the shared `supabaseAdmin` client from `@/lib/admin-api`. This was previously duplicated in every route handler (~30+ copies of the same block), which is exactly how two routes shipped without it before WEB-70 - centralizing it means a new admin route can't ship unprotected by omission.
 
 ```typescript
