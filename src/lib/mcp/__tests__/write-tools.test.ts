@@ -22,6 +22,7 @@ jest.mock('@/lib/admin/services', () => {
   };
 });
 jest.mock('@/lib/data/teams', () => ({ getAllTeams: jest.fn() }));
+jest.mock('../revalidate-site', () => ({ revalidateSiteTags: jest.fn() }));
 // write-tools imports ToolInputError from read-tools, which imports the whole
 // data layer; stub the rest so nothing reaches Supabase.
 jest.mock('@/lib/data/matches', () => ({}));
@@ -34,6 +35,8 @@ jest.mock('@/lib/data/news', () => ({}));
 import * as services from '@/lib/admin/services';
 import { AdminServiceError } from '@/lib/admin/services/errors';
 import { getAllTeams } from '@/lib/data/teams';
+import { revalidateSiteTags } from '../revalidate-site';
+import { CACHE_TAGS } from '@/lib/data/cache-utils';
 import { readTools } from '../read-tools';
 import { callWriteTool, registerWriteTools, writeTools } from '../write-tools';
 
@@ -93,6 +96,7 @@ describe('tool registry', () => {
       'create_match',
       'create_player',
       'create_team',
+      'refresh_cache',
       'set_match_score',
       'update_match',
       'update_media',
@@ -500,6 +504,38 @@ describe('media tools', () => {
 
     expect(result.content[0].text).toBe('Media not found. Nothing was saved.');
     expect(mocked.updateMedia).not.toHaveBeenCalled();
+  });
+});
+
+describe('refresh_cache', () => {
+  it('clears the tags given', async () => {
+    expect(await call('refresh_cache', { tags: ['media'] })).toEqual({ refreshed: ['media'] });
+    expect(revalidateSiteTags).toHaveBeenCalledWith(['media']);
+  });
+
+  it('clears every tag when none are given', async () => {
+    await call('refresh_cache', {});
+    expect(revalidateSiteTags).toHaveBeenCalledWith(Object.values(CACHE_TAGS));
+  });
+
+  it('rejects an unknown tag without clearing anything', async () => {
+    const result: ToolOutput = await callWriteTool(tool('refresh_cache'), { tags: ['everything'] });
+
+    expect(result.isError).toBe(true);
+    expect(revalidateSiteTags).not.toHaveBeenCalled();
+  });
+});
+
+describe('refresh_cache failures', () => {
+  it('says the cache refresh failed rather than pointing at the data', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    (revalidateSiteTags as jest.Mock).mockRejectedValueOnce(new Error('returned 401'));
+
+    const result: ToolOutput = await callWriteTool(tool('refresh_cache'), {});
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain('The cache could not be refreshed (returned 401)');
+    expect(result.content[0].text).toContain('Earlier saves are kept');
   });
 });
 
