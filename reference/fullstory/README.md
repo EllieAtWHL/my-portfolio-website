@@ -163,10 +163,7 @@ FS.restart();
 ```
 
 - Never expose sensitive personal data in recordings; regularly audit recorded data and limit FullStory dashboard access to authorized people.
-- If using a CSP, allow the FullStory hosts:
-  ```
-  script-src 'self' https://edge.fullstory.com https://www.fullstory.com;
-  ```
+- The site's CSP (`next.config.ts`) allows the FullStory hosts actually needed: `script-src` includes `https://edge.fullstory.com` (loading `fs.js`), and `connect-src` includes `https://*.fullstory.com` (session data upload). `https://www.fullstory.com` is not in either directive - it's only linked to as plain page content (privacy policy, speaking page), not loaded by script.
 
 ## Troubleshooting
 

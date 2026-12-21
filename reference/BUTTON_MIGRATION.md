@@ -165,7 +165,7 @@ Migration is **not** complete. As of the last audit (2026-12), 15 production fil
 Most of these are small icon-only or tab-toggle buttons with bespoke styling (not the `.button primary`/`.button secondary` CSS classes this guide was originally written to migrate away from), so they may be a lower priority than the original `.button` class cleanup — but they are still raw `<button>` elements outside the shared component, and this list should be treated as the current source of truth rather than the "100% complete" claim below.
 
 ### 📊 Migration Progress
-**Not 100% complete** — the original `.button primary`/`.button secondary` CSS-class migration described above is done, but 16 files still use native `<button>` elements outside the `Button` component (see list above). Re-run `grep -rn "<button" src --include='*.tsx'` (excluding `Button.tsx`, `SpursTabButton.tsx`, `IconButton.tsx`, and `__tests__/`) to get a current count.
+**Not 100% complete** — the original `.button primary`/`.button secondary` CSS-class migration described above is done, but 15 files still use native `<button>` elements outside the `Button` component (see list above; verified 2026-12-21). Re-run `grep -rn "<button" src --include='*.tsx'` (excluding `Button.tsx`, `SpursTabButton.tsx`, `IconButton.tsx`, `TabNavigation.tsx`, and `__tests__/`) to get a current count.
 
 ## Benefits
 
