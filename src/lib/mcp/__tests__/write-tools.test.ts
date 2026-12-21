@@ -526,6 +526,19 @@ describe('refresh_cache', () => {
   });
 });
 
+describe('refresh_cache failures', () => {
+  it('says the cache refresh failed rather than pointing at the data', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    (revalidateSiteTags as jest.Mock).mockRejectedValueOnce(new Error('returned 401'));
+
+    const result: ToolOutput = await callWriteTool(tool('refresh_cache'), {});
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain('The cache could not be refreshed (returned 401)');
+    expect(result.content[0].text).toContain('Earlier saves are kept');
+  });
+});
+
 describe('callWriteTool', () => {
   it('hides unexpected errors but logs them', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});

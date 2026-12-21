@@ -496,7 +496,17 @@ const refreshCacheTool = defineTool({
   }),
   handler: async ({ tags }) => {
     const refreshed = tags ?? CACHE_TAG_VALUES;
-    await revalidateSiteTags(refreshed);
+    try {
+      await revalidateSiteTags(refreshed);
+    } catch (error) {
+      // A configuration problem, not bad data: say so, so the model doesn't
+      // re-check or redo the writes it just made.
+      console.error('MCP tool refresh_cache failed:', error);
+      throw new ToolInputError(
+        `The cache could not be refreshed (${error instanceof Error ? error.message : 'unknown error'}). ` +
+          'Earlier saves are kept and will show on the site when the cache expires; tell the user rather than retrying.'
+      );
+    }
     return { refreshed };
   },
 });
