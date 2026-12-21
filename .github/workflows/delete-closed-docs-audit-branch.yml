@@ -6,13 +6,16 @@ name: Delete closed docs-audit branch
 # setting only covers merged PRs, so this deletes the branch of a docs-audit-*
 # PR that's closed without merging, whoever closed it.
 #
-# pull_request_target, not pull_request: it runs main's copy of this file, so it
-# also fires for PRs opened before this workflow existed. Safe because the job
-# never checks out or runs the PR's code, and the branch name only reaches the
-# shell through an env var.
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on
+# public repos unless an Actions policy allows it (it ended in startup_failure
+# here). pull_request runs the copy of this file in the PR's merge ref, so it
+# only fires for PRs whose branch already contains this workflow, which every
+# audit PR does, since they branch from main. Same-repo PRs still get the
+# contents: write token. The branch name only reaches the shell through an env
+# var.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions:
