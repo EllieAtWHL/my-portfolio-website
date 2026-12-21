@@ -70,7 +70,21 @@ describe('updateSession', () => {
     const response = await updateSession(request);
 
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe('http://localhost/spurs-women/login');
+    expect(response.headers.get('location')).toBe(
+      'http://localhost/spurs-women/login?next=%2Fspurs-women%2Fadmin'
+    );
+  });
+
+  it('(a2) keeps the full admin path and query in next, and does not copy the query onto the login page itself (WEB-322)', async () => {
+    mockUser(null);
+    const request = makeRequest('/spurs-women/admin/matches?tab=players&page=2');
+
+    const response = await updateSession(request);
+
+    const location = new URL(response.headers.get('location')!);
+    expect(location.pathname).toBe('/spurs-women/login');
+    expect([...location.searchParams.keys()]).toEqual(['next']);
+    expect(location.searchParams.get('next')).toBe('/spurs-women/admin/matches?tab=players&page=2');
   });
 
   it('(b) redirects an authenticated user whose email does not match ADMIN_EMAIL to /spurs-women/unauthorised', async () => {
@@ -122,7 +136,7 @@ describe('updateSession', () => {
     expect(response.headers.get('location')).toBe('http://localhost/spurs-women/unauthorised');
   });
 
-  it('(d) redirects an unauthenticated user away from a profile route to /spurs-women/login', async () => {
+  it('(d) redirects an unauthenticated user away from a profile route to /spurs-women/login, with no next since the profile is the default', async () => {
     mockUser(null);
     const request = makeRequest('/spurs-women/profile');
 
@@ -130,6 +144,18 @@ describe('updateSession', () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get('location')).toBe('http://localhost/spurs-women/login');
+  });
+
+  it('(d2) drops an OAuth code from the URL rather than carrying it to the login page (WEB-322)', async () => {
+    mockUser(null);
+    const request = makeRequest('/spurs-women/profile?code=abc');
+
+    const response = await updateSession(request);
+
+    const location = new URL(response.headers.get('location')!);
+    expect(location.pathname).toBe('/spurs-women/login');
+    expect(location.searchParams.get('code')).toBeNull();
+    expect(location.searchParams.get('next')).toBe('/spurs-women/profile?code=abc');
   });
 
   it('(e) passes an authenticated user through to a profile route regardless of their email', async () => {

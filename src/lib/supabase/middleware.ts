@@ -1,6 +1,16 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { rateLimitResponse } from '@/lib/rate-limit'
+import { loginPathWithNext } from '@/lib/supabase/auth-redirect'
+
+// Sends a signed-out visitor to the login page, remembering the page they
+// asked for so the sign-in flow can bring them back to it (WEB-322). Built
+// fresh rather than from nextUrl.clone(), which would carry the original query
+// string onto the login page as well as into `next`.
+function redirectToLogin(request: NextRequest) {
+  const { pathname, search } = request.nextUrl
+  return NextResponse.redirect(new URL(loginPathWithNext(`${pathname}${search}`), request.nextUrl.origin))
+}
 
 export async function updateSession(request: NextRequest) {
   const supabaseResponse = NextResponse.next({
@@ -36,9 +46,7 @@ export async function updateSession(request: NextRequest) {
   // Protect admin routes
   if (request.nextUrl.pathname.startsWith('/spurs-women/admin')) {
     if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/spurs-women/login'
-      return NextResponse.redirect(url)
+      return redirectToLogin(request)
     }
 
     // Check if user is authorized admin
@@ -92,9 +100,7 @@ export async function updateSession(request: NextRequest) {
   // Protect profile routes (requires authentication but not admin)
   if (request.nextUrl.pathname.startsWith('/spurs-women/profile')) {
     if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/spurs-women/login'
-      return NextResponse.redirect(url)
+      return redirectToLogin(request)
     }
   }
 

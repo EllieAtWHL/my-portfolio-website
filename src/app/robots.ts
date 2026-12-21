@@ -18,6 +18,8 @@ export default function robots(): MetadataRoute.Robots {
         '/spurs-women/admin',
         '/spurs-women/profile',
         '/spurs-women/login',
+        // The OAuth callback (WEB-322): a redirect step, not a page.
+        '/spurs-women/auth',
         '/spurs-women/unauthorised',
       ],
     },
