@@ -112,6 +112,27 @@ research" below), because its sandbox can't reach Supabase.
   either `false` or `null` depending on when the row was entered, so a null
   `captain` isn't a reliable signal of incomplete sourcing.
 
+Two more checks were added for the WEB-325 backfill. Pick them with
+`--check=` (comma-separated `player-stats`, `match-stats`, `media`, or `all`;
+the default is `player-stats` alone, with the output above unchanged), and use
+`--all` to survey every completed match instead of the last N days:
+
+```bash
+npm run find-missing-player-stats -- --all --check=match-stats,media
+```
+
+- **`match-stats`** flags a match where any home/away pair of possession,
+  total shots, shots on target or corners is null (`missing` if all four are,
+  `partial` otherwise).
+- **`media`** lists which of `article`, `social media` and `video-external`
+  each match has none of, with per-season tallies. It also checks every stored
+  video link with YouTube's oEmbed endpoint and flags any that are dead or
+  not from a channel in "Approved sources" below. The script keeps its own
+  copy of the approved channel handles, so update both when that list changes.
+
+Each extra check prints its own section and a `---JSON:<check>---` block after
+the player-stats output.
+
 ## Sourcing approach
 
 No reliable stats API exists for current-season matches. WEB-113's backfill

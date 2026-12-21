@@ -1,15 +1,28 @@
 #!/usr/bin/env node
 
 /**
- * Player Stats Coverage Survey
+ * Match Data Coverage Survey
  *
  * Read-only survey of completed Spurs Women matches (matches.spurs_score is not
- * null) that are missing core-lineup player_stats coverage. Used by the WEB-114
- * weekly research routine to find matches to source, and can be run manually
- * (`npm run find-missing-player-stats`) for the same one-off check WEB-113 did.
+ * null) with gaps in their data. Run it with `npm run find-missing-player-stats`.
+ *
+ *   --since-days=N   only matches from the last N days (default 21)
+ *   --all            every completed match, ignoring --since-days
+ *   --check=LIST     comma-separated checks, default `player-stats`:
+ *                      player-stats  core-lineup player_stats coverage (WEB-113)
+ *                      match-stats   null possession/shots/on target/corners
+ *                      media         missing article/social/video media, and
+ *                                    stored video links that are dead or not
+ *                                    from an approved channel (WEB-325)
+ *                    or `all` for all three.
+ *
+ * With the default check, output is unchanged: a summary, then `---JSON---`
+ * and the player_stats array. Each other check adds its own section and
+ * `---JSON:<check>---` block after that.
  *
  * Read-only: uses the public anon Supabase client (same credential already
- * shipped to every browser), never the service-role key. Makes no writes.
+ * shipped to every browser), never the service-role key. Makes no writes. The
+ * media check also calls YouTube's public oEmbed endpoint for each stored video.
  */
 
 const path = require('path');
@@ -42,15 +55,155 @@ const REQUIRED_NON_NULL_FIELDS = CORE_FIELDS.filter(
   (field) => !['captain', 'minute_on', 'minute_off'].includes(field)
 );
 
+// Each stat is stored as a home_/away_ pair.
+const MATCH_STAT_FIELDS = ['possession', 'total_shots', 'shots_on_target', 'corners'];
+
+// Media types the research covers. Photos and albums are Ellie's own uploads.
+const MEDIA_TYPES = ['article', 'social media', 'video-external'];
+
+// Approved YouTube channels, matched against oEmbed's author_url. Kept in step
+// with "Approved sources" in reference/spurs-women/player-stats-research-job.md.
+const APPROVED_YOUTUBE_CHANNELS = [
+  '@spurswomen',
+  '@ellieatwhl4344',
+  '@skysportswsl',
+  '@barclayswsl',
+  '@womensfacup',
+  '@tntsportsfootball',
+];
+
+const ALL_CHECKS = ['player-stats', 'match-stats', 'media'];
+
 function parseArgs(argv) {
   const sinceDaysArg = argv.find((arg) => arg.startsWith('--since-days='));
+  const checkArg = argv.find((arg) => arg.startsWith('--check='));
+  const checks = checkArg
+    ? checkArg.split('=')[1].split(',').map((c) => c.trim()).filter(Boolean)
+    : ['player-stats'];
+  const expanded = checks.includes('all') ? ALL_CHECKS : checks;
+  const unknown = expanded.filter((c) => !ALL_CHECKS.includes(c));
+  if (unknown.length > 0) {
+    console.error(`Unknown check(s): ${unknown.join(', ')}. Use ${ALL_CHECKS.join(', ')} or all.`);
+    process.exit(1);
+  }
   return {
     sinceDays: sinceDaysArg ? parseInt(sinceDaysArg.split('=')[1], 10) : SINCE_DAYS_DEFAULT,
+    all: argv.includes('--all'),
+    checks: expanded,
   };
 }
 
+// PostgREST truncates a plain select at 1000 rows, so page through anything
+// that grows over time (same reason as src/lib/utils/paginate.ts).
+async function fetchAllPages(buildQuery, pageSize = 1000) {
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) return rows;
+  }
+}
+
+function describeMatch(match) {
+  const opponent = match.home_team?.is_tottenham ? match.away_team : match.home_team;
+  return {
+    matchId: match.id,
+    date: match.date,
+    opponent: opponent?.name ?? 'Unknown opponent',
+    venue: match.home_team?.is_tottenham ? 'home' : 'away',
+    competition: match.competitions?.name ?? 'Unknown competition',
+    score: `${match.spurs_score}-${match.opponent_score}`,
+  };
+}
+
+function seasonOf(date) {
+  // Seasons run August to May; label by the year they start in.
+  const [year, month] = date.split('-').map(Number);
+  return month >= 7 ? year : year - 1;
+}
+
+function surveyMatchStats(matches) {
+  const results = [];
+  for (const match of matches) {
+    const missing = MATCH_STAT_FIELDS.filter(
+      (field) => match[`home_${field}`] === null || match[`away_${field}`] === null
+    );
+    if (missing.length === 0) continue;
+    results.push({
+      ...describeMatch(match),
+      status: missing.length === MATCH_STAT_FIELDS.length ? 'missing' : 'partial',
+      missingFields: missing,
+    });
+  }
+  return results;
+}
+
+async function checkYouTubeVideo(url) {
+  try {
+    const response = await fetch(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`
+    );
+    if (!response.ok) return { ok: false, problem: `dead (oEmbed HTTP ${response.status})` };
+    const { author_url: authorUrl = '', author_name: authorName = '', title = '' } = await response.json();
+    const handle = authorUrl.split('/').pop().toLowerCase();
+    if (!APPROVED_YOUTUBE_CHANNELS.includes(handle)) {
+      return { ok: false, problem: `unapproved channel "${authorName}" (${authorUrl})`, title };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, problem: `oEmbed request failed: ${err.message}` };
+  }
+}
+
+async function surveyMedia(supabase, matches) {
+  const matchIds = new Set(matches.map((m) => m.id));
+  const media = await fetchAllPages(() =>
+    supabase
+      .from('media')
+      .select('id, match_id, type, title, url')
+      .in('type', MEDIA_TYPES)
+      .order('id', { ascending: true })
+  );
+
+  const byMatch = new Map();
+  for (const row of media) {
+    if (!matchIds.has(row.match_id)) continue;
+    if (!byMatch.has(row.match_id)) byMatch.set(row.match_id, []);
+    byMatch.get(row.match_id).push(row);
+  }
+
+  const gaps = [];
+  for (const match of matches) {
+    const rows = byMatch.get(match.id) || [];
+    const missingTypes = MEDIA_TYPES.filter((type) => !rows.some((r) => r.type === type));
+    if (missingTypes.length === 0) continue;
+    const counts = Object.fromEntries(
+      MEDIA_TYPES.map((type) => [type, rows.filter((r) => r.type === type).length])
+    );
+    gaps.push({ ...describeMatch(match), missingTypes, counts });
+  }
+
+  const matchById = new Map(matches.map((m) => [m.id, m]));
+  const badVideos = [];
+  const videos = media.filter((row) => row.type === 'video-external' && matchIds.has(row.match_id));
+  for (const video of videos) {
+    const result = await checkYouTubeVideo(video.url);
+    if (result.ok) continue;
+    badVideos.push({
+      mediaId: video.id,
+      ...describeMatch(matchById.get(video.match_id)),
+      url: video.url,
+      storedTitle: video.title,
+      problem: result.problem,
+    });
+  }
+
+  return { gaps, badVideos, videosChecked: videos.length };
+}
+
 async function main() {
-  const { sinceDays } = parseArgs(process.argv.slice(2));
+  const { sinceDays, all, checks } = parseArgs(process.argv.slice(2));
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -71,28 +224,105 @@ async function main() {
     process.exit(1);
   }
 
-  const sinceDate = new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const sinceDate = all
+    ? null
+    : new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-  const { data: matches, error: matchesError } = await supabase
-    .from('matches')
-    .select(`
-      id,
-      date,
-      spurs_score,
-      opponent_score,
-      home_team:home_team_id(id, name, is_tottenham),
-      away_team:away_team_id(id, name, is_tottenham),
-      competitions:competition_id(name)
-    `)
-    .not('spurs_score', 'is', null)
-    .gte('date', sinceDate)
-    .order('date', { ascending: false });
-
-  if (matchesError) {
+  let matches;
+  try {
+    matches = await fetchAllPages(() => {
+      let query = supabase
+        .from('matches')
+        .select(`
+          id,
+          date,
+          spurs_score,
+          opponent_score,
+          ${MATCH_STAT_FIELDS.flatMap((f) => [`home_${f}`, `away_${f}`]).join(',\n          ')},
+          home_team:home_team_id(id, name, is_tottenham),
+          away_team:away_team_id(id, name, is_tottenham),
+          competitions:competition_id(name)
+        `)
+        .not('spurs_score', 'is', null);
+      if (sinceDate) query = query.gte('date', sinceDate);
+      return query.order('date', { ascending: false }).order('id', { ascending: true });
+    });
+  } catch (matchesError) {
     console.error('Error fetching matches:', matchesError.message);
     process.exit(1);
   }
 
+  const scope = sinceDate ? `since ${sinceDate}` : 'in total';
+
+  if (checks.includes('player-stats')) {
+    await reportPlayerStats(supabase, tottenham, matches, scope);
+  }
+  if (checks.includes('match-stats')) {
+    reportMatchStats(matches, scope);
+  }
+  if (checks.includes('media')) {
+    await reportMedia(supabase, matches, scope);
+  }
+}
+
+function printSeasonTally(label, matches, flagged) {
+  const tally = new Map();
+  for (const m of matches) {
+    const season = seasonOf(m.date);
+    if (!tally.has(season)) tally.set(season, { total: 0, flagged: 0 });
+    tally.get(season).total += 1;
+  }
+  for (const r of flagged) tally.get(seasonOf(r.date)).flagged += 1;
+  const parts = [...tally.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([season, { total, flagged: n }]) => `${season}/${String(season + 1).slice(2)}: ${n}/${total}`);
+  console.log(`${label} by season: ${parts.join(', ')}`);
+}
+
+function reportMatchStats(matches, scope) {
+  const results = surveyMatchStats(matches);
+  console.log(`\n=== Match stats ===`);
+  console.log(`Checked ${matches.length} completed match(es) ${scope}.`);
+  console.log(`${results.length} have null match stats:`);
+  printSeasonTally('Missing or partial', matches, results);
+  console.log('');
+  for (const r of results) {
+    console.log(`  [${r.status}] ${r.date} ${r.venue} vs ${r.opponent} (${r.competition}, ${r.score}) — match ${r.matchId}, null: ${r.missingFields.join(', ')}`);
+  }
+  console.log('\n---JSON:match-stats---');
+  console.log(JSON.stringify(results, null, 2));
+}
+
+async function reportMedia(supabase, matches, scope) {
+  let result;
+  try {
+    result = await surveyMedia(supabase, matches);
+  } catch (err) {
+    console.error('Error fetching media:', err.message);
+    process.exit(1);
+  }
+  const { gaps, badVideos, videosChecked } = result;
+  console.log(`\n=== Media ===`);
+  console.log(`Checked ${matches.length} completed match(es) ${scope}.`);
+  for (const type of MEDIA_TYPES) {
+    const missing = gaps.filter((g) => g.missingTypes.includes(type));
+    printSeasonTally(`No ${type}`, matches, missing);
+  }
+  const none = gaps.filter((g) => g.missingTypes.length === MEDIA_TYPES.length);
+  printSeasonTally('None of the three', matches, none);
+  console.log('');
+  for (const g of gaps) {
+    console.log(`  ${g.date} ${g.venue} vs ${g.opponent} (${g.competition}, ${g.score}) — match ${g.matchId}, missing: ${g.missingTypes.join(', ')}`);
+  }
+  console.log(`\nChecked ${videosChecked} stored video link(s) with YouTube oEmbed; ${badVideos.length} problem(s):`);
+  for (const v of badVideos) {
+    console.log(`  ${v.date} vs ${v.opponent} — media ${v.mediaId}: ${v.problem}\n    ${v.url} (stored title: ${v.storedTitle ?? 'none'})`);
+  }
+  console.log('\n---JSON:media---');
+  console.log(JSON.stringify({ gaps, badVideos }, null, 2));
+}
+
+async function reportPlayerStats(supabase, tottenham, matches, scope) {
   const results = [];
   for (const match of matches || []) {
     const opponent = match.home_team?.is_tottenham ? match.away_team : match.home_team;
@@ -130,7 +360,7 @@ async function main() {
     });
   }
 
-  console.log(`Checked ${matches?.length ?? 0} completed match(es) since ${sinceDate}.`);
+  console.log(`Checked ${matches?.length ?? 0} completed match(es) ${scope}.`);
   console.log(`${results.length} need player_stats research:\n`);
   for (const r of results) {
     console.log(`  [${r.status}] ${r.date} vs ${r.opponent} (${r.competition}, ${r.score}) — match ${r.matchId}, ${r.playerStatsRowCount} existing row(s)`);
