@@ -423,6 +423,13 @@ jobs; `playwright.yml`: E2E across chromium/firefox/webkit;
 gate the deploy. Why: [0006](./decisions/0006-direct-vercel-deploys.md); how CI
 skips doc-only changes: [0007](./decisions/0007-ci-change-gating-at-job-and-step-level.md).
 
+A weekly docs audit (a Claude Code cloud scheduled task, Mondays 08:00, not a
+GitHub Action) checks `README.md` and `reference/` against the code and opens a
+`docs-audit-<date>` PR with any fixes. It then closes, without merging, any
+earlier `docs-audit-*` PR still open, since each run audits `main` from scratch.
+Its session can't delete branches, so `delete-closed-docs-audit-branch.yml`
+deletes the branch of any `docs-audit-*` PR closed without merging (WEB-326).
+
 ### Environment Configuration
 
 Decision:

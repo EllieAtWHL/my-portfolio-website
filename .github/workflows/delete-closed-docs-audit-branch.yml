@@ -1,0 +1,42 @@
+name: Delete closed docs-audit branch
+
+# The weekly docs audit routine (a Claude Code cloud scheduled task, WEB-326)
+# closes earlier unmerged docs-audit-* PRs when it opens a new one, but its
+# session can't delete branches. GitHub's "automatically delete head branches"
+# setting only covers merged PRs, so this deletes the branch of a docs-audit-*
+# PR that's closed without merging, whoever closed it.
+#
+# pull_request_target, not pull_request: it runs main's copy of this file, so it
+# also fires for PRs opened before this workflow existed. Safe because the job
+# never checks out or runs the PR's code, and the branch name only reaches the
+# shell through an env var.
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-branch:
+    if: >-
+      github.event.pull_request.merged == false &&
+      startsWith(github.event.pull_request.head.ref, 'docs-audit-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the PR's head branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" 2>err.txt; then
+            echo "Deleted $BRANCH"
+          elif grep -q "Reference does not exist" err.txt; then
+            echo "$BRANCH was already deleted"
+          else
+            cat err.txt
+            exit 1
+          fi
