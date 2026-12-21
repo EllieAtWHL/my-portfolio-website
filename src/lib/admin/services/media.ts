@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { invalidateMediaCache } from '@/lib/data/cache-invalidation';
-import { createCrudService, type Row } from './crud';
-import { AdminServiceError } from './errors';
+import { supabaseAdmin } from '@/lib/admin-api';
+import { createCrudService, parseInput, type Row } from './crud';
+import { AdminServiceError, fromDatabaseError } from './errors';
 import { count, optionalText, requiredText, uuid } from './schema-helpers';
 
 export const MEDIA_TYPES = ['article', 'social media', 'photo', 'photo album', 'video-external'] as const;
@@ -32,6 +33,47 @@ const mediaService = createCrudService({
   check: checkMedia,
   invalidate: invalidateMediaCache,
 });
+
+/**
+ * The ids of a match's media rows with this exact url (trimmed), oldest
+ * first; empty if it isn't linked yet. Read uncached with the service-role
+ * client, so it sees a row saved moments ago. The admin MCP add_media tool
+ * uses it to refuse a duplicate link (WEB-324).
+ */
+export async function findMediaIdsByUrl(input: unknown): Promise<string[]> {
+  const { match_id, url } = parseInput(z.object({ match_id: uuid, url: requiredText(2000) }), input);
+  const { data, error } = await supabaseAdmin
+    .from('media')
+    .select('id')
+    .eq('match_id', match_id)
+    .eq('url', url)
+    .order('created_at', { ascending: true });
+  if (error) throw fromDatabaseError(error);
+  return ((data ?? []) as { id: string }[]).map((row) => row.id);
+}
+
+export interface MediaRow {
+  id: string;
+  match_id: string;
+  type: (typeof MEDIA_TYPES)[number];
+  url: string;
+}
+
+/**
+ * One media row's match, type and url, or null if there's no such row. Read
+ * uncached with the service-role client. The admin MCP update_media tool uses
+ * it to leave photos alone and to refuse a change that would duplicate a link.
+ */
+export async function findMediaRow(input: unknown): Promise<MediaRow | null> {
+  const { id } = parseInput(z.object({ id: uuid }), input);
+  const { data, error } = await supabaseAdmin
+    .from('media')
+    .select('id, match_id, type, url')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw fromDatabaseError(error);
+  return (data as MediaRow | null) ?? null;
+}
 
 export const createMedia = mediaService.create;
 export const updateMedia = mediaService.update;

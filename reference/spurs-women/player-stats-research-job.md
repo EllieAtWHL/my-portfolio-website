@@ -1,11 +1,12 @@
-# Weekly player and match stats research job (WEB-114)
+# Weekly match research job (WEB-114)
 
 A scheduled Claude cloud routine (via `/schedule` - see
 `https://claude.ai/code/routines`) that surveys recently completed Spurs Women
-matches for missing `player_stats` coverage (lineups, goals, assists, cards)
-and, since WEB-262, missing match stats on `matches` (possession, shots,
-shots on target, corners, attendance), and researches them, so newly played
-matches don't join the historical backlog that WEB-113 cleared.
+matches for missing `player_stats` coverage (lineups, goals, assists, cards),
+missing match stats on `matches` (possession, shots, shots on target,
+corners, attendance; since WEB-262) and missing media links (articles, social
+posts, videos; since WEB-324), and researches them, so newly played matches
+don't join the historical backlog that WEB-113 cleared.
 
 ## Scope: research and report, not auto-insert
 
@@ -51,8 +52,9 @@ So the routine:
   move to Done once the routine exists) containing, per match, a table of
   the sourced data (full name + `player_id`) and a ready-to-use
   `apply-player-stats` JSON block, plus any match stats with a ready-to-use
-  `update_match` arguments block (WEB-262) - or a note that a match couldn't be
-  confidently sourced. Genuinely ambiguous items go in a short "judgment
+  `update_match` arguments block (WEB-262) and any media links with
+  ready-to-use `add_media` arguments (WEB-324) - or a note that a match
+  couldn't be confidently sourced. Genuinely ambiguous items go in a short "judgment
   calls" list at the end, not inline.
 - Closes its own earlier research tickets that are still in To Do, carrying
   their unapplied findings into the new one (WEB-262, see "Earlier research
@@ -204,11 +206,17 @@ the survey locally, `npm run find-missing-player-stats`):
    grounds often never publish one, and flagging on it would research the
    same match for three weeks running. It's researched whenever the match is
    flagged for anything else.
+   It's flagged for **media** (WEB-324) for each of `article`,
+   `video-external` and `social media` that has no row in `get_match`'s
+   `media`. A type that already has at least one link isn't researched
+   again: this keeps a covered match from costing research every week, and
+   extra links for a covered match are WEB-325's backfill job, not this
+   routine's.
 3. Nothing flagged: stop. No Kernel session, no Jira issue.
-4. Known gaps: before researching a match's stats, one Jira search for an
-   earlier research issue under WEB-30 mentioning that match id. If it
-   reported the match stats as unavailable, skip them (still research the
-   player stats if those are flagged).
+4. Known gaps: before researching a match's stats or media, one Jira search
+   for an earlier research issue under WEB-30 mentioning that match id. If it
+   reported the match stats, or a media type, as unavailable, skip that part
+   (still research the rest).
 5. Player ids: the Tottenham line-up of the most recent fully-covered match
    (one `get_match` call) gives the id of nearly everyone in the squad.
    `search_players` is only for anyone not in it.
@@ -354,6 +362,104 @@ can't remember how a previous run resolved the same question.
 - **Only fill what's null.** If a source disagrees with a value already
   stored, put it in the judgment calls rather than overwriting.
 
+### Media (WEB-324)
+
+Links to articles, social posts and videos about a match, stored in the
+`media` table with types `article`, `social media` and `video-external`.
+Photos and photo albums are out of scope: they're Ellie's own photos, added
+through the admin upload flow.
+
+#### Approved sources
+
+**Only these sources count** (decided by Ellie, 2026-12-21). A web search can
+help find an item, but the link that's stored must be on one of them. This
+list is the one place they're kept: the routine prompt and the backfill
+ticket ([WEB-325](https://eleanormatthewman.atlassian.net/browse/WEB-325))
+both point here. To add a source, add it here.
+
+| Type | Source | How to recognise it |
+|---|---|---|
+| `video-external` | Tottenham Hotspur Women | YouTube `@SpursWomen` |
+| | EllieAtWHL (Ellie's own) | YouTube `@ellieatwhl4344` |
+| | Sky Sports WSL | YouTube `@SkySportsWSL` |
+| | Barclays Women's Super League | YouTube `@BarclaysWSL` |
+| | Women's FA Cup | YouTube `@WomensFACup` |
+| | TNT Sports Football | YouTube `@TNTSportsFootball` |
+| `social media` | Ellie's own Bluesky | `bsky.app/profile/ellieatwhl.co.uk/post/...` |
+| | Fan accounts on Bluesky | `spurswomenblog.bsky.social`, `cartilagefree.bsky.social`, `woodsie111.bsky.social`, `ryanlaurenti.bsky.social`, `cgstefko.bsky.social`, `speight88.bsky.social`, `thisiskatel.bsky.social` |
+| `article` | BBC Sport | `bbc.co.uk/sport` (or `bbc.com/sport`) |
+| | Tottenham Hotspur (club site) | `tottenhamhotspur.com` |
+| | Cartilage Free Captain | `cartilagefreecaptain.sbnation.com` |
+| | Sky Sports | `skysports.com` |
+| | The Guardian | `theguardian.com` |
+| | Spurs Women Blog | `spurswomen.uk` |
+| | Spurs Across the Pond | `spurs-across-the-pond.ghost.io` |
+| | WSL Full-Time | `fawslfulltime.co.uk` |
+| | She Kicks | `shekicks.net` |
+| | Girls on the Ball | `girlsontheball.com` |
+| | Veinte Futbol | `veintefutbol.blogspot.com` |
+
+The articles from the Spurs Women Blog down are the site's news-feed sources
+(`src/lib/news-sources.ts`), along with BBC Sport, the Guardian and
+Cartilage Free Captain. A source added to the news feed isn't automatically
+approved here: add it to this table deliberately.
+
+Instagram isn't approved. Two one-off Instagram posts are stored, but no
+account is on the list until Ellie names one.
+
+#### Finding and checking items
+
+Fetch through the Kernel session, not the routine sandbox's own network,
+whose egress allowlist doesn't include these hosts (see "History" under
+"Finding matches to research").
+
+- **Videos**: search each channel for the opponent, e.g.
+  `https://www.youtube.com/@SpursWomen/search?query=<opponent>`, and keep
+  videos published on the match day or within a week after. Check every
+  candidate with YouTube's oEmbed endpoint
+  (`https://www.youtube.com/oembed?format=json&url=<video url>`): its
+  `author_url` must be one of the channels above, and its `title` becomes the
+  media title. oEmbed returns an error for a removed or private video, so
+  that check also catches dead links. (A stored link to an unrelated channel
+  and a dead link are what this check would have caught, WEB-325.)
+- **Social posts**: Bluesky's public API needs no account, but its search
+  endpoint does (it returns 403), so read each account's own feed instead:
+  `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=<handle>&filter=posts_no_replies&limit=50`,
+  paging with `cursor` back to the match day. Store a post as
+  `https://bsky.app/profile/<handle>/post/<rkey>`, where `rkey` is the last
+  part of the post's `at://` uri. Always use the handle, never the `did:`.
+- **Articles**: the BBC match report is usually the page the match stats
+  came from. For the club site, search `tottenhamhotspur.com` for the
+  opponent. For the news-feed sources, read the RSS feed URLs in
+  `src/lib/news-sources.ts` and keep items from the match day to a week
+  after that name the opponent.
+
+#### Media conventions
+
+- **The item must be about that match.** Check the date and the opponent. A
+  preview from the week before, a season round-up, or a post about a
+  different match the same week doesn't count.
+- **Articles**: the match report first (BBC Sport, then the club site), then
+  at most two analysis or reaction pieces from the other sources. Up to four
+  articles per match.
+- **Videos**: highlights from the club channel first. Others only if they
+  add something different: a press conference, the full match, or Ellie's
+  own. Up to four videos per match.
+- **Social posts**: Ellie's own Bluesky posts about the match first,
+  including line-up, half-time, full-time and photo posts from the match
+  day. Then fan posts only when they're about that match. Leave out replies,
+  reposts and posts about other things on the same day (the WEB-323 week
+  had a cricket post between match posts). Up to eight posts per match.
+- **Titles**: an article's headline, or a video's oEmbed `title`. For a
+  social post, a short description of up to about 80 characters
+  ("Full-time reaction", "Line-up announcement"), not the whole post.
+- **Never repeat a stored url.** The routine only looks for types the match
+  has none of, but still check each url against `get_match`'s `media`.
+  `add_media` refuses a url that's already linked to the match anyway.
+- **Unavailable**: if nothing is found for a type, say so in the ticket and
+  name the sources checked, so a later run skips it (step 4 of "Finding
+  matches to research").
+
 ## Applying researched data
 
 Once a run's Jira ticket has sourced data for a match, get it into Supabase
@@ -462,6 +568,24 @@ not above total) and clears the caches itself, so no manual revalidation is
 needed. It's one small call per match, so it costs far fewer tokens than
 retyping into the admin UI form, which is the alternative. As with player
 stats, this is a supervised step; the routine never writes.
+
+### Applying media (WEB-324)
+
+Each match with media findings has a list of `add_media` arguments blocks,
+one per link, e.g.:
+
+```json
+{ "match_id": "e80e18aa-...", "type": "video-external",
+  "url": "https://www.youtube.com/watch?v=...", "title": "Highlights: Man Utd 0-1 Spurs" }
+```
+
+As with match stats, ask Claude in a session with the admin MCP server
+connected to call `add_media` with each block. It goes through the WEB-83
+media service (http(s) links only, so validated) and clears the media
+cache. It refuses a url already linked to that match and names the existing
+row, so applying a block twice is harmless. `update_media` corrects a stored
+link by its id (the `id` on each item in `get_match`'s `media`). Deleting a
+wrong link is done in the admin UI.
 
 ## Cadence
 

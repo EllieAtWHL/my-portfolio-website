@@ -67,7 +67,7 @@ The `search_*` and `list_*` tools exist to find the ids and slugs the `get_*` to
 |---|---|---|
 | `get_upcoming_matches` | `limit` (≤20, default 5) | Next fixtures |
 | `get_previous_matches` | `limit` (≤20, default 5) | Latest results |
-| `get_match` | `match_id` | Score, venue, match stats, both line-ups with per-player stats, media links |
+| `get_match` | `match_id` | Score, venue, match stats, both line-ups with per-player stats, media links (each with its `id`, for `update_media`) |
 | `list_seasons` | none | Season ids, names, match counts |
 | `get_season` | `season_id` | W/D/L record and every match |
 | `get_season_review` | `season_id` | The written season review |
@@ -102,6 +102,8 @@ To add a read tool, add a `defineTool({...})` entry to `readTools`, with a test 
 | `create_player` / `update_player` | `last_name` (required on create) plus profile fields; `player_id` to update | Player profile. Squad numbers and club spells are player history, which stays in the admin UI |
 | `create_team` | `name`, optional `short_name` and colours | A new opponent. `is_tottenham` deliberately isn't accepted |
 | `add_stadium_name` | `stadium_id`, `name`, `valid_from`, optional `valid_to`, `is_primary` | A new (e.g. sponsored) name for an existing ground |
+| `add_media` | `match_id`, `type` (`article`, `social media` or `video-external`), `url`, optional `title`, `caption`, `sort_order` | Links an article, social post or video to a match ([WEB-324](https://eleanormatthewman.atlassian.net/browse/WEB-324)). Refuses a url already linked to that match, naming the existing row: `findMediaIdsByUrl` reads uncached with the service-role client, like `findPlayerStatsId`. Photos and photo albums aren't accepted, since they come from the admin upload flow |
+| `update_media` | `media_id` (from `get_match` media) plus any media field | Changes only the fields passed. Refuses a photo or photo album row (`findMediaRow`), and a new url or match that would duplicate another row's link |
 
 How they work:
 
@@ -111,7 +113,7 @@ How they work:
 - **Why `add_player_stats` looks the row up first.** The `player_stats` create service is an upsert on (player, match), as the admin UI needs. An upsert only checks the fields it's given, though, and the Tottenham default would move an opponent's player to Spurs. So the tool calls `findPlayerStatsId` (a service, read uncached with the service-role client so it sees a row saved moments ago) and sends an existing row through `updatePlayerStats`, which checks the merged row.
 - **No delete tools.** Deletes stay in the admin UI.
 - **Descriptions tell Claude to read first**: look ids up with the `search_*`/`list_*` tools, check the existing record with a `get_*` tool, and check for a duplicate before creating. The server's `instructions` also tell it to confirm with the user before writing anything they didn't ask for.
-- **Annotations:** every write tool has `readOnlyHint: false`. Tools that can overwrite existing data (`update_*`, `set_match_score`, `add_player_stats`) also have `destructiveHint: true`, so clients can ask for confirmation.
+- **Annotations:** every write tool has `readOnlyHint: false`. Tools that can overwrite existing data (`update_*`, including `update_media`, `set_match_score`, `add_player_stats`) also have `destructiveHint: true`, so clients can ask for confirmation.
 
 To add a write tool, add it to `writeTools` and have it call a service (add the service first if the table hasn't got one), with tests in `src/lib/mcp/__tests__/write-tools.test.ts` and a row in the table above.
 

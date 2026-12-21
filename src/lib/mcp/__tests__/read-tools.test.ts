@@ -209,7 +209,8 @@ describe('match tools', () => {
     expect(result.lineups).toEqual([
       { team: 'Tottenham Hotspur', players: [expect.objectContaining({ name: 'Matilda Vinberg', player_stats_id: 'stats-1', goals: 1, captain: true, player_of_the_match: true })] },
     ]);
-    expect(result.media).toEqual([{ type: 'article', title: 'Report', url: 'https://example.com', source: 'She Kicks', date: '2026-11-22' }]);
+    // id is what the admin update_media tool (WEB-324) takes.
+    expect(result.media).toEqual([{ id: 1, type: 'article', title: 'Report', url: 'https://example.com', caption: null, sort_order: 0 }]);
   });
 
   it('get_match explains a missing match instead of failing', async () => {

@@ -33,6 +33,7 @@ function from(table: string) {
       query.filters.push([column, value]);
       return builder;
     },
+    order: () => builder,
     maybeSingle: answer,
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) => answer().then(resolve, reject),
   };
@@ -338,6 +339,51 @@ describe('media service', () => {
 
     await expectServiceError(services.createMedia({ ...media, url: 'javascript:alert(1)' }), 400, /http/);
     await expectServiceError(services.createMedia({ ...media, type: 'podcast' }), 400, /type/);
+  });
+
+  describe('findMediaRow', () => {
+    it('looks the row up by id', async () => {
+      const row = { id: UUID_A, match_id: MATCH_ID, type: 'article', url: media.url };
+      respond = () => ({ data: row, error: null });
+
+      expect(await services.findMediaRow({ id: UUID_A })).toEqual(row);
+      expect(queries).toEqual([expect.objectContaining({ table: 'media', op: 'select', filters: [['id', UUID_A]] })]);
+    });
+
+    it('returns null for an unknown id, and rejects a malformed one without querying', async () => {
+      expect(await services.findMediaRow({ id: UUID_A })).toBeNull();
+      queries.length = 0;
+      await expectServiceError(services.findMediaRow({ id: 'nope' }), 400, /id/);
+      expect(queries).toEqual([]);
+    });
+  });
+
+  describe('findMediaIdsByUrl', () => {
+    it('looks the link up by match and trimmed url', async () => {
+      respond = () => ({ data: [{ id: UUID_A }, { id: UUID_B }], error: null });
+
+      expect(await services.findMediaIdsByUrl({ match_id: MATCH_ID, url: '  https://www.bbc.co.uk/sport ' })).toEqual([UUID_A, UUID_B]);
+      expect(queries).toEqual([
+        expect.objectContaining({ table: 'media', op: 'select', filters: [['match_id', MATCH_ID], ['url', 'https://www.bbc.co.uk/sport']] }),
+      ]);
+    });
+
+    it('returns an empty list when the match has no such link', async () => {
+      respond = () => ({ data: [], error: null });
+
+      expect(await services.findMediaIdsByUrl(media)).toEqual([]);
+    });
+
+    it('rejects a malformed match id without querying', async () => {
+      await expectServiceError(services.findMediaIdsByUrl({ match_id: 'nope', url: media.url }), 400, /match_id/);
+      expect(queries).toEqual([]);
+    });
+
+    it('surfaces a database error rather than reporting no link', async () => {
+      respond = () => ({ data: null, error: { message: 'connection reset' } });
+
+      await expect(services.findMediaIdsByUrl(media)).rejects.toThrow('connection reset');
+    });
   });
 });
 
