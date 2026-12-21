@@ -164,6 +164,26 @@ attendance only if its match page shows one. If none has them (common for League
 Cup group ties and friendlies), leave the fields null and say so in the
 ticket.
 
+The WSL's official site (`wslfootball.com`; the old `womensleagues.co.uk`
+no longer resolves) reads its match centre from a public JSON API with
+the full Opta team stats, which is the quickest way to get them for any WSL
+match back to 2011 (WEB-325 used it for seasons BBC doesn't cover, after
+checking it against eight 2025/26 matches whose BBC figures matched exactly):
+
+- Seasons: `https://api-sdp.wslfootball.com/v1/wpll/football/competitions/<competitionId>/seasons`
+  (the competition list is `.../competitions`).
+- Matches: `.../seasons/<seasonId>/matches?locale=en-GB` (each has
+  `matchId`, `matchDateLocal`, `home`/`away` with `shortName` "Spurs").
+- Team stats: `.../seasons/<seasonId>/match/<matchId>/teamstats?locale=en-GB`.
+  Use `possession-perc`, `shots` (includes blocked shots), `shots-on-goal`
+  and `corners`, each as `statsValueHome`/`statsValueAway`. Its home side
+  has matched the stored home team so far, but check.
+
+The League Cup is only there from 2025/26 (earlier League Cup seasons return
+a 500 or no matches), and the Women's FA Cup isn't there at all.
+API-Football has no match stats for WSL 2022/23 (its coverage flag says so)
+but does for 2023/24 and 2024/25.
+
 Whatever the source, check that every event (sub, card, goal) belongs to
 Tottenham before using it - we only store Spurs players' stats, and
 summarised page extracts have attributed an opponent's substitution to
