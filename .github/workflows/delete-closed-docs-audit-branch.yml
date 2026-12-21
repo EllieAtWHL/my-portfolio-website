@@ -16,8 +16,9 @@ name: Delete closed docs-audit branch
 #   main, so it also catches branches whose PR conflicted.
 # - workflow_dispatch: to run the sweep by hand.
 #
-# A docs-audit-* branch with no PR at all is kept: the audit may have pushed it
-# and not opened its PR yet.
+# A branch is only deleted when its current commit is the head of one of its
+# closed PRs. So a branch with no PR yet is kept, and so is one that reuses an
+# old name and has new commits the audit hasn't opened a PR for yet.
 
 on:
   pull_request:
@@ -46,14 +47,16 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          branches=$(gh api "repos/$REPO/git/matching-refs/heads/docs-audit-" --paginate --jq '.[].ref | sub("^refs/heads/"; "")')
-          for branch in $branches; do
-            states=$(gh api "repos/$REPO/pulls?state=all&per_page=100&head=$OWNER:$branch" \
-              --jq '[.[] | if .state == "open" then "open" else "closed" end] | join(" ")')
-            if [ -z "$states" ]; then
-              echo "Keeping $branch: no PR yet"
-            elif [[ " $states " == *" open "* ]]; then
+          gh api "repos/$REPO/git/matching-refs/heads/docs-audit-" --paginate \
+            --jq '.[] | "\(.ref | sub("^refs/heads/"; "")) \(.object.sha)"' > branches.txt
+          while read -r branch sha <&3; do
+            # One word per PR: "open", or the head commit of a closed PR.
+            prs=$(gh api "repos/$REPO/pulls?state=all&per_page=100&head=$OWNER:$branch" \
+              --jq '[.[] | if .state == "open" then "open" else .head.sha end] | join(" ")')
+            if [[ " $prs " == *" open "* ]]; then
               echo "Keeping $branch: its PR is still open"
+            elif [[ " $prs " != *" $sha "* ]]; then
+              echo "Keeping $branch: no closed PR has its current commit $sha"
             elif gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" 2>err.txt; then
               echo "Deleted $branch"
             elif grep -q "Reference does not exist" err.txt; then
@@ -62,4 +65,4 @@ jobs:
               cat err.txt
               exit 1
             fi
-          done
+          done 3< branches.txt
