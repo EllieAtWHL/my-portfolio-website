@@ -412,7 +412,7 @@ Mandatory for new code (see "Testing Strategy" above and
 automated testing: [0014](./decisions/0014-automated-testing-is-mandatory.md).
 
 Current state:
-  - E2E testing with Playwright is now implemented: 19 spec files under `tests/` (11 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 8 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
+  - E2E testing with Playwright is now implemented: 20 spec files under `tests/` (12 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 8 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
 
 ### Deployment Pipeline
 
