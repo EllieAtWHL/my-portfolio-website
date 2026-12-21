@@ -386,7 +386,7 @@ both point here. To add a source, add it here.
 | | Women's FA Cup | YouTube `@WomensFACup` |
 | | TNT Sports Football | YouTube `@TNTSportsFootball` |
 | `social media` | Ellie's own Bluesky | `bsky.app/profile/ellieatwhl.co.uk/post/...` |
-| | Fan accounts on Bluesky | `spurswomenblog.bsky.social`, `cartilagefree.bsky.social`, `woodsie111.bsky.social`, `ryanlaurenti.bsky.social`, `cgstefko.bsky.social`, `speight88.bsky.social`, `thisiskatel.bsky.social` |
+| | Fan accounts on Bluesky | `spurswomenblog.bsky.social`, `cartilagefree.bsky.social`, `woodsie111.bsky.social`, `ryanlaurenti.bsky.social`, `speight88.bsky.social`, `thisiskatel.bsky.social` |
 | `article` | BBC Sport | `bbc.co.uk/sport` (or `bbc.com/sport`) |
 | | Tottenham Hotspur (club site) | `tottenhamhotspur.com` |
 | | Cartilage Free Captain | `cartilagefreecaptain.sbnation.com` |
@@ -403,6 +403,11 @@ The articles from the Spurs Women Blog down are the site's news-feed sources
 (`src/lib/news-sources.ts`), along with BBC Sport, the Guardian and
 Cartilage Free Captain. A source added to the news feed isn't automatically
 approved here: add it to this table deliberately.
+
+`cgstefko.bsky.social` was dropped on 2026-12-21 (WEB-330): the account
+has Bluesky's no-unauthenticated label, so its posts can't be embedded and the
+match page shows only a "the author has requested their posts not be
+displayed" placeholder. Check a new Bluesky account for that before adding it.
 
 Instagram isn't approved. Two one-off Instagram posts are stored, but no
 account is on the list until Ellie names one.
@@ -564,8 +569,9 @@ Apply it in a Claude Code session with the admin MCP server connected
 (`spurs-women-admin`, see `reference/spurs-women/mcp/README.md`): ask Claude
 to call `update_match` with that block, one call per match. That goes through
 the WEB-83 match service, so it validates (possession 0-100, shots on target
-not above total) and clears the caches itself, so no manual revalidation is
-needed. It's one small call per match, so it costs far fewer tokens than
+not above total). Once every block is applied, ask Claude to call
+`refresh_cache` (no arguments clears every cache tag) so the match pages show
+the new values. It's one small call per match, so it costs far fewer tokens than
 retyping into the admin UI form, which is the alternative. As with player
 stats, this is a supervised step; the routine never writes.
 
@@ -581,11 +587,12 @@ one per link, e.g.:
 
 As with match stats, ask Claude in a session with the admin MCP server
 connected to call `add_media` with each block. It goes through the WEB-83
-media service (http(s) links only, so validated) and clears the media
-cache. It refuses a url already linked to that match and names the existing
+media service (http(s) links only, so validated). It refuses a url already linked to that match and names the existing
 row, so applying a block twice is harmless. `update_media` corrects a stored
 link by its id (the `id` on each item in `get_match`'s `media`). Deleting a
-wrong link is done in the admin UI.
+wrong link is done in the admin UI. When every link is added, call
+`refresh_cache` once (with `tags: ["media"]`, or no arguments to clear
+everything) so the match pages show them.
 
 ## Cadence
 

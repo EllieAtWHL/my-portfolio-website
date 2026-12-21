@@ -50,7 +50,26 @@ async function handler(request: Request): Promise<Response> {
     return unauthorizedResponse();
   }
 
-  return mcpHandler(request);
+  const response = await mcpHandler(request);
+  return request.method === 'POST' ? bufferedStream(response) : response;
+}
+
+/**
+ * Reads a POST's streamed (SSE) reply to the end before returning it (WEB-329).
+ * The MCP handler returns its Response straight away and runs the tool while
+ * the stream is written, so a write tool's revalidateTag ran after this route
+ * handler had finished, and Next.js dropped it: writes saved but the site kept
+ * serving cached data. Waiting for the stream keeps the tool, and its cache
+ * invalidation, inside the request. A POST's stream ends once the result is
+ * sent, so this only delays the reply until the tool is done. GET (the
+ * long-lived server-to-client stream) is passed through untouched.
+ */
+async function bufferedStream(response: Response): Promise<Response> {
+  if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
+    return response;
+  }
+  const body = await response.text();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
 }
 
 export { handler as GET, handler as POST, handler as DELETE };

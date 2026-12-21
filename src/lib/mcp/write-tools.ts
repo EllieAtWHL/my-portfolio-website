@@ -37,6 +37,8 @@ import {
 } from '@/lib/admin/services';
 import { buildMatchPayload } from '@/lib/admin-match-payload';
 import { getAllTeams } from '@/lib/data/teams';
+import { CACHE_TAGS } from '@/lib/data/cache-utils';
+import { revalidateCacheTags } from '@/lib/data/cache-server';
 import { ToolInputError } from './read-tools';
 
 interface ToolAnnotations {
@@ -476,6 +478,29 @@ const updateMediaTool = defineTool({
   },
 });
 
+// --- cache -----------------------------------------------------------------
+
+const CACHE_TAG_VALUES = Object.values(CACHE_TAGS) as [string, ...string[]];
+
+const refreshCacheTool = defineTool({
+  name: 'refresh_cache',
+  title: 'Refresh the site cache',
+  description:
+    'Clear the site\'s cached data so pages show the latest saves. Call it once after a batch of writes ' +
+    '(for example after adding all of a research ticket\'s media links), not after every write. ' +
+    'Pass the tags to clear, or leave tags out to clear everything. Writes to media need "media", match ' +
+    'details and scores "matches", player stats "players" and "matches".',
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  inputSchema: z.object({
+    tags: z.array(z.enum(CACHE_TAG_VALUES)).min(1).optional().describe('Cache tags to clear. Default: all of them.'),
+  }),
+  handler: async ({ tags }) => {
+    const refreshed = tags ?? CACHE_TAG_VALUES;
+    revalidateCacheTags(refreshed);
+    return { refreshed };
+  },
+});
+
 export const writeTools: WriteTool[] = [
   createMatchTool,
   updateMatchTool,
@@ -488,6 +513,7 @@ export const writeTools: WriteTool[] = [
   addStadiumNameTool,
   addMediaTool,
   updateMediaTool,
+  refreshCacheTool,
 ];
 
 /** Appends "Nothing was saved." as its own sentence, e.g. "Match not found. Nothing was saved." */
