@@ -378,7 +378,9 @@ can't remember how a previous run resolved the same question.
   venue, follow the stored home team too, even if the source lists the
   teams the other way round.
 - **Possession** is whole-number percentages that sum to 100. If a source
-  gives decimals (54.6 / 45.4), round them so they still sum to 100 (55 / 45).
+  gives decimals (54.6 / 45.4), round them so they still sum to 100 (55 / 45):
+  round the home figure and set away to 100 minus home. An exact half rounds
+  the home figure up (45.5 / 54.5 becomes 46 / 54) (Ellie, WEB-325).
 - **Total shots include shots on target** (so on target can't exceed total -
   the match service rejects it). Blocked shots count towards the total as
   the source reports them; don't recompute.
