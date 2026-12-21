@@ -14,7 +14,8 @@
  *                      media         missing article/social/video media, and
  *                                    stored video links that are dead or not
  *                                    from an approved channel (WEB-325)
- *                    or `all` for all three.
+ *                    or `all` for all three. match-stats also flags
+ *                    possession that isn't whole numbers summing to 100.
  *
  * With the default check, output is unchanged: a summary, then `---JSON---`
  * and the player_stats array. Each other check adds its own section and
@@ -71,6 +72,13 @@ const APPROVED_YOUTUBE_CHANNELS = [
   '@womensfacup',
   '@tntsportsfootball',
 ];
+
+// Stored videos from an unapproved channel that Ellie has decided to keep,
+// by media id, so the survey reports them as kept rather than as problems.
+const KEPT_UNAPPROVED_VIDEOS = {
+  // 2026-02-23 v London City Lionesses: added by Ellie herself (WEB-325).
+  'c2e9e908-5382-4801-9c41-ebc6a8663ff3': 'kept by Ellie (WEB-325)',
+};
 
 const ALL_CHECKS = ['player-stats', 'match-stats', 'media'];
 
@@ -129,11 +137,21 @@ function surveyMatchStats(matches) {
     const missing = MATCH_STAT_FIELDS.filter(
       (field) => match[`home_${field}`] === null || match[`away_${field}`] === null
     );
-    if (missing.length === 0) continue;
+    // Possession should be whole numbers summing to 100 (WEB-262 convention).
+    const home = match.home_possession;
+    const away = match.away_possession;
+    const badPossession =
+      home !== null && away !== null &&
+      (!Number.isInteger(home) || !Number.isInteger(away) || home + away !== 100);
+    if (missing.length === 0 && !badPossession) continue;
+    let status = 'partial';
+    if (missing.length === MATCH_STAT_FIELDS.length) status = 'missing';
+    else if (missing.length === 0) status = 'possession';
     results.push({
       ...describeMatch(match),
-      status: missing.length === MATCH_STAT_FIELDS.length ? 'missing' : 'partial',
+      status,
       missingFields: missing,
+      ...(badPossession ? { possession: `${home}/${away}` } : {}),
     });
   }
   return results;
@@ -190,12 +208,17 @@ async function surveyMedia(supabase, matches) {
   for (const video of videos) {
     const result = await checkYouTubeVideo(video.url);
     if (result.ok) continue;
+    if (KEPT_UNAPPROVED_VIDEOS[video.id] && result.problem.startsWith('unapproved channel')) {
+      result.problem += `, ${KEPT_UNAPPROVED_VIDEOS[video.id]}`;
+      result.kept = true;
+    }
     badVideos.push({
       mediaId: video.id,
       ...describeMatch(matchById.get(video.match_id)),
       url: video.url,
       storedTitle: video.title,
       problem: result.problem,
+      kept: Boolean(result.kept),
     });
   }
 
@@ -283,11 +306,14 @@ function reportMatchStats(matches, scope) {
   const results = surveyMatchStats(matches);
   console.log(`\n=== Match stats ===`);
   console.log(`Checked ${matches.length} completed match(es) ${scope}.`);
-  console.log(`${results.length} have null match stats:`);
+  console.log(`${results.length} have null match stats or possession that breaks the convention:`);
   printSeasonTally('Missing or partial', matches, results);
   console.log('');
   for (const r of results) {
-    console.log(`  [${r.status}] ${r.date} ${r.venue} vs ${r.opponent} (${r.competition}, ${r.score}) — match ${r.matchId}, null: ${r.missingFields.join(', ')}`);
+    const details = [];
+    if (r.missingFields.length > 0) details.push(`null: ${r.missingFields.join(', ')}`);
+    if (r.possession) details.push(`possession ${r.possession} not whole numbers summing to 100`);
+    console.log(`  [${r.status}] ${r.date} ${r.venue} vs ${r.opponent} (${r.competition}, ${r.score}) — match ${r.matchId}, ${details.join('; ')}`);
   }
   console.log('\n---JSON:match-stats---');
   console.log(JSON.stringify(results, null, 2));
@@ -314,7 +340,8 @@ async function reportMedia(supabase, matches, scope) {
   for (const g of gaps) {
     console.log(`  ${g.date} ${g.venue} vs ${g.opponent} (${g.competition}, ${g.score}) — match ${g.matchId}, missing: ${g.missingTypes.join(', ')}`);
   }
-  console.log(`\nChecked ${videosChecked} stored video link(s) with YouTube oEmbed; ${badVideos.length} problem(s):`);
+  const problems = badVideos.filter((v) => !v.kept).length;
+  console.log(`\nChecked ${videosChecked} stored video link(s) with YouTube oEmbed; ${problems} problem(s), ${badVideos.length - problems} kept by decision:`);
   for (const v of badVideos) {
     console.log(`  ${v.date} vs ${v.opponent} — media ${v.mediaId}: ${v.problem}\n    ${v.url} (stored title: ${v.storedTitle ?? 'none'})`);
   }

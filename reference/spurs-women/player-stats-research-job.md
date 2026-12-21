@@ -123,12 +123,16 @@ npm run find-missing-player-stats -- --all --check=match-stats,media
 
 - **`match-stats`** flags a match where any home/away pair of possession,
   total shots, shots on target or corners is null (`missing` if all four are,
-  `partial` otherwise).
+  `partial` otherwise), and, as `possession`, one whose possession isn't
+  whole numbers summing to 100 (see "Match stats conventions").
 - **`media`** lists which of `article`, `social media` and `video-external`
   each match has none of, with per-season tallies. It also checks every stored
   video link with YouTube's oEmbed endpoint and flags any that are dead or
   not from a channel in "Approved sources" below. The script keeps its own
   copy of the approved channel handles, so update both when that list changes.
+  A video Ellie has chosen to keep despite its channel goes in the script's
+  `KEPT_UNAPPROVED_VIDEOS` (by media id), and is then reported as kept
+  rather than as a problem.
 
 Each extra check prints its own section and a `---JSON:<check>---` block after
 the player-stats output.
