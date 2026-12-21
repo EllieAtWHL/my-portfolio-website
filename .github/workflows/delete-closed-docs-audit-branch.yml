@@ -3,40 +3,69 @@ name: Delete closed docs-audit branch
 # The weekly docs audit routine (a Claude Code cloud scheduled task, WEB-326)
 # closes earlier unmerged docs-audit-* PRs when it opens a new one, but its
 # session can't delete branches. GitHub's "automatically delete head branches"
-# setting only covers merged PRs, so this deletes the branch of a docs-audit-*
-# PR that's closed without merging, whoever closed it.
+# setting only covers merged PRs. So this sweeps the docs-audit-* branches and
+# deletes each one that has PRs but none of them still open.
 #
-# pull_request_target, not pull_request: it runs main's copy of this file, so it
-# also fires for PRs opened before this workflow existed. Safe because the job
-# never checks out or runs the PR's code, and the branch name only reaches the
-# shell through an env var.
+# Triggers:
+# - pull_request closed: the quick path. pull_request, not pull_request_target,
+#   because GitHub blocks pull_request_target on public repos unless an Actions
+#   policy allows it (it ended in startup_failure here). But GitHub doesn't run
+#   pull_request workflows for a PR with merge conflicts, which a superseded
+#   audit PR often has, so this path alone isn't enough.
+# - schedule: Mondays 09:00 UTC, an hour after the audit runs. It runs from
+#   main, so it also catches branches whose PR conflicted.
+# - workflow_dispatch: to run the sweep by hand.
+#
+# A branch is only deleted when its current commit is the head of one of its
+# closed PRs. So a branch with no PR yet is kept, and so is one that reuses an
+# old name and has new commits the audit hasn't opened a PR for yet.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
-  delete-branch:
+  sweep:
     if: >-
-      github.event.pull_request.merged == false &&
-      startsWith(github.event.pull_request.head.ref, 'docs-audit-') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event_name != 'pull_request' || (
+        startsWith(github.event.pull_request.head.ref, 'docs-audit-') &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
     runs-on: ubuntu-latest
     steps:
-      - name: Delete the PR's head branch
+      - name: Delete docs-audit branches whose PRs are all closed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
+          OWNER: ${{ github.repository_owner }}
         run: |
-          if gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" 2>err.txt; then
-            echo "Deleted $BRANCH"
-          elif grep -q "Reference does not exist" err.txt; then
-            echo "$BRANCH was already deleted"
-          else
-            cat err.txt
-            exit 1
-          fi
+          set -euo pipefail
+          gh api "repos/$REPO/git/matching-refs/heads/docs-audit-" --paginate \
+            --jq '.[] | "\(.ref | sub("^refs/heads/"; "")) \(.object.sha)"' > branches.txt
+          while read -r branch sha <&3; do
+            # One word per PR: "open", or the head commit of a closed PR.
+            prs=$(gh api "repos/$REPO/pulls?state=all&per_page=100&head=$OWNER:$branch" \
+              --jq '[.[] | if .state == "open" then "open" else .head.sha end] | join(" ")')
+            if [[ " $prs " == *" open "* ]]; then
+              echo "Keeping $branch: its PR is still open"
+            elif [[ " $prs " != *" $sha "* ]]; then
+              echo "Keeping $branch: no closed PR has its current commit $sha"
+            elif [ "$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null || true)" != "$sha" ]; then
+              # Re-checked just before deleting: GitHub has no conditional ref delete.
+              echo "Keeping $branch: it changed or went while the sweep was running"
+            elif gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" 2>err.txt; then
+              echo "Deleted $branch"
+            elif grep -q "Reference does not exist" err.txt; then
+              echo "$branch was already deleted"
+            else
+              cat err.txt
+              exit 1
+            fi
+          done 3< branches.txt
