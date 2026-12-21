@@ -57,6 +57,9 @@ jobs:
               echo "Keeping $branch: its PR is still open"
             elif [[ " $prs " != *" $sha "* ]]; then
               echo "Keeping $branch: no closed PR has its current commit $sha"
+            elif [ "$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null || true)" != "$sha" ]; then
+              # Re-checked just before deleting: GitHub has no conditional ref delete.
+              echo "Keeping $branch: it changed or went while the sweep was running"
             elif gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" 2>err.txt; then
               echo "Deleted $branch"
             elif grep -q "Reference does not exist" err.txt; then
