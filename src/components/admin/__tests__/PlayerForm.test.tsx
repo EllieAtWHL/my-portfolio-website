@@ -74,6 +74,15 @@ describe('PlayerForm', () => {
     expect(setPlayerForm).toHaveBeenCalledWith({ ...baseForm, legacy_number: 7 });
   });
 
+  it('calls setPlayerForm when the retirement date changes', () => {
+    const setPlayerForm = jest.fn();
+    render(<PlayerForm {...baseProps} setPlayerForm={setPlayerForm} />);
+
+    fireEvent.change(screen.getByLabelText(/Retired On/i), { target: { value: '2025-05-31' } });
+
+    expect(setPlayerForm).toHaveBeenCalledWith({ ...baseForm, retired_on: '2025-05-31' });
+  });
+
   it('submits the form', () => {
     const onSubmit = jest.fn((e) => e.preventDefault());
     render(<PlayerForm {...baseProps} onSubmit={onSubmit} />);

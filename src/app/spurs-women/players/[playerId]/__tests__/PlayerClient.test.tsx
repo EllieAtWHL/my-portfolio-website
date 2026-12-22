@@ -66,6 +66,7 @@ const basePlayer: Player = {
   profile_image_url: null,
   squad_number: 9,
   legacy_number: null,
+  retired_on: null,
   created_at: '2024-01-01T00:00:00Z',
   updated_at: '2024-01-01T00:00:00Z',
 };
@@ -144,6 +145,24 @@ describe('PlayerClient', () => {
 
     expect(screen.getByText('No club found')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /tottenham/i })).not.toBeInTheDocument();
+  });
+
+  it('shows "Retired" with the date for a retired player with no current club (WEB-165)', () => {
+    render(<PlayerClient player={{ ...basePlayer, current_club: null, retired_on: '2025-05-31' }} />);
+
+    expect(screen.getByText('Retired (31/05/2025)')).toBeInTheDocument();
+    expect(screen.queryByText('No club found')).not.toBeInTheDocument();
+  });
+
+  it('shows her current club rather than "Retired" while a club spell is still open', () => {
+    render(
+      <PlayerClient
+        player={{ ...basePlayer, current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null }, retired_on: '2025-05-31' }}
+      />
+    );
+
+    expect(screen.getByRole('link', { name: 'Tottenham Hotspur' })).toBeInTheDocument();
+    expect(screen.queryByText(/Retired/)).not.toBeInTheDocument();
   });
 
   it('formats date of birth consistently regardless of runtime locale', () => {

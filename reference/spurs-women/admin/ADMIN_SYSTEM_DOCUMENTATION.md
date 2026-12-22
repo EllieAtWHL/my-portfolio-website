@@ -156,6 +156,7 @@ constraint, and index, not just the ones the admin UI touches - see
   - `weight_kg` (number, nullable)
   - `profile_image_url` (string, nullable)
   - `legacy_number` (number, nullable, unique) - permanent number assigned by the club to every player on their competitive debut; distinct from `squad_number` below, and unlike it lives directly on this table since it never changes and isn't tied to a team stint. Populated manually via the admin form (see `WEB-144` in Jira) - not derived from other data.
+  - `retired_on` (string, date, nullable) - the date she retired from playing (`WEB-165`). The site shows "Retired" (instead of "No club found" or a dash) once the date has passed, but only while she has no current club: a current club from `player_history` always wins (`isRetired` in `src/lib/utils/player-status.ts`). So close her last spell's `left_on` when you set this, and clear it if she comes out of retirement. Why a column and not a history row: decision [0015](../../decisions/0015-player-retirement-as-a-players-column.md).
   - `created_at` (string, timestamp)
   - `updated_at` (string, timestamp)
   - Note: `squad_number` is **not** a column here - it lives on `player_history` (per team_id stint, since it can change) and is resolved via the `getSquadNumberFromHistory` helper in `src/lib/data/players.ts`. The `Player`/`PlayerWithStats` TypeScript types include `squad_number` because it's merged on after the fetch, not because the underlying table has it.
@@ -265,6 +266,7 @@ Cross-field rules:
 - **Stadium:** closed date not before opened date. Un-ticking `spurs_women` is refused while any match is linked to the ground (every match's ground has to be a Spurs Women ground).
 - **Stadium name:** `valid_to` not before `valid_from`.
 - **Media:** `url` must be an http(s) link, except for a `photo album`, whose url is a gallery folder key.
+- **Player:** `retired_on` not before `date_of_birth`. **Warning only:** saving a `retired_on` while she has a `player_history` spell that runs past it (no `left_on`, or a `left_on` after `retired_on`), since that club will keep showing as her current club.
 - **Player history:** `left_on` not before `joined_on`; `on_loan_from_team_id` isn't the same team.
 - **Player stats:** minute off not before minute on; shots on target ≤ shots; passes completed ≤ attempted.
 

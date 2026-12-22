@@ -33,6 +33,10 @@ function from(table: string) {
       query.filters.push([column, value]);
       return builder;
     },
+    or: (filter: string) => {
+      query.filters.push(['or', filter]);
+      return builder;
+    },
     order: () => builder,
     maybeSingle: answer,
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) => answer().then(resolve, reject),
@@ -316,6 +320,56 @@ describe('player service', () => {
     await expectServiceError(services.createPlayer({ last_name: 'Grant', position: 'Winger' }), 400, /position/);
     await expectServiceError(services.createPlayer({ last_name: 'Grant', profile_image_url: 'javascript:alert(1)' }), 400, /profile_image_url/);
     await expectServiceError(services.createPlayer({ last_name: '   ' }), 400, 'last_name: is required');
+  });
+
+  describe('retired_on (WEB-165)', () => {
+    const grant = { id: UUID_A, last_name: 'Grant', date_of_birth: '1995-03-01', retired_on: null };
+
+    it('stores a retirement date and a blank one as null', async () => {
+      await services.createPlayer({ last_name: 'Grant', retired_on: '2025-05-31' });
+      await services.createPlayer({ last_name: 'Grant', retired_on: '' });
+      expect(writes().map((q) => (q.values as Record<string, unknown>).retired_on)).toEqual(['2025-05-31', null]);
+
+      await expectServiceError(services.createPlayer({ last_name: 'Grant', retired_on: '31/05/2025' }), 400, /retired_on/);
+    });
+
+    it('rejects a retirement date before her date of birth', async () => {
+      await expectServiceError(
+        services.createPlayer({ last_name: 'Grant', date_of_birth: '1995-03-01', retired_on: '1990-01-01' }),
+        400,
+        'Retired On can\'t be before Date of Birth.'
+      );
+    });
+
+    it('warns when she has a club spell running past her retirement date', async () => {
+      respond = (q) => {
+        if (q.table === 'player_history') return { count: 1 };
+        return q.op === 'select' ? { data: grant } : { data: [{ id: UUID_A }] };
+      };
+
+      const result = await services.updatePlayer({ id: UUID_A, retired_on: '2025-05-31' });
+      expect(result.warnings).toEqual([services.RETIRED_WITH_CURRENT_CLUB_WARNING]);
+      const openSpells = queries.find((q) => q.table === 'player_history');
+      expect(openSpells?.filters).toEqual([['player_id', UUID_A], ['or', 'left_on.is.null,left_on.gt.2025-05-31']]);
+      expect(writes()).toEqual([expect.objectContaining({ table: 'players', op: 'update', values: { retired_on: '2025-05-31' } })]);
+    });
+
+    it('saves without a warning once every spell ends on or before her retirement date', async () => {
+      respond = (q) => {
+        if (q.table === 'player_history') return { count: 0 };
+        return q.op === 'select' ? { data: grant } : { data: [{ id: UUID_A }] };
+      };
+
+      const result = await services.updatePlayer({ id: UUID_A, retired_on: '2025-05-31' });
+      expect(result.warnings).toEqual([]);
+    });
+
+    it('does not look up her history when she is not retired', async () => {
+      respond = (q) => (q.op === 'select' ? { data: grant } : { data: [{ id: UUID_A }] });
+
+      await services.updatePlayer({ id: UUID_A, nationality: 'England' });
+      expect(queries.some((q) => q.table === 'player_history')).toBe(false);
+    });
   });
 });
 

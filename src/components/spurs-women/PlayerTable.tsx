@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LegacyNumberBadge from '@/components/spurs-women/LegacyNumberBadge';
 import { getPositionSortOrder } from '@/lib/utils/player-position';
 import { compareNullableNumbers } from '@/lib/utils/sort';
+import { isRetired } from '@/lib/utils/player-status';
 import { PlayerWithStats } from '@/lib/data/teams';
 
 interface PlayerTableProps {
@@ -22,6 +23,13 @@ interface PlayerTableProps {
 
 type SortColumn = 'squad_number' | 'name' | 'nationality' | 'position' | 'current_club' | 'appearances' | 'goals' | 'assists' | 'yellow_cards' | 'red_cards' | 'legacy_number';
 type SortDirection = 'asc' | 'desc';
+
+// Sorts on the text the column shows, so retired players sort as "Retired"
+// among the club names and players with no club recorded sort together.
+function currentClubSortKey(player: PlayerWithStats): string {
+  if (player.current_club) return player.current_club.name.toLowerCase();
+  return isRetired(player) ? 'retired' : '';
+}
 
 export default function PlayerTable({ players, constrainHeight = true, showCurrentClub = false }: PlayerTableProps) {
   const [sortColumn, setSortColumn] = useState<SortColumn>('name');
@@ -61,8 +69,8 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
         case 'position':
           return compareNullableNumbers(getPositionSortOrder(a.position), getPositionSortOrder(b.position), sortDirection);
         case 'current_club':
-          aValue = (a.current_club?.name || '').toLowerCase();
-          bValue = (b.current_club?.name || '').toLowerCase();
+          aValue = currentClubSortKey(a);
+          bValue = currentClubSortKey(b);
           break;
         case 'appearances':
           aValue = a.appearances;
@@ -221,7 +229,9 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
                     ? player.current_club.onLoanFrom
                       ? `${player.current_club.name} (on loan from ${player.current_club.onLoanFrom.name})`
                       : player.current_club.name
-                    : '-'}
+                    : isRetired(player)
+                      ? 'Retired'
+                      : '-'}
                 </td>
               )}
               <td className="py-3 px-4 text-center spurs-text">

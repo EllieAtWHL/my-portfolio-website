@@ -11,6 +11,7 @@ interface PlayerForm {
   weight_kg: number | null;
   profile_image_url: string | null;
   legacy_number: number | null;
+  retired_on: string | null;
 }
 
 interface PlayerFormProps {
@@ -124,6 +125,15 @@ export function PlayerForm({
               name="legacy_number"
               value={playerForm.legacy_number}
               onChange={(value) => setPlayerForm({ ...playerForm, legacy_number: value })}
+            />
+          </FormField>
+          <FormField label="Retired On" htmlFor="player-retired-on">
+            <TextInput
+              id="player-retired-on"
+              name="retired_on"
+              type="date"
+              value={playerForm.retired_on || ''}
+              onChange={(value) => setPlayerForm({ ...playerForm, retired_on: value })}
             />
           </FormField>
         </div>

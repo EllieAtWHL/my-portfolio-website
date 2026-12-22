@@ -9,6 +9,7 @@ import MatchFilterControls from '@/components/spurs-women/MatchFilterControls';
 import { useFilteredMatches } from '@/hooks/useFilteredMatches';
 import { Player, PlayerMatchAppearance } from '@/lib/data/players';
 import { formatDateConsistent, formatDateForCard } from '@/lib/utils/date';
+import { isRetired } from '@/lib/utils/player-status';
 
 interface PlayerClientProps {
   player: Player;
@@ -127,6 +128,8 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                       <span className="opacity-75"> (on loan from {player.current_club.onLoanFrom.name})</span>
                     )}
                   </>
+                ) : isRetired(player) ? (
+                  `Retired (${formatDateConsistent(player.retired_on)})`
                 ) : (
                   'No club found'
                 )}

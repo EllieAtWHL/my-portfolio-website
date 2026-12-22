@@ -99,6 +99,7 @@ const player = {
   profile_image_url: null,
   squad_number: 13,
   legacy_number: 162,
+  retired_on: null,
   current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null },
   history: [{ team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2024-01-02', left_on: null, squad_number: 13, on_loan_from_team: null }],
   created_at: '',
@@ -320,6 +321,15 @@ describe('player tools', () => {
       current_club: 'Tottenham Hotspur',
       club_history: [{ team: 'Tottenham Hotspur', joined_on: '2024-01-02', left_on: null, squad_number: 13, on_loan_from: null }],
     });
+  });
+
+  it('get_player reports retired_on for a retired player with no current club, and null otherwise (WEB-165)', async () => {
+    (players.getPlayerById as jest.Mock).mockResolvedValue({ ...player, current_club: null, retired_on: '2025-05-31' });
+    await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({ current_club: null, retired_on: '2025-05-31' });
+
+    // A current club wins over a retirement date, the same as on the site.
+    (players.getPlayerById as jest.Mock).mockResolvedValue({ ...player, retired_on: '2025-05-31' });
+    await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({ current_club: 'Tottenham Hotspur', retired_on: null });
   });
 
   it('get_player reports an unknown player', async () => {

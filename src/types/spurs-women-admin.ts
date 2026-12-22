@@ -73,6 +73,7 @@ export interface Player {
   profile_image_url: string | null;
   squad_number: number | null;
   legacy_number: number | null;
+  retired_on: string | null;
   created_at: string;
   updated_at: string;
 }

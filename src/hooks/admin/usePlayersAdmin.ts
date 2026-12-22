@@ -15,6 +15,7 @@ const emptyPlayerForm: Partial<Player> = {
   weight_kg: null,
   profile_image_url: null,
   legacy_number: null,
+  retired_on: null,
 };
 
 const emptyPlayerHistoryForm: Partial<PlayerHistory> = {
@@ -101,6 +102,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
       weight_kg: player.weight_kg,
       profile_image_url: player.profile_image_url,
       legacy_number: player.legacy_number,
+      retired_on: player.retired_on,
     });
   }, []);
 
@@ -139,6 +141,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
         weight_kg: playerForm.weight_kg || null,
         profile_image_url: playerForm.profile_image_url || null,
         legacy_number: playerForm.legacy_number || null,
+        retired_on: playerForm.retired_on || null,
       };
 
       let response;
@@ -162,7 +165,11 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
         throw new Error(result.error || `Failed to ${isPlayerEditMode ? 'update' : 'create'} player`);
       }
 
-      showMessage(isPlayerEditMode ? 'Player updated successfully' : 'Player created successfully', 'success');
+      // Non-blocking server warnings (e.g. retired with a club spell still
+      // open) are repeated in the success message, as the matches tab does.
+      const saved = isPlayerEditMode ? 'Player updated successfully' : 'Player created successfully';
+      const warnings: string[] = Array.isArray(result.warnings) ? result.warnings : [];
+      showMessage(warnings.length > 0 ? `${saved}. ${warnings.join(' ')}` : saved, 'success');
 
       handleCancelEditPlayer();
 

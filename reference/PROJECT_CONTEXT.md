@@ -541,6 +541,9 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
     never become `0`, the same rule match scores already followed) and
     backfills the existing rows: clears the `0`s that came from the default
     rather than from recorded data, leaving genuine zero-shot rows alone.
+  - `20261222203000_add_player_retired_on.sql` (WEB-165) - adds
+    `players.retired_on`, so a retired player can be told apart from one
+    with no club recorded (decision 0015).
   - For field-level documentation of what each table/column means (not just
     its DDL), see `reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md`'s
     "Data Entities" section - that doc explains purpose and usage, the

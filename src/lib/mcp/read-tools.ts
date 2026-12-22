@@ -312,7 +312,7 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'get_player',
     title: 'Player profile',
-    description: "A player's profile: position, nationality, date of birth, squad number, current club and full club history.",
+    description: "A player's profile: position, nationality, date of birth, squad number, current club (or retired_on if she has retired) and full club history.",
     inputSchema: z.object({
       player_id: recordId.describe('Player id, from search_players.'),
     }),
