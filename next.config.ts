@@ -71,7 +71,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  // sharp (src/app/api/admin/photo-upload-spike/route.ts, WEB-148) ships a
+  // sharp (src/app/api/admin/photo-upload/route.ts, WEB-148) ships a
   // platform-specific native binary. Without this, Next's serverless bundler
   // can mis-trace/exclude that binary for the Vercel Lambda's target platform,
   // so the function crashes at import time before our route handler's own
@@ -87,8 +87,24 @@ const nextConfig: NextConfig = {
   // the separate @img/sharp-<platform>-<arch> and
   // @img/sharp-libvips-<platform>-<arch> packages (not inside node_modules/sharp
   // itself), so both need to be force-included.
+  //
+  // Scoped to the one route that runs sharp in a function, and to the Linux
+  // x64 (glibc) packages Vercel's functions run on (WEB-340): a "/api/**/*"
+  // key with all of @img put ~84 MB into every API route and filled the free
+  // plan's Function Storage. The talk QR PNG route also uses sharp, but it's
+  // force-static, so sharp only runs at build time there. On a non-Linux
+  // machine the @img patterns match nothing, which is expected.
+  //
+  // The key ends in /route on purpose: Turbopack matches keys as substrings,
+  // so a bare "/api/admin/photo-upload" also matched .../finalize (which
+  // doesn't use sharp), and outputFileTracingExcludes can't take an included
+  // file back out. Checked against the build's .nft.json trace files.
   outputFileTracingIncludes: {
-    "/api/**/*": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+    "/api/admin/photo-upload/route": [
+      "./node_modules/sharp/**/*",
+      "./node_modules/@img/sharp-linux-x64/**/*",
+      "./node_modules/@img/sharp-libvips-linux-x64/**/*",
+    ],
   },
   images: {
     // Player profile photos (profile_image_url, admin-entered free text - see
