@@ -30,12 +30,12 @@ export default function SeasonReviewCard({ review }: SeasonReviewCardProps) {
       
       <Card variant="spursAccent" padding="lg" clickable={false}>
         <div className="space-y-4">
-          <div className="prose prose-gray dark:prose-invert max-w-none">
-            {/* No whitespace-pre-wrap: it showed the newlines ReactMarkdown leaves
-                between paragraphs as extra blank lines on top of the paragraph margins. */}
-            <div className="text-gray-700 dark:text-gray-300 leading-relaxed prose prose-lg">
-              <ReactMarkdown>{review.content}</ReactMarkdown>
-            </div>
+          {/* One prose wrapper: a nested `prose` re-applies typography's 65ch
+              max-width and stops the text filling the card. No whitespace-pre-wrap
+              either: it showed the newlines ReactMarkdown leaves between paragraphs
+              as extra blank lines on top of the paragraph margins. */}
+          <div className="prose prose-lg prose-gray dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed">
+            <ReactMarkdown>{review.content}</ReactMarkdown>
           </div>
 
           {review.highlights && review.highlights.length > 0 && (
