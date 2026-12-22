@@ -199,6 +199,10 @@ browser tab on `www.sofascore.com` with in-page `fetch`:
   `ballPossession`, `totalShotsOnGoal` (total shots), `shotsOnGoal` (on
   target) and `cornerKicks`. A 404 means Sofascore has no stats for that
   match, which is the case for 2022/23 League Cup group ties.
+- Pre-season friendlies have little or nothing: of the 2025/26 three,
+  Sevilla had corners only, Arsenal a 404 and Southampton no event at all.
+  Leave a friendly's stats null rather than store a partial set (Ellie,
+  WEB-325).
 - `ALL` covers extra time, so for a match that went to extra time the
   figures are for the full 120 minutes (as BBC's would be).
 
@@ -544,7 +548,10 @@ recent items, so for past seasons go to each source's full archive instead:
   whole history. The Spurs Women Blog and Cartilage Free Captain accounts
   have posts from autumn 2023, Ellie's from November 2024; filter each
   account's posts to the match day and the two days after that name the
-  opponent.
+  opponent. Ellie's own match-day posts often don't name the opponent
+  ("Ready to go", "Once again, the women are saving my mood!"), so keep all
+  of hers from the match day and the day after, then drop the ones about
+  something else (other sports, the men's game the same day).
 - **Unavailable for 2022/23**: BBC Sport (no match pages), Sky Sports (old
   results pages redirect to the current season), Spurs Women Blog, and every
   approved Bluesky account (all created after the season).
@@ -565,8 +572,11 @@ recent items, so for past seasons go to each source's full archive instead:
   even when it leads with the Spurs match, and nor does news that follows
   from the match, such as a manager leaving after it (Ellie, WEB-325).
 - **Videos**: highlights from the club channel first. Others only if they
-  add something different: a press conference, the full match, or Ellie's
-  own. Up to four videos per match.
+  add something different: the club's Extended Highlights, a Matchday Uncut
+  or Matchday Moments behind-the-scenes video, a player cam, a press
+  conference, the full match, or Ellie's own (Ellie, WEB-325). Sky Sports
+  WSL or Barclays WSL highlights only when the club has none. Up to four
+  videos per match.
 - **Social posts**: Ellie's own Bluesky posts about the match first,
   including line-up, half-time, full-time and photo posts from the match
   day. Then fan posts only when they're about that match. Leave out replies,
@@ -575,7 +585,8 @@ recent items, so for past seasons go to each source's full archive instead:
   Leave out newsletter previews, and from a run of live updates keep only
   the most interesting (a winner, a full-time post), not every goal and
   line-up (Ellie, WEB-325).
-- **Titles**: an article's headline, or a video's oEmbed `title`. For a
+- **Titles**: an article's headline, or a video's oEmbed `title` with its
+  emoji removed. For a
   social post, a short description of up to about 80 characters
   ("Full-time reaction", "Line-up announcement"), not the whole post. If a
   source's own title gets the score wrong (the club's 2 Feb 2025 highlights
