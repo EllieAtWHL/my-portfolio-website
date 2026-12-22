@@ -39,8 +39,9 @@ would need a special case to skip it.
   `retired_on` in the MCP's `get_player`/`search_players` output.
 - Because a current club wins, a player retired without her last spell being
   closed still shows that club. Saving a `retired_on` while she has a spell
-  with no `left_on` returns a warning, in the admin UI and from the admin MCP's
-  `update_player`, rather than blocking the save.
+  that runs past it (no `left_on`, or a later one) returns a warning, in the
+  admin UI and from the admin MCP's `update_player`, rather than blocking the
+  save.
 - A future date (an announced retirement) only takes effect once it passes.
 - If she comes out of retirement, clear `retired_on` and add the new club as a
   normal history row. Leaving it set would bring "Retired" back with the old

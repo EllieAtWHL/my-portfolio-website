@@ -266,7 +266,7 @@ Cross-field rules:
 - **Stadium:** closed date not before opened date. Un-ticking `spurs_women` is refused while any match is linked to the ground (every match's ground has to be a Spurs Women ground).
 - **Stadium name:** `valid_to` not before `valid_from`.
 - **Media:** `url` must be an http(s) link, except for a `photo album`, whose url is a gallery folder key.
-- **Player:** `retired_on` not before `date_of_birth`. **Warning only:** saving a `retired_on` while she still has a `player_history` spell with no `left_on`, since that club will keep showing as her current club.
+- **Player:** `retired_on` not before `date_of_birth`. **Warning only:** saving a `retired_on` while she has a `player_history` spell that runs past it (no `left_on`, or a `left_on` after `retired_on`), since that club will keep showing as her current club.
 - **Player history:** `left_on` not before `joined_on`; `on_loan_from_team_id` isn't the same team.
 - **Player stats:** minute off not before minute on; shots on target ≤ shots; passes completed ≤ attempted.
 

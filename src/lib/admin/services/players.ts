@@ -30,7 +30,7 @@ export const playerFields = z.object({
 });
 
 export const RETIRED_WITH_CURRENT_CLUB_WARNING =
-  'She still has a club spell with no Left On date, so the site will keep showing that club as her current club until you close it in her player history.';
+  'She has a club spell with no Left On date, or one after her retirement date, so the site will keep showing that club rather than "Retired" until you set its Left On in her player history.';
 
 async function checkPlayer(row: Row, context: CheckContext): Promise<string[]> {
   if (typeof row.retired_on === 'string' && typeof row.date_of_birth === 'string' && row.retired_on < row.date_of_birth) {
@@ -38,14 +38,17 @@ async function checkPlayer(row: Row, context: CheckContext): Promise<string[]> {
   }
 
   // A current club always wins over retired_on on the site, so flag the
-  // likely mistake of retiring her without closing her last spell. Only on
-  // update: a brand-new player has no history yet.
+  // likely mistake of retiring her without closing her last spell: any spell
+  // that runs past her retirement date (no left_on, or a later one) would
+  // still be current once that date arrives. Only on update: a brand-new
+  // player has no history yet. retired_on has passed the isoDate schema, so
+  // it's safe to put in the filter string.
   if (context.mode === 'update' && typeof row.retired_on === 'string') {
     const { count, error } = await supabaseAdmin
       .from('player_history')
       .select('id', { count: 'exact', head: true })
       .eq('player_id', context.id as string)
-      .is('left_on', null);
+      .or(`left_on.is.null,left_on.gt.${row.retired_on}`);
     if (error) throw fromDatabaseError(error);
     if (count) return [RETIRED_WITH_CURRENT_CLUB_WARNING];
   }

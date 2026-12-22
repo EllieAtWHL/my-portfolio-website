@@ -33,8 +33,8 @@ function from(table: string) {
       query.filters.push([column, value]);
       return builder;
     },
-    is: (column: string, value: unknown) => {
-      query.filters.push([`${column} is`, value]);
+    or: (filter: string) => {
+      query.filters.push(['or', filter]);
       return builder;
     },
     order: () => builder,
@@ -341,7 +341,7 @@ describe('player service', () => {
       );
     });
 
-    it('warns when she is retired with a club spell still open', async () => {
+    it('warns when she has a club spell running past her retirement date', async () => {
       respond = (q) => {
         if (q.table === 'player_history') return { count: 1 };
         return q.op === 'select' ? { data: grant } : { data: [{ id: UUID_A }] };
@@ -350,11 +350,11 @@ describe('player service', () => {
       const result = await services.updatePlayer({ id: UUID_A, retired_on: '2025-05-31' });
       expect(result.warnings).toEqual([services.RETIRED_WITH_CURRENT_CLUB_WARNING]);
       const openSpells = queries.find((q) => q.table === 'player_history');
-      expect(openSpells?.filters).toEqual([['player_id', UUID_A], ['left_on is', null]]);
+      expect(openSpells?.filters).toEqual([['player_id', UUID_A], ['or', 'left_on.is.null,left_on.gt.2025-05-31']]);
       expect(writes()).toEqual([expect.objectContaining({ table: 'players', op: 'update', values: { retired_on: '2025-05-31' } })]);
     });
 
-    it('saves without a warning once every spell is closed', async () => {
+    it('saves without a warning once every spell ends on or before her retirement date', async () => {
       respond = (q) => {
         if (q.table === 'player_history') return { count: 0 };
         return q.op === 'select' ? { data: grant } : { data: [{ id: UUID_A }] };
