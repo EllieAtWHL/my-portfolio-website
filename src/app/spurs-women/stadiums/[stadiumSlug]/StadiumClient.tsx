@@ -95,7 +95,7 @@ export default function StadiumClient({ stadium, stadiumSlug }: StadiumClientPro
                         <li key={stadiumName.id} className="spurs-text">
                           {stadiumName.name}
                           {stadiumName.valid_from && (
-                            <span className="text-sm text-gray-500"> ({new Date(stadiumName.valid_from).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}{stadiumName.valid_to ? ` - ${new Date(stadiumName.valid_to).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ' - present'})</span>
+                            <span className="text-sm text-[var(--spurs-text-subtle)]"> ({new Date(stadiumName.valid_from).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}{stadiumName.valid_to ? ` - ${new Date(stadiumName.valid_to).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ' - present'})</span>
                           )}
                         </li>
                       ))}

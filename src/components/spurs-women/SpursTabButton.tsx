@@ -19,7 +19,7 @@ export default function SpursTabButton({ isActive, onClick, disabled, children, 
         'px-3 py-2 font-medium transition-all duration-200 rounded-t-lg text-sm border-b-2',
         isActive
           ? 'text-[var(--spurs-dark-accent)] bg-[var(--spurs-dark-bg-1)] border-[var(--spurs-dark-accent)]'
-          : 'text-gray-300 hover:text-[var(--spurs-dark-accent)] bg-[var(--spurs-dark-opacity-30)] border-transparent',
+          : 'text-[var(--spurs-text-body-dark)] hover:text-[var(--spurs-dark-accent)] bg-[var(--spurs-dark-opacity-30)] border-transparent',
         className
       )}
     >

@@ -3,7 +3,7 @@ interface ExternalLinkIconProps {
 }
 
 /** Shared "opens externally" chevron-box used by cards that link off-site. */
-export function ExternalLinkIcon({ className = 'w-4 h-4 text-gray-400' }: ExternalLinkIconProps) {
+export function ExternalLinkIcon({ className = 'w-4 h-4 text-[var(--spurs-text-subtle-dark)]' }: ExternalLinkIconProps) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path

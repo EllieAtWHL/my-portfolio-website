@@ -146,9 +146,9 @@ export default function MatchNavigation({
             secondaryColor={currentMatch.home_team?.secondary_color}
           />
           <div className="flex flex-col items-center">
-            <span className="text-gray-500">{scoreDisplay}</span>
+            <span className="text-[var(--spurs-text-subtle)]">{scoreDisplay}</span>
             {scoreLabel && (
-              <span className="text-xs text-gray-400 mt-1">{scoreLabel}</span>
+              <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>
             )}
           </div>
           <TeamPill 
@@ -180,9 +180,9 @@ export default function MatchNavigation({
             {currentMatch.home_team?.name}
           </span>
           <div className="flex flex-col items-center">
-            <span className="text-gray-500">{scoreDisplay}</span>
+            <span className="text-[var(--spurs-text-subtle)]">{scoreDisplay}</span>
             {scoreLabel && (
-              <span className="text-xs text-gray-400 mt-1">{scoreLabel}</span>
+              <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>
             )}
           </div>
           <span>

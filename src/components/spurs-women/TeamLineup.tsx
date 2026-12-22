@@ -82,7 +82,7 @@ export default function TeamLineup({ lineup }: TeamLineupProps) {
                 />
               ))
             ) : (
-              <div className="p-4 text-center text-gray-400">
+              <div className="p-4 text-center text-[var(--spurs-text-subtle-dark)]">
                 No players in this category
               </div>
             )}

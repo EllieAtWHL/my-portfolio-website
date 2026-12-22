@@ -20,11 +20,11 @@ export default function UnauthorisedPage() {
         
         <div className="text-6xl mb-6">🔒</div>
         
-        <p className="text-gray-300 mb-6">
+        <p className="text-[var(--spurs-text-body-dark)] mb-6">
           You don&apos;t have permission to access the admin panel. Only authorized administrators can access this page.
         </p>
 
-        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-gray-600 w-full">
+        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[var(--spurs-divider-dark)] w-full">
           <Button
             variant="spurs"
             onClick={handleLogout}

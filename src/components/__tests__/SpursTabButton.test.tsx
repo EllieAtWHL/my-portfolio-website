@@ -32,7 +32,7 @@ describe('SpursTabButton', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Inactive tab' })
-    expect(button).toHaveClass('text-gray-300', 'bg-[var(--spurs-dark-opacity-30)]', 'border-transparent')
+    expect(button).toHaveClass('text-[var(--spurs-text-body-dark)]', 'bg-[var(--spurs-dark-opacity-30)]', 'border-transparent')
   })
 
   it('calls onClick when clicked', () => {
@@ -65,6 +65,6 @@ describe('SpursTabButton', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Custom tab' })
-    expect(button).toHaveClass('custom-test-class', 'text-gray-300', 'border-transparent')
+    expect(button).toHaveClass('custom-test-class', 'text-[var(--spurs-text-body-dark)]', 'border-transparent')
   })
 })

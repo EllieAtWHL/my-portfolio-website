@@ -10,11 +10,11 @@ describe('ExternalLinkIcon', () => {
     );
   });
 
-  it('defaults to w-4 h-4 text-gray-400 and accepts a custom className', () => {
+  it('defaults to w-4 h-4 and the subtle dark text colour and accepts a custom className', () => {
     const { container: defaultContainer } = render(<ExternalLinkIcon />);
-    expect(defaultContainer.querySelector('svg')).toHaveClass('w-4', 'h-4', 'text-gray-400');
+    expect(defaultContainer.querySelector('svg')).toHaveClass('w-4', 'h-4', 'text-[var(--spurs-text-subtle-dark)]');
 
-    const { container: customContainer } = render(<ExternalLinkIcon className="w-4 h-4 text-gray-400 ml-2 flex-shrink-0" />);
+    const { container: customContainer } = render(<ExternalLinkIcon className="w-4 h-4 text-[var(--spurs-text-subtle-dark)] ml-2 flex-shrink-0" />);
     expect(customContainer.querySelector('svg')).toHaveClass('ml-2', 'flex-shrink-0');
   });
 });

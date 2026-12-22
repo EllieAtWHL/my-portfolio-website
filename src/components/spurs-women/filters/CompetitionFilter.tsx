@@ -114,7 +114,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
           }}
         >
           <div className="p-2">
-            <label className="flex items-center gap-2 p-1 hover:bg-gray-700 rounded cursor-pointer">
+            <label className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded cursor-pointer">
               <input
                 type="checkbox"
                 checked={value.length === 0}
@@ -129,7 +129,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
               <span className="text-sm text-white">All</span>
             </label>
             {competitions.map(competition => (
-              <label key={competition || 'unknown'} className="flex items-center gap-2 p-1 hover:bg-gray-700 rounded cursor-pointer">
+              <label key={competition || 'unknown'} className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded cursor-pointer">
                 <input
                   type="checkbox"
                   checked={value.includes(competition || 'unknown')}

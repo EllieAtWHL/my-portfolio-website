@@ -69,7 +69,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton
               key={index}
-              className="rounded-lg overflow-hidden bg-gray-800 relative"
+              className="rounded-lg overflow-hidden bg-[var(--spurs-surface-dark)] relative"
               style={{ paddingBottom: PHOTO_ASPECT_RATIO_PADDING }}
             />
           ))}
@@ -140,7 +140,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
             {allPhotos.slice(0, 12).map((photo, index) => ( // Only show first 12 photos initially
               <div
                 key={photo.id}
-                className="cursor-pointer group rounded-lg overflow-hidden bg-gray-800 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                className="cursor-pointer group rounded-lg overflow-hidden bg-[var(--spurs-surface-dark)] relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--spurs-focus-ring-offset)]"
                 onClick={() => openLightbox(index)}
                 role="button"
                 tabIndex={0}
@@ -193,7 +193,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
             buttonVariant="spurs"
           />
         ) : (
-          <p className="text-gray-500 italic">No photos available for this match.</p>
+          <p className="text-[var(--spurs-text-subtle)] italic">No photos available for this match.</p>
         )}
       </div>
 
