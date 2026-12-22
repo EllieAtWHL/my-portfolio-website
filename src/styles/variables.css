@@ -230,4 +230,12 @@
   /* Season chart grid lines. */
   --spurs-chart-grid: var(--color-gray-300);
   --spurs-chart-grid-dark: var(--color-gray-700);
+
+  /* Season chart lines, in series order (win %, goals/game, goals
+     conceded/game, attendance %). Kept separate from the button and
+     background variables that share these values. */
+  --spurs-chart-series-1: var(--spurs-dark-accent);
+  --spurs-chart-series-2: var(--spurs-dark-accent-bright);
+  --spurs-chart-series-3: #b9cfff;
+  --spurs-chart-series-4: #e8ecf1;
 }
