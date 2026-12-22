@@ -68,4 +68,57 @@ describe('SeasonStats', () => {
     expect(statValue('Draws:')).toBe('1')
     expect(statValue('Losses:')).toBe('0')
   })
+
+  it('shows my attendance and the average crowd, split home and away, over league and cup matches', () => {
+    render(
+      <SeasonStats
+        seasonName="2025-26"
+        matches={[
+          makeMatch({ id: 'h1', is_home_match: true, attended: true, attendance: 3000 }),
+          makeMatch({ id: 'h2', is_home_match: true, attended: true, attendance: 4001, competitions: { name: 'FA Cup' } }),
+          makeMatch({ id: 'a1', is_home_match: false, attended: false, attendance: 1000 }),
+          // No recorded crowd: still a game I could attend, but left out of the averages
+          makeMatch({ id: 'a2', is_home_match: false, attended: false, attendance: null }),
+          // Friendlies count for neither
+          makeMatch({ id: 'f', is_home_match: true, attended: true, attendance: 50000, competitions: { name: 'Friendly' } }),
+        ]}
+      />
+    )
+
+    expect(screen.getByText('My Attendance')).toBeInTheDocument()
+    expect(statValue('Games I Attended:')).toBe('2/4')
+    expect(statValue('My Attendance %:')).toBe('50.0%')
+    expect(statValue('Average Attendance:')).toBe('2,667')
+    expect(statValue('Average Home Attendance:')).toBe('3,501')
+    expect(statValue('Average Away Attendance:')).toBe('1,000')
+  })
+
+  it('counts a neutral-ground crowd in the overall average but not as home or away', () => {
+    render(
+      <SeasonStats
+        seasonName="2025-26"
+        matches={[
+          makeMatch({ id: 'h', is_home_match: true, attendance: 2000 }),
+          makeMatch({ id: 'a', is_home_match: false, attendance: 4000 }),
+          makeMatch({ id: 'final', is_home_match: false, is_neutral_venue: true, attendance: 60000, competitions: { name: 'FA Cup' } }),
+        ]}
+      />
+    )
+
+    expect(statValue('Average Attendance:')).toBe('22,000')
+    expect(statValue('Average Home Attendance:')).toBe('2,000')
+    expect(statValue('Average Away Attendance:')).toBe('4,000')
+  })
+
+  it('shows a dash for an average with no recorded crowds', () => {
+    render(
+      <SeasonStats
+        seasonName="2025-26"
+        matches={[makeMatch({ id: 'h', is_home_match: true, attendance: 2500 })]}
+      />
+    )
+
+    expect(statValue('Average Home Attendance:')).toBe('2,500')
+    expect(statValue('Average Away Attendance:')).toBe('-')
+  })
 })

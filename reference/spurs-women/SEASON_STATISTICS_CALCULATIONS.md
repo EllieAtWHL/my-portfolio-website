@@ -91,18 +91,18 @@ included at all if at least one possession value is non-null.
 
 ## Attendance Statistics
 
-**Note**: Attendance includes ALL attended competitive matches (both league and cup competitions)
+**Note**: Both attendance sections use ALL competitive matches (league and cup competitions, friendlies excluded): `allCompetitiveMatches = [...leagueMatches, ...cupMatches]`.
 
-### Attendance Tracking
-- **All Competitive Matches**: `[...leagueMatches, ...cupMatches]`
-- **Games Attended**: `allCompetitiveMatches.filter(match => match.attended).length`
+### My Attendance (site owner's own attendance, from `matches.attended`)
+- **Games I Attended**: `${attendedMatches}/${allCompetitiveMatches.length}`, where `attendedMatches = allCompetitiveMatches.filter(match => match.attended).length`
+- **My Attendance %**: `((attendedMatches / allCompetitiveMatches.length) * 100).toFixed(1)%`
 
-### Attendance Rate Display
-- **Fraction Format**: `${attendedMatches}/${allCompetitiveMatches.length}`
-  - Uses ALL competitive matches count for denominator (league + cups)
-- **Percentage**: `((attendedMatches / allCompetitiveMatches.length) * 100).toFixed(1)%`
-
-**Note**: Average and total attendance are calculated internally but not displayed in the UI for a cleaner interface.
+### Crowd Attendance (recorded crowd, from `matches.attendance`)
+- **Average Attendance**: mean of `attendance` over competitive matches with a recorded crowd (`attendance > 0`), rounded to a whole number
+- **Average Home Attendance**: same, over matches with `is_home_match` and not `is_neutral_venue`
+- **Average Away Attendance**: same, over matches with neither `is_home_match` nor `is_neutral_venue`
+- Neutral grounds (e.g. a cup final) count towards the overall average only, matching the venue filter's home/away/neutral split
+- Shown with thousands separators (`en-GB`); `-` when no match in that group has a recorded crowd, rather than a misleading `0`
 
 ## Component Structure
 
@@ -120,7 +120,7 @@ The SeasonStats component consists of:
 - **League Record**: WSL matches performance
 - **Goals**: League goal statistics  
 - **Match Stats**: Average possession, total shots, shots on target, corners, and shot accuracy (league matches only - see "Match Stats" above; there is no separate Cup Record section, despite cup stats being computed internally)
-- **Attendance**: All competitive matches attendance
+- **My Attendance** / **Crowd Attendance**: All competitive matches (see "Attendance Statistics" above)
 
 ## Important Notes
 

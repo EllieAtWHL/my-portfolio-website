@@ -10,6 +10,19 @@ function countResults(matches: Match[], result: MatchResult) {
   return matches.filter(match => getMatchResult(match) === result).length;
 }
 
+// Average crowd over matches with a recorded attendance; null when there are none,
+// so the UI can show a dash instead of a misleading 0.
+function averageAttendance(matches: Match[]): number | null {
+  const recorded = matches.filter(match => match.attendance !== null && match.attendance > 0);
+  if (recorded.length === 0) return null;
+  const total = recorded.reduce((sum, match) => sum + (match.attendance ?? 0), 0);
+  return Math.round(total / recorded.length);
+}
+
+function formatAttendance(value: number | null) {
+  return value === null ? '-' : value.toLocaleString('en-GB');
+}
+
 function sumGoals(matches: Match[], side: 'spurs' | 'opponent') {
   return matches.reduce((sum, match) => sum + (getFinalScore(match)?.[side] ?? 0), 0);
 }
@@ -28,8 +41,9 @@ interface Stats {
   goalsConceded: number;
   cleanSheets: number;
   attendedMatches: number;
-  totalAttendance: number;
-  averageAttendance: number;
+  averageAttendance: number | null;
+  averageHomeAttendance: number | null;
+  averageAwayAttendance: number | null;
   winPercentage: number;
   pointsPerGame: number;
   goalDifference: number;
@@ -89,15 +103,15 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     // Attendance includes all competitive matches (league + cup)
     const allCompetitiveMatches = [...leagueMatches, ...cupMatches];
     const attendedMatches = allCompetitiveMatches.filter(match => match.attended).length;
-    const matchesWithAttendance = allCompetitiveMatches.filter(match => 
-      match.attendance !== null && match.attendance > 0
+    const averageCrowd = averageAttendance(allCompetitiveMatches);
+    // Neutral grounds (e.g. a cup final) count towards the overall average but are
+    // neither home nor away, matching how the venue filter treats them.
+    const averageHomeAttendance = averageAttendance(
+      allCompetitiveMatches.filter(match => !match.is_neutral_venue && match.is_home_match)
     );
-    const totalAttendance = matchesWithAttendance.reduce((sum, match) => 
-      sum + (match.attendance || 0), 0
+    const averageAwayAttendance = averageAttendance(
+      allCompetitiveMatches.filter(match => !match.is_neutral_venue && !match.is_home_match)
     );
-    const averageAttendance = matchesWithAttendance.length > 0 
-      ? Math.round(totalAttendance / matchesWithAttendance.length)
-      : 0;
 
     const winPercentage = totalMatches > 0 ? (wins / totalMatches) * 100 : 0;
     const pointsPerGame = totalMatches > 0 ? ((wins * 3 + draws) / totalMatches) : 0;
@@ -161,8 +175,9 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       goalsConceded,
       cleanSheets,
       attendedMatches,
-      totalAttendance,
-      averageAttendance,
+      averageAttendance: averageCrowd,
+      averageHomeAttendance,
+      averageAwayAttendance,
       winPercentage,
       pointsPerGame,
       goalDifference,
@@ -289,23 +304,35 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
 
           {/* Attendance Section */}
           <div className="space-y-3">
-            <h3 className="font-semibold spurs-text">Attendance</h3>
+            <h3 className="font-semibold spurs-text">My Attendance</h3>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Games Attended:</span>
-                <span className="font-medium">{stats.attendedMatches}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Attendance Rate:</span>
+                <span className="text-gray-600 dark:text-gray-400">Games I Attended:</span>
                 <span className="font-medium">
                   {stats.allCompetitiveMatches > 0 ? `${stats.attendedMatches}/${stats.allCompetitiveMatches}` : '0/0'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Attendance %:</span>
+                <span className="text-gray-600 dark:text-gray-400">My Attendance %:</span>
                 <span className="font-medium">
                   {stats.allCompetitiveMatches > 0 ? `${((stats.attendedMatches / stats.allCompetitiveMatches) * 100).toFixed(1)}%` : '0.0%'}
                 </span>
+              </div>
+            </div>
+
+            <h3 className="font-semibold spurs-text pt-2">Crowd Attendance</h3>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">Average Attendance:</span>
+                <span className="font-medium">{formatAttendance(stats.averageAttendance)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">Average Home Attendance:</span>
+                <span className="font-medium">{formatAttendance(stats.averageHomeAttendance)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">Average Away Attendance:</span>
+                <span className="font-medium">{formatAttendance(stats.averageAwayAttendance)}</span>
               </div>
             </div>
           </div>
