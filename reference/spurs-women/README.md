@@ -47,8 +47,8 @@ src/
 | `/spurs-women/matches/[matchId]` | Match detail: stats, lineups, media, head-to-head, prev/next navigation |
 | `/spurs-women/seasons` | Grid of all seasons with match counts |
 | `/spurs-women/seasons/[seasonId]` | Season detail: full match list, statistics dashboard, season review |
-| `/spurs-women/teams` | Grid of all teams with match counts |
-| `/spurs-women/teams/[teamId]` | Team detail: match history, head-to-head vs Spurs |
+| `/spurs-women/teams` | Grid of teams Spurs have played, with match counts. Clubs that are only in players' club histories are left off (WEB-337) |
+| `/spurs-women/teams/[teamId]` | Team detail: match history, head-to-head vs Spurs (a club Spurs haven't played says so) |
 | `/spurs-women/players` | Searchable, sortable table of every player on file (name, position, squad/legacy number, current club, career Tottenham stats) |
 | `/spurs-women/players/[playerId]` | Player profile: match history, career timeline |
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |

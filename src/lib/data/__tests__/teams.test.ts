@@ -109,16 +109,15 @@ describe('teams data layer', () => {
       expect(result).toEqual([]);
     });
 
-    it('returns [] (not throw) when the query errors', async () => {
+    it('throws when the query errors, so a failure never reads as "no matches"', async () => {
       const mockFrom = mockSupabaseFrom({
         matches_with_stadium: { data: null, error: { message: 'db down' } },
       });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getMatchesForTeam } = await import('@/lib/data/teams');
-      const result = await getMatchesForTeam('3');
 
-      expect(result).toEqual([]);
+      await expect(getMatchesForTeam('3')).rejects.toThrow();
     });
   });
 

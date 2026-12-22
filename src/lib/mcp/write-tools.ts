@@ -22,6 +22,7 @@ import {
   AdminServiceError,
   createMatch,
   createPlayer,
+  createPlayerHistory,
   createPlayerStats,
   findPlayerStatsId,
   createStadiumName,
@@ -29,9 +30,11 @@ import {
   createMedia,
   findMediaIdsByUrl,
   findMediaRow,
+  findPlayerHistoryIds,
   updateMatch,
   updateMedia,
   updatePlayer,
+  updatePlayerHistory,
   updatePlayerStats,
   type ServiceResult,
 } from '@/lib/admin/services';
@@ -340,7 +343,8 @@ const playerShape = {
   profile_image_url: nullableText('Profile photo URL (http/https).'),
   legacy_number: nullableCount('Legacy number (the club\'s all-time player number)'),
   retired_on: nullableText(
-    'Date she retired from playing (YYYY-MM-DD). Close her last club spell too, or the site keeps showing that club. ' +
+    'Date she retired from playing (YYYY-MM-DD). Close her last club spell too (update_player_history), or the site ' +
+      'keeps showing that club. ' +
       'Pass null if she comes out of retirement.'
   ),
 };
@@ -350,7 +354,7 @@ const createPlayerTool = defineTool({
   title: 'Create a player',
   description:
     'Add a new player. Call search_players first (try the surname, and spelling without accents) so you don\'t ' +
-    'add a duplicate. Squad numbers and club spells are player history, which is managed in the admin UI.',
+    'add a duplicate. Squad numbers and club spells are player history: add them with add_player_history.',
   annotations: CREATES,
   inputSchema: z.object({
     last_name: z.string().describe('Surname (required).'),
@@ -374,14 +378,78 @@ const updatePlayerTool = defineTool({
   handler: async ({ player_id, ...changes }) => saved(await updatePlayer({ id: player_id, ...changes })),
 });
 
+// --- player history (club spells) -----------------------------------------
+
+// One row per spell at a club, at Tottenham or anywhere else (WEB-337). The
+// player page lists every row as her club history, and her current club is
+// the most recently joined row with no left_on.
+const playerHistoryShape = {
+  squad_number: nullableCount('Squad number she wore in this spell'),
+  left_on: nullableText('Date she left (YYYY-MM-DD). Leave out or null while the spell is ongoing.'),
+  on_loan_from_team_id: z.number().int().nullable().optional()
+    .describe('For a loan: the parent club she was loaned from (integer team id). null = not a loan.'),
+};
+
+const addPlayerHistoryTool = defineTool({
+  name: 'add_player_history',
+  title: 'Add a club spell to a player\'s history',
+  description:
+    'Record one spell at a club in a player\'s club history: Tottenham or any other club, before or after her time ' +
+    'at Tottenham, or a loan. ' + READ_FIRST + ' ' +
+    'Call get_player first: its club_history shows the spells already recorded (it can lag behind writes made since ' +
+    'the last refresh_cache, but a spell at the same club from the same date is refused anyway). ' +
+    'Get team_id from search_teams; if the club isn\'t there, add it with create_team. ' +
+    'One row per spell, and a new row when her squad number changes partway through a spell (adjoining dates). ' +
+    'Leave left_on out only for the club she is at now: an open spell becomes her current club. ' +
+    'For a loan, team_id is the club she went to and on_loan_from_team_id her parent club. ' +
+    'The saved row\'s id is the history_id that update_player_history takes.',
+  annotations: CREATES,
+  inputSchema: z.object({
+    player_id: recordId('Player'),
+    team_id: teamId('The club'),
+    joined_on: date('Date she joined'),
+    ...playerHistoryShape,
+  }),
+  handler: async (history) => {
+    // Uncached, so a spell added earlier in the same session counts too.
+    const existing = await findPlayerHistoryIds(history);
+    if (existing.length > 0) {
+      throw new ToolInputError(
+        `She already has a spell at that club from ${history.joined_on} (history id ${existing[0]}). ` +
+          'Use update_player_history to change it.'
+      );
+    }
+    return saved(await createPlayerHistory(history));
+  },
+});
+
+const updatePlayerHistoryTool = defineTool({
+  name: 'update_player_history',
+  title: 'Update a club spell in a player\'s history',
+  description:
+    'Correct an existing club spell by its id: history_id on each entry in get_player\'s club_history. ' +
+    'Call get_player first to check the current values. Only the fields you pass change; pass null to clear ' +
+    'left_on (the spell is ongoing again), squad_number or on_loan_from_team_id (not a loan). ' +
+    'Use it to close a spell when she leaves a club, by setting left_on.',
+  annotations: OVERWRITES,
+  inputSchema: z.object({
+    history_id: recordId('The player_history row'),
+    team_id: teamId('The club').optional(),
+    joined_on: date('Date she joined').optional(),
+    ...playerHistoryShape,
+  }),
+  handler: async ({ history_id, ...changes }) => saved(await updatePlayerHistory({ id: history_id, ...changes })),
+});
+
 // --- teams and grounds -----------------------------------------------------
 
 const createTeamTool = defineTool({
   name: 'create_team',
   title: 'Create a team',
   description:
-    'Add a new opponent team. Call search_teams first (try the short name too) so you don\'t add a duplicate. ' +
-    'Returns the new team\'s integer id, for create_match.',
+    'Add a new team: an opponent, or a club a player has played for. Call search_teams first (try the short name ' +
+    'too) so you don\'t add a duplicate. Returns the new team\'s integer id, for create_match or add_player_history. ' +
+    'A team only appears on the site\'s Teams page once it has a match against Tottenham.',
   annotations: CREATES,
   inputSchema: z.object({
     name: z.string().describe('Full name, e.g. "Arsenal Women".'),
@@ -493,7 +561,7 @@ const refreshCacheTool = defineTool({
     'Clear the site\'s cached data so pages show the latest saves. Call it once after a batch of writes ' +
     '(for example after adding all of a research ticket\'s media links), not after every write. ' +
     'Pass the tags to clear, or leave tags out to clear everything. Writes to media need "media", match ' +
-    'details and scores "matches", player stats "players" and "matches".',
+    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams".',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   inputSchema: z.object({
     tags: z.array(z.enum(CACHE_TAG_VALUES)).min(1).optional().describe('Cache tags to clear. Default: all of them.'),
@@ -523,6 +591,8 @@ export const writeTools: WriteTool[] = [
   updatePlayerStatsTool,
   createPlayerTool,
   updatePlayerTool,
+  addPlayerHistoryTool,
+  updatePlayerHistoryTool,
   createTeamTool,
   addStadiumNameTool,
   addMediaTool,

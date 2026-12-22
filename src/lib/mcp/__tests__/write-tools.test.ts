@@ -13,6 +13,9 @@ jest.mock('@/lib/admin/services', () => {
     updatePlayerStats: jest.fn(),
     createPlayer: jest.fn(),
     updatePlayer: jest.fn(),
+    createPlayerHistory: jest.fn(),
+    updatePlayerHistory: jest.fn(),
+    findPlayerHistoryIds: jest.fn(),
     createTeam: jest.fn(),
     createStadiumName: jest.fn(),
     createMedia: jest.fn(),
@@ -50,6 +53,7 @@ const COMPETITION_ID = '6f1c1e0e-2f43-4c55-9f43-5b1f3b8e2a10';
 const STADIUM_ID = '0c1f9a36-7d3e-4c0c-8a43-0d0f6f4d6a22';
 const STATS_ID = '9a2b3c4d-1111-4222-8333-444455556666';
 const MEDIA_ID = '7d8e9f00-2222-4333-8444-555566667777';
+const HISTORY_ID = '3c4d5e6f-3333-4444-8555-666677778888';
 const SPURS_ID = 1;
 const ARSENAL_ID = 4;
 
@@ -83,6 +87,8 @@ beforeEach(() => {
   mocked.findPlayerStatsId.mockResolvedValue(null);
   // ...and the match has no media yet.
   mocked.findMediaIdsByUrl.mockResolvedValue([]);
+  // ...and the player has no matching club spell.
+  mocked.findPlayerHistoryIds.mockResolvedValue([]);
   mocked.findMediaRow.mockResolvedValue({ id: MEDIA_ID, match_id: MATCH_ID, type: 'video-external', url: 'https://youtu.be/stored' });
 });
 
@@ -91,6 +97,7 @@ describe('tool registry', () => {
     const names = writeTools.map((t) => t.name);
     expect(names.sort()).toEqual([
       'add_media',
+      'add_player_history',
       'add_player_stats',
       'add_stadium_name',
       'create_match',
@@ -101,6 +108,7 @@ describe('tool registry', () => {
       'update_match',
       'update_media',
       'update_player',
+      'update_player_history',
       'update_player_stats',
     ]);
     const readNames = new Set(readTools.map((t) => t.name));
@@ -130,7 +138,15 @@ describe('tool registry', () => {
 
   it('marks tools that can overwrite data as destructive', () => {
     const destructive = writeTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).sort();
-    expect(destructive).toEqual(['add_player_stats', 'set_match_score', 'update_match', 'update_media', 'update_player', 'update_player_stats']);
+    expect(destructive).toEqual([
+      'add_player_stats',
+      'set_match_score',
+      'update_match',
+      'update_media',
+      'update_player',
+      'update_player_history',
+      'update_player_stats',
+    ]);
   });
 
   it('wires the registered callback to the tool', async () => {
@@ -413,6 +429,82 @@ describe('player, team and stadium name tools', () => {
     await call('add_stadium_name', name);
 
     expect(mocked.createStadiumName).toHaveBeenCalledWith(name);
+  });
+});
+
+describe('player history tools (WEB-337)', () => {
+  it('add_player_history records a spell at another club', async () => {
+    const spell = { player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01', left_on: '2021-06-30', squad_number: 9 };
+    const output = await call('add_player_history', spell);
+
+    expect(mocked.createPlayerHistory).toHaveBeenCalledWith(spell);
+    expect(output).toEqual({ saved: { id: 'saved-row' }, warnings: [] });
+  });
+
+  it('add_player_history records a loan with its parent club', async () => {
+    const loan = { player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2024-01-10', on_loan_from_team_id: SPURS_ID };
+    await call('add_player_history', loan);
+
+    expect(mocked.createPlayerHistory).toHaveBeenCalledWith(loan);
+  });
+
+  it('add_player_history refuses a spell at the same club from the same date, with nothing saved', async () => {
+    mocked.findPlayerHistoryIds.mockResolvedValue([HISTORY_ID]);
+
+    const result: ToolOutput = await callWriteTool(tool('add_player_history'), {
+      player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(`history id ${HISTORY_ID}`);
+    expect(result.content[0].text).toContain('Nothing was saved.');
+    expect(mocked.findPlayerHistoryIds).toHaveBeenCalledWith({ player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01' });
+    expect(mocked.createPlayerHistory).not.toHaveBeenCalled();
+  });
+
+  it('passes on the warning for a spell running past her retirement (WEB-165)', async () => {
+    mocked.createPlayerHistory.mockResolvedValue({ data: [{ id: HISTORY_ID }], warnings: ['She has retired'] });
+
+    const output = await call('add_player_history', { player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01' });
+
+    expect(output).toEqual({ saved: { id: HISTORY_ID }, warnings: ['She has retired'] });
+  });
+
+  it('add_player_history needs a join date, without calling the service', async () => {
+    const result: ToolOutput = await callWriteTool(tool('add_player_history'), { player_id: PLAYER_ID, team_id: ARSENAL_ID });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain('joined_on');
+    expect(mocked.createPlayerHistory).not.toHaveBeenCalled();
+  });
+
+  it('passes the service\'s validation failure back to the model, with nothing saved', async () => {
+    mocked.createPlayerHistory.mockRejectedValue(new AdminServiceError('Left On can\'t be before Joined On.'));
+
+    const result: ToolOutput = await callWriteTool(tool('add_player_history'), {
+      player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2021-07-01', left_on: '2020-06-30',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe('Left On can\'t be before Joined On. Nothing was saved.');
+  });
+
+  it('update_player_history changes only the fields given, by the row id', async () => {
+    await call('update_player_history', { history_id: HISTORY_ID, left_on: '2025-06-30' });
+
+    expect(mocked.updatePlayerHistory).toHaveBeenCalledWith({ id: HISTORY_ID, left_on: '2025-06-30' });
+  });
+
+  it('update_player_history can reopen a spell or end a loan by passing null', async () => {
+    await call('update_player_history', { history_id: HISTORY_ID, left_on: null, on_loan_from_team_id: null });
+
+    expect(mocked.updatePlayerHistory).toHaveBeenCalledWith({ id: HISTORY_ID, left_on: null, on_loan_from_team_id: null });
+  });
+
+  it('update_player_history never moves a spell to another player', async () => {
+    await call('update_player_history', { history_id: HISTORY_ID, player_id: PLAYER_ID, squad_number: 4 });
+
+    expect(mocked.updatePlayerHistory).toHaveBeenCalledWith({ id: HISTORY_ID, squad_number: 4 });
   });
 });
 

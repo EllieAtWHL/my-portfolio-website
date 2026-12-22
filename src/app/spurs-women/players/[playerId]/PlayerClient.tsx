@@ -144,7 +144,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
             <ul className="spurs-text">
               {player.history.map((entry, index) => (
                 <li
-                  key={index}
+                  key={entry.id ?? index}
                   className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 border-b border-[var(--spurs-table-border-dark)] last:border-b-0 last:pb-0 first:pt-0"
                 >
                   <div>
@@ -156,7 +156,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                       <span className="font-semibold">Unknown club</span>
                     )}
                     {entry.squad_number && <span className="opacity-75"> · #{entry.squad_number}</span>}
-                    {entry.on_loan_from_team && <span className="opacity-75"> · Loan from {entry.on_loan_from_team.name}</span>}
+                    {entry.on_loan_from_team && <span className="opacity-75"> · On loan from {entry.on_loan_from_team.name}</span>}
                   </div>
                   <div className="opacity-75 text-sm">
                     {entry.joined_on ? formatDateConsistent(entry.joined_on) : 'Unknown'} – {entry.left_on ? formatDateConsistent(entry.left_on) : 'Present'}

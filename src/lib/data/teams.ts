@@ -61,9 +61,11 @@ async function fetchMatchesForTeamFromDB(teamId: string): Promise<Match[]> {
       .range(from, to)
   );
 
+  // Throws rather than returning []: an empty list reads as "Tottenham haven't
+  // played them" on the team page (WEB-337), so a failed query must not pass for one.
   if (error) {
     console.error('Error fetching matches for team:', error);
-    return [];
+    throw error;
   }
 
   return data;

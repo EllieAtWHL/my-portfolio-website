@@ -454,6 +454,54 @@ describe('player history service', () => {
     expect(writes()[0].values).toEqual(expect.objectContaining({ left_on: null }));
     expect(invalidation.invalidatePlayerHistoryCache).toHaveBeenCalled();
   });
+
+  describe('a spell for a retired player (WEB-165, WEB-337)', () => {
+    const retired = (q: Query): Answer => {
+      if (q.table === 'players') return { data: { retired_on: '2025-05-31' } };
+      return q.op === 'select' ? { data: { id: UUID_B, ...stint, left_on: '2025-05-31' } } : { data: [{ id: UUID_B }] };
+    };
+
+    it.each([
+      ['an open spell', {}],
+      ['a spell ending after her retirement', { left_on: '2025-06-30' }],
+    ])('warns about %s, but still saves it', async (_label, change) => {
+      respond = retired;
+      const result = await services.createPlayerHistory({ ...stint, ...change });
+      expect(result.warnings).toEqual([services.SPELL_AFTER_RETIREMENT_WARNING]);
+      expect(queries.find((q) => q.table === 'players')?.filters).toEqual([['id', UUID_A]]);
+      expect(writes()).toHaveLength(1);
+    });
+
+    it('checks the row as it will be after an update', async () => {
+      respond = retired;
+      const result = await services.updatePlayerHistory({ id: UUID_B, left_on: null });
+      expect(result.warnings).toEqual([services.SPELL_AFTER_RETIREMENT_WARNING]);
+    });
+
+    it('does not warn for a spell that ended by her retirement, or a player who hasn\'t retired', async () => {
+      respond = retired;
+      expect((await services.createPlayerHistory({ ...stint, left_on: '2025-05-31' })).warnings).toEqual([]);
+
+      respond = (q) => (q.table === 'players' ? { data: { retired_on: null } } : { data: [{ id: UUID_B }] });
+      expect((await services.createPlayerHistory(stint)).warnings).toEqual([]);
+    });
+  });
+
+  describe('findPlayerHistoryIds', () => {
+    it('finds her spells at a club from a date', async () => {
+      respond = () => ({ data: [{ id: UUID_B }] });
+      expect(await services.findPlayerHistoryIds(stint)).toEqual([UUID_B]);
+      expect(queries[0]).toEqual(expect.objectContaining({
+        table: 'player_history',
+        filters: [['player_id', UUID_A], ['team_id', 1], ['joined_on', '2024-07-01']],
+      }));
+    });
+
+    it('rejects a bad date before querying', async () => {
+      await expectServiceError(services.findPlayerHistoryIds({ ...stint, joined_on: 'July' }), 400, /joined_on/);
+      expect(queries).toEqual([]);
+    });
+  });
 });
 
 describe('player stats service', () => {
