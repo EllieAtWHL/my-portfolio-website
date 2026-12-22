@@ -59,7 +59,7 @@ export default function MediaList({ items, title, layout = 'full-width' }: Media
               >
                 {item.title && item.title.trim() !== '' ? item.title : item.url}
               </a>{' '}
-              <span className="text-gray-400 text-sm">↗</span>
+              <span className="text-[var(--spurs-text-subtle-dark)] text-sm">↗</span>
             </div>
           ))}
         </div>

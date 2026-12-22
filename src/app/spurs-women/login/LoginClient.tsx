@@ -50,7 +50,7 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
           </div>
         )}
 
-        <p className="text-gray-300 mb-6 text-center">
+        <p className="text-[var(--spurs-text-body-dark)] mb-6 text-center">
           Sign in with your Google account to access your profile.
         </p>
 
@@ -85,7 +85,7 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
           </Button>
         </div>
 
-        <p className="text-gray-400 text-sm mt-6 text-center">
+        <p className="text-[var(--spurs-text-subtle-dark)] text-sm mt-6 text-center">
           Sign in to access your profile and admin features.
         </p>
       </div>

@@ -14,8 +14,8 @@ export default function InteractiveMap({ latitude, longitude, stadiumName, class
 
   if (!latitude || !longitude) {
     return (  
-      <div className={`bg-gray-200 rounded-lg flex items-center justify-center h-64 ${className}`}>
-        <p className="text-gray-600">Map coordinates not available</p>
+      <div className={`bg-[var(--spurs-placeholder-bg-subtle)] rounded-lg flex items-center justify-center h-64 ${className}`}>
+        <p className="text-[var(--spurs-text-muted)]">Map coordinates not available</p>
       </div>
     );
   }

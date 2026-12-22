@@ -120,12 +120,12 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
             <h2 className="spurs-text font-bold mb-4">Players</h2>
             <Card variant="spursAccent" padding="md" hover={false}>
               <div className="flex gap-4 mb-4" role="status" aria-label="Loading players">
-                <Skeleton className="h-8 w-28 rounded-full bg-gray-700" />
-                <Skeleton className="h-8 w-28 rounded-full bg-gray-700" />
+                <Skeleton className="h-8 w-28 rounded-full bg-[var(--spurs-surface-dark-raised)]" />
+                <Skeleton className="h-8 w-28 rounded-full bg-[var(--spurs-surface-dark-raised)]" />
               </div>
               <div className="space-y-2">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton key={index} className="h-10 rounded bg-gray-800" />
+                  <Skeleton key={index} className="h-10 rounded bg-[var(--spurs-surface-dark)]" />
                 ))}
               </div>
             </Card>
@@ -171,7 +171,7 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
             ) : isLoading ? (
               <div className="grid gap-4 md:grid-cols-2" role="status" aria-label="Loading matches">
                 {Array.from({ length: 4 }).map((_, index) => (
-                  <Skeleton key={index} className="rounded-xl bg-gray-800 h-32" />
+                  <Skeleton key={index} className="rounded-xl bg-[var(--spurs-surface-dark)] h-32" />
                 ))}
               </div>
             ) : (

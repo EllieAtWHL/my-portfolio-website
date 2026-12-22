@@ -202,4 +202,32 @@
   --spurs-text-subtle-dark: var(--color-gray-400);
   --spurs-divider: var(--color-gray-200);
   --spurs-divider-dark: var(--color-gray-600);
+  /* A -dark value is also used on its own (no dark: pair) on surfaces that
+     are dark in both themes, e.g. .spurs-accent-card, the login/profile
+     cards and the tab buttons (WEB-334). */
+
+  /* Table header and row borders: the dark shades differ from --spurs-divider. */
+  --spurs-table-border: var(--color-gray-200);
+  --spurs-table-border-dark: var(--color-gray-700);
+  --spurs-table-row-border: var(--color-gray-100);
+  --spurs-table-row-border-dark: var(--color-gray-800);
+  --spurs-row-hover-bg: #132c4d;
+
+  /* Neutral pill badge on the match header (e.g. "Friendly"). */
+  --spurs-badge-bg: var(--color-gray-100);
+  --spurs-badge-text: var(--color-gray-800);
+
+  /* Placeholders for missing images/maps and loading skeletons. */
+  --spurs-placeholder-bg: var(--color-gray-300);
+  --spurs-placeholder-bg-subtle: var(--color-gray-200);
+
+  /* Dark neutral surfaces: photo tiles, skeleton cards, and a raised shade
+     for skeleton pills. */
+  --spurs-surface-dark: var(--color-gray-800);
+  --spurs-surface-dark-raised: var(--color-gray-700);
+  --spurs-focus-ring-offset: var(--color-gray-900);
+
+  /* Season chart grid lines. */
+  --spurs-chart-grid: var(--color-gray-300);
+  --spurs-chart-grid-dark: var(--color-gray-700);
 }

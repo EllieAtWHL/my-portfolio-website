@@ -35,21 +35,21 @@ export default async function ProfilePage() {
           <div className="space-y-6">
             <div>
               {/* Not a <label>: this pairs with a plain read-only display div below, not a form control */}
-              <div className="block text-sm font-medium mb-2 text-gray-300">Email</div>
+              <div className="block text-sm font-medium mb-2 text-[var(--spurs-text-body-dark)]">Email</div>
               <div className="p-3 bg-[var(--spurs-field-bg)] rounded text-[var(--spurs-input-text)]">
                 {user.email}
               </div>
             </div>
 
             <div>
-              <div className="block text-sm font-medium mb-2 text-gray-300">Role</div>
+              <div className="block text-sm font-medium mb-2 text-[var(--spurs-text-body-dark)]">Role</div>
               <div className="p-3 bg-[var(--spurs-field-bg)] rounded text-[var(--spurs-input-text)]">
                 {isAdmin ? 'Admin' : 'User'}
               </div>
             </div>
 
             {isAdmin && (
-              <div className="pt-4 border-t border-gray-600">
+              <div className="pt-4 border-t border-[var(--spurs-divider-dark)]">
                 <h2 className="spurs-text font-semibold mb-4">Admin Access</h2>
                 <Button variant="spurs" asChild>
                   <Link href="/spurs-women/admin">
@@ -59,9 +59,9 @@ export default async function ProfilePage() {
               </div>
             )}
 
-            <div className="pt-4 border-t border-gray-600">
+            <div className="pt-4 border-t border-[var(--spurs-divider-dark)]">
               <h2 className="spurs-text font-semibold mb-4">Account Settings</h2>
-              <p className="text-gray-400 text-sm">
+              <p className="text-[var(--spurs-text-subtle-dark)] text-sm">
                 More profile features coming soon...
               </p>
             </div>

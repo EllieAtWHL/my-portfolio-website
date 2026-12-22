@@ -51,7 +51,7 @@ export default async function HomePage() {
                   <MatchCard key={match.id} match={match} />
                 ))
               ) : (
-                <p className="text-gray-500 italic">No upcoming matches scheduled</p>
+                <p className="text-[var(--spurs-text-subtle)] italic">No upcoming matches scheduled</p>
               )}
             </div>
         </section>
@@ -65,7 +65,7 @@ export default async function HomePage() {
                 <MatchCard key={match.id} match={match} />
               ))
             ) : (
-              <p className="text-gray-500 italic">No previous matches</p>
+              <p className="text-[var(--spurs-text-subtle)] italic">No previous matches</p>
               )}
           </div>
         </section>
@@ -86,7 +86,7 @@ export default async function HomePage() {
         <section>
           <h2 className="font-semibold mb-6 text-center">Latest Spurs Women News</h2>
           <div className="mt-6 mb-8 text-center">
-            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+            <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
               Curated feed from selected sources bringing you the latest Spurs Women news and updates
             </p>
           </div>
@@ -96,7 +96,7 @@ export default async function HomePage() {
                 <NewsCard key={`${article.guid}-${index}`} article={article} />
               ))
             ) : (
-              <div className="col-span-full text-center text-gray-500 italic">
+              <div className="col-span-full text-center text-[var(--spurs-text-subtle)] italic">
                 No Spurs Women news available at the moment.
               </div>
             )}
@@ -107,7 +107,7 @@ export default async function HomePage() {
         <section>
           <h2 className="font-semibold mb-6 text-center">Latest Podcast Episodes</h2>
           <div className="mt-6 mb-8 text-center">
-            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+            <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
               Featuring {describePodcastFeeds()}. These are independent podcasts and are not affiliated with this website or Tottenham Hotspur.
             </p>
           </div>
@@ -117,7 +117,7 @@ export default async function HomePage() {
                 <PodcastCard key={`${episode.episodeNumber}-${index}`} episode={episode} />
               ))
             ) : (
-              <div className="col-span-full text-center text-gray-500 italic">
+              <div className="col-span-full text-center text-[var(--spurs-text-subtle)] italic">
                 No podcast episodes available at the moment.
               </div>
             )}
@@ -128,7 +128,7 @@ export default async function HomePage() {
         <section>
           <h2 className="font-semibold mb-6 text-center">Latest Videos</h2>
           <div className="mt-6 mb-8 text-center">
-            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+            <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
               Official videos from the Spurs Women YouTube channel
             </p>
             <a
@@ -149,7 +149,7 @@ export default async function HomePage() {
                 <VideoCard key={`${video.videoId}-${index}`} video={video} />
               ))
             ) : (
-              <div className="col-span-full text-center text-gray-500 italic">
+              <div className="col-span-full text-center text-[var(--spurs-text-subtle)] italic">
                 No videos available at the moment.
               </div>
             )}

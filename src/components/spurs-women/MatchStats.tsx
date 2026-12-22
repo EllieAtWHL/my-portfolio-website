@@ -58,7 +58,7 @@ export default function MatchStats({
             <div className="text-center">
               <div className="flex justify-around items-center mb-2">
                 <span className="text-2xl font-bold">{possession.home}%</span>
-                <span className="text-gray-500">vs</span>
+                <span className="text-[var(--spurs-text-subtle)]">vs</span>
                 <span className="text-2xl font-bold">{possession.away}%</span>
               </div>
               <div className="flex gap-1">
@@ -87,12 +87,12 @@ export default function MatchStats({
             <div className="text-center">
               <div className="flex justify-around items-center mb-2">
                 <span className="text-2xl font-bold">{shots.home.total}</span>
-                <span className="text-gray-500">vs</span>
+                <span className="text-[var(--spurs-text-subtle)]">vs</span>
                 <span className="text-2xl font-bold">{shots.away.total}</span>
               </div>
               <div className="flex justify-between items-center mb-2">
                 <span className="text-sm">{shots.home.onTarget}</span>
-                <span className="text-xs text-gray-600">On Target</span>
+                <span className="text-xs text-[var(--spurs-text-muted)]">On Target</span>
                 <span className="text-sm">{shots.away.onTarget}</span>
               </div>
               <div className="flex gap-1">
@@ -121,7 +121,7 @@ export default function MatchStats({
             <div className="text-center">
               <div className="flex justify-around items-center mb-2">
                 <span className="text-2xl font-bold">{corners.home}</span>
-                <span className="text-gray-500">vs</span>
+                <span className="text-[var(--spurs-text-subtle)]">vs</span>
                 <span className="text-2xl font-bold">{corners.away}</span>
               </div>
               <div className="flex gap-1">
