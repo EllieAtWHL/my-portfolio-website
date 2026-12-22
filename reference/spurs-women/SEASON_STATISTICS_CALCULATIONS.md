@@ -34,6 +34,7 @@ Matches are filtered into three categories based on the `competitions.name` fiel
 - **Goals Conceded**: sum of `getFinalScore(match).opponent`
 - **Goal Difference**: `goalsScored - goalsConceded`
 - **Clean Sheets**: matches where `getFinalScore(match).opponent === 0`
+- **Failed to Score**: matches where `getFinalScore(match).spurs === 0`
 - **Goals Per Game**: `goalsScored / totalMatches`
 
 ## Results: extra time and penalties
@@ -98,9 +99,9 @@ included at all if at least one possession value is non-null.
 - **My Attendance %**: `((attendedMatches / allCompetitiveMatches.length) * 100).toFixed(1)%`
 
 ### Crowd Attendance (recorded crowd, from `matches.attendance`)
-- **Average Attendance**: mean of `attendance` over competitive matches with a recorded crowd (`attendance > 0`), rounded to a whole number
-- **Average Home Attendance**: same, over matches with `is_home_match` and not `is_neutral_venue`
-- **Average Away Attendance**: same, over matches with neither `is_home_match` nor `is_neutral_venue`
+- **Avg Crowd**: mean of `attendance` over competitive matches with a recorded crowd (`attendance > 0`), rounded to a whole number
+- **Avg Home Crowd**: same, over matches with `is_home_match` and not `is_neutral_venue`
+- **Avg Away Crowd**: same, over matches with neither `is_home_match` nor `is_neutral_venue`
 - Neutral grounds (e.g. a cup final) count towards the overall average only, as in the MCP tools' home/away/neutral `venue` (`src/lib/mcp/format.ts`). The match list's Home/Away venue filter differs: it splits on `is_home_match` alone, so a neutral ground also shows under Home or Away there
 - Shown with thousands separators (`en-GB`); `-` when no match in that group has a recorded crowd, rather than a misleading `0`
 

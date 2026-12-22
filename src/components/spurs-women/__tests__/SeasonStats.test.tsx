@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import SeasonStats from '../SeasonStats'
 import { makeMatch } from '@/test-utils/match-fixture'
 
-// Each stat is rendered as a "Label:" span followed by its value span.
+// Each stat is rendered as a label span followed by its value span.
 const statValue = (label: string) => screen.getByText(label).nextElementSibling?.textContent
 
 describe('SeasonStats', () => {
@@ -27,14 +27,16 @@ describe('SeasonStats', () => {
       />
     )
 
-    expect(statValue('Total Matches:')).toBe('3')
-    expect(statValue('Wins:')).toBe('1')
-    expect(statValue('Draws:')).toBe('1')
-    expect(statValue('Losses:')).toBe('1')
-    expect(statValue('Points/Game:')).toBe('1.33')
-    expect(statValue('Goals Scored:')).toBe('4')
-    expect(statValue('Goals Conceded:')).toBe('3')
-    expect(statValue('Clean Sheets:')).toBe('1')
+    expect(statValue('Total Matches')).toBe('3')
+    expect(statValue('Wins')).toBe('1')
+    expect(statValue('Draws')).toBe('1')
+    expect(statValue('Losses')).toBe('1')
+    expect(statValue('Points/Game')).toBe('1.33')
+    expect(statValue('Goals Scored')).toBe('4')
+    expect(statValue('Goals Conceded')).toBe('3')
+    expect(statValue('Clean Sheets')).toBe('1')
+    // Only the 0-2 loss; the unplayed league match and the cup win don't count
+    expect(statValue('Failed to Score')).toBe('1')
   })
 
   it('uses the score after extra time, so a 90-minute draw won in extra time is a win', () => {
@@ -48,10 +50,10 @@ describe('SeasonStats', () => {
       />
     )
 
-    expect(statValue('Wins:')).toBe('1')
-    expect(statValue('Draws:')).toBe('0')
-    expect(statValue('Goals Scored:')).toBe('2')
-    expect(statValue('Goals Conceded:')).toBe('1')
+    expect(statValue('Wins')).toBe('1')
+    expect(statValue('Draws')).toBe('0')
+    expect(statValue('Goals Scored')).toBe('2')
+    expect(statValue('Goals Conceded')).toBe('1')
   })
 
   it('still counts a match decided on penalties as a draw', () => {
@@ -64,9 +66,9 @@ describe('SeasonStats', () => {
       />
     )
 
-    expect(statValue('Wins:')).toBe('0')
-    expect(statValue('Draws:')).toBe('1')
-    expect(statValue('Losses:')).toBe('0')
+    expect(statValue('Wins')).toBe('0')
+    expect(statValue('Draws')).toBe('1')
+    expect(statValue('Losses')).toBe('0')
   })
 
   it('shows my attendance and the average crowd, split home and away, over league and cup matches', () => {
@@ -86,11 +88,11 @@ describe('SeasonStats', () => {
     )
 
     expect(screen.getByText('My Attendance')).toBeInTheDocument()
-    expect(statValue('Games I Attended:')).toBe('2/4')
-    expect(statValue('My Attendance %:')).toBe('50.0%')
-    expect(statValue('Average Attendance:')).toBe('2,667')
-    expect(statValue('Average Home Attendance:')).toBe('3,501')
-    expect(statValue('Average Away Attendance:')).toBe('1,000')
+    expect(statValue('Games I Attended')).toBe('2/4')
+    expect(statValue('My Attendance %')).toBe('50.0%')
+    expect(statValue('Avg Crowd')).toBe('2,667')
+    expect(statValue('Avg Home Crowd')).toBe('3,501')
+    expect(statValue('Avg Away Crowd')).toBe('1,000')
   })
 
   it('counts a neutral-ground crowd in the overall average but not as home or away', () => {
@@ -105,9 +107,9 @@ describe('SeasonStats', () => {
       />
     )
 
-    expect(statValue('Average Attendance:')).toBe('22,000')
-    expect(statValue('Average Home Attendance:')).toBe('2,000')
-    expect(statValue('Average Away Attendance:')).toBe('4,000')
+    expect(statValue('Avg Crowd')).toBe('22,000')
+    expect(statValue('Avg Home Crowd')).toBe('2,000')
+    expect(statValue('Avg Away Crowd')).toBe('4,000')
   })
 
   it('shows a dash for an average with no recorded crowds', () => {
@@ -118,8 +120,8 @@ describe('SeasonStats', () => {
       />
     )
 
-    expect(statValue('Average Home Attendance:')).toBe('2,500')
-    expect(statValue('Average Away Attendance:')).toBe('-')
+    expect(statValue('Avg Home Crowd')).toBe('2,500')
+    expect(statValue('Avg Away Crowd')).toBe('-')
   })
 
   it("averages the opponent's shots and corners as shots faced and corners conceded", () => {
@@ -138,9 +140,9 @@ describe('SeasonStats', () => {
       />
     )
 
-    expect(statValue('Avg Total Shots:')).toBe('12.0')
-    expect(statValue('Avg Shots Faced:')).toBe('8.0')
-    expect(statValue('Avg Corners:')).toBe('6.0')
-    expect(statValue('Avg Corners Conceded:')).toBe('4.0')
+    expect(statValue('Avg Total Shots')).toBe('12.0')
+    expect(statValue('Avg Shots Faced')).toBe('8.0')
+    expect(statValue('Avg Corners')).toBe('6.0')
+    expect(statValue('Avg Corners Conceded')).toBe('4.0')
   })
 })
