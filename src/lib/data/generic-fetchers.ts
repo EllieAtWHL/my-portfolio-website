@@ -82,9 +82,11 @@ async function fetchColumnCounts(
       .range(from, to)
   );
 
+  // Throws rather than counting 0: a 0 count is meaningful (the Teams page
+  // hides teams with no matches, WEB-337), so a failed query must not pass for one.
   if (error) {
     console.error(`Error fetching ${matchColumn} counts from ${matchTableName}:`, error);
-    return counts;
+    throw error;
   }
 
   for (const row of data as unknown as Record<string, string | number | null>[]) {

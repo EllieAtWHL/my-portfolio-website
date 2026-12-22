@@ -244,7 +244,7 @@ All entity routes below also implement `PUT` (update by `id`) and `DELETE` (dele
 
 ### Input validation
 
-Since WEB-83, every `POST`/`PUT`/`DELETE` body is validated before anything is written. The route handlers are thin wrappers (`adminWriteRoute` in `src/lib/admin/services/route-handler.ts`) around service functions in `src/lib/admin/services/` - `createMatch`, `updateMatch`, `deleteMatch`, and the same three for players, teams, stadia, stadium names, media, player history and player stats (plus uncached lookups for the MCP tools: `findPlayerStatsId`, a player's stats row for a match, used by `add_player_stats`; and, since WEB-324, `findMediaIdsByUrl` and `findMediaRow`, which `add_media` and `update_media` use to refuse a duplicate link and to leave photos alone). The admin MCP write tools (WEB-251, `src/lib/mcp/write-tools.ts`) call the same services, so both share one validated code path (see `reference/spurs-women/mcp/README.md`, "Write tools").
+Since WEB-83, every `POST`/`PUT`/`DELETE` body is validated before anything is written. The route handlers are thin wrappers (`adminWriteRoute` in `src/lib/admin/services/route-handler.ts`) around service functions in `src/lib/admin/services/` - `createMatch`, `updateMatch`, `deleteMatch`, and the same three for players, teams, stadia, stadium names, media, player history and player stats (plus uncached lookups for the MCP tools: `findPlayerStatsId`, a player's stats row for a match, used by `add_player_stats`; and, since WEB-324, `findMediaIdsByUrl` and `findMediaRow`, which `add_media` and `update_media` use to refuse a duplicate link and to leave photos alone; and, since WEB-337, `findPlayerHistoryIds`, which `add_player_history` uses to refuse a duplicate spell). The admin MCP write tools (WEB-251, `src/lib/mcp/write-tools.ts`) call the same services, so both share one validated code path (see `reference/spurs-women/mcp/README.md`, "Write tools").
 
 Each service (built by `createCrudService` in `crud.ts`):
 
@@ -270,7 +270,7 @@ Cross-field rules:
 - **Stadium name:** `valid_to` not before `valid_from`.
 - **Media:** `url` must be an http(s) link, except for a `photo album`, whose url is a gallery folder key.
 - **Player:** `retired_on` not before `date_of_birth`. **Warning only:** saving a `retired_on` while she has a `player_history` spell that runs past it (no `left_on`, or a `left_on` after `retired_on`), since that club will keep showing as her current club.
-- **Player history:** `left_on` not before `joined_on`; `on_loan_from_team_id` isn't the same team.
+- **Player history:** `left_on` not before `joined_on`; `on_loan_from_team_id` isn't the same team. **Warning only:** saving a spell for a retired player with no `left_on`, or a `left_on` after her `retired_on`, since that club would show as her current club again (`WEB-337`, the other side of the player warning above).
 - **Player stats:** minute off not before minute on; shots on target ≤ shots; passes completed ≤ attempted.
 
 Every stored row passed all of these when they were introduced (checked against the full database on 2026-11-27), so none blocks editing existing data.

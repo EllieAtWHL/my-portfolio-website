@@ -30,6 +30,7 @@ import {
   createMedia,
   findMediaIdsByUrl,
   findMediaRow,
+  findPlayerHistoryIds,
   updateMatch,
   updateMedia,
   updatePlayer,
@@ -395,11 +396,13 @@ const addPlayerHistoryTool = defineTool({
   description:
     'Record one spell at a club in a player\'s club history: Tottenham or any other club, before or after her time ' +
     'at Tottenham, or a loan. ' + READ_FIRST + ' ' +
-    'Call get_player first: its club_history shows the spells already recorded, so you don\'t add a duplicate. ' +
+    'Call get_player first: its club_history shows the spells already recorded (it can lag behind writes made since ' +
+    'the last refresh_cache, but a spell at the same club from the same date is refused anyway). ' +
     'Get team_id from search_teams; if the club isn\'t there, add it with create_team. ' +
     'One row per spell, and a new row when her squad number changes partway through a spell (adjoining dates). ' +
     'Leave left_on out only for the club she is at now: an open spell becomes her current club. ' +
-    'For a loan, team_id is the club she went to and on_loan_from_team_id her parent club.',
+    'For a loan, team_id is the club she went to and on_loan_from_team_id her parent club. ' +
+    'The saved row\'s id is the history_id that update_player_history takes.',
   annotations: CREATES,
   inputSchema: z.object({
     player_id: recordId('Player'),
@@ -407,7 +410,17 @@ const addPlayerHistoryTool = defineTool({
     joined_on: date('Date she joined'),
     ...playerHistoryShape,
   }),
-  handler: async (history) => saved(await createPlayerHistory(history)),
+  handler: async (history) => {
+    // Uncached, so a spell added earlier in the same session counts too.
+    const existing = await findPlayerHistoryIds(history);
+    if (existing.length > 0) {
+      throw new ToolInputError(
+        `She already has a spell at that club from ${history.joined_on} (history id ${existing[0]}). ` +
+          'Use update_player_history to change it.'
+      );
+    }
+    return saved(await createPlayerHistory(history));
+  },
 });
 
 const updatePlayerHistoryTool = defineTool({

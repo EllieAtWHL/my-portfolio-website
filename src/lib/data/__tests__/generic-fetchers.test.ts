@@ -174,32 +174,17 @@ describe('generic-fetchers', () => {
       expect(currentMockFrom).toHaveBeenCalledTimes(3);
     });
 
-    it('falls back to 0 for the home contribution only when the home-count query errors', async () => {
+    it.each([
+      ['home', [{ data: null, error: { message: 'fail' } }, { data: [{ away_team_id: 1 }], error: null }]],
+      ['away', [{ data: [{ home_team_id: 1 }], error: null }, { data: null, error: { message: 'fail' } }]],
+    ])('throws and logs when the %s-count query errors, rather than counting 0', async (_side, matches) => {
       currentMockFrom = mockSupabaseFrom({
         teams: { data: [{ id: 1, name: 'Spurs' }], error: null },
-        matches: [
-          { data: null, error: { message: 'fail' } }, // home count errored - should NOT count
-          { data: [{ away_team_id: 1 }], error: null }, // away count succeeded
-        ],
+        matches,
       });
 
-      const result = await fetchWithMatchCountFromDB<{ id: number; name: string }>('teams');
-
-      expect(result).toEqual([{ id: 1, name: 'Spurs', match_count: 1 }]);
-    });
-
-    it('falls back to 0 for the away contribution only when the away-count query errors', async () => {
-      currentMockFrom = mockSupabaseFrom({
-        teams: { data: [{ id: 1, name: 'Spurs' }], error: null },
-        matches: [
-          { data: [{ home_team_id: 1 }], error: null }, // home count succeeded
-          { data: null, error: { message: 'fail' } }, // away count errored - should NOT count
-        ],
-      });
-
-      const result = await fetchWithMatchCountFromDB<{ id: number; name: string }>('teams');
-
-      expect(result).toEqual([{ id: 1, name: 'Spurs', match_count: 1 }]);
+      await expect(fetchWithMatchCountFromDB('teams')).rejects.toEqual({ message: 'fail' });
+      expect(errorSpy).toHaveBeenCalled();
     });
 
     it('treats no matching rows as 0', async () => {
@@ -300,15 +285,13 @@ describe('generic-fetchers', () => {
       expect(currentMockFrom).toHaveBeenCalledTimes(2);
     });
 
-    it('falls back to 0 for every entity when the count query errors', async () => {
+    it('throws when the count query errors, rather than counting 0', async () => {
       currentMockFrom = mockSupabaseFrom({
         stadia: { data: [{ id: 1, name: 'Stadium A' }], error: null },
         matches: { data: null, error: { message: 'fail' } },
       });
 
-      const result = await fetchWithSingleMatchCountFromDB<{ id: number; name: string }>('stadia');
-
-      expect(result).toEqual([{ id: 1, name: 'Stadium A', match_count: 0 }]);
+      await expect(fetchWithSingleMatchCountFromDB('stadia')).rejects.toEqual({ message: 'fail' });
     });
 
     it('treats no matching rows as 0', async () => {

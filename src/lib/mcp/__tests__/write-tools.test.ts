@@ -15,6 +15,7 @@ jest.mock('@/lib/admin/services', () => {
     updatePlayer: jest.fn(),
     createPlayerHistory: jest.fn(),
     updatePlayerHistory: jest.fn(),
+    findPlayerHistoryIds: jest.fn(),
     createTeam: jest.fn(),
     createStadiumName: jest.fn(),
     createMedia: jest.fn(),
@@ -86,6 +87,8 @@ beforeEach(() => {
   mocked.findPlayerStatsId.mockResolvedValue(null);
   // ...and the match has no media yet.
   mocked.findMediaIdsByUrl.mockResolvedValue([]);
+  // ...and the player has no matching club spell.
+  mocked.findPlayerHistoryIds.mockResolvedValue([]);
   mocked.findMediaRow.mockResolvedValue({ id: MEDIA_ID, match_id: MATCH_ID, type: 'video-external', url: 'https://youtu.be/stored' });
 });
 
@@ -443,6 +446,28 @@ describe('player history tools (WEB-337)', () => {
     await call('add_player_history', loan);
 
     expect(mocked.createPlayerHistory).toHaveBeenCalledWith(loan);
+  });
+
+  it('add_player_history refuses a spell at the same club from the same date, with nothing saved', async () => {
+    mocked.findPlayerHistoryIds.mockResolvedValue([HISTORY_ID]);
+
+    const result: ToolOutput = await callWriteTool(tool('add_player_history'), {
+      player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(`history id ${HISTORY_ID}`);
+    expect(result.content[0].text).toContain('Nothing was saved.');
+    expect(mocked.findPlayerHistoryIds).toHaveBeenCalledWith({ player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01' });
+    expect(mocked.createPlayerHistory).not.toHaveBeenCalled();
+  });
+
+  it('passes on the warning for a spell running past her retirement (WEB-165)', async () => {
+    mocked.createPlayerHistory.mockResolvedValue({ data: [{ id: HISTORY_ID }], warnings: ['She has retired'] });
+
+    const output = await call('add_player_history', { player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01' });
+
+    expect(output).toEqual({ saved: { id: HISTORY_ID }, warnings: ['She has retired'] });
   });
 
   it('add_player_history needs a join date, without calling the service', async () => {
