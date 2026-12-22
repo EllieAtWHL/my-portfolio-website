@@ -55,9 +55,9 @@ export default function SeasonStatsChart({ stats }: SeasonStatsChartProps) {
             <Tooltip 
               contentStyle={{ 
                 backgroundColor: 'var(--spurs-dark-opacity-95)',
-                border: '1px solid #78BEE8',
+                border: '1px solid var(--spurs-dark-accent)',
                 borderRadius: '8px',
-                color: '#f5f7fa'
+                color: 'var(--spurs-dark-text)'
               }}
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               formatter={(value: any) => 
@@ -69,7 +69,7 @@ export default function SeasonStatsChart({ stats }: SeasonStatsChartProps) {
               yAxisId="left"
               dataKey="winPercentage" 
               name="Win %" 
-              stroke="#78BEE8" 
+              stroke="var(--spurs-chart-series-1)" 
               strokeWidth={2}
               dot={{ r: 4 }}
             />
@@ -77,7 +77,7 @@ export default function SeasonStatsChart({ stats }: SeasonStatsChartProps) {
               yAxisId="right"
               dataKey="goalsPerGame" 
               name="Goals/Game" 
-              stroke="#aad0e8" 
+              stroke="var(--spurs-chart-series-2)" 
               strokeWidth={2}
               dot={{ r: 4 }}
             />
@@ -85,7 +85,7 @@ export default function SeasonStatsChart({ stats }: SeasonStatsChartProps) {
               yAxisId="right"
               dataKey="goalsConcededPerGame" 
               name="Goals Conceded/Game" 
-              stroke="#b9cfff" 
+              stroke="var(--spurs-chart-series-3)" 
               strokeWidth={2}
               dot={{ r: 4 }}
             />
@@ -93,7 +93,7 @@ export default function SeasonStatsChart({ stats }: SeasonStatsChartProps) {
               yAxisId="left"
               dataKey="attendancePercentage" 
               name="Attendance %" 
-              stroke="#e8ecf1" 
+              stroke="var(--spurs-chart-series-4)" 
               strokeWidth={2}
               dot={{ r: 4 }}
             />
