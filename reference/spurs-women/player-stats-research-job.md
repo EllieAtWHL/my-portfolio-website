@@ -322,10 +322,11 @@ is fuzzy, so the routine checks the prefix itself).
   ticket costs no extra research tokens the next week. Anything already
   applied is left out and listed as applied. Once the new ticket exists,
   each folded ticket gets a "Relates" link to it, a closing comment saying
-  what was carried over and what was already applied, and is moved to Done.
-- **In Progress** or **Blocked** tickets are treated as being applied by
-  Ellie: the routine leaves them, and their matches, alone, and just names
-  them in the new ticket. Move a ticket to In Progress before starting to
+  what was carried over and what was already applied, and is moved to
+  In Progress and then Done (Jira has no direct To Do -> Done transition).
+- **In Progress**, **Blocked** or **Waiting** tickets are left for Ellie:
+  the routine leaves them, and their matches, alone, and just names them in
+  the new ticket. Move a ticket to In Progress before starting to
   apply it, so a Monday run can't fold it mid-apply.
 - A no-op week (nothing flagged) changes nothing, including old tickets.
 
