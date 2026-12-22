@@ -10,6 +10,7 @@ import type { PlayerWithStats as SquadPlayer } from '@/lib/data/teams';
 import type { Media } from '@/lib/data/media';
 import type { Stadium, Team } from '@/lib/data/stadiums';
 import { getMatchResult, getShootoutWinner } from '@/lib/utils/match-result';
+import { isRetired } from '@/lib/utils/player-status';
 
 function teamName(team: { name: string } | null | undefined): string | null {
   return team?.name ?? null;
@@ -82,6 +83,10 @@ export function summarisePlayer(player: Player) {
     squad_number: player.squad_number,
     current_club: player.current_club ? player.current_club.name : null,
     on_loan_from: player.current_club?.onLoanFrom?.name ?? null,
+    // WEB-165: only set once she has retired and has no current club, so a
+    // null current_club with retired_on null means "no club recorded". Both
+    // callers (get_player, search_players) pass players with current_club resolved.
+    retired_on: isRetired(player) ? player.retired_on : null,
   };
 }
 

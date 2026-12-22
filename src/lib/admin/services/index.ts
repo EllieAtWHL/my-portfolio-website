@@ -4,7 +4,14 @@
 // bypasses RLS, so never import this from a client component or from the
 // public MCP server's read tools.
 export { createMatch, updateMatch, deleteMatch, matchFields } from './matches';
-export { createPlayer, updatePlayer, deletePlayer, playerFields, PLAYER_POSITIONS } from './players';
+export {
+  createPlayer,
+  updatePlayer,
+  deletePlayer,
+  playerFields,
+  PLAYER_POSITIONS,
+  RETIRED_WITH_CURRENT_CLUB_WARNING,
+} from './players';
 export { createTeam, updateTeam, deleteTeam, teamFields } from './teams';
 export { createStadium, updateStadium, deleteStadium, stadiumFields } from './stadia';
 export { createStadiumName, updateStadiumName, deleteStadiumName, stadiumNameFields } from './stadium-names';

@@ -339,6 +339,10 @@ const playerShape = {
   weight_kg: nullableCount('Weight in kg'),
   profile_image_url: nullableText('Profile photo URL (http/https).'),
   legacy_number: nullableCount('Legacy number (the club\'s all-time player number)'),
+  retired_on: nullableText(
+    'Date she retired from playing (YYYY-MM-DD). Close her last club spell too, or the site keeps showing that club. ' +
+      'Pass null if she comes out of retirement.'
+  ),
 };
 
 const createPlayerTool = defineTool({

@@ -394,6 +394,14 @@ describe('player, team and stadium name tools', () => {
     expect(mocked.updatePlayer).toHaveBeenCalledWith({ id: PLAYER_ID, nationality: 'Sweden' });
   });
 
+  it('update_player can record and clear a retirement date (WEB-165)', async () => {
+    await call('update_player', { player_id: PLAYER_ID, retired_on: '2025-05-31' });
+    expect(mocked.updatePlayer).toHaveBeenLastCalledWith({ id: PLAYER_ID, retired_on: '2025-05-31' });
+
+    await call('update_player', { player_id: PLAYER_ID, retired_on: null });
+    expect(mocked.updatePlayer).toHaveBeenLastCalledWith({ id: PLAYER_ID, retired_on: null });
+  });
+
   it('create_team never lets the model mark a team as Tottenham', async () => {
     await call('create_team', { name: 'Tottenham Hotspur Two', is_tottenham: true });
 

@@ -37,6 +37,9 @@ export interface Player {
   profile_image_url: string | null;
   squad_number: number | null;
   legacy_number: number | null;
+  // WEB-165: when she retired, if she has. Use isRetired() to decide whether
+  // to show it, since a current club takes precedence.
+  retired_on: string | null;
   current_club?: { id: number; name: string; onLoanFrom: { id: number; name: string } | null } | null;
   history?: PlayerHistoryEntry[];
   created_at: string;

@@ -17,6 +17,7 @@ const player: Player = {
   profile_image_url: null,
   squad_number: null,
   legacy_number: null,
+  retired_on: null,
   created_at: '',
   updated_at: '',
 };

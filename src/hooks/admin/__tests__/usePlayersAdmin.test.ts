@@ -22,6 +22,7 @@ const alice: Player = {
   profile_image_url: null,
   squad_number: null,
   legacy_number: null,
+  retired_on: null,
   created_at: '',
   updated_at: '',
 };
@@ -45,6 +46,7 @@ const emptyPlayerFormShape = {
   weight_kg: null,
   profile_image_url: null,
   legacy_number: null,
+  retired_on: null,
 };
 
 const emptyPlayerHistoryFormShape = {
@@ -211,6 +213,7 @@ describe('usePlayersAdmin', () => {
         weight_kg: null,
         profile_image_url: null,
         legacy_number: null,
+        retired_on: null,
       });
       // Disambiguating fixtures: only alice's records should survive the filter.
       expect(result.current.relatedPlayerStatsForPlayer).toEqual([statsAlice]);
@@ -316,6 +319,7 @@ describe('usePlayersAdmin', () => {
           weight_kg: 65,
           profile_image_url: 'http://img.example/jane.png',
           legacy_number: 7,
+          retired_on: '2025-05-31',
         })
       );
 
@@ -336,6 +340,7 @@ describe('usePlayersAdmin', () => {
           weight_kg: 65,
           profile_image_url: 'http://img.example/jane.png',
           legacy_number: 7,
+          retired_on: '2025-05-31',
         }),
       });
       expect(showMessage).toHaveBeenCalledWith('Player created successfully', 'success');
@@ -371,6 +376,24 @@ describe('usePlayersAdmin', () => {
       expect(showMessage).toHaveBeenCalledWith('Player updated successfully', 'success');
     });
 
+    it('repeats any save warnings from the server in the success message', async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [] });
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce(fetchOk({ data: [], warnings: ['She still has a club spell.'] })) // PUT
+        .mockResolvedValueOnce(fetchOk({ data: [alice] })); // reload GET
+      const { result, showMessage } = setup();
+
+      await act(async () => {
+        await result.current.handleEditPlayer({ ...alice, retired_on: '2025-05-31' });
+      });
+      await act(async () => {
+        await result.current.handlePlayerSubmit(fakeEvent);
+      });
+
+      expect(JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body)).toMatchObject({ retired_on: '2025-05-31' });
+      expect(showMessage).toHaveBeenCalledWith('Player updated successfully. She still has a club spell.', 'success');
+    });
+
     it('falls back to null for blank fields', async () => {
       (global.fetch as jest.Mock)
         .mockResolvedValueOnce(fetchOk({ data: {} }))
@@ -388,6 +411,7 @@ describe('usePlayersAdmin', () => {
           weight_kg: 0,
           profile_image_url: '',
           legacy_number: 0,
+          retired_on: '',
         })
       );
 
@@ -406,6 +430,7 @@ describe('usePlayersAdmin', () => {
         weight_kg: null,
         profile_image_url: null,
         legacy_number: null,
+        retired_on: null,
       });
     });
 

@@ -53,3 +53,4 @@ number in the index below, and add a row to the index.
 | [0012](./0012-hand-written-css-in-layer-base.md) | All hand-written CSS lives in `@layer base` | Accepted |
 | [0013](./0013-relatedlist-not-merged-into-datatable.md) | `RelatedList` stays separate from `DataTable` | Accepted |
 | [0014](./0014-automated-testing-is-mandatory.md) | Automated testing is mandatory for new code | Accepted |
+| [0015](./0015-player-retirement-as-a-players-column.md) | Player retirement is a `players.retired_on` column, not a history row | Accepted |

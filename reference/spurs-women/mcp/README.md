@@ -73,7 +73,7 @@ The `search_*` and `list_*` tools exist to find the ids and slugs the `get_*` to
 | `get_season_review` | `season_id` | The written season review |
 | `get_season_stats` | none | League stats per season (win %, goals per game, possession…), plus `percentageOfMatchesSiteOwnerAttended` (the % of matches Ellie went to, not crowd size) |
 | `search_players` | `query`, paging | Matching players with career Tottenham apps/goals/assists |
-| `get_player` | `player_id` | Profile and full club history |
+| `get_player` | `player_id` | Profile and full club history. `retired_on` is set only when she has retired and has no current club |
 | `get_player_history` | `player_id`, paging | Match-by-match appearances and stats |
 | `get_leaderboard` | `stat` (goals, assists, appearances, yellow_cards, red_cards; default goals), optional `season_id`, `limit` (≤50, default 10) | Players ranked by that stat, all-time or for one season. Ties share a rank, ties at the cut-off are all included, and players on zero are left out. Use this, not `search_players`, for "top scorer" questions |
 | `search_teams` | `query`, paging | Matching teams with ids |
@@ -99,7 +99,7 @@ To add a read tool, add a `defineTool({...})` entry to `readTools`, with a test 
 | `set_match_score` | `match_id`, `spurs_score`, `opponent_score`, optional extra-time and penalty scores | Sets all six score fields at once. Extra time or penalties left out are cleared to `null`, so a corrected score can't keep a stale shootout |
 | `add_player_stats` | `player_id`, `match_id`, optional `team_id` and stats | One player's appearance in one match. For a new appearance, `team_id` defaults to Tottenham. If she already has a row for that match, it's corrected through the update service instead: only the fields passed change, and her stored team is kept unless `team_id` is given |
 | `update_player_stats` | `player_stats_id` (from `get_match` line-ups) plus any stat | Changes only the fields passed |
-| `create_player` / `update_player` | `last_name` (required on create) plus profile fields; `player_id` to update | Player profile. Squad numbers and club spells are player history, which stays in the admin UI |
+| `create_player` / `update_player` | `last_name` (required on create) plus profile fields, including `retired_on`; `player_id` to update | Player profile. Squad numbers and club spells are player history, which stays in the admin UI. Setting `retired_on` while she has an open spell returns a warning |
 | `create_team` | `name`, optional `short_name` and colours | A new opponent. `is_tottenham` deliberately isn't accepted |
 | `add_stadium_name` | `stadium_id`, `name`, `valid_from`, optional `valid_to`, `is_primary` | A new (e.g. sponsored) name for an existing ground |
 | `add_media` | `match_id`, `type` (`article`, `social media` or `video-external`), `url`, optional `title`, `caption`, `sort_order` | Links an article, social post or video to a match ([WEB-324](https://eleanormatthewman.atlassian.net/browse/WEB-324)). Refuses a url already linked to that match, naming the existing row: `findMediaIdsByUrl` reads uncached with the service-role client, like `findPlayerStatsId`. Photos and photo albums aren't accepted, since they come from the admin upload flow |

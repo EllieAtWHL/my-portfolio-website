@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { invalidatePlayerCache } from '@/lib/data/cache-invalidation';
-import { createCrudService } from './crud';
+import { supabaseAdmin } from '@/lib/admin-api';
+import { createCrudService, type CheckContext, type Row } from './crud';
+import { AdminServiceError, fromDatabaseError } from './errors';
 import { blankable, isoDate, optionalText, requiredText, uuid } from './schema-helpers';
 
 export const PLAYER_POSITIONS = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'] as const;
@@ -23,13 +25,39 @@ export const playerFields = z.object({
   weight_kg: positiveInt(200),
   profile_image_url: blankable(z.url({ protocol: /^https?$/, error: 'must be an http(s) URL' })).optional(),
   legacy_number: positiveInt(10_000),
+  // WEB-165: when she retired, if she has. See decision 0015.
+  retired_on: blankable(isoDate).optional(),
 });
+
+export const RETIRED_WITH_CURRENT_CLUB_WARNING =
+  'She still has a club spell with no Left On date, so the site will keep showing that club as her current club until you close it in her player history.';
+
+async function checkPlayer(row: Row, context: CheckContext): Promise<string[]> {
+  if (typeof row.retired_on === 'string' && typeof row.date_of_birth === 'string' && row.retired_on < row.date_of_birth) {
+    throw new AdminServiceError('Retired On can\'t be before Date of Birth.');
+  }
+
+  // A current club always wins over retired_on on the site, so flag the
+  // likely mistake of retiring her without closing her last spell. Only on
+  // update: a brand-new player has no history yet.
+  if (context.mode === 'update' && typeof row.retired_on === 'string') {
+    const { count, error } = await supabaseAdmin
+      .from('player_history')
+      .select('id', { count: 'exact', head: true })
+      .eq('player_id', context.id as string)
+      .is('left_on', null);
+    if (error) throw fromDatabaseError(error);
+    if (count) return [RETIRED_WITH_CURRENT_CLUB_WARNING];
+  }
+  return [];
+}
 
 const playerService = createCrudService({
   table: 'players',
   label: 'Player',
   idSchema: uuid,
   fields: playerFields,
+  check: checkPlayer,
   invalidate: invalidatePlayerCache,
 });
 

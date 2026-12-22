@@ -14,6 +14,7 @@ const makePlayer = (overrides: Partial<PlayerWithStats>): PlayerWithStats => ({
   profile_image_url: null,
   squad_number: 10,
   legacy_number: null,
+  retired_on: null,
   current_club: null,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
@@ -94,6 +95,13 @@ describe('PlayerTable', () => {
 
     expect(screen.getByRole('link', { name: 'Left Player' }).closest('tr')).toHaveTextContent('Chelsea')
     expect(screen.getByRole('link', { name: 'Unknown Whereabouts' }).closest('tr')).toHaveTextContent('-')
+  })
+
+  it('shows "Retired" for a retired player with no current club (WEB-165)', () => {
+    const players = [makePlayer({ first_name: 'Hung', last_name: 'Up', current_club: null, retired_on: '2025-05-31' })]
+    render(<PlayerTable players={players} showCurrentClub />)
+
+    expect(screen.getByRole('link', { name: 'Hung Up' }).closest('tr')).toHaveTextContent('Retired')
   })
 
   it("shows the parent club when a player's current club is an active loan", () => {
@@ -191,11 +199,12 @@ describe('PlayerTable', () => {
     expect(links[2]).toHaveTextContent('No Legacy')
   })
 
-  it('sorts by current club alphabetically, with unset clubs sorted first', () => {
+  it('sorts by current club alphabetically, with unset clubs sorted first and "Retired" among the club names', () => {
     const players = [
       makePlayer({ id: '1', first_name: 'At', last_name: 'Wolves', current_club: { id: 9, name: 'Wolves', onLoanFrom: null } }),
       makePlayer({ id: '2', first_name: 'No', last_name: 'Club', current_club: null }),
       makePlayer({ id: '3', first_name: 'At', last_name: 'Chelsea', current_club: { id: 5, name: 'Chelsea', onLoanFrom: null } }),
+      makePlayer({ id: '4', first_name: 'Is', last_name: 'Retired', current_club: null, retired_on: '2025-05-31' }),
     ]
     render(<PlayerTable players={players} showCurrentClub />)
 
@@ -204,7 +213,8 @@ describe('PlayerTable', () => {
     const links = screen.getAllByRole('link')
     expect(links[0]).toHaveTextContent('No Club')
     expect(links[1]).toHaveTextContent('At Chelsea')
-    expect(links[2]).toHaveTextContent('At Wolves')
+    expect(links[2]).toHaveTextContent('Is Retired')
+    expect(links[3]).toHaveTextContent('At Wolves')
   })
 
   it('sorts by position in on-pitch order (GK, DEF, MID, FWD), not alphabetically, with unset/unrecognised sorted last in both directions', () => {
