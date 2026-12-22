@@ -102,6 +102,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/photo-upload/route": [
       "./node_modules/sharp/**/*",
+      // Plain JS, required by sharp at load time (tiny, so forced too).
+      "./node_modules/@img/colour/**/*",
       "./node_modules/@img/sharp-linux-x64/**/*",
       "./node_modules/@img/sharp-libvips-linux-x64/**/*",
     ],
