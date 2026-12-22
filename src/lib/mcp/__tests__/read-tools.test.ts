@@ -101,7 +101,7 @@ const player = {
   legacy_number: 162,
   retired_on: null,
   current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null },
-  history: [{ team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2024-01-02', left_on: null, squad_number: 13, on_loan_from_team: null }],
+  history: [{ id: 'history-row-1', team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2024-01-02', left_on: null, squad_number: 13, on_loan_from_team: null }],
   created_at: '',
   updated_at: '',
 };
@@ -319,7 +319,17 @@ describe('player tools', () => {
     await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({
       name: 'Matilda Vinberg',
       current_club: 'Tottenham Hotspur',
-      club_history: [{ team: 'Tottenham Hotspur', joined_on: '2024-01-02', left_on: null, squad_number: 13, on_loan_from: null }],
+      // history_id and the team ids are what update_player_history needs (WEB-337).
+      club_history: [{
+        history_id: 'history-row-1',
+        team: 'Tottenham Hotspur',
+        team_id: 1,
+        joined_on: '2024-01-02',
+        left_on: null,
+        squad_number: 13,
+        on_loan_from: null,
+        on_loan_from_team_id: null,
+      }],
     });
   });
 

@@ -18,6 +18,8 @@ const PLAYER_HISTORY_WITH_TEAMS_SELECT =
   'player_history:player_history(*, team:teams!player_history_team_id_fkey(id, name), on_loan_from_team:teams!player_history_on_loan_from_team_id_fkey(id, name))';
 
 export interface PlayerHistoryEntry {
+  /** The player_history row id, for update_player_history in the admin MCP (WEB-337). */
+  id?: string;
   team: { id: number; name: string } | null;
   joined_on: string | null;
   left_on: string | null;
@@ -176,6 +178,7 @@ function getHistoryFromRecord(player: any): PlayerHistoryEntry[] {
     })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .map((entry: any) => ({
+      id: entry.id,
       team: toTeamRef(entry.team),
       joined_on: entry.joined_on ?? null,
       left_on: entry.left_on ?? null,

@@ -97,11 +97,14 @@ export function describePlayer(player: Player) {
     height_cm: player.height_cm,
     legacy_number: player.legacy_number,
     club_history: (player.history ?? []).map((entry) => ({
+      history_id: entry.id ?? null,
       team: entry.team?.name ?? null,
+      team_id: entry.team?.id ?? null,
       joined_on: entry.joined_on,
       left_on: entry.left_on,
       squad_number: entry.squad_number,
       on_loan_from: entry.on_loan_from_team?.name ?? null,
+      on_loan_from_team_id: entry.on_loan_from_team?.id ?? null,
     })),
   };
 }

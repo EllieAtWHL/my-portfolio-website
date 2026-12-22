@@ -405,7 +405,7 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'search_teams',
     title: 'Search teams',
-    description: 'Find teams (opponents, and Tottenham itself) by name. Returns ids needed by get_team and get_matches_v_team.',
+    description: "Find teams by name: opponents, Tottenham itself, and other clubs players have played for (those have no matches against Tottenham). Returns ids needed by get_team, get_matches_v_team and players' club history.",
     inputSchema: z.object({ query: searchQuery, ...pagingShape }),
     handler: async ({ query, limit, offset }) => {
       const teams = (await getAllTeams()).filter((team) => matchesQuery(query, team.name, team.short_name));
