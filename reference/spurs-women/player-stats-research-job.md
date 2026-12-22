@@ -535,20 +535,23 @@ recent items, so for past seasons go to each source's full archive instead:
   some now live at `/sport/live/<id>`). Most 2023/24 ones are only match
   centres titled "X v Y" with no written report, so don't count them as
   articles; a page with a written report has a headline of its own
-  ("Everton 2-2 Tottenham Hotspur: ...").
+  ("Everton 2-2 Tottenham Hotspur: ..."), read from the page's `"headline"`
+  JSON. From 2024/25 most WSL matches have a report; cup ties usually still
+  don't.
 - **Spurs Women Blog** (`spurswomen.uk`, from 2023/24) is on WordPress.com:
   `https://public-api.wordpress.com/rest/v1.1/sites/spurswomen.uk/posts?after=<iso>&before=<iso>&number=100&fields=date,URL,title`.
 - **Bluesky**: `app.bsky.feed.getAuthorFeed` pages back through an account's
   whole history. The Spurs Women Blog and Cartilage Free Captain accounts
-  have posts from autumn 2023; the other approved accounts, Ellie's
-  included, were created later.
+  have posts from autumn 2023, Ellie's from November 2024; filter each
+  account's posts to the match day and the two days after that name the
+  opponent.
 - **Unavailable for 2022/23**: BBC Sport (no match pages), Sky Sports (old
   results pages redirect to the current season), Spurs Women Blog, and every
   approved Bluesky account (all created after the season).
 - **The club site** (`tottenhamhotspur.com`) has no searchable archive for
-  2022/23 or 2023/24: its news sitemap (`/sitemap/index.xml`, about 7,000
+  2022/23 to 2024/25: its news sitemap (`/sitemap/index.xml`, about 7,000
   links) holds only a sparse selection of older pages, with no women's match
-  reports from those seasons, and it rate-limits repeated requests (429). The club's YouTube highlights cover those seasons instead.
+  reports from 2022/23 to 2024/25, and it rate-limits repeated requests (429). The club's YouTube highlights cover those seasons instead.
 
 #### Media conventions
 
@@ -569,9 +572,15 @@ recent items, so for past seasons go to each source's full archive instead:
   day. Then fan posts only when they're about that match. Leave out replies,
   reposts and posts about other things on the same day (the WEB-323 week
   had a cricket post between match posts). Up to eight posts per match.
+  Leave out newsletter previews, and from a run of live updates keep only
+  the most interesting (a winner, a full-time post), not every goal and
+  line-up (Ellie, WEB-325).
 - **Titles**: an article's headline, or a video's oEmbed `title`. For a
   social post, a short description of up to about 80 characters
-  ("Full-time reaction", "Line-up announcement"), not the whole post.
+  ("Full-time reaction", "Line-up announcement"), not the whole post. If a
+  source's own title gets the score wrong (the club's 2 Feb 2025 highlights
+  said "Spurs 1-0 Manchester United" after a 0-1 defeat), store it with the
+  score corrected (Ellie, WEB-325).
 - **Never repeat a stored url.** The routine only looks for types the match
   has none of, but still check each url against `get_match`'s `media`.
   `add_media` refuses a url that's already linked to the match anyway.
