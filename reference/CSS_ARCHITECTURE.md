@@ -80,6 +80,7 @@ design, so applying the same rule to them would be a false positive.
 - **Purpose:** Centralized CSS custom properties
 - **Contains:** Color variables, background variables, font sizes, spacing values
 - **Usage:** All other files import this first
+- **Spurs Women Tailwind replacements:** where Spurs components used to hardcode Tailwind colour utilities, the variables point at the same Tailwind tokens (`var(--color-gray-700)` etc.) rather than copied hex, so the swap changes nothing on screen. Roles with a different dark shade get a light/`-dark` pair, applied in markup as `text-[var(--spurs-result-win)] dark:text-[var(--spurs-result-win-dark)]`. Current sets: form inputs (`--spurs-input-*`, `--spurs-field-bg`); match results (`--spurs-result-win`/`-draw`/`-loss`); and card text and dividers (`--spurs-text-body`/`-muted`/`-subtle`, `--spurs-divider`). Reuse these before adding a new gray
 - **Rule:** Never add component-specific variables here - only truly global values
 
 ### `main-theme.css`

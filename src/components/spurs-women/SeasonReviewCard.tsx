@@ -34,7 +34,7 @@ export default function SeasonReviewCard({ review }: SeasonReviewCardProps) {
               max-width and stops the text filling the card. No whitespace-pre-wrap
               either: it showed the newlines ReactMarkdown leaves between paragraphs
               as extra blank lines on top of the paragraph margins. */}
-          <div className="prose prose-lg prose-gray dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed">
+          <div className="prose prose-lg prose-gray dark:prose-invert max-w-none text-[var(--spurs-text-body)] dark:text-[var(--spurs-text-body-dark)] leading-relaxed">
             <ReactMarkdown>{review.content}</ReactMarkdown>
           </div>
 
@@ -43,7 +43,7 @@ export default function SeasonReviewCard({ review }: SeasonReviewCardProps) {
               <h4 className="font-semibold text-lg mb-2 spurs-text">Key Highlights</h4>
               <ul className="list-disc list-inside space-y-1">
                 {review.highlights.map((highlight, index) => (
-                  <li key={index} className="text-gray-700 dark:text-gray-300">
+                  <li key={index} className="text-[var(--spurs-text-body)] dark:text-[var(--spurs-text-body-dark)]">
                     {highlight}
                   </li>
                 ))}
@@ -52,7 +52,7 @@ export default function SeasonReviewCard({ review }: SeasonReviewCardProps) {
           )}
 
           {review.updated_at && (
-            <div className="text-sm text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-600">
+            <div className="text-sm text-[var(--spurs-text-subtle)] dark:text-[var(--spurs-text-subtle-dark)] pt-2 border-t border-[var(--spurs-divider)] dark:border-[var(--spurs-divider-dark)]">
               Last updated: {formatDateConsistent(review.updated_at)}
             </div>
           )}

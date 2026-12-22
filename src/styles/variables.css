@@ -178,4 +178,28 @@
      rather than consolidating into --spurs-input-bg, since either would
      change these fields' actual rendered color - not intended here. */
   --spurs-field-bg: var(--color-gray-700);
+
+  /* Spurs Women result and secondary-text colours (WEB-332). Same approach as
+     the input colours above: references to the Tailwind tokens these
+     components used to hardcode, so the swap is zero-diff. Each role has a
+     light value and a -dark value, applied with dark: in the markup.
+     Win/draw/loss also colour the "good"/"bad" sides of other stats (goals
+     scored/conceded, goal difference) in SeasonStats. */
+  --spurs-result-win: var(--color-green-600);
+  --spurs-result-win-dark: var(--color-green-400);
+  --spurs-result-draw: var(--color-yellow-600);
+  --spurs-result-draw-dark: var(--color-yellow-400);
+  --spurs-result-loss: var(--color-red-600);
+  --spurs-result-loss-dark: var(--color-red-400);
+
+  /* Body text on a Spurs card, a muted label beside a value, the faintest
+     text (timestamps), and a thin divider line. */
+  --spurs-text-body: var(--color-gray-700);
+  --spurs-text-body-dark: var(--color-gray-300);
+  --spurs-text-muted: var(--color-gray-600);
+  --spurs-text-muted-dark: var(--color-gray-400);
+  --spurs-text-subtle: var(--color-gray-500);
+  --spurs-text-subtle-dark: var(--color-gray-400);
+  --spurs-divider: var(--color-gray-200);
+  --spurs-divider-dark: var(--color-gray-600);
 }

@@ -27,8 +27,11 @@ function sumGoals(matches: Match[], side: 'spurs' | 'opponent') {
   return matches.reduce((sum, match) => sum + (getFinalScore(match)?.[side] ?? 0), 0);
 }
 
-const POSITIVE = 'text-green-600 dark:text-green-400';
-const NEGATIVE = 'text-red-600 dark:text-red-400';
+// Colours from variables.css. Wins, goals scored and a positive goal difference
+// share the win colour; losses, goals conceded and a negative one the loss colour.
+const POSITIVE = 'text-[var(--spurs-result-win)] dark:text-[var(--spurs-result-win-dark)]';
+const NEUTRAL = 'text-[var(--spurs-result-draw)] dark:text-[var(--spurs-result-draw-dark)]';
+const NEGATIVE = 'text-[var(--spurs-result-loss)] dark:text-[var(--spurs-result-loss-dark)]';
 
 // One label/value line. tabular-nums keeps the digits the same width, so the
 // values line up down each column.
@@ -39,7 +42,7 @@ function StatRow({ label, value, valueClassName = '' }: {
 }) {
   return (
     <div className="flex justify-between gap-2">
-      <span className="text-gray-600 dark:text-gray-400">{label}</span>
+      <span className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)]">{label}</span>
       <span className={`font-medium tabular-nums ${valueClassName}`}>{value}</span>
     </div>
   );
@@ -252,7 +255,7 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
             <div className="space-y-2">
               <StatRow label="Total Matches" value={stats.totalMatches} />
               <StatRow label="Wins" value={stats.wins} valueClassName={POSITIVE} />
-              <StatRow label="Draws" value={stats.draws} valueClassName="text-yellow-600 dark:text-yellow-400" />
+              <StatRow label="Draws" value={stats.draws} valueClassName={NEUTRAL} />
               <StatRow label="Losses" value={stats.losses} valueClassName={NEGATIVE} />
               <StatRow label="Win %" value={`${stats.winPercentage.toFixed(1)}%`} />
               <StatRow label="Points/Game" value={stats.pointsPerGame.toFixed(2)} />
