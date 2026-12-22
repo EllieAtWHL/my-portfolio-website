@@ -43,7 +43,7 @@ src/
             └── date.test.ts
 ```
 
-Shared test infrastructure (test doubles, not test cases) lives outside any `__tests__` dir, e.g. `src/test-utils/supabase-query-mock.ts` - a chainable mock for Supabase's `.from(...).select(...).eq(...)` query builder, used across `src/lib/data/__tests__/*`.
+Shared test infrastructure (test doubles, not test cases) lives outside any `__tests__` dir, e.g. `src/test-utils/supabase-query-mock.ts` - a chainable mock for Supabase's `.from(...).select(...).eq(...)` query builder, used across `src/lib/data/__tests__/*`. `src/test-utils/next-image.ts`'s `imageSrc()` gives a `next/image` element's original source, since `next/image` rewrites `src` to `/_next/image?url=...`; assert `expect(imageSrc(img)).toBe('/img/x.png')` rather than on the raw `src` attribute.
 
 ## Why coverage numbers cover the whole app, not just tested files
 

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Card } from '@/components/Card';
 import { JOB_TITLE } from '@/lib/site';
 
@@ -100,7 +101,7 @@ export function WorkExperienceTab() {
       {workExperience.map((job) => (
         <Card key={job.id} variant="accent" padding="md">
           <div className="card-header">
-            <img
+            <Image
               src={job.logo}
               alt={job.company}
               width={60}

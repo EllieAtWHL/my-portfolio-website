@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Card } from '@/components/Card';
 
 const certifications = [
@@ -108,7 +109,7 @@ export function CertificationsTab() {
       {certifications.map((certGroup, index) => (
         <Card key={index} variant="accent" padding="md">
           <div className="card-header">
-            <img
+            <Image
               src={certGroup.logo}
               alt={certGroup.company}
               width={60}
@@ -123,7 +124,7 @@ export function CertificationsTab() {
             {certGroup.certs.map((cert, certIndex) => (
               <div key={certIndex} className="role-section">
                 <div className="cert-flex-container">
-                  <img
+                  <Image
                     src={cert.image}
                     alt={cert.name}
                     width={40}

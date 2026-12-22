@@ -54,6 +54,7 @@
 }
 
 .post-image-container {
+  position: relative; /* containing block for the next/image `fill` inside */
   width: 100%;
   height: 200px;
   overflow: hidden;

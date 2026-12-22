@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/Card';
 
@@ -17,9 +18,11 @@ export default function PodcastCard({ episode }: PodcastCardProps) {
     <Card variant="spursAccent" padding="md">
       <div className="flex items-start space-x-4 mb-3">
         {logoSrc && (
-          <img 
-            src={logoSrc} 
+          <Image
+            src={logoSrc}
             alt={`${episode.podcastName} logo`}
+            width={64}
+            height={64}
             className="w-16 h-16 object-contain flex-shrink-0"
           />
         )}

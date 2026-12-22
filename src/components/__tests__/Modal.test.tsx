@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import Modal from '../Modal'
+import { imageSrc } from '@/test-utils/next-image'
 
 // Mock createPortal to render in the test environment
 jest.mock('react-dom', () => ({
@@ -51,7 +52,7 @@ describe('Modal Component', () => {
     
     const image = screen.getByAltText('Test Modal')
     expect(image).toBeInTheDocument()
-    expect(image).toHaveAttribute('src', 'https://example.com/test-image.jpg')
+    expect(imageSrc(image)).toBe('https://example.com/test-image.jpg')
   })
 
   it('renders with description when provided', () => {
@@ -96,9 +97,9 @@ describe('Modal Component', () => {
     expect(images).toHaveLength(2) // Only additional images (no main image provided)
     
     expect(images[0]).toHaveAttribute('alt', 'Test Modal (1)')
-    expect(images[0]).toHaveAttribute('src', 'https://example.com/image1.jpg')
+    expect(imageSrc(images[0])).toBe('https://example.com/image1.jpg')
     expect(images[1]).toHaveAttribute('alt', 'Test Modal (2)')
-    expect(images[1]).toHaveAttribute('src', 'https://example.com/image2.jpg')
+    expect(imageSrc(images[1])).toBe('https://example.com/image2.jpg')
   })
 
   it('renders with additional info when provided', () => {

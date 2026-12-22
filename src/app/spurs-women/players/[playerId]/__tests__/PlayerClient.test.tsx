@@ -2,6 +2,7 @@ import { render, screen, within, fireEvent } from '@testing-library/react';
 import PlayerClient from '../PlayerClient';
 import type { Player, PlayerMatchAppearance } from '@/lib/data/players';
 import type { Match } from '@/lib/data/matches';
+import { imageSrc } from '@/test-utils/next-image';
 
 const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   id: 'match-1',
@@ -76,11 +77,7 @@ describe('PlayerClient', () => {
     render(<PlayerClient player={{ ...basePlayer, profile_image_url: 'https://cdn.example.com/photo.webp' }} />);
 
     const image = screen.getByRole('img', { name: 'Bethany England' });
-    // next/image rewrites src through its optimizer proxy (/_next/image?url=...&w=...&q=...),
-    // so assert on the underlying url param rather than the raw src.
-    const src = image.getAttribute('src') || '';
-    const originalUrl = new URL(src, 'http://localhost').searchParams.get('url');
-    expect(originalUrl).toBe('https://cdn.example.com/photo.webp');
+    expect(imageSrc(image)).toBe('https://cdn.example.com/photo.webp');
   });
 
   it('shows a two-line initials placeholder with squad number instead of hiding the card when there is no photo', () => {

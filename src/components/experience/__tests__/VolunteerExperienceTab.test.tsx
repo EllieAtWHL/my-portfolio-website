@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { VolunteerExperienceTab } from '../VolunteerExperienceTab';
+import { imageSrc } from '@/test-utils/next-image';
 
 describe('VolunteerExperienceTab', () => {
   it('lists the Green Party candidacies and treasurer role (WEB-269)', () => {
@@ -25,7 +26,7 @@ describe('VolunteerExperienceTab', () => {
     render(<VolunteerExperienceTab />);
 
     expect(screen.getByRole('heading', { level: 3, name: 'Supermums' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Supermums' })).toHaveAttribute('src', '/img/Supermums.png');
+    expect(imageSrc(screen.getByRole('img', { name: 'Supermums' }))).toBe('/img/Supermums.png');
     expect(screen.getByText('July 2019 - June 2021')).toBeInTheDocument();
     expect(screen.getByText(/Still meet regularly with one of my former mentees/)).toBeInTheDocument();
   });
@@ -33,8 +34,7 @@ describe('VolunteerExperienceTab', () => {
   it('shows the South West Essex Green Party logo', () => {
     render(<VolunteerExperienceTab />);
 
-    expect(screen.getByRole('img', { name: 'South West Essex Green Party' })).toHaveAttribute(
-      'src',
+    expect(imageSrc(screen.getByRole('img', { name: 'South West Essex Green Party' }))).toBe(
       '/img/sw-essex-green-party.png'
     );
   });
@@ -57,7 +57,7 @@ describe('VolunteerExperienceTab', () => {
     render(<VolunteerExperienceTab />);
 
     expect(screen.getByRole('heading', { level: 3, name: 'Shirtforce' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Shirtforce' })).toHaveAttribute('src', '/img/shirtforce.png');
+    expect(imageSrc(screen.getByRole('img', { name: 'Shirtforce' }))).toBe('/img/shirtforce.png');
     expect(screen.getByText('May 2025 to present')).toBeInTheDocument();
     expect(screen.getByText(/Mind the Gender Gap/)).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'See my designs' });
