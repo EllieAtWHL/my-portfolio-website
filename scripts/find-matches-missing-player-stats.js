@@ -157,14 +157,41 @@ function surveyMatchStats(matches) {
   return results;
 }
 
+function isYouTubeUrl(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^(www\.|m\.)/, '');
+    return host === 'youtube.com' || host === 'youtu.be';
+  } catch {
+    return false;
+  }
+}
+
 async function checkYouTubeVideo(url) {
+  // YouTube's oEmbed can't check other hosts' links, so don't call them dead.
+  if (!isYouTubeUrl(url)) return { ok: false, problem: 'not a YouTube link, not checked' };
   try {
     const response = await fetch(
       `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`
     );
-    if (!response.ok) return { ok: false, problem: `dead (oEmbed HTTP ${response.status})` };
+    if (!response.ok) {
+      // Only a 404 means the video is gone. 401/403 is a private or
+      // non-embeddable video, 429 rate limiting, 5xx a YouTube fault.
+      const { status } = response;
+      if (status === 404) return { ok: false, problem: 'dead (oEmbed HTTP 404)' };
+      if (status === 401 || status === 403) return { ok: false, problem: `private or not embeddable (oEmbed HTTP ${status})` };
+      return { ok: false, problem: `not checked (oEmbed HTTP ${status}), try again later` };
+    }
     const { author_url: authorUrl = '', author_name: authorName = '', title = '' } = await response.json();
-    const handle = authorUrl.split('/').pop().toLowerCase();
+    // author_url is normally https://www.youtube.com/@handle, but can be a
+    // /channel/<id> or /user/<name> URL, or end in a slash.
+    const handle = authorUrl
+      .split('/')
+      .filter(Boolean)
+      .find((segment) => segment.startsWith('@'))
+      ?.toLowerCase();
+    if (!handle) {
+      return { ok: false, problem: `channel not identifiable from "${authorName}" (${authorUrl}), check by hand`, title };
+    }
     if (!APPROVED_YOUTUBE_CHANNELS.includes(handle)) {
       return { ok: false, problem: `unapproved channel "${authorName}" (${authorUrl})`, title };
     }

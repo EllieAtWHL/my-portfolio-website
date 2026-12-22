@@ -128,7 +128,10 @@ npm run find-missing-player-stats -- --all --check=match-stats,media
 - **`media`** lists which of `article`, `social media` and `video-external`
   each match has none of, with per-season tallies. It also checks every stored
   video link with YouTube's oEmbed endpoint and flags any that are dead or
-  not from a channel in "Approved sources" below. The script keeps its own
+  not from a channel in "Approved sources" below. Only an oEmbed 404 counts
+  as dead: a 401/403 is reported as private or not embeddable, a 429 or 5xx
+  as not checked (run it again later), and a link that isn't on YouTube is
+  skipped. A channel URL without an `@handle` is flagged to check by hand. The script keeps its own
   copy of the approved channel handles, so update both when that list changes.
   A video Ellie has chosen to keep despite its channel goes in the script's
   `KEPT_UNAPPROVED_VIDEOS` (by media id), and is then reported as kept
