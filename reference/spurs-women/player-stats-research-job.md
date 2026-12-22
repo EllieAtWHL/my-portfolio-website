@@ -184,6 +184,25 @@ a 500 or no matches), and the Women's FA Cup isn't there at all.
 API-Football has no match stats for WSL 2022/23 (its coverage flag says so)
 but does for 2023/24 and 2024/25.
 
+For cup ties and anything else the WSL API lacks, **Sofascore** is the
+fallback (Ellie, WEB-325: any source that has the figures is fine for match
+stats). Its figures matched the stored Opta ones exactly for three 2022/23
+WSL matches. Its API refuses plain requests (403), but works from a
+browser tab on `www.sofascore.com` with in-page `fetch`:
+
+- Spurs Women are team `273547` ("Tottenham FC", gender F).
+  `/api/v1/team/273547/events/last/<page>` pages back through results, page 0
+  first; match on the `startTimestamp` date and check home/away and score.
+- `/api/v1/event/<eventId>/statistics`: in the `ALL` period, use
+  `ballPossession`, `totalShotsOnGoal` (total shots), `shotsOnGoal` (on
+  target) and `cornerKicks`. A 404 means Sofascore has no stats for that
+  match, which is the case for 2022/23 League Cup group ties.
+- `ALL` covers extra time, so for a match that went to extra time the
+  figures are for the full 120 minutes (as BBC's would be).
+
+FotMob puts a "confirm you're human" check in front of its API and search,
+so it can't be used.
+
 Whatever the source, check that every event (sub, card, goal) belongs to
 Tottenham before using it - we only store Spurs players' stats, and
 summarised page extracts have attributed an opponent's substitution to
@@ -481,6 +500,38 @@ whose egress allowlist doesn't include these hosts (see "History" under
   `src/lib/news-sources.ts` and keep items from the match day to a week
   after that name the opponent.
 
+**Older matches (backfill, WEB-325).** Channel search and RSS feeds favour
+recent items, so for past seasons go to each source's full archive instead:
+
+- **YouTube**: list a channel's whole Videos tab rather than searching it.
+  The page's `ytInitialData` holds the first 30 uploads and a continuation
+  token; POST that token to `https://www.youtube.com/youtubei/v1/browse`
+  (with the page's `INNERTUBE_API_KEY`, client version and `VISITOR_DATA`)
+  for the next 30, and so on. Each upload's age is relative ("3 years ago"),
+  so filter titles for Tottenham/Spurs, then take the exact date from the
+  watch page's `"publishDate"`. Earliest uploads: Sky Sports WSL from Sept
+  2022, the club channel from 2023/24, Barclays WSL and Women's FA Cup from
+  2024. TNT Sports' Spurs uploads are all men's football.
+- **The Guardian** blocks plain requests (403), but a browser tab on
+  `www.theguardian.com` can fetch the day archives
+  `/football/womens-super-league/<yyyy>/<mon>/<dd>/all` (also
+  `tottenham-hotspur-women`, `womens-fa-cup`, `womens-league-cup`). An empty
+  day falls back to nearby days, so keep only links dated on or just after
+  the match day. Its open API's `test` key no longer works.
+- **WSL Full-Time** is WordPress: search its posts API with
+  `https://fawslfulltime.co.uk/wp-json/wp/v2/posts?search=tottenham&after=<iso>&before=<iso>&per_page=100&_fields=date,link,title`,
+  and again with `search=spurs`. Girls on the Ball has the same API. She Kicks
+  blocks it (403).
+- **Cartilage Free Captain**: its monthly archive
+  `https://cartilagefreecaptain.sbnation.com/archives/<yyyy>/<m>/<page>`
+  lists every post (pages run out by about 20). Its women's match reports
+  are titled "Tottenham Hotspur Women <score> <opponent>: ...", usually a
+  day or three after the match.
+- **Unavailable for 2022/23**: BBC Sport (no match pages), the club site
+  (archive gone), Sky Sports (old results pages redirect to the current
+  season), Spurs Women Blog, and every approved Bluesky account (all created
+  after the season).
+
 #### Media conventions
 
 - **The item must be about that match.** Check the date and the opponent. A
@@ -488,7 +539,10 @@ whose egress allowlist doesn't include these hosts (see "History" under
   different match the same week doesn't count.
 - **Articles**: the match report first (BBC Sport, then the club site), then
   at most two analysis or reaction pieces from the other sources. Up to four
-  articles per match.
+  articles per match. A Guardian "as it happened" live blog counts when
+  there's no Guardian report for the match. A WSL weekend round-up doesn't,
+  even when it leads with the Spurs match, and nor does news that follows
+  from the match, such as a manager leaving after it (Ellie, WEB-325).
 - **Videos**: highlights from the club channel first. Others only if they
   add something different: a press conference, the full match, or Ellie's
   own. Up to four videos per match.
