@@ -112,6 +112,34 @@ research" below), because its sandbox can't reach Supabase.
   either `false` or `null` depending on when the row was entered, so a null
   `captain` isn't a reliable signal of incomplete sourcing.
 
+Two more checks were added for the WEB-325 backfill. Pick them with
+`--check=` (comma-separated `player-stats`, `match-stats`, `media`, or `all`;
+the default is `player-stats` alone, with the output above unchanged), and use
+`--all` to survey every completed match instead of the last N days:
+
+```bash
+npm run find-missing-player-stats -- --all --check=match-stats,media
+```
+
+- **`match-stats`** flags a match where any home/away pair of possession,
+  total shots, shots on target or corners is null (`missing` if all four are,
+  `partial` otherwise), and, as `possession`, one whose possession isn't
+  whole numbers summing to 100 (see "Match stats conventions").
+- **`media`** lists which of `article`, `social media` and `video-external`
+  each match has none of, with per-season tallies. It also checks every stored
+  video link with YouTube's oEmbed endpoint and flags any that are dead or
+  not from a channel in "Approved sources" below. Only an oEmbed 404 counts
+  as dead: a 401/403 is reported as private or not embeddable, a 429 or 5xx
+  as not checked (run it again later), and a link that isn't on YouTube is
+  skipped. A channel URL without an `@handle` is flagged to check by hand. The script keeps its own
+  copy of the approved channel handles, so update both when that list changes.
+  A video Ellie has chosen to keep despite its channel goes in the script's
+  `KEPT_UNAPPROVED_VIDEOS` (by media id), and is then reported as kept
+  rather than as a problem.
+
+Each extra check prints its own section and a `---JSON:<check>---` block after
+the player-stats output.
+
 ## Sourcing approach
 
 No reliable stats API exists for current-season matches. WEB-113's backfill
@@ -138,6 +166,51 @@ which carry the same Opta figures. THFCDB is a line-ups source; use it for
 attendance only if its match page shows one. If none has them (common for League
 Cup group ties and friendlies), leave the fields null and say so in the
 ticket.
+
+The WSL's official site (`wslfootball.com`; the old `womensleagues.co.uk`
+no longer resolves) reads its match centre from a public JSON API with
+the full Opta team stats, which is the quickest way to get them for any WSL
+match back to 2011 (WEB-325 used it for seasons BBC doesn't cover, after
+checking it against eight 2025/26 matches whose BBC figures matched exactly):
+
+- Seasons: `https://api-sdp.wslfootball.com/v1/wpll/football/competitions/<competitionId>/seasons`
+  (the competition list is `.../competitions`).
+- Matches: `https://api-sdp.wslfootball.com/v1/wpll/football/seasons/<seasonId>/matches?locale=en-GB`
+  (directly under `/football`, not under the competition; each has
+  `matchId`, `matchDateLocal`, `home`/`away` with `shortName` "Spurs").
+- Team stats: `https://api-sdp.wslfootball.com/v1/wpll/football/seasons/<seasonId>/match/<matchId>/teamstats?locale=en-GB`.
+  Final scores are in each match's `homeScorePush`/`awayScorePush`.
+  Use `possession-perc`, `shots` (includes blocked shots), `shots-on-goal`
+  and `corners`, each as `statsValueHome`/`statsValueAway`. Its home side
+  has matched the stored home team so far, but check.
+
+The League Cup is only there from 2025/26 (earlier League Cup seasons return
+a 500 or no matches), and the Women's FA Cup isn't there at all.
+API-Football has no match stats for WSL 2022/23 (its coverage flag says so)
+but does for 2023/24 and 2024/25.
+
+For cup ties and anything else the WSL API lacks, **Sofascore** is the
+fallback (Ellie, WEB-325: any source that has the figures is fine for match
+stats). Its figures matched the stored Opta ones exactly for three 2022/23
+WSL matches. Its API refuses plain requests (403), but works from a
+browser tab on `www.sofascore.com` with in-page `fetch`:
+
+- Spurs Women are team `273547` ("Tottenham FC", gender F).
+  `/api/v1/team/273547/events/last/<page>` pages back through results, page 0
+  first; match on the `startTimestamp` date and check home/away and score.
+- `/api/v1/event/<eventId>/statistics`: in the `ALL` period, use
+  `ballPossession`, `totalShotsOnGoal` (total shots), `shotsOnGoal` (on
+  target) and `cornerKicks`. A 404 means Sofascore has no stats for that
+  match, which is the case for 2022/23 League Cup group ties.
+- Pre-season friendlies have little or nothing: of the 2025/26 three,
+  Sevilla had corners only, Arsenal a 404 and Southampton no event at all.
+  Leave a friendly's stats null rather than store a partial set (Ellie,
+  WEB-325).
+- `ALL` covers extra time, so for a match that went to extra time the
+  figures are for the full 120 minutes (as BBC's would be).
+
+FotMob puts a "confirm you're human" check in front of its API and search,
+so it can't be used.
 
 Whatever the source, check that every event (sub, card, goal) belongs to
 Tottenham before using it - we only store Spurs players' stats, and
@@ -353,7 +426,9 @@ can't remember how a previous run resolved the same question.
   venue, follow the stored home team too, even if the source lists the
   teams the other way round.
 - **Possession** is whole-number percentages that sum to 100. If a source
-  gives decimals (54.6 / 45.4), round them so they still sum to 100 (55 / 45).
+  gives decimals (54.6 / 45.4), round them so they still sum to 100 (55 / 45):
+  round the home figure and set away to 100 minus home. An exact half rounds
+  the home figure up (45.5 / 54.5 becomes 46 / 54) (Ellie, WEB-325).
 - **Total shots include shots on target** (so on target can't exceed total -
   the match service rejects it). Blocked shots count towards the total as
   the source reports them; don't recompute.
@@ -439,6 +514,60 @@ whose egress allowlist doesn't include these hosts (see "History" under
   `src/lib/news-sources.ts` and keep items from the match day to a week
   after that name the opponent.
 
+**Older matches (backfill, WEB-325).** Channel search and RSS feeds favour
+recent items, so for past seasons go to each source's full archive instead:
+
+- **YouTube**: list a channel's whole Videos tab rather than searching it.
+  The page's `ytInitialData` holds the first 30 uploads and a continuation
+  token; POST that token to `https://www.youtube.com/youtubei/v1/browse`
+  (with the page's `INNERTUBE_API_KEY`, client version and `VISITOR_DATA`)
+  for the next 30, and so on. Each upload's age is relative ("3 years ago"),
+  so filter titles for Tottenham/Spurs, then take the exact date from the
+  watch page's `"publishDate"`. Earliest uploads: Sky Sports WSL from Sept
+  2022, the club channel from 2023/24, Barclays WSL and Women's FA Cup from
+  2024. TNT Sports' Spurs uploads are all men's football.
+- **The Guardian** blocks plain requests (403), but a browser tab on
+  `www.theguardian.com` can fetch the day archives
+  `/football/womens-super-league/<yyyy>/<mon>/<dd>/all` (also
+  `tottenham-hotspur-women`, `womens-fa-cup`, `womens-league-cup`). An empty
+  day falls back to nearby days, so keep only links dated on or just after
+  the match day. Its open API's `test` key no longer works.
+- **WSL Full-Time** is WordPress: search its posts API with
+  `https://fawslfulltime.co.uk/wp-json/wp/v2/posts?search=tottenham&after=<iso>&before=<iso>&per_page=100&_fields=date,link,title`,
+  and again with `search=spurs`. Girls on the Ball has the same API. She Kicks
+  blocks it (403).
+- **Cartilage Free Captain**: its monthly archive
+  `https://cartilagefreecaptain.sbnation.com/archives/<yyyy>/<m>/<page>`
+  lists every post (pages run out by about 20). Its women's match reports
+  are titled "Tottenham Hotspur Women <score> <opponent>: ...", usually a
+  day or three after the match.
+- **BBC Sport** (from 2023/24): the monthly fixtures page
+  `https://www.bbc.co.uk/sport/football/teams/tottenham-hotspur-women/scores-fixtures/<yyyy-mm>`
+  links each match to a `/sport/football/live/<id>` page (follow redirects:
+  some now live at `/sport/live/<id>`). Most 2023/24 ones are only match
+  centres titled "X v Y" with no written report, so don't count them as
+  articles; a page with a written report has a headline of its own
+  ("Everton 2-2 Tottenham Hotspur: ..."), read from the page's `"headline"`
+  JSON. From 2024/25 most WSL matches have a report; cup ties usually still
+  don't.
+- **Spurs Women Blog** (`spurswomen.uk`, from 2023/24) is on WordPress.com:
+  `https://public-api.wordpress.com/rest/v1.1/sites/spurswomen.uk/posts?after=<iso>&before=<iso>&number=100&fields=date,URL,title`.
+- **Bluesky**: `app.bsky.feed.getAuthorFeed` pages back through an account's
+  whole history. The Spurs Women Blog and Cartilage Free Captain accounts
+  have posts from autumn 2023, Ellie's from November 2024; filter each
+  account's posts to the match day and the two days after that name the
+  opponent. Ellie's own match-day posts often don't name the opponent
+  ("Ready to go", "Once again, the women are saving my mood!"), so keep all
+  of hers from the match day and the day after, then drop the ones about
+  something else (other sports, the men's game the same day).
+- **Unavailable for 2022/23**: BBC Sport (no match pages), Sky Sports (old
+  results pages redirect to the current season), Spurs Women Blog, and every
+  approved Bluesky account (all created after the season).
+- **The club site** (`tottenhamhotspur.com`) has no searchable archive for
+  2022/23 to 2024/25: its news sitemap (`/sitemap/index.xml`, about 7,000
+  links) holds only a sparse selection of older pages, with no women's match
+  reports from 2022/23 to 2024/25, and it rate-limits repeated requests (429). The club's YouTube highlights cover those seasons instead.
+
 #### Media conventions
 
 - **The item must be about that match.** Check the date and the opponent. A
@@ -446,18 +575,31 @@ whose egress allowlist doesn't include these hosts (see "History" under
   different match the same week doesn't count.
 - **Articles**: the match report first (BBC Sport, then the club site), then
   at most two analysis or reaction pieces from the other sources. Up to four
-  articles per match.
+  articles per match. A Guardian "as it happened" live blog counts when
+  there's no Guardian report for the match. A WSL weekend round-up doesn't,
+  even when it leads with the Spurs match, and nor does news that follows
+  from the match, such as a manager leaving after it (Ellie, WEB-325).
 - **Videos**: highlights from the club channel first. Others only if they
-  add something different: a press conference, the full match, or Ellie's
-  own. Up to four videos per match.
+  add something different: the club's Extended Highlights, a Matchday Uncut
+  or Matchday Moments behind-the-scenes video, a player cam, a press
+  conference, the full match, or Ellie's own (Ellie, WEB-325). Sky Sports
+  WSL or Barclays WSL highlights only when the club has none. Up to four
+  videos per match.
 - **Social posts**: Ellie's own Bluesky posts about the match first,
   including line-up, half-time, full-time and photo posts from the match
   day. Then fan posts only when they're about that match. Leave out replies,
   reposts and posts about other things on the same day (the WEB-323 week
   had a cricket post between match posts). Up to eight posts per match.
-- **Titles**: an article's headline, or a video's oEmbed `title`. For a
+  Leave out newsletter previews, and from a run of live updates keep only
+  the most interesting (a winner, a full-time post), not every goal and
+  line-up (Ellie, WEB-325).
+- **Titles**: an article's headline, or a video's oEmbed `title` with its
+  emoji removed. For a
   social post, a short description of up to about 80 characters
-  ("Full-time reaction", "Line-up announcement"), not the whole post.
+  ("Full-time reaction", "Line-up announcement"), not the whole post. If a
+  source's own title gets the score wrong (the club's 2 Feb 2025 highlights
+  said "Spurs 1-0 Manchester United" after a 0-1 defeat), store it with the
+  score corrected (Ellie, WEB-325).
 - **Never repeat a stored url.** The routine only looks for types the match
   has none of, but still check each url against `get_match`'s `media`.
   `add_media` refuses a url that's already linked to the match anyway.
