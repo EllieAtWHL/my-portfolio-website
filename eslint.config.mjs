@@ -22,6 +22,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Bobbin's Vite build output (gitignored).
     "public/bobbin/**",
+    // Jest's generated coverage report (gitignored).
+    "coverage/**",
   ]),
   {
     // Standalone CommonJS Node CLI scripts, run directly via `node scripts/x.js`.
