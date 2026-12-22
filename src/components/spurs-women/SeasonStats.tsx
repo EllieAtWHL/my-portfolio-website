@@ -313,12 +313,6 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
                 <span className="text-gray-600 dark:text-gray-400">Avg Corners Conceded:</span>
                 <span className="font-medium">{stats.averageCornersConceded.toFixed(1)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Shot Accuracy:</span>
-                <span className="font-medium">
-                  {stats.averageTotalShots > 0 ? `${((stats.averageShotsOnTarget / stats.averageTotalShots) * 100).toFixed(1)}%` : '0.0%'}
-                </span>
-              </div>
             </div>
           </div>
 

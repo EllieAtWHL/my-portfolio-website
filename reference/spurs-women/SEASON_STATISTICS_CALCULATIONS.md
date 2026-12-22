@@ -85,7 +85,6 @@ that have at least one of `home_possession`/`away_possession` set
 - **Average Shots on Target**: same pattern, using `home_shots_on_target`/`away_shots_on_target`
 - **Average Corners**: same pattern, using `home_corners`/`away_corners`
 - **Average Shots Faced** / **Average Corners Conceded**: the opponent's side of the same columns (`away_*` when `is_home_match`, otherwise `home_*`), averaged over the same matches
-- **Shot Accuracy** (derived, not stored): `averageShotsOnTarget / averageTotalShots * 100`, shown as `0.0%` if `averageTotalShots` is `0`
 
 All null stat columns count as `0` in the sum (`|| 0`), and a match is only
 included at all if at least one possession value is non-null.
@@ -120,7 +119,7 @@ The SeasonStats component consists of:
 ### Statistics Sections
 - **League Record**: WSL matches performance
 - **Goals**: League goal statistics  
-- **Match Stats**: Average possession, total shots, shots on target, corners, and shot accuracy (league matches only - see "Match Stats" above; there is no separate Cup Record section, despite cup stats being computed internally)
+- **Match Stats**: Average possession, total shots, shots faced, shots on target, corners and corners conceded (league matches only - see "Match Stats" above; there is no separate Cup Record section, despite cup stats being computed internally)
 - **My Attendance** / **Crowd Attendance**: All competitive matches (see "Attendance Statistics" above)
 
 ## Important Notes
