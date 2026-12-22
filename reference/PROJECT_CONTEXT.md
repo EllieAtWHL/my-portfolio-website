@@ -423,6 +423,25 @@ jobs; `playwright.yml`: E2E across chromium/firefox/webkit;
 gate the deploy. Why: [0006](./decisions/0006-direct-vercel-deploys.md); how CI
 skips doc-only changes: [0007](./decisions/0007-ci-change-gating-at-job-and-step-level.md).
 
+Previews are skipped for PRs that can't change the site (WEB-303), to keep the
+free plan's single build slot free for production and to save Vercel's Function
+Storage. `vercel.json` does this in two ways:
+
+- `git.deploymentEnabled` turns off deployments for `auto/update-manifest-*`
+  branches, so a photo upload's manifest PR creates no deployment at all and its
+  production deploy doesn't queue behind a preview.
+- `ignoreCommand` runs `scripts/vercel-ignore-build.js`, which skips the build
+  when every file the branch changes compared with `main` is in
+  `scripts/lib/preview-build-filter.js`: docs, `supabase/**`, `.github/**`,
+  tests, local scripts, test/lint config and Claude/repo config. Production
+  always builds, and so does any preview where it can't work out what changed.
+  A skipped build still counts towards Vercel's deployment quota and briefly
+  takes the build slot, which is why manifest PRs use the branch rule instead.
+
+That list is deliberately separate from CI's exemption list in
+`.github/actions/detect-code-changes`, which must still run the full suite for
+test, workflow and config changes.
+
 A weekly docs audit (a Claude Code cloud scheduled task, Mondays 08:00, not a
 GitHub Action) checks `README.md` and `reference/` against the code and opens a
 `docs-audit-<date>` PR with any fixes. It then closes, without merging, any

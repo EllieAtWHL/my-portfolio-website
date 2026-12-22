@@ -182,6 +182,9 @@ touches the manifest file the same as a doc-only PR (see "CI" above) - those
 `lint`/`typecheck`/`test`/`build`/`playwright (chromium/firefox/webkit)`
 checks report "skipped" rather than actually running, so the PR reaches
 green (and auto-merges) faster. Only `validate-manifest.yml` runs for real.
+`vercel.json` also turns off Vercel deployments for `auto/update-manifest-*`
+branches (WEB-303), so the PR doesn't build a preview, and the production deploy
+for its merge starts straight away instead of queueing behind one.
 `player-photos/` (WEB-29) is excluded from this pipeline at two independent
 layers, since those photos are referenced via a direct CDN URL pasted into a
 player's `profile_image_url`, not the manifest:
@@ -324,6 +327,19 @@ uploaded, resized, and committed automatically:
 4. The existing `update-manifest.yml` webhook fires off that one push
    exactly as it does for desktop-published photos - no separate mobile
    manifest step.
+
+**Testing uploads on a preview.** Uploading through a PR's preview writes
+to the live database and the live gallery repo, but two things there won't
+look right:
+
+- The preview's own photo manifest is the one built into it, so it never shows
+  albums uploaded after the preview was built. Check the photos on production
+  once the manifest PR has merged and deployed.
+- The preview's cache invalidation only clears the preview's cache, so
+  production keeps serving its cached (empty) media list for that match for up
+  to 6 hours. Press **Invalidate Cache** in the production admin afterwards. See
+  "Preview and production caches are separate" in
+  `reference/spurs-women/cache/README.md`.
 
 **Why not commit each photo straight to `main`?** An earlier version of
 this feature did exactly that (one Contents API commit per photo), and a

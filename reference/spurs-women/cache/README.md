@@ -150,7 +150,22 @@ time curl -s https://your-domain.com/api/spurs-women-news > /dev/null
 | Cache not working | Check logs for `Cache BYPASS (client-side)` |
 | High cache miss rate | Verify cache tags and TTL values match the table above |
 | Stale data | Use the revalidation API, or check that automatic invalidation is wired up for that data type |
+| Production still stale after an admin write made on a preview | Expected: see "Preview and production caches are separate" below. Press **Invalidate Cache** in the production admin |
 | `401`/unauthorized on revalidate endpoints | Verify `CACHE_API_KEY` is set and matches the `Authorization: Bearer` header |
+
+### Preview and production caches are separate
+
+Vercel keeps a separate data cache for preview and production deployments, but
+previews use the **live** Supabase database. So an admin write made through a
+preview (a match edit, a score, player stats, a photo upload) changes the live
+data, while its `revalidateTag` only clears the **preview's** cache. Production
+keeps serving its cached copy until that entry's TTL runs out (6 hours for
+`getMediaByMatch`, for example). On 19 Dec 2026 a photo album uploaded through a
+preview was in the database and the live manifest, but production showed no
+photos for that match until its cache was cleared (WEB-303).
+
+After testing admin writes on a preview, press **Invalidate Cache** in the
+production admin (`/spurs-women/admin`) so the live site picks them up.
 
 ## Known Gaps
 
