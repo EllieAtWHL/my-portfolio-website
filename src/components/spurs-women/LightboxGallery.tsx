@@ -122,6 +122,8 @@ export default function LightboxGallery({
         className="relative w-full h-full overflow-hidden flex items-center justify-center"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Plain img, not next/image: same reason as MediaGallery's grid (free-plan quota). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={currentPhoto.url}
           alt={currentPhoto.caption || 'Match photo'}
@@ -223,6 +225,8 @@ export default function LightboxGallery({
                     setCurrentIndex(index);
                   }}
                 >
+                  {/* Plain img, not next/image: same reason as MediaGallery's grid (free-plan quota). */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.url}
                     alt={`Thumbnail ${index + 1}`}

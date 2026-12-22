@@ -22,6 +22,9 @@ export default function VideoCard({ video, showDate = true }: VideoCardProps) {
         <div className="w-full bg-[var(--spurs-placeholder-bg-subtle)] relative">
           {video.thumbnail ? (
             <>
+              {/* Plain img: an external YouTube thumbnail that's already sized for cards, and
+                  hidden onError. next/image would proxy it through the free-plan optimisation quota. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={video.thumbnail}
                 alt={video.title}

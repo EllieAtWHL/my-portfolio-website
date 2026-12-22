@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { BlogArticleLayout } from '../BlogArticleLayout';
+import { imageSrc } from '@/test-utils/next-image';
 
 describe('BlogArticleLayout', () => {
   const navLeft = { label: '← Back', href: '/salesforce/lightning-rollout' };
@@ -13,11 +14,7 @@ describe('BlogArticleLayout', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Test Article' })).toBeInTheDocument();
-    // next/image rewrites src through its optimizer proxy (/_next/image?url=...&w=...&q=...),
-    // so assert on the underlying url param rather than the raw src.
-    const heroSrc = screen.getByAltText('Lightning Strike').getAttribute('src') || '';
-    const heroUrl = new URL(heroSrc, 'http://localhost').searchParams.get('url');
-    expect(heroUrl).toBe('/salesforce/lightning-rollout/lightning.jpeg');
+    expect(imageSrc(screen.getByAltText('Lightning Strike'))).toBe('/salesforce/lightning-rollout/lightning.jpeg');
     expect(screen.getByText('Article body')).toBeInTheDocument();
   });
 

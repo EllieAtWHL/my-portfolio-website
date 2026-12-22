@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import PodcastCard from '../PodcastCard';
 import type { PodcastEpisode } from '@/types/podcast';
+import { imageSrc } from '@/test-utils/next-image';
 
 function episode(podcastName: string): PodcastEpisode {
   return {
@@ -17,12 +18,12 @@ function episode(podcastName: string): PodcastEpisode {
 describe('PodcastCard', () => {
   it('shows the logo configured for the podcast', () => {
     render(<PodcastCard episode={episode('Hometown Glory')} />);
-    expect(screen.getByAltText('Hometown Glory logo')).toHaveAttribute('src', '/spurs-women/HometownGloryLogo.jpeg');
+    expect(imageSrc(screen.getByAltText('Hometown Glory logo'))).toBe('/spurs-women/HometownGloryLogo.jpeg');
   });
 
   it('shows the Inside N17: Spurs Women logo', () => {
     render(<PodcastCard episode={episode('Inside N17: Spurs Women')} />);
-    expect(screen.getByAltText('Inside N17: Spurs Women logo')).toHaveAttribute('src', '/spurs-women/InsideN17SpursWomenLogo.jpg');
+    expect(imageSrc(screen.getByAltText('Inside N17: Spurs Women logo'))).toBe('/spurs-women/InsideN17SpursWomenLogo.jpg');
   });
 
   it('renders without a logo when the podcast has none configured', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Card } from '@/components/Card';
 
 export default function FantasyFootballContent() {
@@ -53,9 +54,11 @@ export default function FantasyFootballContent() {
           <p>Below is the final data model I went with.</p>
 
           <div className="p-4">
-            <img 
-              src="/salesforce/fantasy-football-draft/GHLdataModel.png" 
+            <Image
+              src="/salesforce/fantasy-football-draft/GHLdataModel.png"
               alt="Data Model"
+              width={751}
+              height={685}
               className="content-image w-full rounded-lg"
             />
           </div>
@@ -169,9 +172,11 @@ export default function FantasyFootballContent() {
           </p>
           
           <div className="p-4 blog-image">
-            <img 
-              src="/salesforce/fantasy-football-draft/GHLControlPanel.png" 
+            <Image
+              src="/salesforce/fantasy-football-draft/GHLControlPanel.png"
               alt="Control Panel"
+              width={1279}
+              height={188}
               className="content-image w-full rounded-lg"
             />
           </div>

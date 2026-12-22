@@ -13,6 +13,8 @@ jest.mock('next/image', () => {
   return function MockImage({ src, alt, width, height, className }: { 
     src: string; alt: string; width: number; height: number; className?: string 
   }) {
+    // This is the next/image mock itself, so it has to render a plain img.
+    // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt={alt} width={width} height={height} className={className} />
   }
 })

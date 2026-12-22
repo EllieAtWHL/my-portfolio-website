@@ -153,6 +153,10 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
                 }}
                 style={{ paddingBottom: PHOTO_ASPECT_RATIO_PADDING }}
               >
+                {/* Plain img, not next/image: match photos are optimised at source (decision 0004)
+                    and proxying every one through /_next/image would exhaust the free-plan
+                    image optimisation quota, which hard-caps rather than bills. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.url}
                   alt={photo.caption || 'Match photo'}

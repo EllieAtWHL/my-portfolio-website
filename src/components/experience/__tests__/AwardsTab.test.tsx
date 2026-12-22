@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { AwardsTab } from '../AwardsTab';
+import { imageSrc } from '@/test-utils/next-image';
 
 describe('AwardsTab', () => {
   it('renders every award, most recent first', () => {
@@ -17,9 +18,9 @@ describe('AwardsTab', () => {
     const hoodieCardImage = screen.getByRole('img', { name: 'Salesforce Golden Hoodie' });
     const apprenticeshipCardImage = screen.getByRole('img', { name: 'National Apprenticeship Awards 2023' });
 
-    expect(hoodieCardImage).toHaveAttribute('src', '/img/golden-hoodie-thumb.jpg');
+    expect(imageSrc(hoodieCardImage)).toBe('/img/golden-hoodie-thumb.jpg');
     expect(hoodieCardImage).toHaveClass('photo-thumbnail');
-    expect(apprenticeshipCardImage).toHaveAttribute('src', '/img/Highly Commended.jpg');
+    expect(imageSrc(apprenticeshipCardImage)).toBe('/img/Highly Commended.jpg');
     expect(apprenticeshipCardImage).not.toHaveClass('photo-thumbnail');
   });
 
@@ -30,7 +31,7 @@ describe('AwardsTab', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Salesforce Golden Hoodie' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('img', { name: 'Salesforce Golden Hoodie' })).toHaveAttribute('src', '/img/golden-hoodie.jpg');
+    expect(imageSrc(within(dialog).getByRole('img', { name: 'Salesforce Golden Hoodie' }))).toBe('/img/golden-hoodie.jpg');
     expect(within(dialog).getByText(/October 2026/)).toBeInTheDocument();
   });
 

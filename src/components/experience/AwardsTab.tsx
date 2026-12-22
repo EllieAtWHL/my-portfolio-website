@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Card } from '@/components/Card';
 import Modal from '@/components/Modal';
 
@@ -48,7 +49,7 @@ export function AwardsTab() {
           <Card key={index} variant="accent" padding="md" clickable onClick={() => setSelectedAward(award)}>
             <div className="card-header">
               {(award.thumbnail || award.image) && (
-                <img
+                <Image
                   src={award.thumbnail || award.image}
                   alt={award.name}
                   width={60}

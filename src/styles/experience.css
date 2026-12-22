@@ -113,6 +113,13 @@
   gap: 12px;
 }
 
+/* Badges aren't all square (the CMI logo is 3:2): keep each one inside its
+   declared 40x40 box rather than letting height: auto shrink the box. */
+.cert-logo {
+  height: 40px;
+  object-fit: contain;
+}
+
 @media (max-width: 768px) {
   .cert-flex-container {
     flex-direction: column;

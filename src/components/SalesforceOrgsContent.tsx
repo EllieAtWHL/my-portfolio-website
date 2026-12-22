@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 export default function SalesforceOrgsContent() {
   const orgsData = [
     {
@@ -204,9 +206,11 @@ export default function SalesforceOrgsContent() {
         </div>
 
         <div className="blog-image">
-          <img 
-            src="/salesforce/free-and-trial-orgs/orgsPreview.png" 
+          <Image
+            src="/salesforce/free-and-trial-orgs/orgsPreview.png"
             alt="Salesforce Orgs Preview"
+            width={1221}
+            height={690}
             className="content-image"
           />
         </div>

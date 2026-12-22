@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Card } from '@/components/Card';
 
 interface VolunteerRole {
@@ -148,7 +149,7 @@ export function VolunteerExperienceTab() {
       {volunteerExperience.map((vol) => (
         <Card key={vol.id} variant="accent" padding="md">
           <div className="card-header">
-            <img
+            <Image
               src={vol.logo}
               alt={vol.company}
               width={60}

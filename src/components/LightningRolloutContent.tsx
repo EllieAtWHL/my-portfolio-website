@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Card } from '@/components/Card';
 
 export default function LightningRolloutContent() {
@@ -46,13 +47,19 @@ export default function LightningRolloutContent() {
       </Card>
 
       <div className="blog-posts-grid">
-        {blogPosts.map((post) => (
+        {blogPosts.map((post, index) => (
           <Card key={post.id} variant="accent" padding="md" className="blog-post-card">
             <div className="post-image-container">
-              <img 
-                src={post.image} 
+              <Image
+                src={post.image}
                 alt={post.title}
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
                 className="post-image"
+                // The first card is the page's largest above-the-fold image.
+                loading={index === 0 ? 'eager' : undefined}
+                // next/image's optimizer drops a GIF's animation, so the animated one is served as-is.
+                unoptimized={post.image.endsWith('.gif')}
               />
             </div>
             

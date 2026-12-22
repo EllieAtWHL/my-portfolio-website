@@ -2,6 +2,7 @@
 
 import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
+import Image from 'next/image';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface ModalProps {
@@ -49,10 +50,15 @@ export default function Modal({ isOpen, onClose, title, image, additionalImages,
         </button>
 
         {image && (
-          <img
+          // Award images come in assorted sizes: width/height 0 plus auto sizing lets
+          // each one render at its own aspect ratio, capped by the max-width/height.
+          <Image
             src={image}
             alt={title}
-            style={{ maxWidth: '100%', height: 'auto', maxHeight: '80vh' }}
+            width={0}
+            height={0}
+            sizes="90vw"
+            style={{ width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: '80vh' }}
           />
         )}
 
@@ -67,11 +73,14 @@ export default function Modal({ isOpen, onClose, title, image, additionalImages,
             <h3 className="heading-3">Additional Images</h3>
             <div className="image-gallery">
               {additionalImages.map((img, index) => (
-                <img 
+                <Image
                   key={index}
-                  src={img} 
+                  src={img}
                   alt={`${title} (${index + 1})`}
-                  style={{ maxWidth: '100%', height: 'auto', maxHeight: '40vh' }}
+                  width={0}
+                  height={0}
+                  sizes="(min-width: 768px) 45vw, 90vw"
+                  style={{ width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: '40vh' }}
                 />
               ))}
             </div>
