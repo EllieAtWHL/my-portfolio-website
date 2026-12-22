@@ -84,6 +84,7 @@ that have at least one of `home_possession`/`away_possession` set
 - **Average Total Shots**: same pattern, using `home_total_shots`/`away_total_shots`
 - **Average Shots on Target**: same pattern, using `home_shots_on_target`/`away_shots_on_target`
 - **Average Corners**: same pattern, using `home_corners`/`away_corners`
+- **Average Shots Faced** / **Average Corners Conceded**: the opponent's side of the same columns (`away_*` when `is_home_match`, otherwise `home_*`), averaged over the same matches
 - **Shot Accuracy** (derived, not stored): `averageShotsOnTarget / averageTotalShots * 100`, shown as `0.0%` if `averageTotalShots` is `0`
 
 All null stat columns count as `0` in the sum (`|| 0`), and a match is only

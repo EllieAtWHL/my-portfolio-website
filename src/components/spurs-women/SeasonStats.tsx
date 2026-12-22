@@ -61,6 +61,8 @@ interface Stats {
   averageTotalShots: number;
   averageShotsOnTarget: number;
   averageCorners: number;
+  averageShotsFaced: number;
+  averageCornersConceded: number;
 }
 
 export default function SeasonStats({ matches }: SeasonStatsProps) {
@@ -161,10 +163,18 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       }
     }, 0);
 
+    // The opponent's side of the same columns: Spurs' figures are the home ones at home.
+    const shotsFacedSum = matchesWithStats.reduce((sum, match) =>
+      sum + ((match.is_home_match ? match.away_total_shots : match.home_total_shots) || 0), 0);
+    const cornersConcededSum = matchesWithStats.reduce((sum, match) =>
+      sum + ((match.is_home_match ? match.away_corners : match.home_corners) || 0), 0);
+
     const averagePossession = matchesWithStats.length > 0 ? possessionSum / matchesWithStats.length : 0;
     const averageTotalShots = matchesWithStats.length > 0 ? totalShotsSum / matchesWithStats.length : 0;
     const averageShotsOnTarget = matchesWithStats.length > 0 ? shotsOnTargetSum / matchesWithStats.length : 0;
     const averageCorners = matchesWithStats.length > 0 ? cornersSum / matchesWithStats.length : 0;
+    const averageShotsFaced = matchesWithStats.length > 0 ? shotsFacedSum / matchesWithStats.length : 0;
+    const averageCornersConceded = matchesWithStats.length > 0 ? cornersConcededSum / matchesWithStats.length : 0;
 
     return {
       totalMatches,
@@ -191,7 +201,9 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       averagePossession,
       averageTotalShots,
       averageShotsOnTarget,
-      averageCorners
+      averageCorners,
+      averageShotsFaced,
+      averageCornersConceded
     };
   };
 
@@ -286,12 +298,20 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
                 <span className="font-medium">{stats.averageTotalShots.toFixed(1)}</span>
               </div>
               <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">Avg Shots Faced:</span>
+                <span className="font-medium">{stats.averageShotsFaced.toFixed(1)}</span>
+              </div>
+              <div className="flex justify-between">
                 <span className="text-gray-600 dark:text-gray-400">Avg Shots on Target:</span>
                 <span className="font-medium">{stats.averageShotsOnTarget.toFixed(1)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600 dark:text-gray-400">Avg Corners:</span>
                 <span className="font-medium">{stats.averageCorners.toFixed(1)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">Avg Corners Conceded:</span>
+                <span className="font-medium">{stats.averageCornersConceded.toFixed(1)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600 dark:text-gray-400">Shot Accuracy:</span>

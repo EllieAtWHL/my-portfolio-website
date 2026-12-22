@@ -121,4 +121,26 @@ describe('SeasonStats', () => {
     expect(statValue('Average Home Attendance:')).toBe('2,500')
     expect(statValue('Average Away Attendance:')).toBe('-')
   })
+
+  it("averages the opponent's shots and corners as shots faced and corners conceded", () => {
+    render(
+      <SeasonStats
+        seasonName="2025-26"
+        matches={[
+          // At home Spurs are the home side, so the opponent's figures are the away ones
+          makeMatch({ id: 'home', is_home_match: true, home_possession: 60, away_possession: 40,
+            home_total_shots: 15, away_total_shots: 6, home_corners: 8, away_corners: 2 }),
+          makeMatch({ id: 'away', is_home_match: false, home_possession: 55, away_possession: 45,
+            home_total_shots: 10, away_total_shots: 9, home_corners: 6, away_corners: 4 }),
+          // No match stats recorded: left out of the averages
+          makeMatch({ id: 'none' }),
+        ]}
+      />
+    )
+
+    expect(statValue('Avg Total Shots:')).toBe('12.0')
+    expect(statValue('Avg Shots Faced:')).toBe('8.0')
+    expect(statValue('Avg Corners:')).toBe('6.0')
+    expect(statValue('Avg Corners Conceded:')).toBe('4.0')
+  })
 })
