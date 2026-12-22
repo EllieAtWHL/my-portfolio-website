@@ -247,6 +247,19 @@ describe('TeamClient', () => {
     expect(screen.queryByText('Home Stadiums')).not.toBeInTheDocument()
   })
 
+  it('says Tottenham haven\'t played a club that is only in players\' club histories (WEB-337)', async () => {
+    const formerClub: Team = { ...team, id: 30, name: 'Bristol City', short_name: 'Bristol City', is_tottenham: false }
+
+    render(<TeamClient team={formerClub} teamId="30" />)
+
+    await waitFor(() => {
+      expect(screen.getByText('Tottenham haven\'t played Bristol City.')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('No matches found for this team.')).not.toBeInTheDocument()
+    // Her players still list, which is how this page is reached.
+    expect(screen.getByRole('button', { name: /Current/ })).toBeInTheDocument()
+  })
+
   it('shows the head-to-head record for a non-Tottenham opponent team', async () => {
     const opponent: Team = { ...team, id: 2, name: 'Chelsea', is_tottenham: false }
     mockGetMatchesForTeam.mockResolvedValue([

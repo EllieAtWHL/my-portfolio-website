@@ -174,6 +174,11 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
                   <Skeleton key={index} className="rounded-xl bg-[var(--spurs-surface-dark)] h-32" />
                 ))}
               </div>
+            ) : matches.length === 0 && !team.is_tottenham ? (
+              // A club that's only in players' club histories (WEB-337).
+              <Card variant="spursAccent" padding="md" hover={false}>
+                <p className="spurs-text">Tottenham haven&apos;t played {team.name}.</p>
+              </Card>
             ) : (
               <>
                 {record.played > 0 && (

@@ -21,8 +21,12 @@ export default async function TeamsPage() {
     console.error('Error fetching teams:', error);
   }
 
-  // Sort alphabetically by name
-  teams.sort((a, b) => a.name.localeCompare(b.name));
+  // Only teams Spurs have played (or have a fixture against). teams also
+  // holds clubs that are only in players' club histories (WEB-337), which
+  // aren't Spurs opponents; their own pages stay reachable from player pages.
+  teams = teams
+    .filter((team) => (team.match_count ?? 0) > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   // Helper to check if color is white
   const isWhiteColor = (color: string | null) => {
@@ -70,7 +74,7 @@ export default async function TeamsPage() {
                       className="inline-flex items-center justify-center px-2 py-1 rounded-full text-xs sm:px-3 sm:py-1 sm:text-sm font-medium transition-colors"
                     />
                     <p className="text-sm spurs-text opacity-75">
-                      {team.match_count === 0 ? 'No matches' : `${team.match_count} match${team.match_count === 1 ? '' : 'es'}`}
+                      {`${team.match_count} match${team.match_count === 1 ? '' : 'es'}`}
                     </p>
                   </div>
                 </Card>

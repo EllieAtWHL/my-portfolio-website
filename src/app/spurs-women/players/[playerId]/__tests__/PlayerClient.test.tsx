@@ -193,7 +193,7 @@ describe('PlayerClient', () => {
     const link = screen.getByRole('link', { name: 'Chelsea' });
     expect(link).toHaveAttribute('href', '/spurs-women/teams/5');
     expect(screen.getByText('· #10')).toBeInTheDocument();
-    expect(screen.getByText('· Loan from Tottenham Hotspur')).toBeInTheDocument();
+    expect(screen.getByText('· On loan from Tottenham Hotspur')).toBeInTheDocument();
     expect(screen.getByText('01/07/2020 – 04/01/2023')).toBeInTheDocument();
   });
 
