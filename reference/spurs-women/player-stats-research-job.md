@@ -172,9 +172,11 @@ checking it against eight 2025/26 matches whose BBC figures matched exactly):
 
 - Seasons: `https://api-sdp.wslfootball.com/v1/wpll/football/competitions/<competitionId>/seasons`
   (the competition list is `.../competitions`).
-- Matches: `.../seasons/<seasonId>/matches?locale=en-GB` (each has
+- Matches: `https://api-sdp.wslfootball.com/v1/wpll/football/seasons/<seasonId>/matches?locale=en-GB`
+  (directly under `/football`, not under the competition; each has
   `matchId`, `matchDateLocal`, `home`/`away` with `shortName` "Spurs").
-- Team stats: `.../seasons/<seasonId>/match/<matchId>/teamstats?locale=en-GB`.
+- Team stats: `https://api-sdp.wslfootball.com/v1/wpll/football/seasons/<seasonId>/match/<matchId>/teamstats?locale=en-GB`.
+  Final scores are in each match's `homeScorePush`/`awayScorePush`.
   Use `possession-perc`, `shots` (includes blocked shots), `shots-on-goal`
   and `corners`, each as `statsValueHome`/`statsValueAway`. Its home side
   has matched the stored home team so far, but check.
@@ -527,10 +529,26 @@ recent items, so for past seasons go to each source's full archive instead:
   lists every post (pages run out by about 20). Its women's match reports
   are titled "Tottenham Hotspur Women <score> <opponent>: ...", usually a
   day or three after the match.
-- **Unavailable for 2022/23**: BBC Sport (no match pages), the club site
-  (archive gone), Sky Sports (old results pages redirect to the current
-  season), Spurs Women Blog, and every approved Bluesky account (all created
-  after the season).
+- **BBC Sport** (from 2023/24): the monthly fixtures page
+  `https://www.bbc.co.uk/sport/football/teams/tottenham-hotspur-women/scores-fixtures/<yyyy-mm>`
+  links each match to a `/sport/football/live/<id>` page (follow redirects:
+  some now live at `/sport/live/<id>`). Most 2023/24 ones are only match
+  centres titled "X v Y" with no written report, so don't count them as
+  articles; a page with a written report has a headline of its own
+  ("Everton 2-2 Tottenham Hotspur: ...").
+- **Spurs Women Blog** (`spurswomen.uk`, from 2023/24) is on WordPress.com:
+  `https://public-api.wordpress.com/rest/v1.1/sites/spurswomen.uk/posts?after=<iso>&before=<iso>&number=100&fields=date,URL,title`.
+- **Bluesky**: `app.bsky.feed.getAuthorFeed` pages back through an account's
+  whole history. The Spurs Women Blog and Cartilage Free Captain accounts
+  have posts from autumn 2023; the other approved accounts, Ellie's
+  included, were created later.
+- **Unavailable for 2022/23**: BBC Sport (no match pages), Sky Sports (old
+  results pages redirect to the current season), Spurs Women Blog, and every
+  approved Bluesky account (all created after the season).
+- **The club site** (`tottenhamhotspur.com`) has no searchable archive for
+  2022/23 or 2023/24: its news sitemap (`/sitemap/index.xml`, about 7,000
+  links) holds only a sparse selection of older pages, with no women's match
+  reports from those seasons, and it rate-limits repeated requests (429). The club's YouTube highlights cover those seasons instead.
 
 #### Media conventions
 
