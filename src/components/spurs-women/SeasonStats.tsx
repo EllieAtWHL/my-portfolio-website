@@ -10,8 +10,39 @@ function countResults(matches: Match[], result: MatchResult) {
   return matches.filter(match => getMatchResult(match) === result).length;
 }
 
+// Average crowd over matches with a recorded attendance; null when there are none,
+// so the UI can show a dash instead of a misleading 0.
+function averageAttendance(matches: Match[]): number | null {
+  const recorded = matches.filter(match => match.attendance !== null && match.attendance > 0);
+  if (recorded.length === 0) return null;
+  const total = recorded.reduce((sum, match) => sum + (match.attendance ?? 0), 0);
+  return Math.round(total / recorded.length);
+}
+
+function formatAttendance(value: number | null) {
+  return value === null ? '-' : value.toLocaleString('en-GB');
+}
+
 function sumGoals(matches: Match[], side: 'spurs' | 'opponent') {
   return matches.reduce((sum, match) => sum + (getFinalScore(match)?.[side] ?? 0), 0);
+}
+
+const POSITIVE = 'text-green-600 dark:text-green-400';
+const NEGATIVE = 'text-red-600 dark:text-red-400';
+
+// One label/value line. tabular-nums keeps the digits the same width, so the
+// values line up down each column.
+function StatRow({ label, value, valueClassName = '' }: {
+  label: string;
+  value: string | number;
+  valueClassName?: string;
+}) {
+  return (
+    <div className="flex justify-between gap-2">
+      <span className="text-gray-600 dark:text-gray-400">{label}</span>
+      <span className={`font-medium tabular-nums ${valueClassName}`}>{value}</span>
+    </div>
+  );
 }
 
 interface SeasonStatsProps {
@@ -27,9 +58,11 @@ interface Stats {
   goalsScored: number;
   goalsConceded: number;
   cleanSheets: number;
+  failedToScore: number;
   attendedMatches: number;
-  totalAttendance: number;
-  averageAttendance: number;
+  averageAttendance: number | null;
+  averageHomeAttendance: number | null;
+  averageAwayAttendance: number | null;
   winPercentage: number;
   pointsPerGame: number;
   goalDifference: number;
@@ -47,6 +80,8 @@ interface Stats {
   averageTotalShots: number;
   averageShotsOnTarget: number;
   averageCorners: number;
+  averageShotsFaced: number;
+  averageCornersConceded: number;
 }
 
 export default function SeasonStats({ matches }: SeasonStatsProps) {
@@ -86,18 +121,22 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       getFinalScore(match)?.opponent === 0
     ).length;
 
+    const failedToScore = completedMatches.filter(match =>
+      getFinalScore(match)?.spurs === 0
+    ).length;
+
     // Attendance includes all competitive matches (league + cup)
     const allCompetitiveMatches = [...leagueMatches, ...cupMatches];
     const attendedMatches = allCompetitiveMatches.filter(match => match.attended).length;
-    const matchesWithAttendance = allCompetitiveMatches.filter(match => 
-      match.attendance !== null && match.attendance > 0
+    const averageCrowd = averageAttendance(allCompetitiveMatches);
+    // Neutral grounds (e.g. a cup final) count towards the overall average but are
+    // neither home nor away (as in the MCP tools' home/away/neutral `venue`, lib/mcp/format.ts).
+    const averageHomeAttendance = averageAttendance(
+      allCompetitiveMatches.filter(match => !match.is_neutral_venue && match.is_home_match)
     );
-    const totalAttendance = matchesWithAttendance.reduce((sum, match) => 
-      sum + (match.attendance || 0), 0
+    const averageAwayAttendance = averageAttendance(
+      allCompetitiveMatches.filter(match => !match.is_neutral_venue && !match.is_home_match)
     );
-    const averageAttendance = matchesWithAttendance.length > 0 
-      ? Math.round(totalAttendance / matchesWithAttendance.length)
-      : 0;
 
     const winPercentage = totalMatches > 0 ? (wins / totalMatches) * 100 : 0;
     const pointsPerGame = totalMatches > 0 ? ((wins * 3 + draws) / totalMatches) : 0;
@@ -147,10 +186,18 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       }
     }, 0);
 
+    // The opponent's side of the same columns: Spurs' figures are the home ones at home.
+    const shotsFacedSum = matchesWithStats.reduce((sum, match) =>
+      sum + ((match.is_home_match ? match.away_total_shots : match.home_total_shots) || 0), 0);
+    const cornersConcededSum = matchesWithStats.reduce((sum, match) =>
+      sum + ((match.is_home_match ? match.away_corners : match.home_corners) || 0), 0);
+
     const averagePossession = matchesWithStats.length > 0 ? possessionSum / matchesWithStats.length : 0;
     const averageTotalShots = matchesWithStats.length > 0 ? totalShotsSum / matchesWithStats.length : 0;
     const averageShotsOnTarget = matchesWithStats.length > 0 ? shotsOnTargetSum / matchesWithStats.length : 0;
     const averageCorners = matchesWithStats.length > 0 ? cornersSum / matchesWithStats.length : 0;
+    const averageShotsFaced = matchesWithStats.length > 0 ? shotsFacedSum / matchesWithStats.length : 0;
+    const averageCornersConceded = matchesWithStats.length > 0 ? cornersConcededSum / matchesWithStats.length : 0;
 
     return {
       totalMatches,
@@ -160,9 +207,11 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       goalsScored,
       goalsConceded,
       cleanSheets,
+      failedToScore,
       attendedMatches,
-      totalAttendance,
-      averageAttendance,
+      averageAttendance: averageCrowd,
+      averageHomeAttendance,
+      averageAwayAttendance,
       winPercentage,
       pointsPerGame,
       goalDifference,
@@ -176,7 +225,9 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       averagePossession,
       averageTotalShots,
       averageShotsOnTarget,
-      averageCorners
+      averageCorners,
+      averageShotsFaced,
+      averageCornersConceded
     };
   };
 
@@ -195,118 +246,68 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
 
     return (
       <Card variant="spursAccent" padding="lg" clickable={false}>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* League Record Section */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="space-y-3">
             <h3 className="font-semibold spurs-text">League Record</h3>
             <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Total Matches:</span>
-                <span className="font-medium">{stats.totalMatches}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Wins:</span>
-                <span className="font-medium text-green-600 dark:text-green-400">{stats.wins}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Draws:</span>
-                <span className="font-medium text-yellow-600 dark:text-yellow-400">{stats.draws}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Losses:</span>
-                <span className="font-medium text-red-600 dark:text-red-400">{stats.losses}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Win %:</span>
-                <span className="font-medium">{stats.winPercentage.toFixed(1)}%</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Points/Game:</span>
-                <span className="font-medium">{stats.pointsPerGame.toFixed(2)}</span>
-              </div>
+              <StatRow label="Total Matches" value={stats.totalMatches} />
+              <StatRow label="Wins" value={stats.wins} valueClassName={POSITIVE} />
+              <StatRow label="Draws" value={stats.draws} valueClassName="text-yellow-600 dark:text-yellow-400" />
+              <StatRow label="Losses" value={stats.losses} valueClassName={NEGATIVE} />
+              <StatRow label="Win %" value={`${stats.winPercentage.toFixed(1)}%`} />
+              <StatRow label="Points/Game" value={stats.pointsPerGame.toFixed(2)} />
             </div>
           </div>
 
-          {/* Goals Section */}
           <div className="space-y-3">
             <h3 className="font-semibold spurs-text">Goals</h3>
             <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Goals Scored:</span>
-                <span className="font-medium text-green-600 dark:text-green-400">{stats.goalsScored}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Goals Conceded:</span>
-                <span className="font-medium text-red-600 dark:text-red-400">{stats.goalsConceded}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Goal Difference:</span>
-                <span className={`font-medium ${stats.goalDifference >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                  {stats.goalDifference > 0 ? '+' : ''}{stats.goalDifference}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Clean Sheets:</span>
-                <span className="font-medium">{stats.cleanSheets}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Goals/Game:</span>
-                <span className="font-medium">
-                  {stats.totalMatches > 0 ? (stats.goalsScored / stats.totalMatches).toFixed(2) : '0.00'}
-                </span>
-              </div>
+              <StatRow label="Goals Scored" value={stats.goalsScored} valueClassName={POSITIVE} />
+              <StatRow label="Goals Conceded" value={stats.goalsConceded} valueClassName={NEGATIVE} />
+              <StatRow
+                label="Goal Difference"
+                value={`${stats.goalDifference > 0 ? '+' : ''}${stats.goalDifference}`}
+                valueClassName={stats.goalDifference >= 0 ? POSITIVE : NEGATIVE}
+              />
+              <StatRow label="Clean Sheets" value={stats.cleanSheets} />
+              <StatRow label="Failed to Score" value={stats.failedToScore} />
+              <StatRow
+                label="Goals/Game"
+                value={stats.totalMatches > 0 ? (stats.goalsScored / stats.totalMatches).toFixed(2) : '0.00'}
+              />
             </div>
           </div>
 
-          {/* Match Stats Section */}
           <div className="space-y-3">
             <h3 className="font-semibold spurs-text">Match Stats</h3>
             <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Avg Possession:</span>
-                <span className="font-medium">{stats.averagePossession.toFixed(1)}%</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Avg Total Shots:</span>
-                <span className="font-medium">{stats.averageTotalShots.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Avg Shots on Target:</span>
-                <span className="font-medium">{stats.averageShotsOnTarget.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Avg Corners:</span>
-                <span className="font-medium">{stats.averageCorners.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Shot Accuracy:</span>
-                <span className="font-medium">
-                  {stats.averageTotalShots > 0 ? `${((stats.averageShotsOnTarget / stats.averageTotalShots) * 100).toFixed(1)}%` : '0.0%'}
-                </span>
-              </div>
+              <StatRow label="Avg Possession" value={`${stats.averagePossession.toFixed(1)}%`} />
+              <StatRow label="Avg Total Shots" value={stats.averageTotalShots.toFixed(1)} />
+              <StatRow label="Avg Shots Faced" value={stats.averageShotsFaced.toFixed(1)} />
+              <StatRow label="Avg Shots on Target" value={stats.averageShotsOnTarget.toFixed(1)} />
+              <StatRow label="Avg Corners" value={stats.averageCorners.toFixed(1)} />
+              <StatRow label="Avg Corners Conceded" value={stats.averageCornersConceded.toFixed(1)} />
             </div>
           </div>
 
-          {/* Attendance Section */}
           <div className="space-y-3">
-            <h3 className="font-semibold spurs-text">Attendance</h3>
+            <h3 className="font-semibold spurs-text">My Attendance</h3>
             <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Games Attended:</span>
-                <span className="font-medium">{stats.attendedMatches}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Attendance Rate:</span>
-                <span className="font-medium">
-                  {stats.allCompetitiveMatches > 0 ? `${stats.attendedMatches}/${stats.allCompetitiveMatches}` : '0/0'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Attendance %:</span>
-                <span className="font-medium">
-                  {stats.allCompetitiveMatches > 0 ? `${((stats.attendedMatches / stats.allCompetitiveMatches) * 100).toFixed(1)}%` : '0.0%'}
-                </span>
-              </div>
+              <StatRow
+                label="Games I Attended"
+                value={stats.allCompetitiveMatches > 0 ? `${stats.attendedMatches}/${stats.allCompetitiveMatches}` : '0/0'}
+              />
+              <StatRow
+                label="My Attendance %"
+                value={stats.allCompetitiveMatches > 0 ? `${((stats.attendedMatches / stats.allCompetitiveMatches) * 100).toFixed(1)}%` : '0.0%'}
+              />
+            </div>
+
+            <h3 className="font-semibold spurs-text pt-2">Crowd Attendance</h3>
+            <div className="space-y-2">
+              <StatRow label="Avg Crowd" value={formatAttendance(stats.averageAttendance)} />
+              <StatRow label="Avg Home Crowd" value={formatAttendance(stats.averageHomeAttendance)} />
+              <StatRow label="Avg Away Crowd" value={formatAttendance(stats.averageAwayAttendance)} />
             </div>
           </div>
         </div>

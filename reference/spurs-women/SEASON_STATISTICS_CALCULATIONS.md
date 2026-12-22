@@ -34,6 +34,7 @@ Matches are filtered into three categories based on the `competitions.name` fiel
 - **Goals Conceded**: sum of `getFinalScore(match).opponent`
 - **Goal Difference**: `goalsScored - goalsConceded`
 - **Clean Sheets**: matches where `getFinalScore(match).opponent === 0`
+- **Failed to Score**: matches where `getFinalScore(match).spurs === 0`
 - **Goals Per Game**: `goalsScored / totalMatches`
 
 ## Results: extra time and penalties
@@ -84,25 +85,25 @@ that have at least one of `home_possession`/`away_possession` set
 - **Average Total Shots**: same pattern, using `home_total_shots`/`away_total_shots`
 - **Average Shots on Target**: same pattern, using `home_shots_on_target`/`away_shots_on_target`
 - **Average Corners**: same pattern, using `home_corners`/`away_corners`
-- **Shot Accuracy** (derived, not stored): `averageShotsOnTarget / averageTotalShots * 100`, shown as `0.0%` if `averageTotalShots` is `0`
+- **Average Shots Faced** / **Average Corners Conceded**: the opponent's side of the same columns (`away_*` when `is_home_match`, otherwise `home_*`), averaged over the same matches
 
 All null stat columns count as `0` in the sum (`|| 0`), and a match is only
 included at all if at least one possession value is non-null.
 
 ## Attendance Statistics
 
-**Note**: Attendance includes ALL attended competitive matches (both league and cup competitions)
+**Note**: Both attendance sections use ALL competitive matches (league and cup competitions, friendlies excluded): `allCompetitiveMatches = [...leagueMatches, ...cupMatches]`.
 
-### Attendance Tracking
-- **All Competitive Matches**: `[...leagueMatches, ...cupMatches]`
-- **Games Attended**: `allCompetitiveMatches.filter(match => match.attended).length`
+### My Attendance (site owner's own attendance, from `matches.attended`)
+- **Games I Attended**: `${attendedMatches}/${allCompetitiveMatches.length}`, where `attendedMatches = allCompetitiveMatches.filter(match => match.attended).length`
+- **My Attendance %**: `((attendedMatches / allCompetitiveMatches.length) * 100).toFixed(1)%`
 
-### Attendance Rate Display
-- **Fraction Format**: `${attendedMatches}/${allCompetitiveMatches.length}`
-  - Uses ALL competitive matches count for denominator (league + cups)
-- **Percentage**: `((attendedMatches / allCompetitiveMatches.length) * 100).toFixed(1)%`
-
-**Note**: Average and total attendance are calculated internally but not displayed in the UI for a cleaner interface.
+### Crowd Attendance (recorded crowd, from `matches.attendance`)
+- **Avg Crowd**: mean of `attendance` over competitive matches with a recorded crowd (`attendance > 0`), rounded to a whole number
+- **Avg Home Crowd**: same, over matches with `is_home_match` and not `is_neutral_venue`
+- **Avg Away Crowd**: same, over matches with neither `is_home_match` nor `is_neutral_venue`
+- Neutral grounds (e.g. a cup final) count towards the overall average only, as in the MCP tools' home/away/neutral `venue` (`src/lib/mcp/format.ts`). The match list's Home/Away venue filter differs: it splits on `is_home_match` alone, so a neutral ground also shows under Home or Away there
+- Shown with thousands separators (`en-GB`); `-` when no match in that group has a recorded crowd, rather than a misleading `0`
 
 ## Component Structure
 
@@ -119,8 +120,8 @@ The SeasonStats component consists of:
 ### Statistics Sections
 - **League Record**: WSL matches performance
 - **Goals**: League goal statistics  
-- **Match Stats**: Average possession, total shots, shots on target, corners, and shot accuracy (league matches only - see "Match Stats" above; there is no separate Cup Record section, despite cup stats being computed internally)
-- **Attendance**: All competitive matches attendance
+- **Match Stats**: Average possession, total shots, shots faced, shots on target, corners and corners conceded (league matches only - see "Match Stats" above; there is no separate Cup Record section, despite cup stats being computed internally)
+- **My Attendance** / **Crowd Attendance**: All competitive matches (see "Attendance Statistics" above)
 
 ## Important Notes
 

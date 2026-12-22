@@ -61,4 +61,20 @@ describe('SeasonReviewCard', () => {
 
     expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
   });
+
+  // whitespace-pre-wrap showed the newlines react-markdown leaves between
+  // paragraphs as extra blank lines on top of the paragraph margins.
+  it('does not preserve raw whitespace around the markdown', () => {
+    render(
+      <SeasonReviewCard
+        review={{ season_id: 'season-1', title: 'Season Review', content: 'First paragraph.\n\nSecond paragraph.' }}
+      />
+    );
+
+    let el: HTMLElement | null = screen.getByText(/First paragraph/);
+    while (el) {
+      expect(el).not.toHaveClass('whitespace-pre-wrap');
+      el = el.parentElement;
+    }
+  });
 });

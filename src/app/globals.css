@@ -152,8 +152,8 @@
    file was layered. Confirmed via code review (two independent passes)
    that it genuinely wasn't: @layer base {} closes above after the
    .heading-* rules, doesn't reopen until the `a`/`a:hover` block below,
-   and everything in between (theme-loading visibility, .prose overrides,
-   the box-sizing reset, .toggle-button, .scrollable, and
+   and everything in between (theme-loading visibility, .prose overrides
+   (since removed, WEB-331: the typography plugin's own margins outranked them), the box-sizing reset, .toggle-button, .scrollable, and
    .content-with-footer .scrollable) was unlayered CSS silently beating
    any Tailwind utility on the same property/element - the exact bug
    class this whole branch exists to fix, just missed here. Audited every
@@ -198,16 +198,6 @@ html:not([data-theme-loading]) {
 html {
   transition: opacity 0.3s ease-in-out;
   overflow-x: hidden;
-}
-
-.prose p {
-  margin-top: 0.001em;
-  margin-bottom: 0.1em;
-}
-
-.prose blockquote {
-  margin-top: -0.9em;
-  margin-bottom: 0.1em;
 }
 
 /* Base styles */
