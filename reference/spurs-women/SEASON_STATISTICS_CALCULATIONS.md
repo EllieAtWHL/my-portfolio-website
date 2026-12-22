@@ -101,7 +101,7 @@ included at all if at least one possession value is non-null.
 - **Average Attendance**: mean of `attendance` over competitive matches with a recorded crowd (`attendance > 0`), rounded to a whole number
 - **Average Home Attendance**: same, over matches with `is_home_match` and not `is_neutral_venue`
 - **Average Away Attendance**: same, over matches with neither `is_home_match` nor `is_neutral_venue`
-- Neutral grounds (e.g. a cup final) count towards the overall average only, matching the venue filter's home/away/neutral split
+- Neutral grounds (e.g. a cup final) count towards the overall average only, as in the MCP tools' home/away/neutral `venue` (`src/lib/mcp/format.ts`). The match list's Home/Away venue filter differs: it splits on `is_home_match` alone, so a neutral ground also shows under Home or Away there
 - Shown with thousands separators (`en-GB`); `-` when no match in that group has a recorded crowd, rather than a misleading `0`
 
 ## Component Structure

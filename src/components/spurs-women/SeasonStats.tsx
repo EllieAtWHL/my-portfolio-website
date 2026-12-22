@@ -105,7 +105,7 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     const attendedMatches = allCompetitiveMatches.filter(match => match.attended).length;
     const averageCrowd = averageAttendance(allCompetitiveMatches);
     // Neutral grounds (e.g. a cup final) count towards the overall average but are
-    // neither home nor away, matching how the venue filter treats them.
+    // neither home nor away (as in the MCP tools' home/away/neutral `venue`, lib/mcp/format.ts).
     const averageHomeAttendance = averageAttendance(
       allCompetitiveMatches.filter(match => !match.is_neutral_venue && match.is_home_match)
     );
