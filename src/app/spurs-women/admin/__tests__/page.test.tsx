@@ -229,6 +229,40 @@ describe('AdminPage', () => {
     expect(await screen.findByText('+ New Match')).toBeInTheDocument();
   });
 
+  it('shows the football loader, not empty tab content, until the first load finishes (WEB-346)', async () => {
+    let resolveMatches: (value: { data: unknown }) => void = () => {};
+    callAdminApiMock.mockImplementation((endpoint: string) =>
+      endpoint === 'matches'
+        ? new Promise((resolve) => { resolveMatches = resolve; })
+        : defaultCallAdminApiImpl(endpoint)
+    );
+
+    render(<AdminPage />);
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading matches...');
+    expect(screen.getByRole('tab', { name: 'Matches' })).toBeInTheDocument();
+    expect(screen.queryByText('+ New Match')).not.toBeInTheDocument();
+
+    resolveMatches({ data: [mockMatch] });
+
+    expect(await screen.findByText('+ New Match')).toBeInTheDocument();
+    expect(screen.queryByText('Loading matches...')).not.toBeInTheDocument();
+  });
+
+  it('drops the loader even when the first load fails, so the error is not hidden behind it', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    callAdminApiMock.mockImplementation(async () => {
+      throw new Error('boom');
+    });
+
+    render(<AdminPage />);
+
+    expect(await screen.findByText('Error loading data')).toBeInTheDocument();
+    expect(screen.queryByText('Loading matches...')).not.toBeInTheDocument();
+    expect(screen.getByText('+ New Match')).toBeInTheDocument();
+    (console.error as jest.Mock).mockRestore();
+  });
+
   it('opens the form in edit mode when an existing record is clicked', async () => {
     render(<AdminPage />);
     await waitFor(() => expect(screen.getByText('Matches')).toBeInTheDocument());
