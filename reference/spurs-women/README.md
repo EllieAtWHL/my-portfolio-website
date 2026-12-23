@@ -48,7 +48,7 @@ src/
 | `/spurs-women/seasons` | Grid of all seasons with match counts |
 | `/spurs-women/seasons/[seasonId]` | Season detail: full match list, statistics dashboard, season review |
 | `/spurs-women/teams` | Grid of teams Spurs have played, with match counts. Clubs that are only in players' club histories are left off (WEB-337) |
-| `/spurs-women/teams/[teamId]` | Team detail: match history, head-to-head vs Spurs (a club Spurs haven't played says so) |
+| `/spurs-women/teams/[teamId]` | Team detail: match history, head-to-head vs Spurs (a club Spurs haven't played says so), Current/Former player tabs. Tottenham's own tabs show career stats; any other club's show each player's Spurs spell(s) instead, plus her current club on the Former tab, since `player_stats` only counts matches against Spurs (WEB-344) |
 | `/spurs-women/players` | Searchable, sortable table of every player on file (name, position, squad/legacy number, current club, career Tottenham stats) |
 | `/spurs-women/players/[playerId]` | Player profile: match history, career timeline |
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |
@@ -67,7 +67,7 @@ Key components under `src/components/spurs-women/`:
 - **Layout**: `SpursHeader`, `SpursFooter`
 - **Matches**: `MatchCard`, `MatchStats` (see `match-stats.md`), `MatchFilterControls`, `SeasonStats` (see `SEASON_STATISTICS_CALCULATIONS.md`)
 - **Media**: `NewsCard`, `VideoCard`, `PodcastCard`, `LightboxGallery`, `SeasonReviewCard`, `MediaGallery` (see `reference/photo-gallery/README.md`); `MediaList` (match media - social post embeds plus plain links, see "Social post embeds" under External Integrations), `BlueskyPost`, `InstagramPost`
-- **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players` - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright)
+- **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players`. Optional columns: `showCurrentClub` (the players index, and a non-Tottenham team's Former tab), `showSpursSpell` (a non-Tottenham team's tabs, from `tottenham_spells`), and `showStats={false}` to hide the Apps/Goals/Assists/card columns (a non-Tottenham team, WEB-344) - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright)
 - **Utility**: `TeamPill` (team-colored name pill), `InteractiveMap` (stadium location)
 - **Groundhopper**: `groundhopper/GroundhopperLoader`, `GroundhopperGame`, `GroundhopperMap` (see `groundhopper/README.md`)
 
@@ -84,7 +84,8 @@ components never fetch data directly. Caching is applied here (see
 | `news.ts` | `getSpursWomenNews`, `getSpursWomenVideos`, `getPodcasts`, `getHomePageContent` |
 | `stadiums.ts` | `getStadiumBySlug`, `getAllStadiums`, `getStadiumsWithMatchCounts`, `getStadiumNames`, `getAllStadiumNames` (every stadium's name history in one query, grouped by stadium - used by the Stadiums and Groundhopper pages), `getMatchesAtStadium`, `getCurrentStadiumName` - the list/slug/team fetchers (`getAllStadiums`, `getStadiumsWithMatchCounts`, `getStadiumBySlug`, `getStadiumsForTeam`) are limited to `spurs_women = true` grounds - plus `getGroundhopperStadiums` (every ground with coordinates, for Groundhopper - see `groundhopper/README.md`) |
 | `players.ts` | `getPlayersByMatch`, `getTeamLineupsByMatch`, `getPlayerById`, `getPlayerMatchHistory`, `getAllPlayers` (career Tottenham totals per player), `getPlayerTotals` (per-player totals, all-time or for one season; throws on a DB error - used by the MCP leaderboard, see `mcp/README.md`) |
-| `teams.ts` | `getAllTeams`, `getTeamsWithMatchCounts`, `getTeamById`, `getMatchesForTeam`, `getPlayersForTeam` |
+| `teams.ts` | `getAllTeams`, `getTeamsWithMatchCounts`, `getTeamById`, `getMatchesForTeam`, `getPlayersForTeam` (Tottenham: with career stats; any other team: no `player_stats` read, and each player's `current_club` and `tottenham_spells` resolved from her full history instead) |
+| `player-history.ts` | Internal helpers over raw `player_history` rows shared by `players.ts` and `teams.ts`: `TOTTENHAM_TEAM_ID`, the history select fragment, `getCurrentClubFromHistory`, `getTottenhamSpellsFromHistory` (adjoining rows, e.g. a squad-number change, merge into one spell) |
 | `media.ts` | `getMediaByMatch`, `getPhotosByMatch`, `getArticlesByMatch`, `getSocialMediaByMatch`, `getVideosByMatch` |
 
 ## Database Schema

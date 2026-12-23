@@ -322,4 +322,54 @@ describe('TeamClient', () => {
     })
     expect(screen.queryByText('Overall record:')).not.toBeInTheDocument()
   })
+
+  describe('players table columns (WEB-344)', () => {
+    const statHeaders = [/Apps/, /Goals/, /Assists/, /Yellows/, /Reds/]
+
+    it("keeps Tottenham's own roster as it was: stats columns, no Spurs Spell or Current Club", async () => {
+      render(<TeamClient team={team} teamId="1" />)
+
+      await waitFor(() => {
+        expect(screen.getByRole('columnheader', { name: /Apps/ })).toBeInTheDocument()
+      })
+      for (const name of statHeaders) {
+        expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
+      }
+      expect(screen.queryByRole('columnheader', { name: /Spurs Spell/ })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Former (2)' }))
+      expect(screen.getByRole('columnheader', { name: /Apps/ })).toBeInTheDocument()
+      expect(screen.queryByRole('columnheader', { name: /Current Club/ })).not.toBeInTheDocument()
+    })
+
+    it("swaps another club's stats for Spurs spells, plus current club on the Former tab", async () => {
+      const arsenal: Team = { ...team, id: 3, name: 'Arsenal', is_tottenham: false }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { appearances, goals, assists, yellow_cards, red_cards, ...noStats } = makePlayer('1', 'Ex-Spur')
+      mockGetPlayersForTeam.mockResolvedValue({
+        current: [{ ...noStats, tottenham_spells: [{ joined_on: '2019-07-01', left_on: '2023-06-30' }] }],
+        former: [{ ...noStats, id: '2', last_name: 'Moved-On', current_club: { id: 4, name: 'Chelsea', onLoanFrom: null }, tottenham_spells: [] }],
+      })
+
+      render(<TeamClient team={arsenal} teamId="3" />)
+
+      await waitFor(() => {
+        expect(screen.getByRole('columnheader', { name: /Spurs Spell/ })).toBeInTheDocument()
+      })
+      for (const name of statHeaders) {
+        expect(screen.queryByRole('columnheader', { name })).not.toBeInTheDocument()
+      }
+      expect(screen.queryByRole('columnheader', { name: /Current Club/ })).not.toBeInTheDocument()
+      expect(screen.getByText('2019–2023')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Former (1)' }))
+
+      expect(screen.getByRole('columnheader', { name: /Current Club/ })).toBeInTheDocument()
+      expect(screen.getByRole('columnheader', { name: /Spurs Spell/ })).toBeInTheDocument()
+      expect(screen.getByText('Chelsea')).toBeInTheDocument()
+      for (const name of statHeaders) {
+        expect(screen.queryByRole('columnheader', { name })).not.toBeInTheDocument()
+      }
+    })
+  })
 })

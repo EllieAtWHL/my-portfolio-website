@@ -288,4 +288,67 @@ describe('PlayerTable', () => {
     expect(links[0]).toHaveTextContent('B Barrett')
     expect(links[1]).toHaveTextContent('A Aaronson')
   })
+
+  describe('without stats, with Spurs spells (a non-Tottenham team roster, WEB-344)', () => {
+    const noStats = { appearances: undefined, goals: undefined, assists: undefined, yellow_cards: undefined, red_cards: undefined }
+
+    it('shows the stats columns by default, and hides them when showStats is false', () => {
+      const players = [makePlayer({})]
+      const { rerender } = render(<PlayerTable players={players} />)
+
+      for (const name of [/Apps/, /Goals/, /Assists/, /Yellows/, /Reds/]) {
+        expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
+      }
+
+      rerender(<PlayerTable players={[makePlayer(noStats)]} showStats={false} />)
+
+      for (const name of [/Apps/, /Goals/, /Assists/, /Yellows/, /Reds/]) {
+        expect(screen.queryByRole('columnheader', { name })).not.toBeInTheDocument()
+      }
+      expect(screen.getByRole('link', { name: 'First Last' }).closest('tr')!.querySelectorAll('td')).toHaveLength(5)
+    })
+
+    it('omits the Spurs Spell column unless showSpursSpell is set', () => {
+      render(<PlayerTable players={[makePlayer({ tottenham_spells: [{ joined_on: '2019-07-01', left_on: '2023-06-30' }] })]} />)
+
+      expect(screen.queryByRole('columnheader', { name: /Spurs Spell/ })).not.toBeInTheDocument()
+      expect(screen.queryByText('2019–2023')).not.toBeInTheDocument()
+    })
+
+    it("shows each player's Tottenham spells, and a dash for one who never played for Spurs", () => {
+      const players = [
+        makePlayer({ id: '1', first_name: 'Two', last_name: 'Spells', tottenham_spells: [
+          { joined_on: '2017-07-01', left_on: '2019-06-30' },
+          { joined_on: '2021-07-01', left_on: '2023-06-30' },
+        ] }),
+        makePlayer({ id: '2', first_name: 'Still', last_name: 'Spurs', tottenham_spells: [{ joined_on: '2024-07-01', left_on: null }] }),
+        makePlayer({ id: '3', first_name: 'Never', last_name: 'Spurs', tottenham_spells: [] }),
+      ]
+      render(<PlayerTable players={players} showStats={false} showSpursSpell />)
+
+      expect(screen.getByRole('columnheader', { name: /Spurs Spell/ })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Two Spells' }).closest('tr')).toHaveTextContent('2017–2019, 2021–2023')
+      expect(screen.getByRole('link', { name: 'Still Spurs' }).closest('tr')).toHaveTextContent('2024–')
+      const neverCells = screen.getByRole('link', { name: 'Never Spurs' }).closest('tr')!.querySelectorAll('td')
+      expect(neverCells[neverCells.length - 1]).toHaveTextContent('-')
+    })
+
+    it('sorts by Spurs spell start, with players who never played for Spurs last in both directions', () => {
+      const players = [
+        makePlayer({ id: '1', first_name: 'Never', last_name: 'Spurs', tottenham_spells: [] }),
+        makePlayer({ id: '2', first_name: 'Late', last_name: 'Joiner', tottenham_spells: [{ joined_on: '2022-07-01', left_on: null }] }),
+        makePlayer({ id: '3', first_name: 'Early', last_name: 'Joiner', tottenham_spells: [{ joined_on: '2016-07-01', left_on: '2018-06-30' }] }),
+      ]
+      render(<PlayerTable players={players} showStats={false} showSpursSpell />)
+
+      const names = () => screen.getAllByRole('link').map((link) => link.textContent)
+
+      fireEvent.click(screen.getByRole('columnheader', { name: /Spurs Spell/ }))
+      expect(names()).toEqual(['Early Joiner', 'Late Joiner', 'Never Spurs'])
+      expect(screen.getByRole('columnheader', { name: /Spurs Spell/ })).toHaveTextContent('Spurs Spell ↑')
+
+      fireEvent.click(screen.getByRole('columnheader', { name: /Spurs Spell/ }))
+      expect(names()).toEqual(['Late Joiner', 'Early Joiner', 'Never Spurs'])
+    })
+  })
 })

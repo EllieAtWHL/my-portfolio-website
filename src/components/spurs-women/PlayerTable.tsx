@@ -4,34 +4,47 @@ import LegacyNumberBadge from '@/components/spurs-women/LegacyNumberBadge';
 import { getPositionSortOrder } from '@/lib/utils/player-position';
 import { compareNullableNumbers } from '@/lib/utils/sort';
 import { isRetired } from '@/lib/utils/player-status';
-import { PlayerWithStats } from '@/lib/data/teams';
+import { formatTottenhamSpells, tottenhamSpellSortKey } from '@/lib/utils/tottenham-spells';
+import type { TeamRosterPlayer } from '@/lib/data/teams';
 
 interface PlayerTableProps {
-  players: PlayerWithStats[];
+  players: TeamRosterPlayer[];
   // Caps the table at a fixed height with its own internal scrollbar - a good
   // fit when the table sits alongside other content (e.g. the team roster
   // page's tabs/stadium card), but not for a page where the table is the
   // only content and should just flow to its full length.
   constrainHeight?: boolean;
-  // Only getAllPlayers (the all-players index) resolves current_club - a
-  // team-scoped fetch like getPlayersForTeam doesn't, since a roster page's
-  // Current/Former tabs already communicate a player's status at that team.
-  // Off by default so the column doesn't show a misleading dash for every
-  // row wherever it's left unresolved.
+  // current_club is resolved by getAllPlayers (the all-players index) and by
+  // getPlayersForTeam for a non-Tottenham team (whose Former tab shows it,
+  // WEB-344), but not for Tottenham's own roster, whose Current/Former tabs
+  // already say where she stands at Spurs. Off by default so the column
+  // doesn't show a misleading dash for every row wherever it's left unresolved.
   showCurrentClub?: boolean;
+  // Apps/Goals/Assists/card columns. Off on a non-Tottenham team's roster,
+  // where they'd only count matches against Spurs (WEB-344).
+  showStats?: boolean;
+  // When she was at Tottenham, from tottenham_spells - which only a
+  // non-Tottenham team's roster resolves (WEB-344).
+  showSpursSpell?: boolean;
 }
 
-type SortColumn = 'squad_number' | 'name' | 'nationality' | 'position' | 'current_club' | 'appearances' | 'goals' | 'assists' | 'yellow_cards' | 'red_cards' | 'legacy_number';
+type SortColumn = 'squad_number' | 'name' | 'nationality' | 'position' | 'current_club' | 'spurs_spell' | 'appearances' | 'goals' | 'assists' | 'yellow_cards' | 'red_cards' | 'legacy_number';
 type SortDirection = 'asc' | 'desc';
 
 // Sorts on the text the column shows, so retired players sort as "Retired"
 // among the club names and players with no club recorded sort together.
-function currentClubSortKey(player: PlayerWithStats): string {
+function currentClubSortKey(player: TeamRosterPlayer): string {
   if (player.current_club) return player.current_club.name.toLowerCase();
   return isRetired(player) ? 'retired' : '';
 }
 
-export default function PlayerTable({ players, constrainHeight = true, showCurrentClub = false }: PlayerTableProps) {
+export default function PlayerTable({
+  players,
+  constrainHeight = true,
+  showCurrentClub = false,
+  showStats = true,
+  showSpursSpell = false,
+}: PlayerTableProps) {
   const [sortColumn, setSortColumn] = useState<SortColumn>('name');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
@@ -72,26 +85,16 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
           aValue = currentClubSortKey(a);
           bValue = currentClubSortKey(b);
           break;
+        // Stats are optional on TeamRosterPlayer, but only ever shown (and so
+        // sorted) where they're all present.
         case 'appearances':
-          aValue = a.appearances;
-          bValue = b.appearances;
-          break;
         case 'goals':
-          aValue = a.goals;
-          bValue = b.goals;
-          break;
         case 'assists':
-          aValue = a.assists;
-          bValue = b.assists;
-          break;
         case 'yellow_cards':
-          aValue = a.yellow_cards;
-          bValue = b.yellow_cards;
-          break;
         case 'red_cards':
-          aValue = a.red_cards;
-          bValue = b.red_cards;
-          break;
+          return compareNullableNumbers(a[sortColumn], b[sortColumn], sortDirection);
+        case 'spurs_spell':
+          return compareNullableNumbers(tottenhamSpellSortKey(a.tottenham_spells), tottenhamSpellSortKey(b.tottenham_spells), sortDirection);
         case 'legacy_number':
           return compareNullableNumbers(a.legacy_number, b.legacy_number, sortDirection);
         default:
@@ -125,7 +128,7 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
       <table className="w-full">
         <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--spurs-dark-bg-1)' }}>
           <tr className="border-b border-[var(--spurs-table-border)] dark:border-[var(--spurs-table-border-dark)]">
-            <th 
+            <th
               className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
               onClick={() => handleSort('squad_number')}
             >
@@ -143,13 +146,13 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
             >
               Name{getSortIndicator('name')}
             </th>
-            <th 
+            <th
               className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
               onClick={() => handleSort('nationality')}
             >
               Nationality{getSortIndicator('nationality')}
             </th>
-            <th 
+            <th
               className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
               onClick={() => handleSort('position')}
             >
@@ -163,36 +166,48 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
                 Current Club{getSortIndicator('current_club')}
               </th>
             )}
-            <th
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('appearances')}
-            >
-              Apps{getSortIndicator('appearances')}
-            </th>
-            <th 
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('goals')}
-            >
-              Goals{getSortIndicator('goals')}
-            </th>
-            <th 
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('assists')}
-            >
-              Assists{getSortIndicator('assists')}
-            </th>
-            <th 
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('yellow_cards')}
-            >
-              Yellows{getSortIndicator('yellow_cards')}
-            </th>
-            <th 
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('red_cards')}
-            >
-              Reds{getSortIndicator('red_cards')}
-            </th>
+            {showSpursSpell && (
+              <th
+                className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
+                onClick={() => handleSort('spurs_spell')}
+              >
+                Spurs Spell{getSortIndicator('spurs_spell')}
+              </th>
+            )}
+            {showStats && (
+              <>
+                <th
+                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
+                  onClick={() => handleSort('appearances')}
+                >
+                  Apps{getSortIndicator('appearances')}
+                </th>
+                <th
+                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
+                  onClick={() => handleSort('goals')}
+                >
+                  Goals{getSortIndicator('goals')}
+                </th>
+                <th
+                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
+                  onClick={() => handleSort('assists')}
+                >
+                  Assists{getSortIndicator('assists')}
+                </th>
+                <th
+                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
+                  onClick={() => handleSort('yellow_cards')}
+                >
+                  Yellows{getSortIndicator('yellow_cards')}
+                </th>
+                <th
+                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
+                  onClick={() => handleSort('red_cards')}
+                >
+                  Reds{getSortIndicator('red_cards')}
+                </th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -234,21 +249,30 @@ export default function PlayerTable({ players, constrainHeight = true, showCurre
                       : '-'}
                 </td>
               )}
-              <td className="py-3 px-4 text-center spurs-text">
-                {player.appearances}
-              </td>
-              <td className="py-3 px-4 text-center spurs-text">
-                {player.goals}
-              </td>
-              <td className="py-3 px-4 text-center spurs-text">
-                {player.assists}
-              </td>
-              <td className="py-3 px-4 text-center spurs-text">
-                {player.yellow_cards}
-              </td>
-              <td className="py-3 px-4 text-center spurs-text">
-                {player.red_cards}
-              </td>
+              {showSpursSpell && (
+                <td className="py-3 px-4 spurs-text opacity-75 whitespace-nowrap">
+                  {formatTottenhamSpells(player.tottenham_spells) || '-'}
+                </td>
+              )}
+              {showStats && (
+                <>
+                  <td className="py-3 px-4 text-center spurs-text">
+                    {player.appearances}
+                  </td>
+                  <td className="py-3 px-4 text-center spurs-text">
+                    {player.goals}
+                  </td>
+                  <td className="py-3 px-4 text-center spurs-text">
+                    {player.assists}
+                  </td>
+                  <td className="py-3 px-4 text-center spurs-text">
+                    {player.yellow_cards}
+                  </td>
+                  <td className="py-3 px-4 text-center spurs-text">
+                    {player.red_cards}
+                  </td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

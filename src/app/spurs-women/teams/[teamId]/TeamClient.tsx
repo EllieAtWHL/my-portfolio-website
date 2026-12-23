@@ -151,8 +151,18 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
                 ))}
               </div>
 
-              {/* Tab Content */}
-              <PlayerTable players={activeTab === 'current' ? players.current : players.former} />
+              {/* Tab Content. Another club's roster swaps the stats (which only
+                  count matches against Spurs) for her Tottenham spell(s) and,
+                  on the Former tab, where she plays now (WEB-344). Keyed by tab
+                  there so a sort on Current Club doesn't carry over to the
+                  Current tab, which hides that column. */}
+              <PlayerTable
+                key={team.is_tottenham ? undefined : activeTab}
+                players={activeTab === 'current' ? players.current : players.former}
+                showStats={team.is_tottenham}
+                showSpursSpell={!team.is_tottenham}
+                showCurrentClub={!team.is_tottenham && activeTab === 'former'}
+              />
             </Card>
           </div>
         )}
