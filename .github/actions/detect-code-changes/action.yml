@@ -3,8 +3,8 @@ description: >
   Diffs a PR against its base branch and reports, per CI job, whether any changed file can
   affect that job. Shared by ci.yml and playwright.yml so both workflows gate on the same
   rules. The rules table (which files run which jobs) lives in rules.js in this folder: edit
-  it there, not here or in the workflows. Pushes always run every job, as a backstop in case
-  a file is misclassified.
+  it there, not here or in the workflows. Pushes run every job, as a backstop in case
+  a file is misclassified, unless the push only changes docs or the photo manifest.
 
 outputs:
   lint:
@@ -32,19 +32,24 @@ runs:
       run: |
         RULES="${{ github.action_path }}/rules.js"
 
-        # Pushes (to main or develop) run everything: a misclassified file then still gets
-        # checked once it merges. Actions minutes are free (public repo), and CI doesn't gate
-        # the Vercel deploy, so this costs nothing but time nobody waits on.
-        if [ "${{ github.event_name }}" != "pull_request" ]; then
-          echo "Event is ${{ github.event_name }}, not pull_request: running every job."
-          node "$RULES" --all
-          exit 0
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          DIFF_FROM=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          MODE=""
+        else
+          # Pushes (to main or develop) run every job unless every changed file is docs or the
+          # photo manifest: the backstop for the per-job PR rules (see jobsToRunForPush).
+          DIFF_FROM="${{ github.event.before }}"
+          HEAD_SHA="${{ github.sha }}"
+          MODE="--push"
+          if [ -z "$DIFF_FROM" ] || [ "$DIFF_FROM" = "0000000000000000000000000000000000000000" ]; then
+            echo "No usable base commit to diff against: running every job."
+            node "$RULES" --all
+            exit 0
+          fi
         fi
-
-        BASE_SHA="${{ github.event.pull_request.base.sha }}"
-        HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-        DIFF_FROM=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
 
         # --no-renames lists a moved file under both its old and new paths, so a move like
         # src/Foo.tsx -> src/__tests__/Foo.tsx still runs the jobs its old path needed.
-        git diff --name-only --no-renames "$DIFF_FROM" "$HEAD_SHA" | node "$RULES"
+        git diff --name-only --no-renames "$DIFF_FROM" "$HEAD_SHA" | node "$RULES" $MODE

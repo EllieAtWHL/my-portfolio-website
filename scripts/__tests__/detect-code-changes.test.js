@@ -1,4 +1,4 @@
-const { JOBS, RULES, ruleFor, jobsToRun } = require('../../.github/actions/detect-code-changes/rules');
+const { JOBS, RULES, ruleFor, jobsToRun, jobsToRunForPush } = require('../../.github/actions/detect-code-changes/rules');
 
 const NONE = { lint: false, typecheck: false, test: false, build: false, e2e: false };
 const ALL = { lint: true, typecheck: true, test: true, build: true, e2e: true };
@@ -97,6 +97,23 @@ describe('jobsToRun for several files', () => {
 
   it('runs everything for an empty list', () => {
     expect(jobsToRun([])).toEqual(ALL);
+  });
+});
+
+describe('jobsToRunForPush', () => {
+  it.each([
+    [['README.md', 'reference/x.md'], NONE],
+    [['public/spurs-women/photo-gallery.manifest.json'], NONE],
+    [['.gitignore'], NONE],
+    // Anything else runs everything, even where the PR rules would skip jobs.
+    [['tests/home.spec.ts'], ALL],
+    [['supabase/migrations/1.sql'], ALL],
+    [['vercel.json', 'README.md'], ALL],
+    [['eslint.config.mjs'], ALL],
+    [['Dockerfile'], ALL],
+    [[], ALL],
+  ])('%j', (files, expected) => {
+    expect(jobsToRunForPush(files)).toEqual(expected);
   });
 });
 

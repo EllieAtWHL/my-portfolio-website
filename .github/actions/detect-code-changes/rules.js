@@ -7,6 +7,8 @@
  * checks are satisfied: see
  * reference/decisions/0007-ci-change-gating-at-job-and-step-level.md.
  *
+ * Pushes don't use the per-job rules: see jobsToRunForPush.
+ *
  * HOW MATCHING WORKS
  *   Each changed file (repo-relative path) takes the FIRST rule in RULES with a
  *   pattern that matches it, so order matters: put a narrower rule above a broader
@@ -116,6 +118,9 @@ const RULES = [
   },
 ];
 
+// The first rule: files that run no jobs on a push either (see jobsToRunForPush).
+const EXEMPT = RULES[0];
+
 const UNCLASSIFIED = { name: 'unclassified (runs everything)', patterns: [], jobs: JOBS };
 
 /** The rule that decides which jobs this file (a repo-relative path) runs. */
@@ -136,14 +141,28 @@ function jobsToRun(files) {
   return run;
 }
 
-module.exports = { JOBS, RULES, ruleFor, jobsToRun };
+/**
+ * The same booleans for a push (to main or develop). A push runs every job unless every
+ * changed file is in the first rule (docs, the photo manifest, .gitignore), as it did
+ * before WEB-341. Running everything else is the backstop for the per-job rules above:
+ * a file a rule gets wrong is skipped on its PR, but still checked once it merges.
+ * An empty list runs everything.
+ */
+function jobsToRunForPush(files) {
+  const exempt = files.length > 0 && files.every((file) => ruleFor(file) === EXEMPT);
+  return Object.fromEntries(JOBS.map((job) => [job, !exempt]));
+}
+
+module.exports = { JOBS, RULES, ruleFor, jobsToRun, jobsToRunForPush };
 
 // CLI: changed files on stdin, one per line. Logs each file's rule, then writes
 // `<job>=true|false` lines to $GITHUB_OUTPUT (or stdout when run locally).
+// `--push` applies the push rule (jobsToRunForPush) instead of the PR rules.
 // `--all` skips classification and runs every job.
 if (require.main === module) {
   const fs = require('fs');
   const all = process.argv.includes('--all');
+  const push = process.argv.includes('--push');
   const files = all
     ? []
     : fs
@@ -158,7 +177,7 @@ if (require.main === module) {
     if (files.length === 0) console.log('  (none: running everything)');
   }
 
-  const run = jobsToRun(files);
+  const run = push ? jobsToRunForPush(files) : jobsToRun(files);
   const lines = JOBS.map((job) => `${job}=${run[job]}`);
   console.log('Jobs:');
   for (const line of lines) console.log(`  ${line}`);

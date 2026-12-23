@@ -24,10 +24,16 @@ job is skipped, each required check must still report a status.
   every job, so a new kind of file is fully checked until someone classifies it.
   The table's comments say what each job reads, which is what each rule is
   based on.
-- **Pushes always run every job**, whatever changed. It's a backstop in case a
-  file is misclassified: it still gets checked once it merges. The repo is
-  public, so Actions minutes are free, and CI doesn't gate the Vercel deploy
-  ([0006](./0006-direct-vercel-deploys.md)), so nobody waits on it.
+- **Pushes run every job unless the push only changes docs, the photo manifest
+  or `.gitignore`** (the table's first rule, the exemption list from before
+  WEB-341). It's a backstop for the per-job rules: a file a rule gets wrong is
+  skipped on its PR but still checked once it merges. Docs and manifest pushes
+  keep skipping everything, because that exemption long predates the per-job
+  rules and running the full suite on every photo upload's manifest merge
+  would mostly add flaky-WebKit noise to `main`. The backstop doesn't protect
+  production: CI doesn't gate the Vercel deploy
+  ([0006](./0006-direct-vercel-deploys.md)), so a failure on `main` reports a
+  problem that's already live.
 - **Skip at job/step level, never at workflow-trigger level** (e.g.
   `paths-ignore` on `on:`). A workflow that never triggers never reports a
   status for its jobs, which leaves a PR stuck with checks "waiting to be
@@ -81,5 +87,6 @@ job is skipped, each required check must still report a status.
   `.gitignore`) skipped every job, and any other PR ran every job. Pushes were
   diffed against the previous commit the same way.
 - **2026-12-23 (WEB-341):** one output per job from a rules table, so a PR runs
-  only the jobs its changes can affect. Pushes now always run everything. The
-  exemption list became the table's first rule, unchanged.
+  only the jobs its changes can affect. Pushes run everything unless they only
+  change docs or the manifest (as before). The exemption list became the
+  table's first rule, unchanged.
