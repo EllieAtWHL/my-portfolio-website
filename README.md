@@ -39,7 +39,7 @@ Create a `.env.local` with at least the required variables under [Environment va
 | `npm run typecheck` | `tsc` for the app and for Bobbin |
 | `npm test` | Jest, once |
 | `npm run test:coverage` | Jest with the coverage floors CI enforces |
-| `npx playwright test` | E2E suite in chromium, firefox and webkit (starts its own dev server) |
+| `npx playwright test` | E2E suite in chromium, firefox and webkit (starts its own dev server; in CI, with `CI` set, it builds and serves production instead) |
 | `npm run bobbin:dev` / `bobbin:build` | Run or build Bobbin on its own |
 
 Photo-gallery, QR-code and data-import scripts are listed in `package.json` and documented in the docs linked from `CLAUDE.md`'s "Commands" section.

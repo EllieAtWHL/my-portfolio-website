@@ -70,12 +70,21 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /* Start the site before running the tests */
   webServer: {
-    // /bobbin is a static build in public/bobbin/ (gitignored), so build it
-    // before starting the dev server or tests/bobbin.spec.ts would 404.
-    command: 'npm run bobbin:build && npm run dev',
+    // CI tests a production build (WEB-343). Under the dev server, WebKit's
+    // `load` event sometimes never fired on /experience because a
+    // /_next/image request hung, failing every retry. A production server is
+    // also closer to what visitors get. `npm run build` builds Bobbin first.
+    // Locally, the dev server is faster to start and picks up edits. /bobbin
+    // is a static build in public/bobbin/ (gitignored), so build it before
+    // starting the dev server or tests/bobbin.spec.ts would 404.
+    command: process.env.CI
+      ? 'npm run build && npm run start'
+      : 'npm run bobbin:build && npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
+    // The production build takes a few minutes; the default is 60 seconds.
+    timeout: 300_000,
   },
 });

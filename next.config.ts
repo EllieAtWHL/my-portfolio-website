@@ -47,26 +47,35 @@ const CSP_DIRECTIVES = [
   "base-uri 'self'",
   "form-action 'self' https://webto.salesforce.com",
   "frame-ancestors 'self'",
-  // Dev/CI serve plain http://localhost - upgrading that would just break every
-  // request (WebKit in particular does not reliably exempt localhost from this,
-  // unlike Chromium/Firefox, which silently swallowed navigation in Playwright's
-  // WebKit CI job). Meaningless on a non-HTTPS origin anyway, so prod-only.
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ];
 
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: CSP_DIRECTIVES.join("; ") },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-  },
-  ...(isDev
-    ? []
-    : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
-];
+// upgrade-insecure-requests is added in production only, and never for requests
+// to localhost (see headers() below). The dev server and Playwright's CI server
+// (a production build, WEB-343) serve plain http://localhost. Upgrading that
+// breaks every request in WebKit, which doesn't exempt localhost the way
+// Chromium and Firefox do: its CSS, fonts and JS then fail with a TLS error,
+// the page never hydrates, and link clicks don't navigate.
+const UPGRADE_INSECURE_REQUESTS = "upgrade-insecure-requests";
+
+function securityHeaders({ upgradeInsecureRequests }: { upgradeInsecureRequests: boolean }) {
+  const csp = [...CSP_DIRECTIVES, ...(upgradeInsecureRequests ? [UPGRADE_INSECURE_REQUESTS] : [])];
+  return [
+    { key: "Content-Security-Policy", value: csp.join("; ") },
+    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    {
+      key: "Permissions-Policy",
+      value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    },
+    ...(isDev
+      ? []
+      : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
+  ];
+}
+
+// Next matches `host` against the request's hostname, without the port.
+const LOCALHOST = [{ type: "host" as const, value: "localhost" }];
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -136,9 +145,17 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Exactly one of these two matches each request: production (any real
+      // hostname) gets upgrade-insecure-requests, localhost never does.
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        missing: LOCALHOST,
+        headers: securityHeaders({ upgradeInsecureRequests: !isDev }),
+      },
+      {
+        source: "/(.*)",
+        has: LOCALHOST,
+        headers: securityHeaders({ upgradeInsecureRequests: false }),
       },
       {
         // Transition only (WEB-197): the first release registered Bobbin's
