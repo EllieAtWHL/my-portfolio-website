@@ -421,7 +421,7 @@ Direct git-push-to-deploy from `main` via Vercel. GitHub Actions CI
 jobs; `playwright.yml`: E2E across chromium/firefox/webkit;
 `validate-manifest.yml`: photo manifest) runs on PRs and pushes but doesn't
 gate the deploy. Why: [0006](./decisions/0006-direct-vercel-deploys.md); how CI
-skips doc-only changes: [0007](./decisions/0007-ci-change-gating-at-job-and-step-level.md).
+runs only the jobs a PR's changes can affect: [0007](./decisions/0007-ci-change-gating-at-job-and-step-level.md).
 
 Previews are skipped for PRs that can't change the site (WEB-303), to keep the
 free plan's single build slot free for production and to save Vercel's Function
@@ -438,9 +438,9 @@ Storage. `vercel.json` does this in two ways:
   A skipped build still counts towards Vercel's deployment quota and briefly
   takes the build slot, which is why manifest PRs use the branch rule instead.
 
-That list is deliberately separate from CI's exemption list in
-`.github/actions/detect-code-changes`, which must still run the full suite for
-test, workflow and config changes.
+That list is deliberately separate from CI's rules in
+`.github/actions/detect-code-changes/rules.js`, which must still run the jobs
+that check test, workflow and config changes.
 
 A weekly docs audit (a Claude Code cloud scheduled task, Mondays 08:00, not a
 GitHub Action) checks `README.md` and `reference/` against the code and opens a
