@@ -123,7 +123,7 @@ explicitly).
 - That only works if the raw `*FromDB` fetcher underneath throws on a Supabase error. A fetcher that catches the error and returns `[]`, `null` or zero counts looks like a success, so the wrong result gets cached for the whole TTL (WEB-254). So:
   - List fetchers throw on any error.
   - Single-record fetchers use `.maybeSingle()`, not `.single()`, and return `null` only for a genuine not-found (zero rows is `data: null` with no error). Any other error throws.
-  - An id that isn't a valid uuid/integer at all (Postgres `22P02`, e.g. a mistyped URL) counts as not-found, via `isMalformedIdError` in `generic-fetchers.ts`, so a bad URL still gets a 404 rather than the error boundary.
+  - An id that can't exist (Postgres `22P02` for a non-uuid/non-integer, or `22003` for an integer too big for the column, e.g. from a mistyped URL) counts as not-found, via `isMalformedIdError` in `generic-fetchers.ts`, so a bad URL still gets a 404 rather than the error boundary.
 - Pages let these errors reach `src/app/spurs-women/error.tsx` (server components) or `ErrorState` (client components via `useRetryableAsync`), rather than catching them into an empty state
 - All cache operations are logged with timing
 

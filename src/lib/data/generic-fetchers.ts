@@ -7,16 +7,21 @@ import { fetchAllPaginated } from '@/lib/utils/paginate';
  */
 export type EqualityFilters = Record<string, string | number | boolean>;
 
+// invalid_text_representation (not a uuid/integer at all, e.g. "abc") and
+// numeric_value_out_of_range (an integer id too big for the column, e.g. a
+// team id of 99999999999).
+const MALFORMED_ID_ERROR_CODES = new Set(['22P02', '22003']);
+
 /**
- * True for Postgres' invalid_text_representation error (22P02): what a query gets when it's
- * keyed on an id that isn't a valid uuid or integer at all, e.g. a mistyped or hand-edited
- * URL. No row can match such an id, so a fetcher treats it as "not found" (`null`, or `[]`
- * for a list keyed on it) rather than as a failed query. Otherwise a bad URL would show the
- * error boundary instead of a 404. Every other error is a real failure and must throw
- * (WEB-254), so it can't be cached as an empty result.
+ * True for the Postgres errors a query gets when it's keyed on an id that can't exist, e.g.
+ * from a mistyped or hand-edited URL (see MALFORMED_ID_ERROR_CODES). No row can match such
+ * an id, so a fetcher treats it as "not found" (`null`, or `[]` for a list keyed on it)
+ * rather than as a failed query. Otherwise a bad URL would show the error boundary instead
+ * of a 404. Every other error is a real failure and must throw (WEB-254), so it can't be
+ * cached as an empty result.
  */
 export function isMalformedIdError(error: { code?: string } | null | undefined): boolean {
-  return error?.code === '22P02';
+  return error?.code !== undefined && MALFORMED_ID_ERROR_CODES.has(error.code);
 }
 
 /**

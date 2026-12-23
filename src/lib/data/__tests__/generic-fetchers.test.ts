@@ -148,6 +148,14 @@ describe('generic-fetchers', () => {
       await expect(fetchByIdFromDB('teams', 'not-a-number')).resolves.toBeNull();
     });
 
+    it('returns null for an integer id too big for the column (22003)', async () => {
+      currentMockFrom = mockSupabaseFrom({
+        teams: { data: null, error: { message: 'value "99999999999" is out of range for type integer', code: '22003' } },
+      });
+
+      await expect(fetchByIdFromDB('teams', '99999999999')).resolves.toBeNull();
+    });
+
     it('throws (and logs) when the query fails, rather than reporting not-found', async () => {
       const dbError = { message: 'connection reset', code: '08006' };
       currentMockFrom = mockSupabaseFrom({ teams: { data: null, error: dbError } });
@@ -347,8 +355,9 @@ describe('generic-fetchers', () => {
   });
 
   describe('isMalformedIdError', () => {
-    it('is true only for Postgres invalid_text_representation (22P02)', () => {
+    it('is true only for a malformed (22P02) or out-of-range (22003) id', () => {
       expect(isMalformedIdError({ code: '22P02' })).toBe(true);
+      expect(isMalformedIdError({ code: '22003' })).toBe(true);
       expect(isMalformedIdError({ code: 'PGRST116' })).toBe(false);
       expect(isMalformedIdError({ code: '08006' })).toBe(false);
       expect(isMalformedIdError({})).toBe(false);
