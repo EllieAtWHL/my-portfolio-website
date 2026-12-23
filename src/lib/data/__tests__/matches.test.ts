@@ -390,6 +390,14 @@ describe('data/matches', () => {
       );
     });
 
+    it('returns [] for a malformed season id (22P02), so a bad URL still 404s', async () => {
+      currentMockFrom = mockSupabaseFrom({
+        [TABLE]: { data: null, error: { message: 'invalid input syntax for type uuid', code: '22P02' } },
+      });
+
+      await expect(getSeasonMatches('not-a-uuid')).resolves.toEqual([]);
+    });
+
     it('getMatchesBySeason delegates the season id through unchanged', async () => {
       currentMockFrom = mockSupabaseFrom({ [TABLE]: { data: [], error: null } });
 
@@ -456,25 +464,31 @@ describe('data/matches', () => {
       expect(result?.home_corners).toBe(0);
     });
 
-    it('filters by id and calls .single()', async () => {
+    it('filters by id and calls .maybeSingle()', async () => {
       currentMockFrom = mockSupabaseFrom({ [TABLE]: { data: { ...baseMatch }, error: null } });
 
       await getMatchById('match-1');
       const chain = currentMockFrom.mock.results[0].value;
 
       expect(chain.eq).toHaveBeenCalledWith('id', 'match-1');
-      expect(chain.single).toHaveBeenCalled();
+      expect(chain.maybeSingle).toHaveBeenCalled();
     });
 
-    it('returns null (does not throw) and logs when the query errors', async () => {
+    it('rejects and logs when the query errors, rather than reporting not-found (WEB-254)', async () => {
       currentMockFrom = mockSupabaseFrom({
-        [TABLE]: { data: null, error: { message: 'not found' } },
+        [TABLE]: { data: null, error: { message: 'connection reset' } },
       });
 
-      const result = await getMatchById('missing');
+      await expect(getMatchById('match-1')).rejects.toBeInstanceOf(CacheError);
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching match:', { message: 'connection reset' });
+    });
 
-      expect(result).toBeNull();
-      expect(errorSpy).toHaveBeenCalledWith('Error fetching match:', { message: 'not found' });
+    it('returns null for a malformed id (22P02), so a bad URL still 404s', async () => {
+      currentMockFrom = mockSupabaseFrom({
+        [TABLE]: { data: null, error: { message: 'invalid input syntax for type uuid', code: '22P02' } },
+      });
+
+      await expect(getMatchById('not-a-uuid')).resolves.toBeNull();
     });
 
     it('returns null when there is no error but no data either', async () => {
@@ -542,20 +556,28 @@ describe('data/matches', () => {
       expect(result).toEqual({ previous: null, next: null });
     });
 
-    it('logs (but does not throw on) a genuine error from either the previous or next query', async () => {
-      currentMockFrom = mockSupabaseFrom({
-        [TABLE]: [
-          { data: null, error: { message: 'connection reset' } },
-          { data: { id: 'next-match', date: '2026-08-20' }, error: null },
-        ],
-      });
+    // Each scenario lists its (previous, next) pair twice: createCachedFunction
+    // retries the fetch once directly after the first attempt fails.
+    it('rejects and logs when the previous query errors, rather than caching a missing link (WEB-254)', async () => {
+      const failed = { data: null, error: { message: 'connection reset' } };
+      const next = { data: { id: 'next-match', date: '2026-08-20' }, error: null };
+      currentMockFrom = mockSupabaseFrom({ [TABLE]: [failed, next, failed, next] });
 
-      const result = await getAdjacentMatches('match-mid', '2026-08-10');
-
-      expect(result.previous).toBeNull();
-      expect(result.next).toEqual({ id: 'next-match', date: '2026-08-20' });
+      await expect(getAdjacentMatches('match-mid', '2026-08-10')).rejects.toBeInstanceOf(CacheError);
       expect(errorSpy).toHaveBeenCalledWith(
         'Error fetching previous adjacent match:',
+        { message: 'connection reset' }
+      );
+    });
+
+    it('rejects and logs when the next query errors', async () => {
+      const previous = { data: { id: 'prev-match', date: '2026-08-01' }, error: null };
+      const failed = { data: null, error: { message: 'connection reset' } };
+      currentMockFrom = mockSupabaseFrom({ [TABLE]: [previous, failed, previous, failed] });
+
+      await expect(getAdjacentMatches('match-mid', '2026-08-10')).rejects.toBeInstanceOf(CacheError);
+      expect(errorSpy).toHaveBeenCalledWith(
+        'Error fetching next adjacent match:',
         { message: 'connection reset' }
       );
     });
@@ -575,12 +597,12 @@ describe('data/matches', () => {
       expect(previousChain.lt).toHaveBeenCalledWith('date', '2026-08-10');
       expect(previousChain.order).toHaveBeenCalledWith('date', { ascending: false });
       expect(previousChain.limit).toHaveBeenCalledWith(1);
-      expect(previousChain.single).toHaveBeenCalled();
+      expect(previousChain.maybeSingle).toHaveBeenCalled();
 
       expect(nextChain.gt).toHaveBeenCalledWith('date', '2026-08-10');
       expect(nextChain.order).toHaveBeenCalledWith('date', { ascending: true });
       expect(nextChain.limit).toHaveBeenCalledWith(1);
-      expect(nextChain.single).toHaveBeenCalled();
+      expect(nextChain.maybeSingle).toHaveBeenCalled();
     });
   });
 

@@ -1,7 +1,7 @@
 /**
  * Test double for the chainable Supabase query builder (`supabase.from(...).select(...).eq(...)`, etc.)
  * used throughout src/lib/data/*. Real Supabase query builders are thenable - awaiting them directly
- * resolves the same way calling `.single()` does - so this mock supports both styles.
+ * resolves the same way calling `.single()`/`.maybeSingle()` does - so this mock supports both styles.
  *
  * Usage:
  *   jest.mock('@/utils/supabase', () => ({
@@ -15,7 +15,8 @@
 
 export interface SupabaseResult<T = unknown> {
   data: T;
-  error: { message: string } | Error | null;
+  // code mirrors PostgrestError's, e.g. '22P02' for a malformed id (see isMalformedIdError).
+  error: { message: string; code?: string } | Error | null;
   count?: number | null;
 }
 

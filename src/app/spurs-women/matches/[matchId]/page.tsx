@@ -63,7 +63,10 @@ export default async function MatchDetailPage({ params }: PageProps) {
     getArticlesByMatch(matchId),
     getSocialMediaByMatch(matchId),
     getVideosByMatch(matchId),
-    getTeamLineupsByMatch(matchId).catch(() => []), // Gracefully handle if player data not available
+    // A match with no lineup recorded resolves to []; only a failed query
+    // rejects, and that should reach the error boundary rather than render
+    // as "no lineups" (WEB-254).
+    getTeamLineupsByMatch(matchId),
   ]);
 
   const { previous: previousMatch, next: nextMatch } = adjacentMatches;

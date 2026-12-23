@@ -16,6 +16,7 @@ import {
   fetchByIdFromDB,
   fetchWithMatchCountFromDB,
   fetchWithSingleMatchCountFromDB,
+  isMalformedIdError,
 } from '../generic-fetchers';
 
 describe('generic-fetchers', () => {
@@ -117,7 +118,10 @@ describe('generic-fetchers', () => {
       const chain = currentMockFrom.mock.results[0].value;
 
       expect(chain.eq).toHaveBeenCalledWith('id', 5);
-      expect(chain.single).toHaveBeenCalled();
+      // maybeSingle, not single: zero rows is data: null with no error, so
+      // "not found" can't be confused with a failed query (WEB-254).
+      expect(chain.maybeSingle).toHaveBeenCalled();
+      expect(chain.single).not.toHaveBeenCalled();
     });
 
     it('works with a string id as well as a numeric id', async () => {
@@ -129,13 +133,26 @@ describe('generic-fetchers', () => {
       expect(chain.eq).toHaveBeenCalledWith('id', 'abc');
     });
 
-    it('returns null (not throw) and logs when the query errors', async () => {
-      const dbError = { message: 'not found' };
+    it('returns null when there is no such record', async () => {
+      currentMockFrom = mockSupabaseFrom({ teams: { data: null, error: null } });
+
+      await expect(fetchByIdFromDB('teams', 999)).resolves.toBeNull();
+      expect(errorSpy).not.toHaveBeenCalled();
+    });
+
+    it('returns null for a malformed id (22P02), which no row can match', async () => {
+      currentMockFrom = mockSupabaseFrom({
+        teams: { data: null, error: { message: 'invalid input syntax for type integer', code: '22P02' } },
+      });
+
+      await expect(fetchByIdFromDB('teams', 'not-a-number')).resolves.toBeNull();
+    });
+
+    it('throws (and logs) when the query fails, rather than reporting not-found', async () => {
+      const dbError = { message: 'connection reset', code: '08006' };
       currentMockFrom = mockSupabaseFrom({ teams: { data: null, error: dbError } });
 
-      const result = await fetchByIdFromDB('teams', 999);
-
-      expect(result).toBeNull();
+      await expect(fetchByIdFromDB('teams', 5)).rejects.toBe(dbError);
       expect(errorSpy).toHaveBeenCalledWith('Error fetching teams by ID:', dbError);
     });
   });
@@ -326,6 +343,17 @@ describe('generic-fetchers', () => {
 
       expect(result).toEqual([]);
       expect(currentMockFrom).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('isMalformedIdError', () => {
+    it('is true only for Postgres invalid_text_representation (22P02)', () => {
+      expect(isMalformedIdError({ code: '22P02' })).toBe(true);
+      expect(isMalformedIdError({ code: 'PGRST116' })).toBe(false);
+      expect(isMalformedIdError({ code: '08006' })).toBe(false);
+      expect(isMalformedIdError({})).toBe(false);
+      expect(isMalformedIdError(null)).toBe(false);
+      expect(isMalformedIdError(undefined)).toBe(false);
     });
   });
 });

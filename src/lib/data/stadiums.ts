@@ -1,6 +1,6 @@
 import { supabase } from '@/utils/supabase';
 import { createCachedFunction, CACHE_TAGS, CACHE_TTL } from './cache-utils';
-import { fetchAllFromDB, fetchWithSingleMatchCountFromDB } from './generic-fetchers';
+import { fetchAllFromDB, fetchWithSingleMatchCountFromDB, isMalformedIdError } from './generic-fetchers';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
 
 export interface Team {
@@ -65,14 +65,16 @@ async function fetchStadiumBySlugFromDB(slug: string): Promise<Stadium | null> {
     `)
     .eq('slug', slug)
     .eq('spurs_women', true)
-    .single();
+    .maybeSingle();
 
+  // null only for a genuine not-found; a failed query throws, so it can't be
+  // cached as "no such stadium" (WEB-254).
   if (error) {
     console.error('Error fetching stadium:', error.message || JSON.stringify(error));
-    return null;
+    throw error;
   }
 
-  return data as Stadium;
+  return (data as Stadium | null) ?? null;
 }
 
 async function fetchStadiumNamesFromDB(stadiumId: string): Promise<StadiumName[]> {
@@ -130,8 +132,11 @@ async function fetchStadiumsForTeamFromDB(teamId: string): Promise<Stadium[]> {
     .order('name');
 
   if (error) {
+    // A malformed team id (a bad URL) has no stadiums; the team page 404s on it.
+    // Anything else throws, so a failure can't be cached as "no home ground" (WEB-254).
+    if (isMalformedIdError(error)) return [];
     console.error('Error fetching stadiums for team:', error.message || JSON.stringify(error));
-    return [];
+    throw error;
   }
 
   return (data as Stadium[]) || [];
@@ -179,7 +184,9 @@ async function fetchMatchesAtStadiumFromDB(stadiumSlug: string): Promise<any[]> 
 
   if (error) {
     console.error('Error fetching matches at stadium:', error.message || JSON.stringify(error));
-    return [];
+    // Throws rather than returning [], which would show (and cache) "no
+    // matches played here" (WEB-254).
+    throw error;
   }
 
   return data;

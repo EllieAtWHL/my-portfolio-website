@@ -8,6 +8,18 @@ import { fetchAllPaginated } from '@/lib/utils/paginate';
 export type EqualityFilters = Record<string, string | number | boolean>;
 
 /**
+ * True for Postgres' invalid_text_representation error (22P02): what a query gets when it's
+ * keyed on an id that isn't a valid uuid or integer at all, e.g. a mistyped or hand-edited
+ * URL. No row can match such an id, so a fetcher treats it as "not found" (`null`, or `[]`
+ * for a list keyed on it) rather than as a failed query. Otherwise a bad URL would show the
+ * error boundary instead of a 404. Every other error is a real failure and must throw
+ * (WEB-254), so it can't be cached as an empty result.
+ */
+export function isMalformedIdError(error: { code?: string } | null | undefined): boolean {
+  return error?.code === '22P02';
+}
+
+/**
  * Generic function to fetch all records from a table with optional ordering, paginated via
  * fetchAllPaginated so a table that grows past PostgREST's 1000-row response cap isn't
  * silently truncated (WEB-168). Ordered by `id` after the caller's column as a unique
@@ -39,7 +51,9 @@ export async function fetchAllFromDB<T>(
 }
 
 /**
- * Generic function to fetch a single record by ID
+ * Generic function to fetch a single record by ID. Returns `null` only when there's genuinely
+ * no such record (`maybeSingle` gives no error for zero rows, unlike `single`), and throws if
+ * the query fails, so a transient error can't pass for "not found" (WEB-254).
  */
 export async function fetchByIdFromDB<T>(
   tableName: string,
@@ -49,14 +63,15 @@ export async function fetchByIdFromDB<T>(
     .from(tableName)
     .select('*')
     .eq('id', id)
-    .single();
+    .maybeSingle();
 
   if (error) {
+    if (isMalformedIdError(error)) return null;
     console.error(`Error fetching ${tableName} by ID:`, error);
-    return null;
+    throw error;
   }
 
-  return data as T;
+  return (data as T | null) ?? null;
 }
 
 /**

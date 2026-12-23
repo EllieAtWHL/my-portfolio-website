@@ -2,7 +2,7 @@ import { supabase } from '@/utils/supabase';
 import { createCachedFunction, CACHE_TTL, CACHE_TAGS } from './cache-utils';
 import { getSeasonMatches } from './matches';
 import { getFinalScore, getMatchResult } from '@/lib/utils/match-result';
-import { fetchAllFromDB, fetchByIdFromDB, fetchWithSingleMatchCountFromDB } from './generic-fetchers';
+import { fetchAllFromDB, fetchByIdFromDB, fetchWithSingleMatchCountFromDB, isMalformedIdError } from './generic-fetchers';
 
 export interface Season {
   id: string;
@@ -49,42 +49,32 @@ async function fetchSeasonByIdFromDB(seasonId: string): Promise<Season | null> {
   return fetchByIdFromDB<Season>('seasons', seasonId);
 }
 
+// null when the season has no review (or doesn't exist, or the id is
+// malformed); a failed query throws, so it can't be cached as "no review"
+// for the whole TTL (WEB-254).
 async function fetchSeasonReviewFromDB(seasonId: string): Promise<SeasonReview | null> {
-  try {
-    
-    // Query seasons table for season_review column
-    const { data, error } = await supabase
-      .from('seasons')
-      .select('season_review')
-      .eq('id', seasonId)
-      .single();
+  const { data, error } = await supabase
+    .from('seasons')
+    .select('season_review')
+    .eq('id', seasonId)
+    .maybeSingle();
 
-    if (error) {
-      console.warn('Season review fetch error details:', {
-        code: error.code,
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-        seasonId
-      });
-      return null;
-    }
-
-    // If season_review exists and is not null/empty, return it
-    if (data && data.season_review) {
-      return {
-        season_id: seasonId,
-        title: 'Season Review', // Default title
-        content: data.season_review,
-        highlights: []
-      } as SeasonReview;
-    }
-
-    return null;
-  } catch (err) {
-    console.error('Unexpected error fetching season review:', err);
-    return null;
+  if (error) {
+    if (isMalformedIdError(error)) return null;
+    console.error('Error fetching season review:', error);
+    throw error;
   }
+
+  if (data?.season_review) {
+    return {
+      season_id: seasonId,
+      title: 'Season Review', // Default title
+      content: data.season_review,
+      highlights: []
+    } as SeasonReview;
+  }
+
+  return null;
 }
 
 // Cached functions

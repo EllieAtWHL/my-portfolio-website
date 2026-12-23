@@ -2,6 +2,7 @@ import { supabase } from '@/utils/supabase';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
 import { createCachedFunction, CACHE_TAGS } from './cache-utils';
 import { Match } from './matches';
+import { isMalformedIdError } from './generic-fetchers';
 import { aggregatePlayerStats, fetchPlayerStatsAggregateForTeam, type PlayerStatRow, type PlayerStatsAggregate, type PlayerWithStats as TeamPlayerWithStats } from './teams';
 
 // Tottenham Women's team_id - the single source of truth for this fact in
@@ -372,12 +373,17 @@ async function fetchPlayerByIdFromDB(playerId: string): Promise<Player | null> {
     .from('players')
     .select(`*, ${PLAYER_HISTORY_WITH_TEAMS_SELECT}`)
     .eq('id', playerId)
-    .single();
+    .maybeSingle();
 
+  // null only for a genuine not-found (or a malformed id); a failed query
+  // throws, so it can't be cached as "no such player" (WEB-254).
   if (error) {
+    if (isMalformedIdError(error)) return null;
     console.error('Error fetching player by ID:', error);
-    return null;
+    throw error;
   }
+
+  if (!data) return null;
 
   return {
     ...data,
@@ -435,7 +441,9 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
 
   if (error) {
     console.error('Error fetching player match history:', error);
-    return [];
+    // Throws rather than returning [], which would show (and cache) "no
+    // appearances" for a player who has some (WEB-254).
+    throw error;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -495,7 +503,9 @@ async function fetchAllPlayersFromDB(): Promise<TeamPlayerWithStats[]> {
 
   if (error) {
     console.error('Error fetching all players:', error);
-    return [];
+    // Throws rather than returning [], which would show (and cache) an empty
+    // players index (WEB-254).
+    throw error;
   }
 
   const noStats = { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 };

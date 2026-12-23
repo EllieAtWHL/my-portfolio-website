@@ -90,6 +90,9 @@ describe('seasons data layer', () => {
   describe('getSeasonReviewDetails / fetchSeasonReviewFromDB', () => {
     beforeEach(() => {
       jest.resetModules();
+      // The real generic-fetchers (for isMalformedIdError): the wrapper tests
+      // above doMock it, and doMock survives resetModules.
+      jest.dontMock('@/lib/data/generic-fetchers');
     });
 
     it('returns a SeasonReview when season_review is populated', async () => {
@@ -133,28 +136,38 @@ describe('seasons data layer', () => {
       expect(result).toBeNull();
     });
 
-    it('returns null (not throw) when the query errors', async () => {
+    it('rejects when the query errors, rather than caching "no review" (WEB-254)', async () => {
       const mockFrom = mockSupabaseFrom({
         seasons: { data: null, error: { message: 'db down' } },
       });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getSeasonReviewDetails } = await import('@/lib/data/seasons');
-      const result = await getSeasonReviewDetails('3');
 
-      expect(result).toBeNull();
+      await expect(getSeasonReviewDetails('3')).rejects.toThrow('Both cache and direct fetch failed');
+      expect(mockFrom.mock.results[0].value.maybeSingle).toHaveBeenCalled();
     });
 
-    it('returns null (not throw) when supabase.from throws synchronously', async () => {
+    it('rejects when supabase.from throws synchronously', async () => {
       const mockFrom = jest.fn(() => {
         throw new Error('unexpected failure');
       });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getSeasonReviewDetails } = await import('@/lib/data/seasons');
-      const result = await getSeasonReviewDetails('3');
 
-      expect(result).toBeNull();
+      await expect(getSeasonReviewDetails('3')).rejects.toThrow('Both cache and direct fetch failed');
+    });
+
+    it('returns null for a malformed season id (22P02), so a bad URL still 404s', async () => {
+      const mockFrom = mockSupabaseFrom({
+        seasons: { data: null, error: { message: 'invalid input syntax for type uuid', code: '22P02' } },
+      });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getSeasonReviewDetails } = await import('@/lib/data/seasons');
+
+      await expect(getSeasonReviewDetails('not-a-uuid')).resolves.toBeNull();
     });
   });
 
