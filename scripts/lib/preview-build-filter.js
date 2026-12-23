@@ -5,8 +5,8 @@
  * changed files ALL match one of these patterns gets its preview build skipped,
  * because nothing in it can change what the preview would show.
  *
- * Deliberately separate from the CI exemption list in
- * .github/actions/detect-code-changes: CI must still run the full suite for test,
+ * Deliberately separate from the CI rules in
+ * .github/actions/detect-code-changes/rules.js: CI must still run the jobs that check test,
  * workflow and config changes, which are exactly the files listed here.
  *
  * Deliberately NOT listed, because they can change the built site: src/** (other

@@ -1,0 +1,168 @@
+/**
+ * Which CI jobs a PR's changed files can affect (WEB-341).
+ *
+ * Used by action.yml in this folder, which ci.yml and playwright.yml both call. Each
+ * job (lint, typecheck, test, build, e2e) runs if ANY changed file's rule lists it,
+ * and is skipped otherwise. Skipped jobs still report a status, so main's required
+ * checks are satisfied: see
+ * reference/decisions/0007-ci-change-gating-at-job-and-step-level.md.
+ *
+ * HOW MATCHING WORKS
+ *   Each changed file (repo-relative path) takes the FIRST rule in RULES with a
+ *   pattern that matches it, so order matters: put a narrower rule above a broader
+ *   one it overlaps. A file that matches no rule runs every job, so a new kind of
+ *   file is checked by everything until someone adds it here.
+ *
+ * WHAT EACH JOB READS (why the rules say what they say)
+ *   lint       ESLint over every JS/TS file (scripts/** and tests/** included), plus
+ *              Stylelint over src/app/globals.css.
+ *   typecheck  tsc over every .ts/.tsx outside games/ (tests/** and
+ *              playwright.config.ts included), plus Bobbin via games/bobbin/tsconfig.json.
+ *   test       Jest: everything except tests/ (testPathIgnorePatterns).
+ *   build      npm run build: the site and Bobbin.
+ *   e2e        Playwright: the running site, tests/** and playwright.config.ts.
+ *   Nothing in CI reads supabase/** or vercel.json.
+ *
+ * TO CHANGE IT
+ *   Add a pattern to the right rule (or a new rule in the right place), and a case
+ *   to scripts/__tests__/detect-code-changes.test.js. Check a path locally with:
+ *
+ *     echo "path/to/file" | node .github/actions/detect-code-changes/rules.js
+ *
+ * Deliberately separate from the Vercel preview list in
+ * scripts/lib/preview-build-filter.js (WEB-303): that one answers "can this change
+ * what a preview shows?", this one "which checks can this change break?".
+ */
+
+const JOBS = ['lint', 'typecheck', 'test', 'build', 'e2e'];
+
+const RULES = [
+  {
+    // Today's exemption list, unchanged from before WEB-341. The photo manifest is
+    // still validated on every PR, unconditionally, by validate-manifest.yml.
+    name: 'docs, photo manifest, .gitignore',
+    patterns: [
+      /\.md$/,
+      /\.MD$/,
+      /^reference\//,
+      /^public\/spurs-women\/photo-gallery\.manifest\.json$/,
+      // .gitignore can't affect files that are already tracked.
+      /^\.gitignore$/,
+    ],
+    jobs: [],
+  },
+  {
+    // Above the Jest rule: tests/*.spec.ts would otherwise match its *.spec.* pattern.
+    name: 'Playwright specs and config',
+    patterns: [/^tests\//, /^playwright\.config\.ts$/],
+    jobs: ['lint', 'typecheck', 'e2e'],
+  },
+  {
+    // Above the site-code rule, so a test-only change to Bobbin (games/bobbin/src/__tests__/)
+    // or src/ doesn't run build and Playwright. *.spec.* outside tests/ is a Jest test:
+    // Jest's default testMatch picks those up too (none exist as of WEB-341).
+    name: 'Jest tests',
+    patterns: [/(^|\/)__tests__\//, /\.(test|spec)\.[^/]+$/],
+    jobs: ['lint', 'typecheck', 'test'],
+  },
+  {
+    name: 'Jest config',
+    patterns: [/^jest\.config\.js$/, /^jest\.setup\.js$/],
+    jobs: ['lint', 'test'],
+  },
+  {
+    // Local Node scripts: linted, typechecked (allowJs), and unit tested from
+    // scripts/__tests__/. Not run by `npm run build`. games/bobbin/scripts/ isn't
+    // matched here: it falls through to the site-code rule.
+    name: 'scripts',
+    patterns: [/^scripts\//],
+    jobs: ['lint', 'typecheck', 'test'],
+  },
+  {
+    name: 'lint and mutation-test config',
+    patterns: [
+      /^eslint\.config\.mjs$/,
+      /^\.stylelintrc\.json$/,
+      /^stylelint-rules\//,
+      /^stryker\.conf\.mjs$/,
+    ],
+    jobs: ['lint'],
+  },
+  {
+    // Nothing in CI reads these. Migrations have no CI check yet (WEB-342), and
+    // vercel.json is checked by the Vercel deployment itself.
+    name: 'not read by CI',
+    patterns: [/^supabase\//, /^vercel\.json$/, /^\.claude\//, /^skills-lock\.json$/],
+    jobs: [],
+  },
+  {
+    // Listed explicitly (rather than left to the unclassified fallback, which does
+    // the same) so the log shows these were classified on purpose. .github/ runs
+    // everything because a workflow or this file can change any job.
+    name: 'site code, dependencies, build config, CI',
+    patterns: [
+      /^src\//,
+      /^public\//,
+      /^games\/bobbin\//,
+      /^package\.json$/,
+      /^package-lock\.json$/,
+      /^next\.config\.ts$/,
+      /^tsconfig\.json$/,
+      /^types\//,
+      /^postcss\.config\.mjs$/,
+      /^\.github\//,
+    ],
+    jobs: JOBS,
+  },
+];
+
+const UNCLASSIFIED = { name: 'unclassified (runs everything)', patterns: [], jobs: JOBS };
+
+/** The rule that decides which jobs this file (a repo-relative path) runs. */
+function ruleFor(file) {
+  return RULES.find((rule) => rule.patterns.some((pattern) => pattern.test(file))) ?? UNCLASSIFIED;
+}
+
+/**
+ * { lint, typecheck, test, build, e2e } booleans for a set of changed files.
+ * An empty list runs everything: if we can't see what changed, check it all.
+ */
+function jobsToRun(files) {
+  if (files.length === 0) return Object.fromEntries(JOBS.map((job) => [job, true]));
+  const run = Object.fromEntries(JOBS.map((job) => [job, false]));
+  for (const file of files) {
+    for (const job of ruleFor(file).jobs) run[job] = true;
+  }
+  return run;
+}
+
+module.exports = { JOBS, RULES, ruleFor, jobsToRun };
+
+// CLI: changed files on stdin, one per line. Logs each file's rule, then writes
+// `<job>=true|false` lines to $GITHUB_OUTPUT (or stdout when run locally).
+// `--all` skips classification and runs every job.
+if (require.main === module) {
+  const fs = require('fs');
+  const all = process.argv.includes('--all');
+  const files = all
+    ? []
+    : fs
+        .readFileSync(0, 'utf8')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+  if (!all) {
+    console.log('Changed files and the rule each one matched:');
+    for (const file of files) console.log(`  ${file}  ->  ${ruleFor(file).name}`);
+    if (files.length === 0) console.log('  (none: running everything)');
+  }
+
+  const run = jobsToRun(files);
+  const lines = JOBS.map((job) => `${job}=${run[job]}`);
+  console.log('Jobs:');
+  for (const line of lines) console.log(`  ${line}`);
+  if (process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join('\n')}\n`);
+  }
+}
