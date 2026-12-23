@@ -29,6 +29,10 @@ export interface TottenhamSpell {
   left_on: string | null;
 }
 
+function hasStarted(history: { joined_on?: string | null }, now: Date): boolean {
+  return !history.joined_on || new Date(history.joined_on) <= now;
+}
+
 // Projects a joined team/on_loan_from_team relation (as returned by Supabase's
 // embedded-resource select) down to the {id, name} shape exposed on Player/PlayerHistoryEntry.
 export function toTeamRef(team: { id: number; name: string } | null | undefined): { id: number; name: string } | null {
@@ -58,12 +62,13 @@ export function compareByJoinedOnDesc(a: any, b: any): number {
 // "prefer loan records" rule needed, which would otherwise risk surfacing a stale loan
 // row over a genuinely newer non-loan record (e.g. an admin forgetting to close the old
 // loan row when the player returns). The chosen record's own on_loan_from_team (if any)
-// is what's surfaced via onLoanFrom.
+// is what's surfaced via onLoanFrom. A row that hasn't started yet (an announced
+// signing) doesn't count, or she'd show at her next club before joining it.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getCurrentClubFromHistory(player: any): CurrentClub | null {
+export function getCurrentClubFromHistory(player: any, now: Date = new Date()): CurrentClub | null {
   const openRecords = (player?.player_history ?? [])
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .filter((history: any) => !history.left_on || new Date(history.left_on) > new Date())
+    .filter((history: any) => hasStarted(history, now) && (!history.left_on || new Date(history.left_on) > now))
     .sort(compareByJoinedOnDesc);
 
   const record = openRecords[0];
@@ -83,12 +88,12 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 // stored as two rows with adjoining dates (the Tandberg pattern), which is still
 // one spell. A gap of up to a day counts as adjoining, since a row can end the
 // day before the next one starts. Includes loans *to* Tottenham (team_id is
-// Tottenham's either way).
+// Tottenham's either way), but not a spell that hasn't started yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getTottenhamSpellsFromHistory(player: any, now: Date = new Date()): TottenhamSpell[] {
   const rows: TottenhamSpell[] = (player?.player_history ?? [])
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .filter((history: any) => history.team_id === TOTTENHAM_TEAM_ID)
+    .filter((history: any) => history.team_id === TOTTENHAM_TEAM_ID && hasStarted(history, now))
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .map((history: any) => ({
       joined_on: history.joined_on ?? null,
