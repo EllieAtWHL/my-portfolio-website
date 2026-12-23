@@ -45,7 +45,7 @@ number in the index below, and add a row to the index.
 | [0004](./0004-next-image-defaults.md) | Images use `next/image` defaults, no custom CDN | Accepted |
 | [0005](./0005-no-cms.md) | No CMS: content in code or Supabase | Accepted |
 | [0006](./0006-direct-vercel-deploys.md) | Direct Vercel deploys from `main`, CI doesn't gate them | Accepted |
-| [0007](./0007-ci-change-gating-at-job-and-step-level.md) | CI skips doc-only changes at job/step level, with a hand-rolled diff | Accepted |
+| [0007](./0007-ci-change-gating-at-job-and-step-level.md) | CI runs only the jobs a PR's changes can affect, gated at job/step level, with a hand-rolled diff | Revised 2026-12 |
 | [0008](./0008-no-app-managed-connection-pool.md) | No app-managed Postgres connection pool | Accepted |
 | [0009](./0009-schema-migrations-in-git.md) | Schema tracked as migrations in git, applied on merge | Accepted |
 | [0010](./0010-self-managed-database-backups.md) | Free plan with a self-managed weekly database backup | Accepted |

@@ -26,8 +26,9 @@ const eslintConfig = defineConfig([
     "coverage/**",
   ]),
   {
-    // Standalone CommonJS Node CLI scripts, run directly via `node scripts/x.js`.
-    files: ["scripts/**/*.js"],
+    // Standalone CommonJS Node CLI scripts, run directly via `node scripts/x.js`
+    // (and the CI change-detection rules, run by .github/actions/detect-code-changes).
+    files: ["scripts/**/*.js", ".github/**/*.js"],
     rules: {
       "@typescript-eslint/no-require-imports": "off",
     },
