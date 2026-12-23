@@ -1,4 +1,5 @@
 import { DataTable } from './DataTable';
+import { findTeamById, getTeamDisplayName } from '@/lib/utils/team-display';
 import type { Match, Team, Competition } from '@/types/spurs-women-admin';
 
 interface MatchesTableProps {
@@ -20,11 +21,12 @@ export function MatchesTable({ matches, teams, competitions, onSelect }: Matches
         {
           key: 'teams',
           label: 'Teams',
-          render: (match) => {
-            const homeTeam = teams.find(t => t.id === match.home_team_id);
-            const awayTeam = teams.find(t => t.id === match.away_team_id);
-            return <>{homeTeam?.short_name} vs {awayTeam?.short_name}</>;
-          },
+          render: (match) => (
+            <>
+              {getTeamDisplayName(findTeamById(teams, match.home_team_id), 'TBC')} vs{' '}
+              {getTeamDisplayName(findTeamById(teams, match.away_team_id), 'TBC')}
+            </>
+          ),
         },
         {
           key: 'competition',

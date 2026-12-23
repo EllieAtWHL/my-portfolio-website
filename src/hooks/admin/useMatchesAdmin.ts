@@ -3,6 +3,7 @@ import { useSearchPagination } from '@/hooks/useSearchPagination';
 import { callAdminApi, describeAdminError } from '@/lib/api-client';
 import { buildMatchPayload } from '@/lib/admin-match-payload';
 import { getCurrentStadiumName } from '@/lib/admin-stadium-names';
+import { findTeamById } from '@/lib/utils/team-display';
 import type { Match, Media, PlayerStats, Team, Stadium, StadiumName } from '@/types/spurs-women-admin';
 
 const MATCHES_PER_PAGE = 20;
@@ -58,8 +59,8 @@ export function useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumN
   const matchFilterFn = useCallback(
     (match: Match, search: string) => {
       const searchTerm = search.toLowerCase();
-      const homeTeam = teams.find(t => t.id === match.home_team_id);
-      const awayTeam = teams.find(t => t.id === match.away_team_id);
+      const homeTeam = findTeamById(teams, match.home_team_id);
+      const awayTeam = findTeamById(teams, match.away_team_id);
       const homeTeamShortName = homeTeam?.short_name || '';
       const homeTeamFullName = homeTeam?.name || '';
       const awayTeamShortName = awayTeam?.short_name || '';

@@ -47,6 +47,12 @@ describe('MatchesTable', () => {
     expect(screen.getByText('Tottenham Hotspur Stadium')).toBeInTheDocument();
   });
 
+  it('shows TBC for a team missing from the teams list', () => {
+    render(<MatchesTable matches={[match]} teams={[spurs]} competitions={[competition]} onSelect={() => {}} />);
+
+    expect(screen.getByText('Spurs vs TBC')).toBeInTheDocument();
+  });
+
   it('calls onSelect with the clicked match when a row is clicked', () => {
     const onSelect = jest.fn();
     render(<MatchesTable matches={[match]} teams={[spurs, arsenal]} competitions={[competition]} onSelect={onSelect} />);

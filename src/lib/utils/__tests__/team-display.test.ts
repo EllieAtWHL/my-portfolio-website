@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { getTeamDisplayName } from '../team-display';
+import { findTeamById, getTeamDisplayName, teamNameById } from '../team-display';
 
 describe('Team Display Utils', () => {
   describe('getTeamDisplayName', () => {
@@ -24,6 +24,33 @@ describe('Team Display Utils', () => {
     it('should use a caller-supplied fallback instead of the default', () => {
       expect(getTeamDisplayName(null, '')).toBe('');
       expect(getTeamDisplayName({}, '-')).toBe('-');
+    });
+  });
+
+  const teams = [
+    { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs' },
+    { id: 2, name: 'Arsenal', short_name: 'ARS' },
+  ];
+
+  describe('findTeamById', () => {
+    it('should return the team with the matching id', () => {
+      expect(findTeamById(teams, 2)).toBe(teams[1]);
+    });
+
+    it('should return undefined for an unknown, null or undefined id', () => {
+      expect(findTeamById(teams, 99)).toBeUndefined();
+      expect(findTeamById(teams, null)).toBeUndefined();
+      expect(findTeamById(teams, undefined)).toBeUndefined();
+    });
+  });
+
+  describe('teamNameById', () => {
+    it("should return the team's full name", () => {
+      expect(teamNameById(teams, 1)).toBe('Tottenham Hotspur');
+    });
+
+    it('should fall back to the id when the team is not in the list', () => {
+      expect(teamNameById(teams, 99)).toBe('99');
     });
   });
 });
