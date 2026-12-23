@@ -149,10 +149,6 @@ button.lightbox-nav-button:hover {
   background: var(--light-gray-opacity-100);
 }
 
-.test {
-  color: white;
-}
-
 .spurs-wrapper button.spurs-button,
 .spurs-wrapper a.spurs-button {
   background: linear-gradient(135deg, var(--spurs-primary-dark) 0%, var(--spurs-primary-darker) 100%);
@@ -231,4 +227,126 @@ button.lightbox-nav-button:hover {
   font-weight: 700;
   line-height: 1;
   color: var(--spurs-primary-light);
+}
+
+/* Football loader (WEB-346) - page-level loading state for AsyncPageShell.
+   A generic panel ball (no club branding) rolls back and forth along a short
+   track while bouncing. Three independent loops: the mover slides left/right,
+   the bouncer handles height and squash on landing, and the ball spins in step
+   with the slide (alternate, so it rolls the other way on the way back). */
+.football-loader {
+  --football-loader-ball-size: 2.5rem;
+  --football-loader-bounce-height: 3rem;
+  --football-loader-bounce-duration: 0.6s;
+  --football-loader-roll-duration: 2.4s;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 2rem;
+}
+
+.football-loader__track {
+  position: relative;
+  width: min(18rem, 100%);
+  height: calc(var(--football-loader-ball-size) + var(--football-loader-bounce-height) + 0.5rem);
+}
+
+.football-loader__mover {
+  position: absolute;
+  inset: 0;
+  animation: football-loader-roll var(--football-loader-roll-duration) ease-in-out infinite alternate;
+}
+
+.football-loader__bouncer,
+.football-loader__shadow {
+  position: absolute;
+  left: 0;
+  width: var(--football-loader-ball-size);
+}
+
+.football-loader__bouncer {
+  bottom: 0.25rem;
+  height: var(--football-loader-ball-size);
+  transform-origin: 50% 100%;
+  animation: football-loader-bounce var(--football-loader-bounce-duration) infinite;
+}
+
+.football-loader__shadow {
+  bottom: 0;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--spurs-opacity-40);
+  animation: football-loader-shadow var(--football-loader-bounce-duration) infinite;
+}
+
+.football-loader__ball {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: football-loader-spin var(--football-loader-roll-duration) ease-in-out infinite alternate;
+}
+
+.football-loader__ball-body {
+  fill: var(--spurs-primary-light);
+}
+
+.football-loader__ball-panel {
+  fill: var(--spurs-primary-dark);
+}
+
+.football-loader__ball-seam,
+.football-loader__ball-outline {
+  fill: none;
+  stroke: var(--spurs-primary-dark);
+  stroke-width: 2.5;
+}
+
+/* Translating the full-width mover by (100% - ball) moves the ball from the
+   track's left edge to its right edge, on the compositor (no `left` animation). */
+@keyframes football-loader-roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100% - var(--football-loader-ball-size))); }
+}
+
+@keyframes football-loader-bounce {
+  0%, 100% {
+    transform: translateY(calc(-1 * var(--football-loader-bounce-height)));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); /* falling: speeds up */
+  }
+  45% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(0) scale(1.15, 0.85);
+  }
+  55% {
+    transform: translateY(0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); /* rising: slows down */
+  }
+}
+
+@keyframes football-loader-shadow {
+  0%, 100% { transform: scaleX(0.5); opacity: 0.4; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes football-loader-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(540deg); }
+}
+
+/* Reduced motion: the ball rests in the middle of the track, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .football-loader__mover,
+  .football-loader__bouncer,
+  .football-loader__shadow,
+  .football-loader__ball {
+    animation: none;
+  }
+
+  .football-loader__mover {
+    transform: translateX(calc(50% - var(--football-loader-ball-size) / 2));
+  }
 }

@@ -15,14 +15,15 @@ describe('AsyncPageShell', () => {
     (defaultProps.onRetry as jest.Mock).mockReset();
   });
 
-  it('shows a loading message built from loadingLabel, and renders neither the heading nor children', () => {
+  it('shows the football loader with a status built from loadingLabel, and renders neither the heading nor children', () => {
     render(
       <AsyncPageShell {...defaultProps} loading={true}>
         <p>Success content</p>
       </AsyncPageShell>
     );
 
-    expect(screen.getByText('Loading widgets...')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading widgets...');
+    expect(screen.getByTestId('football-loader-animation')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.queryByText('All Widgets')).not.toBeInTheDocument();
     expect(screen.queryByText('Success content')).not.toBeInTheDocument();
   });
@@ -60,6 +61,7 @@ describe('AsyncPageShell', () => {
     );
 
     expect(screen.getByText('Success content')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByText('Loading widgets...')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
