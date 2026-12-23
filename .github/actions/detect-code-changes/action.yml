@@ -45,4 +45,6 @@ runs:
         HEAD_SHA="${{ github.event.pull_request.head.sha }}"
         DIFF_FROM=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
 
-        git diff --name-only "$DIFF_FROM" "$HEAD_SHA" | node "$RULES"
+        # --no-renames lists a moved file under both its old and new paths, so a move like
+        # src/Foo.tsx -> src/__tests__/Foo.tsx still runs the jobs its old path needed.
+        git diff --name-only --no-renames "$DIFF_FROM" "$HEAD_SHA" | node "$RULES"
