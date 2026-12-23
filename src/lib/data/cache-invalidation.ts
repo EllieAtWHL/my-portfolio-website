@@ -32,9 +32,12 @@ export function invalidatePlayerCache() {
   console.log('Invalidated player cache');
 }
 
+// Matches (and so player match histories) and grounds embed each team's
+// name and colours, so a team write needs MATCHES, PLAYERS and STADIUMS too.
 export function invalidateTeamCache() {
-  revalidateCacheTags([CACHE_TAGS.TEAMS]);
-  console.log('Invalidated team cache');
+  const tagsToInvalidate = [CACHE_TAGS.TEAMS, CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS, CACHE_TAGS.STADIUMS];
+  revalidateCacheTags(tagsToInvalidate);
+  console.log('Invalidated team cache tags:', tagsToInvalidate);
 }
 
 // Squad membership (joined_on/left_on/squad_number) is read by both a

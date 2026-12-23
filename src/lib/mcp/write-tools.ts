@@ -584,7 +584,7 @@ const refreshCacheTool = defineTool({
     'Clear the site\'s cached data so pages show the latest saves. Call it once after a batch of writes ' +
     '(for example after adding all of a research ticket\'s media links), not after every write. ' +
     'Pass the tags to clear, or leave tags out to clear everything. Writes to media need "media", match ' +
-    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams", team names and colours "teams".',
+    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams", team names and colours "teams", "matches", "players" and "stadiums".',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   inputSchema: z.object({
     tags: z.array(z.enum(CACHE_TAG_VALUES)).min(1).optional().describe('Cache tags to clear. Default: all of them.'),

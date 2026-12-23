@@ -82,7 +82,7 @@ embed that entity's data:
 | `invalidateMediaCache` | `MEDIA` | |
 | `invalidateNewsCache` / `invalidateVideoCache` | `NEWS` / `VIDEOS` | No admin write route calls these - news/videos come from RSS/YouTube, not admin CRUD |
 | `invalidatePlayerCache` | `PLAYERS` | |
-| `invalidateTeamCache` | `TEAMS` | |
+| `invalidateTeamCache` | `TEAMS`, `MATCHES`, `PLAYERS`, `STADIUMS` | Matches, player match histories and grounds embed each team's name and colours ([WEB-339](https://eleanormatthewman.atlassian.net/browse/WEB-339)) |
 | `invalidatePlayerHistoryCache` | `PLAYERS`, `TEAMS` | Squad membership is read by both a player's own pages and a team's roster tabs |
 | `invalidatePlayerStatsCache` | `PLAYERS`, `MATCHES` | Match lineups/appearances are tagged with both |
 | `invalidateStadiumCache` | `STADIUMS`, `MATCHES` | Matches embed a stadium's display name via the `matches_with_stadium` view |
