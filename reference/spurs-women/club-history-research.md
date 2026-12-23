@@ -186,9 +186,9 @@ Morgan's retirement date came from this.
 ## Clubs (teams)
 
 - **Search before creating a club** (`search_teams`, with the short name too).
-  New clubs get the default gray/white colours. There's no `update_team` tool
-  yet ([WEB-339](https://eleanormatthewman.atlassian.net/browse/WEB-339)), so
-  colours and a stray trailing space in Brighton's name wait for that ticket.
+  New clubs get the default gray/white colours unless you pass them. Correct a
+  club's name, short name or colours afterwards with `update_team`
+  ([WEB-339](https://eleanormatthewman.atlassian.net/browse/WEB-339)).
   A club with no matches against Spurs doesn't appear on the Teams page.
 - **A renamed club is one team, under its current name.** Renames found so
   far:

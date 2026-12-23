@@ -36,6 +36,7 @@ import {
   updatePlayer,
   updatePlayerHistory,
   updatePlayerStats,
+  updateTeam,
   type ServiceResult,
 } from '@/lib/admin/services';
 import { buildMatchPayload } from '@/lib/admin-match-payload';
@@ -443,6 +444,14 @@ const updatePlayerHistoryTool = defineTool({
 
 // --- teams and grounds -----------------------------------------------------
 
+// is_tottenham is deliberately left out of both team tools: the site finds
+// Tottenham's matches through it, so only the admin UI can set it.
+const teamShape = {
+  short_name: nullableText('Short name shown in fixtures, e.g. "Arsenal".'),
+  primary_color: nullableText('Primary colour as a Tailwind colour name, e.g. "red-600" or "white".'),
+  secondary_color: nullableText('Secondary colour as a Tailwind colour name.'),
+};
+
 const createTeamTool = defineTool({
   name: 'create_team',
   title: 'Create a team',
@@ -453,11 +462,25 @@ const createTeamTool = defineTool({
   annotations: CREATES,
   inputSchema: z.object({
     name: z.string().describe('Full name, e.g. "Arsenal Women".'),
-    short_name: nullableText('Short name shown in fixtures, e.g. "Arsenal".'),
-    primary_color: nullableText('Primary colour as a Tailwind colour name, e.g. "red-600" or "white".'),
-    secondary_color: nullableText('Secondary colour as a Tailwind colour name.'),
+    ...teamShape,
   }),
   handler: async (team) => saved(await createTeam(team)),
+});
+
+const updateTeamTool = defineTool({
+  name: 'update_team',
+  title: 'Update a team',
+  description:
+    'Change an existing team\'s name, short name or colours by its integer id. Call search_teams or get_team ' +
+    'first to check the current values. Only the fields you pass change; pass null to clear the short name or a ' +
+    'colour. Whether a team is Tottenham (is_tottenham) can\'t be changed here: that is done in the admin UI.',
+  annotations: OVERWRITES,
+  inputSchema: z.object({
+    team_id: teamId('The team'),
+    name: z.string().optional().describe('Full name, e.g. "Arsenal Women".'),
+    ...teamShape,
+  }),
+  handler: async ({ team_id, ...changes }) => saved(await updateTeam({ id: team_id, ...changes })),
 });
 
 const addStadiumNameTool = defineTool({
@@ -561,7 +584,7 @@ const refreshCacheTool = defineTool({
     'Clear the site\'s cached data so pages show the latest saves. Call it once after a batch of writes ' +
     '(for example after adding all of a research ticket\'s media links), not after every write. ' +
     'Pass the tags to clear, or leave tags out to clear everything. Writes to media need "media", match ' +
-    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams".',
+    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams", team names and colours "teams".',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   inputSchema: z.object({
     tags: z.array(z.enum(CACHE_TAG_VALUES)).min(1).optional().describe('Cache tags to clear. Default: all of them.'),
@@ -594,6 +617,7 @@ export const writeTools: WriteTool[] = [
   addPlayerHistoryTool,
   updatePlayerHistoryTool,
   createTeamTool,
+  updateTeamTool,
   addStadiumNameTool,
   addMediaTool,
   updateMediaTool,
