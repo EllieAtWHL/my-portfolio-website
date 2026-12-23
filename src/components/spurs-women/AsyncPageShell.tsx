@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { ErrorState } from '@/components/ErrorState';
+import FootballLoader from './FootballLoader';
 
 interface AsyncPageShellProps {
   loading: boolean;
@@ -33,9 +34,7 @@ export default function AsyncPageShell({
     <main id="main-content" className="p-8 pb-footer-clearance">
       <div className="max-w-6xl mx-auto">
         {loading ? (
-          <div className="text-center">
-            <p className="spurs-text text-lg">Loading {loadingLabel}...</p>
-          </div>
+          <FootballLoader label={loadingLabel} />
         ) : hasError ? (
           <>
             <h1 className="spurs-text font-bold mb-8 text-center">{heading}</h1>

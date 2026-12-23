@@ -18,6 +18,7 @@ import { useStadiumsAdmin } from '@/hooks/admin/useStadiumsAdmin';
 import { useMatchesAdmin } from '@/hooks/admin/useMatchesAdmin';
 import { usePlayerStatsModal } from '@/hooks/admin/usePlayerStatsModal';
 import { usePhotoUploadModal } from '@/hooks/admin/usePhotoUploadModal';
+import FootballLoader from '@/components/spurs-women/FootballLoader';
 import type {
   Team,
   Competition,
@@ -31,6 +32,10 @@ import type {
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<'matches' | 'teams' | 'players' | 'stadiums'>('matches');
   const [loading, setLoading] = useState(false);
+  // Separate from `loading` (which the entity hooks also toggle around every
+  // save/delete): true only until the first load finishes, so the tabs show the
+  // loader instead of briefly rendering empty "No matches" lists (WEB-346).
+  const [initialLoading, setInitialLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [user, setUser] = useState<{ email: string } | null>(null);
   const router = useRouter();
@@ -172,6 +177,9 @@ export default function AdminPage() {
         if (matchesRes.data) setMatches(matchesRes.data as Match[]);
         if (stadiumsRes.data) {
           setStadiums(stadiumsRes.data as Stadium[]);
+          // Same endpoint the Stadiums tab refetches on open (fetchRecentRecords):
+          // seeding it here means that tab never flashes an empty list (WEB-346).
+          setRecentStadiums(stadiumsRes.data as Stadium[]);
         } else {
           console.warn('No stadiums data');
         }
@@ -186,6 +194,7 @@ export default function AdminPage() {
         console.error('Error loading dropdown data:', error);
       } finally {
         setLoading(false);
+        setInitialLoading(false);
       }
     };
 
@@ -319,29 +328,31 @@ export default function AdminPage() {
             onChange={setActiveTab}
           />
 
-          {activeTab === 'matches' && !isEditMode && (
+          {!initialLoading && activeTab === 'matches' && !isEditMode && (
             <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showMatchForm ? handleCancelEdit() : setShowMatchForm(true))}>
               {showMatchForm ? 'Cancel' : '+ New Match'}
             </Button>
           )}
-          {activeTab === 'teams' && !isTeamEditMode && (
+          {!initialLoading && activeTab === 'teams' && !isTeamEditMode && (
             <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showTeamForm ? handleCancelEditTeam() : setShowTeamForm(true))}>
               {showTeamForm ? 'Cancel' : '+ New Team'}
             </Button>
           )}
-          {activeTab === 'players' && !isPlayerEditMode && (
+          {!initialLoading && activeTab === 'players' && !isPlayerEditMode && (
             <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showPlayerForm ? handleCancelEditPlayer() : setShowPlayerForm(true))}>
               {showPlayerForm ? 'Cancel' : '+ New Player'}
             </Button>
           )}
-          {activeTab === 'stadiums' && !isStadiumEditMode && (
+          {!initialLoading && activeTab === 'stadiums' && !isStadiumEditMode && (
             <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showStadiumForm ? handleCancelEditStadium() : setShowStadiumForm(true))}>
               {showStadiumForm ? 'Cancel' : '+ New Stadium'}
             </Button>
           )}
         </div>
 
-        {activeTab === 'matches' && (
+        {initialLoading && <FootballLoader label={activeTab} />}
+
+        {!initialLoading && activeTab === 'matches' && (
           <MatchesTabPanel
             matchesAdmin={matchesAdmin}
             photoUpload={photoUpload}
@@ -356,11 +367,11 @@ export default function AdminPage() {
           />
         )}
 
-        {activeTab === 'teams' && (
+        {!initialLoading && activeTab === 'teams' && (
           <TeamsTabPanel teamsAdmin={teamsAdmin} loading={loading} />
         )}
 
-        {activeTab === 'players' && (
+        {!initialLoading && activeTab === 'players' && (
           <PlayersTabPanel
             playersAdmin={playersAdmin}
             teams={teams}
@@ -371,7 +382,7 @@ export default function AdminPage() {
           />
         )}
 
-        {activeTab === 'stadiums' && (
+        {!initialLoading && activeTab === 'stadiums' && (
           <StadiumsTabPanel stadiumsAdmin={stadiumsAdmin} teams={teams} loading={loading} />
         )}
       </div>
