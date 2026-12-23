@@ -452,8 +452,9 @@ describe('get_leaderboard', () => {
     await expect(tool('get_leaderboard').run({})).rejects.toThrow('Failed to fetch player totals');
   });
 
-  it('fails loudly when player names come back empty next to real totals (a swallowed fetch error)', async () => {
-    (players.getAllPlayers as jest.Mock).mockResolvedValue([]);
+  it('returns an error, not a table of unknown players, when the player name lookup fails', async () => {
+    // getAllPlayers rejects on a DB error now (WEB-254) rather than resolving [].
+    (players.getAllPlayers as jest.Mock).mockRejectedValue(new Error('db down'));
     (players.getPlayerTotals as jest.Mock).mockResolvedValue(careerTotals);
 
     const result = await callReadTool(tool('get_leaderboard'), {});

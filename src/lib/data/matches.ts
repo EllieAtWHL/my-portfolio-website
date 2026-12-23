@@ -1,6 +1,7 @@
 import { createCachedFunction, CACHE_TTL, CACHE_TAGS } from './cache-utils';
 import { buildMatchQuery, buildMatchNavQuery } from './query-builders';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
+import { isMalformedIdError } from './generic-fetchers';
 
 export interface Match {
   id: string;
@@ -179,6 +180,8 @@ async function fetchSeasonMatchesFromDB(seasonId: string): Promise<Match[]> {
     .order('date', { ascending: true });
 
   if (error) {
+    // A malformed season id (a bad URL) has no matches; the season page 404s on it.
+    if (isMalformedIdError(error)) return [];
     console.error('Error fetching season matches:', error);
     throw error;
   }
@@ -246,11 +249,14 @@ async function fetchMatchByIdFromDB(matchId: string): Promise<Match | null> {
   // Use matches_with_stadium to get stadium information
   const { data, error } = await buildMatchQuery()
     .eq('id', matchId)
-    .single();
+    .maybeSingle();
 
+  // null only for a genuine not-found (or a malformed id); a failed query
+  // throws, so it can't be cached as "no such match" (WEB-254).
   if (error) {
+    if (isMalformedIdError(error)) return null;
     console.error('Error fetching match:', error);
-    return null;
+    throw error;
   }
 
   if (!data) {
@@ -277,22 +283,24 @@ async function fetchAdjacentMatchesFromDB(matchId: string, currentMatchDate: str
       .lt('date', currentMatchDate)
       .order('date', { ascending: false })
       .limit(1)
-      .single(),
+      .maybeSingle(),
     buildMatchNavQuery()
       .gt('date', currentMatchDate)
       .order('date', { ascending: true })
       .limit(1)
-      .single(),
+      .maybeSingle(),
   ]);
 
-  // A "no rows" error here is expected for the first/last match in a season
-  // (there's genuinely no earlier/later match) - only log, don't throw, so
-  // navigation still degrades gracefully to a missing prev/next link.
+  // No earlier/later match (the first or last on record) is null data, not an
+  // error, with maybeSingle. A real error throws rather than being cached as a
+  // missing prev/next link (WEB-254).
   if (previousError) {
     console.error('Error fetching previous adjacent match:', previousError);
+    throw previousError;
   }
   if (nextError) {
     console.error('Error fetching next adjacent match:', nextError);
+    throw nextError;
   }
 
   return {

@@ -545,17 +545,40 @@ describe('players data layer', () => {
       expect(result?.history).toEqual([]);
     });
 
-    it('returns null (not throw) when the query errors', async () => {
+    it('returns null when there is no such player', async () => {
+      jest.resetModules();
+      const mockFrom = mockSupabaseFrom({ players: { data: null, error: null } });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getPlayerById } = await import('@/lib/data/players');
+
+      await expect(getPlayerById('missing')).resolves.toBeNull();
+      expect(mockFrom.mock.results[0].value.maybeSingle).toHaveBeenCalled();
+    });
+
+    it('returns null for a malformed id (22P02), so a bad URL still 404s', async () => {
       jest.resetModules();
       const mockFrom = mockSupabaseFrom({
-        players: { data: null, error: { message: 'not found' } },
+        players: { data: null, error: { message: 'invalid input syntax for type uuid', code: '22P02' } },
       });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getPlayerById } = await import('@/lib/data/players');
-      const result = await getPlayerById('missing');
 
-      expect(result).toBeNull();
+      await expect(getPlayerById('not-a-uuid')).resolves.toBeNull();
+    });
+
+    it('rejects when the query errors, rather than reporting not-found (WEB-254)', async () => {
+      jest.resetModules();
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const mockFrom = mockSupabaseFrom({
+        players: { data: null, error: { message: 'connection reset' } },
+      });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getPlayerById } = await import('@/lib/data/players');
+
+      await expect(getPlayerById('player-42')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 
@@ -616,17 +639,17 @@ describe('players data layer', () => {
       expect(result[0].match.id).toBe('m1');
     });
 
-    it('returns [] (not throw) when the query errors', async () => {
+    it('rejects when the query errors, rather than caching "no appearances" (WEB-254)', async () => {
       jest.resetModules();
+      jest.spyOn(console, 'error').mockImplementation(() => {});
       const mockFrom = mockSupabaseFrom({
         player_stats: { data: null, error: { message: 'db down' } },
       });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getPlayerMatchHistory } = await import('@/lib/data/players');
-      const result = await getPlayerMatchHistory('player-1');
 
-      expect(result).toEqual([]);
+      await expect(getPlayerMatchHistory('player-1')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 
@@ -692,6 +715,39 @@ describe('players data layer', () => {
         appearances: 0,
         goals: 0,
       });
+    });
+  });
+
+  describe('getAllPlayers errors (WEB-254)', () => {
+    it('rejects when the players query errors, rather than caching an empty index', async () => {
+      jest.resetModules();
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const mockFrom = mockSupabaseFrom({
+        players: { data: null, error: { message: 'db down' } },
+      });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+      const fetchPlayerStatsAggregateForTeam = jest.fn(async () => new Map());
+      jest.doMock('@/lib/data/teams', () => ({ fetchPlayerStatsAggregateForTeam }));
+
+      const { getAllPlayers } = await import('@/lib/data/players');
+
+      await expect(getAllPlayers()).rejects.toThrow('Both cache and direct fetch failed');
+    });
+
+    it('rejects when the career-stats aggregate fails, rather than caching zeroed stats', async () => {
+      jest.resetModules();
+      // Use the real aggregate (earlier tests doMock it, and doMock survives resetModules).
+      jest.dontMock('@/lib/data/teams');
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const mockFrom = mockSupabaseFrom({
+        players: { data: [makePlayer({ id: 'player-1' })], error: null },
+        player_stats: { data: null, error: { message: 'stats down' } },
+      });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getAllPlayers } = await import('@/lib/data/players');
+
+      await expect(getAllPlayers()).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 

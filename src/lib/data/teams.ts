@@ -99,8 +99,12 @@ export async function fetchPlayerStatsAggregateForTeam(teamId: string): Promise<
       .range(from, to)
   );
 
+  // Throws rather than aggregating whatever pages arrived before the failure:
+  // partial or missing rows would show (and cache) undercounted or zero career
+  // stats (WEB-254).
   if (statsError) {
     console.error('Error fetching player stats for team:', statsError);
+    throw statsError;
   }
 
   return aggregatePlayerStats(playerStats);
@@ -158,7 +162,9 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
 
   if (historyError) {
     console.error('Error fetching player history for team:', historyError);
-    return { current: [], former: [] };
+    // Throws rather than returning empty squads, which would show (and cache)
+    // "no players" for the team (WEB-254).
+    throw historyError;
   }
 
   const statsByPlayer = await fetchPlayerStatsAggregateForTeam(teamId);

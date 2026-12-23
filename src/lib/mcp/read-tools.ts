@@ -368,24 +368,16 @@ export const readTools: ReadTool[] = [
       limit: z.number().int().min(1).max(MAX_PAGE_SIZE).default(10).describe(`How many places (max ${MAX_PAGE_SIZE}).`),
     }),
     handler: async ({ stat, season_id, limit }) => {
-      // Totals come from getPlayerTotals, which throws on a DB error, not from
-      // getAllPlayers' career totals, which can silently come back empty or
-      // partial on one (WEB-254) - a leaderboard is exactly where a quiet
-      // undercount would be reported as fact. getAllPlayers is only the name
-      // lookup.
+      // Totals come from getPlayerTotals, which can be scoped to one season;
+      // getAllPlayers' career totals are all-time only, so it's just the name
+      // lookup here. Both throw on a DB error (WEB-254), so a failure can't
+      // pass for an empty or undercounted ranking.
       const [players, totals, season] = await Promise.all([
         getAllPlayers(),
         getPlayerTotals(season_id),
         season_id ? getSeasonById(season_id) : Promise.resolve(null),
       ]);
       if (season_id && !season) notFound('season', season_id);
-
-      // Same WEB-254 gap on the name lookup: an empty players list next to
-      // real totals means that fetch failed, so fail loudly rather than return
-      // a table of "Unknown player"s.
-      if (totals.length > 0 && players.length === 0) {
-        throw new Error('Player names unavailable (players fetch returned nothing)');
-      }
 
       const playersById = new Map(players.map((p) => [p.id, p]));
       const { ranking, tied_players_omitted } = rankLeaderboard(

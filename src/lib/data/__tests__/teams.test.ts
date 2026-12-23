@@ -126,7 +126,7 @@ describe('teams data layer', () => {
       jest.resetModules();
     });
 
-    it('returns { current: [], former: [] } when the player_history query errors', async () => {
+    it('rejects when the player_history query errors, rather than caching empty squads (WEB-254)', async () => {
       const mockFrom = mockSupabaseFrom({
         player_history: { data: null, error: { message: 'db down' } },
         player_stats: { data: [], error: null },
@@ -134,9 +134,8 @@ describe('teams data layer', () => {
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getPlayersForTeam } = await import('@/lib/data/teams');
-      const result = await getPlayersForTeam('1');
 
-      expect(result).toEqual({ current: [], former: [] });
+      await expect(getPlayersForTeam('1')).rejects.toThrow('Both cache and direct fetch failed');
     });
 
     it('splits players into current/former, dedupes, aggregates stats, and sorts by last name', async () => {
@@ -281,7 +280,7 @@ describe('teams data layer', () => {
       expect(result.current[0].squad_number).toBe(14);
     });
 
-    it('still aggregates stats and returns current/former even if the player_stats query errors', async () => {
+    it('rejects when the player_stats query errors, rather than caching zeroed career stats (WEB-254)', async () => {
       const playerHistory = [
         { player: { id: 'A', last_name: 'Solo', first_name: 'X' }, left_on: null, squad_number: 1 },
       ];
@@ -292,10 +291,8 @@ describe('teams data layer', () => {
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getPlayersForTeam } = await import('@/lib/data/teams');
-      const result = await getPlayersForTeam('1');
 
-      expect(result.current).toHaveLength(1);
-      expect(result.current[0].appearances).toBe(0);
+      await expect(getPlayersForTeam('1')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 });

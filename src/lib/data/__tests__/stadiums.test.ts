@@ -33,17 +33,25 @@ describe('stadiums data layer', () => {
       const chain = mockFrom.mock.results[0].value;
       expect(chain.eq).toHaveBeenCalledWith('slug', 'tottenham-hotspur-stadium');
       expect(chain.eq).toHaveBeenCalledWith('spurs_women', true);
-      expect(chain.single).toHaveBeenCalled();
+      expect(chain.maybeSingle).toHaveBeenCalled();
     });
 
-    it('returns null (not throw) when the query errors', async () => {
-      const mockFrom = mockSupabaseFrom({ stadia: { data: null, error: { message: 'not found' } } });
+    it('returns null when there is no such stadium', async () => {
+      const mockFrom = mockSupabaseFrom({ stadia: { data: null, error: null } });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getStadiumBySlug } = await import('@/lib/data/stadiums');
-      const result = await getStadiumBySlug('missing-slug');
 
-      expect(result).toBeNull();
+      await expect(getStadiumBySlug('missing-slug')).resolves.toBeNull();
+    });
+
+    it('rejects when the query errors, rather than reporting not-found (WEB-254)', async () => {
+      const mockFrom = mockSupabaseFrom({ stadia: { data: null, error: { message: 'db down' } } });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getStadiumBySlug } = await import('@/lib/data/stadiums');
+
+      await expect(getStadiumBySlug('tottenham-hotspur-stadium')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 
@@ -79,14 +87,24 @@ describe('stadiums data layer', () => {
       expect(result).toEqual([]);
     });
 
-    it('returns [] (not throw) when the query errors', async () => {
+    it('rejects when the query errors, rather than caching "no home ground" (WEB-254)', async () => {
       const mockFrom = mockSupabaseFrom({ stadia: { data: null, error: { message: 'db down' } } });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getStadiumsForTeam } = await import('@/lib/data/stadiums');
-      const result = await getStadiumsForTeam('4');
 
-      expect(result).toEqual([]);
+      await expect(getStadiumsForTeam('4')).rejects.toThrow('Both cache and direct fetch failed');
+    });
+
+    it('returns [] for a malformed team id (22P02), so a bad team URL still 404s', async () => {
+      const mockFrom = mockSupabaseFrom({
+        stadia: { data: null, error: { message: 'invalid input syntax for type integer', code: '22P02' } },
+      });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getStadiumsForTeam } = await import('@/lib/data/stadiums');
+
+      await expect(getStadiumsForTeam('not-a-number')).resolves.toEqual([]);
     });
   });
 
@@ -174,14 +192,13 @@ describe('stadiums data layer', () => {
       expect(result).toEqual([]);
     });
 
-    it('returns [] (not throw) when the query errors', async () => {
+    it('rejects when the query errors, rather than caching "no matches here" (WEB-254)', async () => {
       const mockFrom = mockSupabaseFrom({ matches_with_stadium: { data: null, error: { message: 'db down' } } });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getMatchesAtStadium } = await import('@/lib/data/stadiums');
-      const result = await getMatchesAtStadium('some-slug');
 
-      expect(result).toEqual([]);
+      await expect(getMatchesAtStadium('some-slug')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 

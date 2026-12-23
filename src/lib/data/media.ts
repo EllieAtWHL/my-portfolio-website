@@ -32,7 +32,9 @@ async function fetchMediaByMatchFromDB(matchId: string): Promise<Media[]> {
 
   if (error) {
     console.error('Error fetching media:', error);
-    return [];
+    // Throws rather than returning []: an empty list would be cached as "no
+    // media for this match" for the whole TTL (WEB-254).
+    throw error;
   }
 
   return data as Media[];

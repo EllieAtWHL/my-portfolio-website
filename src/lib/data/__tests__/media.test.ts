@@ -45,14 +45,13 @@ describe('media data layer', () => {
       expect(mockFrom).toHaveBeenCalledWith('media');
     });
 
-    it('returns [] (not throw) when the query errors', async () => {
+    it('rejects when the query errors, rather than caching "no media" (WEB-254)', async () => {
       const mockFrom = mockSupabaseFrom({ media: { data: null, error: { message: 'db down' } } });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getMediaByMatch } = await import('@/lib/data/media');
-      const result = await getMediaByMatch('1');
 
-      expect(result).toEqual([]);
+      await expect(getMediaByMatch('1')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 
@@ -110,14 +109,13 @@ describe('media data layer', () => {
       expect(await getVideosByMatch('1')).toEqual([]);
     });
 
-    it('filtered getters return [] when the underlying media query errors', async () => {
+    it('filtered getters reject when the underlying media query errors', async () => {
       const mockFrom = mockSupabaseFrom({ media: { data: null, error: { message: 'db down' } } });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
 
       const { getPhotosByMatch } = await import('@/lib/data/media');
-      const result = await getPhotosByMatch('1');
 
-      expect(result).toEqual([]);
+      await expect(getPhotosByMatch('1')).rejects.toThrow('Both cache and direct fetch failed');
     });
   });
 });
