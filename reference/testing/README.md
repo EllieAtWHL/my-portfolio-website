@@ -155,3 +155,5 @@ Run `npm run test:coverage` for the current numbers - `coverageThreshold` in `je
 E2E coverage (Playwright, `tests/`) is separate and not reflected in the Jest coverage report - run via `npx playwright test`, also in CI via `.github/workflows/playwright.yml`.
 
 Locally, Playwright starts the dev server. With `CI` set, it runs `npm run build && npm run start` and tests the production build instead (WEB-343). Under the dev server, WebKit's `load` event sometimes never fired on `/experience` because a `/_next/image` request hung, failing every retry. A production build doesn't have that problem, and it's what visitors get. To reproduce a CI run locally, use `CI=1 npx playwright test` (one worker, two retries, a fresh build). This depends on `next.config.ts` leaving `upgrade-insecure-requests` out of the CSP for `localhost`: WebKit applies it to `http://localhost` and every CSS, font and JS request fails.
+
+<!-- WEB-341 verification, do not merge -->
