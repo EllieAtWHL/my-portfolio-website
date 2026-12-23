@@ -43,3 +43,5 @@ const config = {
 };
 
 export default config;
+
+// WEB-341 verification, do not merge
