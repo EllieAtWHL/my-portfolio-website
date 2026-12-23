@@ -17,6 +17,7 @@ jest.mock('@/lib/admin/services', () => {
     updatePlayerHistory: jest.fn(),
     findPlayerHistoryIds: jest.fn(),
     createTeam: jest.fn(),
+    updateTeam: jest.fn(),
     createStadiumName: jest.fn(),
     createMedia: jest.fn(),
     findMediaIdsByUrl: jest.fn(),
@@ -110,6 +111,7 @@ describe('tool registry', () => {
       'update_player',
       'update_player_history',
       'update_player_stats',
+      'update_team',
     ]);
     const readNames = new Set(readTools.map((t) => t.name));
     for (const name of names) {
@@ -146,6 +148,7 @@ describe('tool registry', () => {
       'update_player',
       'update_player_history',
       'update_player_stats',
+      'update_team',
     ]);
   });
 
@@ -422,6 +425,27 @@ describe('player, team and stadium name tools', () => {
     await call('create_team', { name: 'Tottenham Hotspur Two', is_tottenham: true });
 
     expect(mocked.createTeam).toHaveBeenCalledWith({ name: 'Tottenham Hotspur Two' });
+  });
+
+  it('update_team changes only the fields passed, by integer id', async () => {
+    await call('update_team', { team_id: 12, name: 'Brighton & Hove Albion' });
+    expect(mocked.updateTeam).toHaveBeenLastCalledWith({ id: 12, name: 'Brighton & Hove Albion' });
+
+    await call('update_team', { team_id: ARSENAL_ID, primary_color: 'red-600', short_name: null });
+    expect(mocked.updateTeam).toHaveBeenLastCalledWith({ id: ARSENAL_ID, primary_color: 'red-600', short_name: null });
+  });
+
+  it('update_team never lets the model change is_tottenham', async () => {
+    await call('update_team', { team_id: ARSENAL_ID, is_tottenham: true });
+
+    expect(mocked.updateTeam).toHaveBeenCalledWith({ id: ARSENAL_ID });
+  });
+
+  it('update_team requires an integer team id', async () => {
+    const result: ToolOutput = await callWriteTool(tool('update_team'), { team_id: 'brighton', name: 'Brighton' });
+
+    expect(result.isError).toBe(true);
+    expect(mocked.updateTeam).not.toHaveBeenCalled();
   });
 
   it('add_stadium_name passes the name to the service', async () => {

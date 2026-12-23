@@ -381,6 +381,12 @@ describe('team service', () => {
 
     await expectServiceError(services.deleteTeam({ id: UUID_A }), 400, /id/);
   });
+
+  it('trims the names, so a stray space can\'t get stored (WEB-339)', async () => {
+    respond = (q) => (q.op === 'select' ? { data: { id: 12 } } : { data: [{ id: 12 }] });
+    await services.updateTeam({ id: 12, name: 'Brighton & Hove Albion ', short_name: ' Brighton' });
+    expect(writes()[0].values).toEqual({ name: 'Brighton & Hove Albion', short_name: 'Brighton' });
+  });
 });
 
 describe('media service', () => {
