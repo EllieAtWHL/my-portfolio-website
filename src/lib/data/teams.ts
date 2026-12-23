@@ -5,6 +5,12 @@ import { Team } from './stadiums';
 import type { Player } from './players';
 import { fetchAllFromDB, fetchByIdFromDB, fetchWithMatchCountFromDB } from './generic-fetchers';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
+import {
+  getCurrentClubFromHistory,
+  getTottenhamSpellsFromHistory,
+  PLAYER_HISTORY_WITH_TEAMS_SELECT,
+  TOTTENHAM_TEAM_ID,
+} from './player-history';
 
 export interface TeamWithMatchCount extends Team {
   match_count?: number;
@@ -18,9 +24,15 @@ export interface PlayerWithStats extends Player {
   red_cards: number;
 }
 
+// A row on a team's roster tabs. Only Tottenham's roster carries stats:
+// player_stats is only recorded for matches against Spurs, so another club's
+// totals would read as her career there ("3 apps" for an Arsenal stalwart).
+// Other clubs' rosters carry current_club and tottenham_spells instead (WEB-344).
+export type TeamRosterPlayer = Player & Partial<PlayerStatsAggregate>;
+
 export interface TeamPlayers {
-  current: PlayerWithStats[];
-  former: PlayerWithStats[];
+  current: TeamRosterPlayer[];
+  former: TeamRosterPlayer[];
 }
 
 // Raw database fetch functions
@@ -146,15 +158,17 @@ export function aggregatePlayerStats(rows: PlayerStatRow[]): Map<string, PlayerS
 }
 
 async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
+  const isTottenham = Number(teamId) === TOTTENHAM_TEAM_ID;
+
   // Fetch player_history records for this team - paginated (WEB-168), since
-  // Tottenham's history grows with every season's signings.
+  // Tottenham's history grows with every season's signings. Another club's
+  // roster also needs each player's full history (every club, not just this
+  // one) to resolve her current club and Tottenham spells (WEB-344).
+  const playerSelect = isTottenham ? 'player:players(*)' : `player:players(*, ${PLAYER_HISTORY_WITH_TEAMS_SELECT})`;
   const { data: playerHistory, error: historyError } = await fetchAllPaginated((from, to) =>
     supabase
       .from('player_history')
-      .select(`
-        *,
-        player:players(*)
-      `)
+      .select(`*, ${playerSelect}`)
       .eq('team_id', teamId)
       .order('id', { ascending: true })
       .range(from, to)
@@ -167,7 +181,9 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
     throw historyError;
   }
 
-  const statsByPlayer = await fetchPlayerStatsAggregateForTeam(teamId);
+  // Only Tottenham's roster shows stats (see TeamRosterPlayer), so another
+  // club's page skips the player_stats read altogether.
+  const statsByPlayer = isTottenham ? await fetchPlayerStatsAggregateForTeam(teamId) : null;
 
   // Group history records by player first, rather than bucketing each record
   // independently - a player who left and later re-signed (e.g. a squad-number
@@ -188,9 +204,8 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
 
   const isCurrentRecord = (record: HistoryRecord) => !record.left_on || new Date(record.left_on) > new Date();
 
-  // Separate into current and former players with stats
-  const currentPlayers: PlayerWithStats[] = [];
-  const formerPlayers: PlayerWithStats[] = [];
+  const currentPlayers: TeamRosterPlayer[] = [];
+  const formerPlayers: TeamRosterPlayer[] = [];
 
   recordsByPlayer.forEach(({ player, records }) => {
     const currentRecord = records.find(isCurrentRecord);
@@ -200,17 +215,27 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
       (record.joined_on ?? '') > (latest.joined_on ?? '') ? record : latest
     );
 
-    const playerStats = statsByPlayer.get(player.id) || { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 };
-    const playerWithStats: PlayerWithStats = {
-      ...player,
-      squad_number: relevantRecord.squad_number,
-      ...playerStats
-    };
+    let rosterPlayer: TeamRosterPlayer;
+    if (statsByPlayer) {
+      const playerStats = statsByPlayer.get(player.id) || { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 };
+      rosterPlayer = { ...player, squad_number: relevantRecord.squad_number, ...playerStats };
+    } else {
+      // Drop the raw embedded history once it's been resolved, so it isn't
+      // cached and sent to the client alongside the fields derived from it.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { player_history, ...playerFields } = player as Player & { player_history?: unknown };
+      rosterPlayer = {
+        ...playerFields,
+        squad_number: relevantRecord.squad_number,
+        current_club: getCurrentClubFromHistory(player),
+        tottenham_spells: getTottenhamSpellsFromHistory(player),
+      };
+    }
 
     if (currentRecord) {
-      currentPlayers.push(playerWithStats);
+      currentPlayers.push(rosterPlayer);
     } else {
-      formerPlayers.push(playerWithStats);
+      formerPlayers.push(rosterPlayer);
     }
   });
 

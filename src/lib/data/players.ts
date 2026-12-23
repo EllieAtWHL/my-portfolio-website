@@ -3,20 +3,16 @@ import { fetchAllPaginated } from '@/lib/utils/paginate';
 import { createCachedFunction, CACHE_TAGS } from './cache-utils';
 import { Match } from './matches';
 import { isMalformedIdError } from './generic-fetchers';
+import {
+  compareByJoinedOnDesc,
+  getCurrentClubFromHistory,
+  PLAYER_HISTORY_WITH_TEAMS_SELECT,
+  toTeamRef,
+  TOTTENHAM_TEAM_ID,
+  type CurrentClub,
+  type TottenhamSpell,
+} from './player-history';
 import { aggregatePlayerStats, fetchPlayerStatsAggregateForTeam, type PlayerStatRow, type PlayerStatsAggregate, type PlayerWithStats as TeamPlayerWithStats } from './teams';
-
-// Tottenham Women's team_id - the single source of truth for this fact in
-// this file (getSquadNumberFromHistory below compares against it directly;
-// call sites that need a string, e.g. fetchPlayerStatsAggregateForTeam's
-// teamId param, convert with String()).
-const TOTTENHAM_TEAM_ID = 1;
-
-// Shared Supabase select fragment for player_history joined to both of its team
-// relations. Needs explicit FK hints (team:teams!<fk_name>) because player_history
-// now has two FKs to teams (team_id, on_loan_from_team_id) - PostgREST can't
-// disambiguate an embed on "teams" without one.
-const PLAYER_HISTORY_WITH_TEAMS_SELECT =
-  'player_history:player_history(*, team:teams!player_history_team_id_fkey(id, name), on_loan_from_team:teams!player_history_on_loan_from_team_id_fkey(id, name))';
 
 export interface PlayerHistoryEntry {
   /** The player_history row id, for update_player_history in the admin MCP (WEB-337). */
@@ -43,7 +39,9 @@ export interface Player {
   // WEB-165: when she retired, if she has. Use isRetired() to decide whether
   // to show it, since a current club takes precedence.
   retired_on: string | null;
-  current_club?: { id: number; name: string; onLoanFrom: { id: number; name: string } | null } | null;
+  current_club?: CurrentClub | null;
+  // WEB-344: only resolved on a non-Tottenham team's roster, see getPlayersForTeam.
+  tottenham_spells?: TottenhamSpell[];
   history?: PlayerHistoryEntry[];
   created_at: string;
   updated_at: string;
@@ -91,12 +89,6 @@ export interface TeamLineup {
   players: PlayerWithStats[];
 }
 
-// Projects a joined team/on_loan_from_team relation (as returned by Supabase's
-// embedded-resource select) down to the {id, name} shape exposed on Player/PlayerHistoryEntry.
-function toTeamRef(team: { id: number; name: string } | null | undefined): { id: number; name: string } | null {
-  return team ? { id: team.id, name: team.name } : null;
-}
-
 // Helper function to find the correct squad number from player_history as of a
 // given reference date (the match date for match lineups, or today for a
 // player's current squad number) - not always "today", since a squad number
@@ -118,47 +110,6 @@ function getSquadNumberFromHistory(player: any, referenceDate: Date = new Date()
   // callers (match lineups, the single-player profile page) beyond what any
   // current ticket covers.
   return relevantHistory?.squad_number || null;
-}
-
-// Shared by getCurrentClubFromHistory and getHistoryFromRecord: orders raw player_history
-// rows by joined_on descending, breaking ties on created_at. The created_at tiebreak
-// matters because Array.sort is only stable relative to input order, and PostgREST does
-// not guarantee row order for an embedded relation without an explicit .order() - so two
-// rows sharing a joined_on (a same-day transfer, or a data-entry duplicate) would
-// otherwise fall back to unordered DB return order, silently reintroducing the same
-// DB-order-dependent ambiguity these functions exist to avoid.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function compareByJoinedOnDesc(a: any, b: any): number {
-  const joinedDiff = (b.joined_on ?? '').localeCompare(a.joined_on ?? '');
-  if (joinedDiff !== 0) return joinedDiff;
-  return (b.created_at ?? '').localeCompare(a.created_at ?? '');
-}
-
-// Helper function to find a player's current club (any team, not just Tottenham) from
-// player_history. A player can have two records open at once - e.g. an outbound loan
-// away from Tottenham while the Tottenham contract itself stays open with no left_on.
-// Picking the most recently joined open record (rather than an unordered .find())
-// resolves this correctly on its own: a loan's joined_on is always later than the
-// still-open parent-club record it overlaps, so it naturally sorts first - no separate
-// "prefer loan records" rule needed, which would otherwise risk surfacing a stale loan
-// row over a genuinely newer non-loan record (e.g. an admin forgetting to close the old
-// loan row when the player returns). The chosen record's own on_loan_from_team (if any)
-// is what's surfaced via onLoanFrom.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function getCurrentClubFromHistory(player: any): { id: number; name: string; onLoanFrom: { id: number; name: string } | null } | null {
-  const openRecords = (player?.player_history ?? [])
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .filter((history: any) => !history.left_on || new Date(history.left_on) > new Date())
-    .sort(compareByJoinedOnDesc);
-
-  const record = openRecords[0];
-  if (!record?.team) return null;
-
-  return {
-    id: record.team.id,
-    name: record.team.name,
-    onLoanFrom: toTeamRef(record.on_loan_from_team),
-  };
 }
 
 // Helper function to build a player's full club history (all teams, ongoing stint first,

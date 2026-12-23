@@ -280,6 +280,73 @@ describe('teams data layer', () => {
       expect(result.current[0].squad_number).toBe(14);
     });
 
+    describe('for a non-Tottenham team (WEB-344)', () => {
+      const spursRow = (joined_on: string, left_on: string | null) => ({
+        team_id: 1, joined_on, left_on, created_at: joined_on, team: { id: 1, name: 'Tottenham Hotspur' }, on_loan_from_team: null,
+      });
+
+      it("skips player_stats, and resolves each player's current club and Tottenham spells from her full history", async () => {
+        const exSpur = {
+          id: 'A', last_name: 'Ex-Spur', first_name: 'X', retired_on: null,
+          player_history: [
+            spursRow('2019-07-01', '2021-06-30'),
+            // Squad-number change: adjoining row, still one spell.
+            spursRow('2021-07-01', '2023-06-30'),
+            { team_id: 3, joined_on: '2023-07-01', left_on: null, created_at: '2023-07-01', team: { id: 3, name: 'Arsenal' }, on_loan_from_team: null },
+          ],
+        };
+        const movedOn = {
+          id: 'B', last_name: 'Moved-On', first_name: 'Y', retired_on: null,
+          player_history: [
+            { team_id: 3, joined_on: '2018-07-01', left_on: '2020-06-30', created_at: '2018-07-01', team: { id: 3, name: 'Arsenal' }, on_loan_from_team: null },
+            { team_id: 4, joined_on: '2020-07-01', left_on: null, created_at: '2020-07-01', team: { id: 4, name: 'Chelsea' }, on_loan_from_team: null },
+          ],
+        };
+        const playerHistory = [
+          { player: exSpur, joined_on: '2023-07-01', left_on: null, squad_number: 9 },
+          { player: movedOn, joined_on: '2018-07-01', left_on: '2020-06-30', squad_number: 4 },
+        ];
+        // No player_stats response configured: mockSupabaseFrom throws if it's queried.
+        const mockFrom = mockSupabaseFrom({ player_history: { data: playerHistory, error: null } });
+        jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+        const { getPlayersForTeam } = await import('@/lib/data/teams');
+        const result = await getPlayersForTeam('3');
+
+        expect(mockFrom.mock.calls.map(([table]) => table)).toEqual(['player_history']);
+        const select = (mockFrom.mock.results[0].value as { select: jest.Mock }).select;
+        expect(select.mock.calls[0][0]).toContain('player:players(*, player_history:player_history(');
+
+        const [a] = result.current;
+        expect(a.id).toBe('A');
+        expect(a.squad_number).toBe(9);
+        expect(a.current_club).toEqual({ id: 3, name: 'Arsenal', onLoanFrom: null });
+        expect(a.tottenham_spells).toEqual([{ joined_on: '2019-07-01', left_on: '2023-06-30' }]);
+        expect(a.appearances).toBeUndefined();
+        expect(a).not.toHaveProperty('player_history');
+
+        const [b] = result.former;
+        expect(b.id).toBe('B');
+        expect(b.current_club).toEqual({ id: 4, name: 'Chelsea', onLoanFrom: null });
+        expect(b.tottenham_spells).toEqual([]);
+      });
+
+      it("still selects only the player (no nested history) for Tottenham's own roster", async () => {
+        const mockFrom = mockSupabaseFrom({
+          player_history: { data: [], error: null },
+          player_stats: { data: [], error: null },
+        });
+        jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+        const { getPlayersForTeam } = await import('@/lib/data/teams');
+        await getPlayersForTeam('1');
+
+        const select = (mockFrom.mock.results[0].value as { select: jest.Mock }).select;
+        expect(select.mock.calls[0][0]).toBe('*, player:players(*)');
+        expect(mockFrom.mock.calls.map(([table]) => table)).toContain('player_stats');
+      });
+    });
+
     it('rejects when the player_stats query errors, rather than caching zeroed career stats (WEB-254)', async () => {
       const playerHistory = [
         { player: { id: 'A', last_name: 'Solo', first_name: 'X' }, left_on: null, squad_number: 1 },
