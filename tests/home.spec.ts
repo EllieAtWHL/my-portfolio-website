@@ -39,3 +39,5 @@ test.describe('Home page', () => {
     await expect(page.getByRole('tab', { name: 'Awards' })).toHaveAttribute('aria-selected', 'true');
   });
 });
+
+// WEB-341 verification, do not merge
