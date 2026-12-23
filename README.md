@@ -68,3 +68,5 @@ FullStory, Vercel Analytics and Speed Insights need no environment variables. Al
 ## Deployment
 
 Vercel deploys every push to `main` straight to production. A PR gets a preview deployment unless nothing in it can change the site: automated photo-manifest PRs never create one, and `vercel.json`'s ignore step skips the build for PRs that only change docs, migrations, tests, workflows, local scripts or test/lint config (see `reference/PROJECT_CONTEXT.md`, "Deployment Pipeline"). Supabase migrations in `supabase/migrations/` apply automatically when they merge to `main`. GitHub Actions runs lint, typecheck, tests, the build and Playwright on PRs (only the ones a PR's changes can affect, see decision [0007](./reference/decisions/0007-ci-change-gating-at-job-and-step-level.md)), but it doesn't block the deploy, so the PR merge is the review gate. Why it works this way: decisions [0006](./reference/decisions/0006-direct-vercel-deploys.md) and [0009](./reference/decisions/0009-schema-migrations-in-git.md).
+
+<!-- WEB-341 verification, do not merge -->

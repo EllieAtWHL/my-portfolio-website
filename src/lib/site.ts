@@ -115,3 +115,5 @@ export function buildHomeStructuredData() {
     ],
   };
 }
+
+// WEB-341 verification, do not merge
