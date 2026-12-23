@@ -177,6 +177,9 @@ export default function AdminPage() {
         if (matchesRes.data) setMatches(matchesRes.data as Match[]);
         if (stadiumsRes.data) {
           setStadiums(stadiumsRes.data as Stadium[]);
+          // Same endpoint the Stadiums tab refetches on open (fetchRecentRecords):
+          // seeding it here means that tab never flashes an empty list (WEB-346).
+          setRecentStadiums(stadiumsRes.data as Stadium[]);
         } else {
           console.warn('No stadiums data');
         }

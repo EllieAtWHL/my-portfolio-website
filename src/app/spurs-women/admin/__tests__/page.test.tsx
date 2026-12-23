@@ -263,6 +263,20 @@ describe('AdminPage', () => {
     (console.error as jest.Mock).mockRestore();
   });
 
+  it('shows stadiums straight away on the Stadiums tab, without waiting for its own refetch', async () => {
+    render(<AdminPage />);
+    expect(await screen.findByText('+ New Match')).toBeInTheDocument();
+
+    // Every stadia GET from here on (the tab's per-open refetch) never resolves.
+    callAdminApiMock.mockImplementation((endpoint: string) =>
+      endpoint === 'stadia' ? new Promise(() => {}) : defaultCallAdminApiImpl(endpoint)
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Stadiums' }));
+
+    expect(await screen.findByText('Tottenham Hotspur Stadium')).toBeInTheDocument();
+    expect(screen.queryByText(/No stadiums/i)).not.toBeInTheDocument();
+  });
+
   it('opens the form in edit mode when an existing record is clicked', async () => {
     render(<AdminPage />);
     await waitFor(() => expect(screen.getByText('Matches')).toBeInTheDocument());
