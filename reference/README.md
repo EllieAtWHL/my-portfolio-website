@@ -40,6 +40,7 @@ AI agents working in this codebase.
 | [`spurs-women/mcp/README.md`](./spurs-women/mcp/README.md) | MCP servers that let AI assistants like Claude query the Spurs Women data: the public `/spurs-women/mcp` and the private bearer-token `/spurs-women/mcp/admin`. Covers tools, connecting, admin token setup and rotation, security, quota protection |
 | [`spurs-women/groundhopper/README.md`](./spurs-women/groundhopper/README.md) | Groundhopper daily stadium map game: rules, scoring, data source, map tiles/zoom choices |
 | [`spurs-women/player-stats-research-job.md`](./spurs-women/player-stats-research-job.md) | Weekly scheduled routine that surveys and researches missing `player_stats` coverage (WEB-114), match stats (WEB-262) and media links from approved sources (WEB-324), plus the data conventions research and applying follow, the approved media source list, and how to apply the sourced data once researched |
+| [`spurs-women/club-history-research.md`](./spurs-women/club-history-research.md) | Researching and recording players' club history (`player_history`, WEB-337/WEB-345): batch-and-approve process, date and loan rules, sources and their quirks (Soccerdonna IDs, placeholder dates, blocked sites), identity checks, known club renames, writing and verifying rows |
 
 ## Conventions
 
