@@ -59,3 +59,5 @@ function canSkipPreview(files) {
 }
 
 module.exports = { PREVIEW_IRRELEVANT_PATTERNS, isPreviewIrrelevant, canSkipPreview };
+
+// WEB-341 verification, do not merge
