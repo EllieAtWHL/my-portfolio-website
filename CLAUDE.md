@@ -181,11 +181,11 @@ The admin page was decomposed from one ~3,100-line file into:
 - `src/types/spurs-women-admin.ts` — shared entity types
 - `src/hooks/useSearchPagination.ts` — generic search+pagination
 - `src/hooks/admin/{useMatchesAdmin,useTeamsAdmin,usePlayersAdmin,useStadiumsAdmin,usePlayerStatsModal}.ts` — per-entity state/CRUD; `usePlayerStatsModal` is separate because that modal is opened from both the matches and players tabs (the trickiest cross-hook wiring point — see the "adds player stats to a player" test in `page.test.tsx`)
-- `src/components/admin/tables/*` — thin per-entity wrappers around shared `DataTable.tsx`
-- `src/components/admin/modals/*` — thin per-entity wrappers around shared `FormModal.tsx`
-- `src/components/admin/RelatedList.tsx` — deliberately *not* merged onto `DataTable` despite similar-looking table rendering. Don't "simplify" these into one component — see decision [0013](reference/decisions/0013-relatedlist-not-merged-into-datatable.md).
+- `src/components/spurs-women/admin/tables/*` — thin per-entity wrappers around shared `DataTable.tsx`
+- `src/components/spurs-women/admin/modals/*` — thin per-entity wrappers around shared `FormModal.tsx`
+- `src/components/spurs-women/admin/RelatedList.tsx` — deliberately *not* merged onto `DataTable` despite similar-looking table rendering. Don't "simplify" these into one component — see decision [0013](reference/decisions/0013-relatedlist-not-merged-into-datatable.md).
 
-Admin components are moving under `src/components/spurs-women/admin/` (WEB-348), while `src/hooks/admin/`, `src/lib/admin/`, the admin types and `src/app/api/admin/` deliberately stay top-level: `components/` is organised by section, everything else by concern. Don't nest the rest to "finish" it - see decision [0016](reference/decisions/0016-admin-components-nested-under-spurs-women.md).
+Admin components live under `src/components/spurs-women/admin/` (moved in WEB-348), while `src/hooks/admin/`, `src/lib/admin/`, the admin types and `src/app/api/admin/` deliberately stay top-level: `components/` is organised by section, everything else by concern. Don't nest the rest to "finish" it - see decision [0016](reference/decisions/0016-admin-components-nested-under-spurs-women.md).
 
 Match score/stat fields must be saved as `null` when blank, never `0` — a blank and a genuine zero are semantically different (`matches.ts` filters on `spurs_score is null` to detect unscored fixtures). Always build match payloads via `buildMatchPayload` in `src/lib/admin-match-payload.ts` rather than constructing them inline.
 

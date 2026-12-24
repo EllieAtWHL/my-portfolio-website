@@ -1,5 +1,5 @@
 import { Button } from '@/components/Button';
-import { Pagination } from '@/components/admin/Pagination';
+import { Pagination } from '@/components/spurs-women/admin/Pagination';
 import SearchInput from '@/components/spurs-women/SearchInput';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
 

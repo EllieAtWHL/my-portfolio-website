@@ -1,13 +1,13 @@
 'use client';
 
-import { StadiumForm } from '@/components/admin/StadiumForm';
-import { StadiumNameModal } from '@/components/admin/modals/StadiumNameModal';
-import { RelatedList } from '@/components/admin/RelatedList';
-import { TabNav } from '@/components/admin/TabNav';
-import { Pagination } from '@/components/admin/Pagination';
-import { StadiumsTable } from '@/components/admin/tables/StadiumsTable';
+import { StadiumForm } from '@/components/spurs-women/admin/StadiumForm';
+import { StadiumNameModal } from '@/components/spurs-women/admin/modals/StadiumNameModal';
+import { RelatedList } from '@/components/spurs-women/admin/RelatedList';
+import { TabNav } from '@/components/spurs-women/admin/TabNav';
+import { Pagination } from '@/components/spurs-women/admin/Pagination';
+import { StadiumsTable } from '@/components/spurs-women/admin/tables/StadiumsTable';
 import SearchInput from '@/components/spurs-women/SearchInput';
-import { SelectInput } from '@/components/admin/FormField';
+import { SelectInput } from '@/components/spurs-women/admin/FormField';
 import { useStadiumsAdmin } from '@/hooks/admin/useStadiumsAdmin';
 import type { Team } from '@/types/spurs-women-admin';
 

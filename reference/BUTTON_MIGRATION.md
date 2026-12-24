@@ -144,7 +144,7 @@ Your new Button component consolidates all button patterns into a single, reusab
 
 Migration is **not** complete. As of the last audit (2026-12), 15 production files still render raw `<button>` elements instead of the shared `Button` component (in addition to `Button.tsx` itself, `spurs-women/SpursTabButton.tsx` — a shared Spurs Women tab-button component, same exemption as `Button.tsx`: it legitimately renders a native `<button>` internally so its own two consumers don't have to — `regicide/IconButton.tsx`, same exemption again: it deliberately does *not* look like a `Button` at all, restoring the original site's low-opacity icon-only stats trigger rather than a filled/labelled button (both `regicide/StatsIconButton.tsx` and `regicide/RulesIconButton.tsx` are thin wrappers around it) — and `TabNavigation.tsx`, same exemption once more: a shared ARIA-tabs component used by both `src/components/ExperienceContent.tsx` and `src/components/ProjectsContent.tsx`, extracted so neither renders a raw `<button>` directly any more):
 
-- `src/components/admin/TabNav.tsx` (generic tab switcher, used for the admin page's matches/teams/players/stadiums tabs and edit sub-tabs — since the admin page decomposition, `src/app/spurs-women/admin/page.tsx` itself no longer renders any raw `<button>` directly)
+- `src/components/spurs-women/admin/TabNav.tsx` (generic tab switcher, used for the admin page's matches/teams/players/stadiums tabs and edit sub-tabs — since the admin page decomposition, `src/app/spurs-women/admin/page.tsx` itself no longer renders any raw `<button>` directly)
 - `src/components/Modal.tsx` (close button)
 - `src/components/UpdateBanner.tsx` (dismiss button)
 - `src/components/London2012Layout.tsx` (mobile navigation toggle)
@@ -154,8 +154,8 @@ Migration is **not** complete. As of the last audit (2026-12), 15 production fil
 - `src/components/regicide/GameOverModal.tsx` (close button)
 - `src/components/regicide/RulesModal.tsx` (close button - same markup as `GameOverModal`'s, so migrate the two together)
 - `src/components/regicide/Toast.tsx` (dismiss-on-click toast)
-- `src/components/admin/CollapsibleFormSection.tsx` (collapsible section toggle, used by `MatchForm.tsx`'s collapsible sections — `MatchForm.tsx` itself no longer renders a raw `<button>` directly, since this toggle was extracted into its own component)
-- `src/components/admin/ColorPicker.tsx` (swatch/custom color buttons)
+- `src/components/spurs-women/admin/CollapsibleFormSection.tsx` (collapsible section toggle, used by `MatchForm.tsx`'s collapsible sections — `MatchForm.tsx` itself no longer renders a raw `<button>` directly, since this toggle was extracted into its own component)
+- `src/components/spurs-women/admin/ColorPicker.tsx` (swatch/custom color buttons)
 - `src/components/spurs-women/LightboxGallery.tsx` (prev/next/close/thumbnail buttons)
 - `src/components/ErrorBoundary.tsx` (fallback UI's "Try again" button)
 - `src/components/microbrew/Copper.tsx` (bespoke transparent hex-grid slot buttons on the Microbrew game board)

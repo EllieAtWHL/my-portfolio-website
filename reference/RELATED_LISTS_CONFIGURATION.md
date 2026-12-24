@@ -9,8 +9,8 @@ The related lists feature displays child records (media and player_stats) associ
 ## Location
 
 The related lists are implemented in:
-- Component: `/src/components/admin/RelatedList.tsx`
-- Usage: since the WEB-127 admin-page decomposition, the 5 `<RelatedList>` instances no longer live in `page.tsx` directly - they're in the per-tab panels under `/src/components/admin/panels/`: Media and Player Stats (shown under a match) are in `MatchesTabPanel.tsx`, Player Stats (shown under a player - this one has the extra Opponent column, see below) and Player History are in `PlayersTabPanel.tsx`, and Stadium Names is in `StadiumsTabPanel.tsx`. Media is grouped by `type` (not `media_type` - see "Available Media Fields" below). Line numbers shift as these files change; search for `<RelatedList` to find current locations.
+- Component: `/src/components/spurs-women/admin/RelatedList.tsx`
+- Usage: since the WEB-127 admin-page decomposition, the 5 `<RelatedList>` instances no longer live in `page.tsx` directly - they're in the per-tab panels under `/src/components/spurs-women/admin/panels/`: Media and Player Stats (shown under a match) are in `MatchesTabPanel.tsx`, Player Stats (shown under a player - this one has the extra Opponent column, see below) and Player History are in `PlayersTabPanel.tsx`, and Stadium Names is in `StadiumsTabPanel.tsx`. Media is grouped by `type` (not `media_type` - see "Available Media Fields" below). Line numbers shift as these files change; search for `<RelatedList` to find current locations.
 
 ## Configuring Media Related Lists
 
