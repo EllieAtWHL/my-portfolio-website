@@ -9,12 +9,8 @@ import { Pagination } from '@/components/admin/Pagination';
 import { PlayersTable } from '@/components/admin/tables/PlayersTable';
 import SearchInput from '@/components/spurs-women/SearchInput';
 import { usePlayersAdmin } from '@/hooks/admin/usePlayersAdmin';
-import { getTeamDisplayName } from '@/lib/utils/team-display';
+import { findTeamById, getTeamDisplayName, teamNameById } from '@/lib/utils/team-display';
 import type { Match, PlayerStats, Team } from '@/types/spurs-women-admin';
-
-function teamNameById(teams: Team[], teamId: number): string {
-  return teams.find(t => t.id === teamId)?.name ?? teamId.toString();
-}
 
 // Shared by the Player Stats related list's Opponent column and its search filter
 // (WEB-169), so the two stay in sync rather than re-deriving this independently.
@@ -23,8 +19,7 @@ function teamNameById(teams: Team[], teamId: number): string {
 export function resolveOpponentName(stat: PlayerStats, match: Match | undefined, teams: Team[]): string {
   if (!match) return '';
   const opponentTeamId = match.home_team_id === stat.team_id ? match.away_team_id : match.home_team_id;
-  const opponentTeam = teams.find(t => t.id === opponentTeamId);
-  return getTeamDisplayName(opponentTeam, '');
+  return getTeamDisplayName(findTeamById(teams, opponentTeamId), '');
 }
 
 // The Player Stats related list's search predicate (WEB-169) - a plain function so it

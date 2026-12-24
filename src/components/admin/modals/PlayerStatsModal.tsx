@@ -1,4 +1,5 @@
 import { FormModal } from './FormModal';
+import { findTeamById, getTeamDisplayName } from '@/lib/utils/team-display';
 import type { PlayerStats, Player, Match, Team } from '@/types/spurs-women-admin';
 
 interface PlayerStatsModalProps {
@@ -61,11 +62,11 @@ export function PlayerStatsModal({
         >
           <option value="">Select a match</option>
           {matches.map((match) => {
-            const homeTeam = teams.find(t => t.id === match.home_team_id);
-            const awayTeam = teams.find(t => t.id === match.away_team_id);
+            const homeName = getTeamDisplayName(findTeamById(teams, match.home_team_id), 'TBC');
+            const awayName = getTeamDisplayName(findTeamById(teams, match.away_team_id), 'TBC');
             return (
               <option key={match.id} value={match.id}>
-                {match.date} - {homeTeam?.short_name || 'TBC'} vs {awayTeam?.short_name || 'TBC'}
+                {match.date} - {homeName} vs {awayName}
               </option>
             );
           })}
