@@ -24,15 +24,26 @@ describe('getMatchResult', () => {
   });
 
   it('ignores a half-entered extra-time score', () => {
-    expect(getMatchResult({ spurs_score: 1, opponent_score: 1, spurs_score_aet: 2, opponent_score_aet: null })).toBe('D');
+    expect(getMatchResult({ spurs_score: 1, opponent_score: 1, spurs_score_aet: 2, opponent_score_aet: null })).toBe(
+      'D'
+    );
   });
 
   it('records a match decided on penalties as a draw', () => {
     // 2023 League Cup v Arsenal: 3-3, lost 3-4 on penalties.
-    expect(getMatchResult({ spurs_score: 3, opponent_score: 3, spurs_score_pens: 3, opponent_score_pens: 4 })).toBe('D');
-    expect(getMatchResult({
-      spurs_score: 0, opponent_score: 0, spurs_score_aet: 0, opponent_score_aet: 0, spurs_score_pens: 5, opponent_score_pens: 4,
-    })).toBe('D');
+    expect(getMatchResult({ spurs_score: 3, opponent_score: 3, spurs_score_pens: 3, opponent_score_pens: 4 })).toBe(
+      'D'
+    );
+    expect(
+      getMatchResult({
+        spurs_score: 0,
+        opponent_score: 0,
+        spurs_score_aet: 0,
+        opponent_score_aet: 0,
+        spurs_score_pens: 5,
+        opponent_score_pens: 4,
+      })
+    ).toBe('D');
   });
 });
 
@@ -43,7 +54,10 @@ describe('getFinalScore', () => {
 
   it('prefers the extra-time score over the 90-minute one', () => {
     expect(getFinalScore({ spurs_score: 1, opponent_score: 1 })).toEqual({ spurs: 1, opponent: 1 });
-    expect(getFinalScore({ spurs_score: 1, opponent_score: 1, spurs_score_aet: 2, opponent_score_aet: 1 })).toEqual({ spurs: 2, opponent: 1 });
+    expect(getFinalScore({ spurs_score: 1, opponent_score: 1, spurs_score_aet: 2, opponent_score_aet: 1 })).toEqual({
+      spurs: 2,
+      opponent: 1,
+    });
   });
 });
 

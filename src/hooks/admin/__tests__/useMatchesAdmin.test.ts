@@ -10,10 +10,38 @@ jest.mock('@/lib/api-client', () => ({
 
 const mockCallAdminApi = callAdminApi as jest.Mock;
 
-const spurs: Team = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', is_tottenham: true, primary_color: null, secondary_color: null };
-const arsenal: Team = { id: 2, name: 'Arsenal', short_name: 'ARS', is_tottenham: false, primary_color: null, secondary_color: null };
-const chelsea: Team = { id: 3, name: 'Chelsea', short_name: 'CHE', is_tottenham: false, primary_color: null, secondary_color: null };
-const manCity: Team = { id: 4, name: 'Manchester City', short_name: 'MCI', is_tottenham: false, primary_color: null, secondary_color: null };
+const spurs: Team = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  is_tottenham: true,
+  primary_color: null,
+  secondary_color: null,
+};
+const arsenal: Team = {
+  id: 2,
+  name: 'Arsenal',
+  short_name: 'ARS',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
+const chelsea: Team = {
+  id: 3,
+  name: 'Chelsea',
+  short_name: 'CHE',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
+const manCity: Team = {
+  id: 4,
+  name: 'Manchester City',
+  short_name: 'MCI',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
 
 const stadiumA: Stadium = {
   id: 'stadium-1',
@@ -165,12 +193,14 @@ function makeStat(overrides: Partial<PlayerStats>): PlayerStats {
   };
 }
 
-function setup(options: {
-  matches?: Match[];
-  teams?: Team[];
-  stadiums?: Stadium[];
-  stadiumNames?: StadiumName[];
-} = {}) {
+function setup(
+  options: {
+    matches?: Match[];
+    teams?: Team[];
+    stadiums?: Stadium[];
+    stadiumNames?: StadiumName[];
+  } = {}
+) {
   const setMatches = jest.fn();
   const setLoading = jest.fn();
   const showMessage = jest.fn();
@@ -776,9 +806,7 @@ describe('useMatchesAdmin', () => {
     });
 
     it('shows the create-mode success message and resets the form on success', async () => {
-      (global.fetch as jest.Mock)
-        .mockResolvedValueOnce(okResponse())
-        .mockResolvedValueOnce(okResponse({ data: [] }));
+      (global.fetch as jest.Mock).mockResolvedValueOnce(okResponse()).mockResolvedValueOnce(okResponse({ data: [] }));
       const { result, showMessage } = setup();
       act(() => result.current.setMatchForm(validForm));
 
@@ -793,9 +821,7 @@ describe('useMatchesAdmin', () => {
 
     it('shows the update-mode success message when in edit mode', async () => {
       mockCallAdminApi.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [] });
-      (global.fetch as jest.Mock)
-        .mockResolvedValueOnce(okResponse())
-        .mockResolvedValueOnce(okResponse({ data: [] }));
+      (global.fetch as jest.Mock).mockResolvedValueOnce(okResponse()).mockResolvedValueOnce(okResponse({ data: [] }));
       const { result, showMessage } = setup();
 
       await act(async () => {
@@ -821,7 +847,10 @@ describe('useMatchesAdmin', () => {
         await result.current.handleMatchSubmit(fakeEvent);
       });
 
-      expect(showMessage).toHaveBeenCalledWith('Match created successfully. Did this match go to extra time?', 'success');
+      expect(showMessage).toHaveBeenCalledWith(
+        'Match created successfully. Did this match go to extra time?',
+        'success'
+      );
     });
 
     it('reloads matches from the exact GET endpoint and applies the returned data', async () => {
@@ -841,9 +870,7 @@ describe('useMatchesAdmin', () => {
     });
 
     it('does not update matches when the reload has no data', async () => {
-      (global.fetch as jest.Mock)
-        .mockResolvedValueOnce(okResponse())
-        .mockResolvedValueOnce(okResponse({}));
+      (global.fetch as jest.Mock).mockResolvedValueOnce(okResponse()).mockResolvedValueOnce(okResponse({}));
       const { result, setMatches } = setup();
       act(() => result.current.setMatchForm(validForm));
 
@@ -855,9 +882,7 @@ describe('useMatchesAdmin', () => {
     });
 
     it('swallows a reload failure after a successful save', async () => {
-      (global.fetch as jest.Mock)
-        .mockResolvedValueOnce(okResponse())
-        .mockRejectedValueOnce(new Error('reload boom'));
+      (global.fetch as jest.Mock).mockResolvedValueOnce(okResponse()).mockRejectedValueOnce(new Error('reload boom'));
       const { result, showMessage } = setup();
       act(() => result.current.setMatchForm(validForm));
 
@@ -870,7 +895,10 @@ describe('useMatchesAdmin', () => {
     });
 
     it('uses the response error and create-mode prefix when the response is not ok', async () => {
-      (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, json: async () => ({ error: 'Server exploded' }) });
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ error: 'Server exploded' }),
+      });
       const { result, showMessage } = setup();
       act(() => result.current.setMatchForm(validForm));
 
@@ -1000,7 +1028,13 @@ describe('useMatchesAdmin', () => {
     describe('openEditMedia', () => {
       it('copies present fields through unchanged', () => {
         const { result } = setup();
-        const media = makeMedia({ id: 'media-1', title: 'Report', url: 'https://x', caption: 'A caption', sort_order: 3 });
+        const media = makeMedia({
+          id: 'media-1',
+          title: 'Report',
+          url: 'https://x',
+          caption: 'A caption',
+          sort_order: 3,
+        });
 
         act(() => result.current.openEditMedia(media));
 

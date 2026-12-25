@@ -62,8 +62,7 @@ export interface Recipe {
 }
 
 export type ReputationCard =
-  | { id: string; type: 'flavour'; flavour: Flavour }
-  | { id: string; type: 'regional'; countries: readonly Country[] };
+  { id: string; type: 'flavour'; flavour: Flavour } | { id: string; type: 'regional'; countries: readonly Country[] };
 
 export const MALT_DARKNESS: Record<MaltColour, number> = {
   yellow: 1,

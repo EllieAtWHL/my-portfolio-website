@@ -6,7 +6,12 @@ describe('DateRangeFilter', () => {
     const onFromChange = jest.fn();
     const onToChange = jest.fn();
     render(
-      <DateRangeFilter fromValue="2026-01-01" toValue="2026-06-01" onFromChange={onFromChange} onToChange={onToChange} />
+      <DateRangeFilter
+        fromValue="2026-01-01"
+        toValue="2026-06-01"
+        onFromChange={onFromChange}
+        onToChange={onToChange}
+      />
     );
 
     expect(screen.getByLabelText('From')).toHaveValue('2026-01-01');

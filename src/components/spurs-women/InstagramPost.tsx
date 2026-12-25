@@ -62,12 +62,7 @@ export default function InstagramPost({ url }: { url: string }) {
   if (!hasConsent) {
     return (
       <div key="fallback">
-        <EmbedConsentFallback
-          service="Instagram"
-          href={url}
-          linkLabel="View this post on Instagram"
-          theme="spurs"
-        />
+        <EmbedConsentFallback service="Instagram" href={url} linkLabel="View this post on Instagram" theme="spurs" />
       </div>
     );
   }

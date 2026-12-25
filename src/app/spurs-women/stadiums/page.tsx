@@ -1,6 +1,12 @@
 import { Metadata } from 'next';
 import { Card } from '@/components/Card';
-import { getStadiumsWithMatchCounts, StadiumWithMatchCount, StadiumName, getAllStadiumNames, getCurrentStadiumName } from '@/lib/data/stadiums';
+import {
+  getStadiumsWithMatchCounts,
+  StadiumWithMatchCount,
+  StadiumName,
+  getAllStadiumNames,
+  getCurrentStadiumName,
+} from '@/lib/data/stadiums';
 import Link from 'next/link';
 import { generatePageMetadata } from '@/lib/metadata';
 
@@ -27,7 +33,7 @@ export default async function StadiumsPage() {
 
   const stadiumsWithCurrentNames = stadiums.map((stadium) => ({
     ...stadium,
-    currentName: getCurrentStadiumName(namesByStadium[stadium.id] ?? []) || stadium.name
+    currentName: getCurrentStadiumName(namesByStadium[stadium.id] ?? []) || stadium.name,
   }));
 
   // Sort alphabetically by current name
@@ -46,23 +52,19 @@ export default async function StadiumsPage() {
 
       {stadiumsWithCurrentNames.length === 0 ? (
         <Card variant="spursAccent">
-          <p className="text-center spurs-text">
-            No stadium information available at the moment.
-          </p>
+          <p className="text-center spurs-text">No stadium information available at the moment.</p>
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {stadiumsWithCurrentNames.map((stadium) => (
-            <Link 
-              key={stadium.slug} 
-              href={`/spurs-women/stadiums/${stadium.slug}`}
-              className="block h-full"
-            >
+            <Link key={stadium.slug} href={`/spurs-women/stadiums/${stadium.slug}`} className="block h-full">
               <Card variant="spursAccent" hover={true} clickable={true} className="h-full">
                 <div className="flex justify-between items-start mb-1">
                   <div className="spurs-text text-base font-semibold">{stadium.currentName}</div>
                   <p className="text-xs">
-                    {stadium.match_count === 0 ? 'No matches' : `${stadium.match_count} match${stadium.match_count === 1 ? '' : 'es'}`}
+                    {stadium.match_count === 0
+                      ? 'No matches'
+                      : `${stadium.match_count} match${stadium.match_count === 1 ? '' : 'es'}`}
                   </p>
                 </div>
                 {stadium.city && stadium.country && (
@@ -71,9 +73,7 @@ export default async function StadiumsPage() {
                   </p>
                 )}
                 {stadium.capacity && (
-                  <p className="spurs-text text-xs opacity-75">
-                    Capacity: {stadium.capacity.toLocaleString()}
-                  </p>
+                  <p className="spurs-text text-xs opacity-75">Capacity: {stadium.capacity.toLocaleString()}</p>
                 )}
               </Card>
             </Link>

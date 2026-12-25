@@ -20,23 +20,16 @@ export default function SeasonFilterClient({ matches, seasonName, seasonReview }
   return (
     <main id="main-content" className="p-8 pb-footer-clearance">
       <div className="max-w-6xl mx-auto">
-        <h1 className="spurs-text font-bold mb-6 text-center">
-          {seasonName}
-        </h1>
+        <h1 className="spurs-text font-bold mb-6 text-center">{seasonName}</h1>
 
         {/* Season Review Card */}
-        <SeasonReviewCard
-          review={seasonReview}
-        />
+        <SeasonReviewCard review={seasonReview} />
 
         {/* Season Stats */}
         <SeasonStats matches={filteredMatches} seasonName={seasonName} />
 
         {/* Comprehensive Filters */}
-        <MatchFilterControls
-          matches={matches}
-          onFilteredMatchesChange={onFilteredMatchesChange}
-        />
+        <MatchFilterControls matches={matches} onFilteredMatchesChange={onFilteredMatchesChange} />
 
         {/* Matches Grid */}
         <FilteredMatchList

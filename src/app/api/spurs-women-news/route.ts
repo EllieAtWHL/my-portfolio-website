@@ -17,9 +17,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ news });
   } catch (error) {
     console.error('Error in Spurs women news API route:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch Spurs women news' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch Spurs women news' }, { status: 500 });
   }
 }

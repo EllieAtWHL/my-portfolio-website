@@ -63,8 +63,18 @@ export interface WriteTool {
   run: (args: unknown) => Promise<unknown>;
 }
 
-const CREATES: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
-const OVERWRITES: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
+const CREATES: ToolAnnotations = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+};
+const OVERWRITES: ToolAnnotations = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
+  openWorldHint: false,
+};
 
 function defineTool<S extends z.ZodObject>(definition: {
   name: string;
@@ -98,7 +108,8 @@ const READ_FIRST = 'Look up ids with the search_*/list_* tools first - never gue
 const recordId = (what: string) => z.string().describe(`${what} id (UUID).`);
 const teamId = (what: string) => z.number().int().describe(`${what} id (integer, from search_teams).`);
 const date = (what: string) => z.string().describe(`${what} (YYYY-MM-DD).`);
-const nullableCount = (what: string) => z.number().int().nullable().optional().describe(`${what}. null = not recorded.`);
+const nullableCount = (what: string) =>
+  z.number().int().nullable().optional().describe(`${what}. null = not recorded.`);
 const nullableText = (what: string) => z.string().nullable().optional().describe(what);
 const flag = (what: string) => z.boolean().optional().describe(what);
 
@@ -155,11 +166,13 @@ const createMatchTool = defineTool({
   name: 'create_match',
   title: 'Create a match',
   description:
-    'Add a Tottenham Hotspur Women fixture or result. ' + READ_FIRST + ' ' +
+    'Add a Tottenham Hotspur Women fixture or result. ' +
+    READ_FIRST +
+    ' ' +
     'Get season_id from list_seasons, opponent_team_id from search_teams, stadium_id from search_stadiums, and ' +
     'competition_id from get_match on an earlier match in the same competition. ' +
-    'Check get_upcoming_matches / get_matches_v_team first so you don\'t add a duplicate. ' +
-    'Leave scores out for a fixture that hasn\'t been played: missing scores and stats are saved as null (not 0).',
+    "Check get_upcoming_matches / get_matches_v_team first so you don't add a duplicate. " +
+    "Leave scores out for a fixture that hasn't been played: missing scores and stats are saved as null (not 0).",
   annotations: CREATES,
   inputSchema: z.object({
     season_id: recordId('Season'),
@@ -215,12 +228,13 @@ const updateMatchTool = defineTool({
     if ((is_home_match === undefined) !== (opponent_team_id === undefined)) {
       throw new ToolInputError(
         'Pass is_home_match and opponent_team_id together (get_match shows the current ones), so the home and ' +
-        'away teams are set correctly. Nothing was saved.'
+          'away teams are set correctly. Nothing was saved.'
       );
     }
-    const teams = is_home_match === undefined || opponent_team_id === undefined
-      ? {}
-      : { is_home_match, ...(await matchTeams(is_home_match, opponent_team_id)) };
+    const teams =
+      is_home_match === undefined || opponent_team_id === undefined
+        ? {}
+        : { is_home_match, ...(await matchTeams(is_home_match, opponent_team_id)) };
     return saved(await updateMatch({ id: match_id, ...changes, ...teams }));
   },
 });
@@ -231,7 +245,7 @@ const setMatchScoreTool = defineTool({
   description:
     'Record or correct the result of a match. Call get_match first to confirm it is the right one. ' +
     'Sets all six score fields at once: any extra-time or penalty score you leave out is cleared to null, so a ' +
-    'corrected score can\'t keep a stale shootout. Extra time only if the 90-minute score was level; penalties ' +
+    "corrected score can't keep a stale shootout. Extra time only if the 90-minute score was level; penalties " +
     'only if the deciding score was level. Pass null for both 90-minute scores to clear a result.',
   annotations: OVERWRITES,
   inputSchema: z.object({
@@ -244,15 +258,17 @@ const setMatchScoreTool = defineTool({
     opponent_score_pens: matchScoreShape.opponent_score_pens,
   }),
   handler: async ({ match_id, ...scores }) =>
-    saved(await updateMatch({
-      id: match_id,
-      spurs_score: scores.spurs_score,
-      opponent_score: scores.opponent_score,
-      spurs_score_aet: scores.spurs_score_aet ?? null,
-      opponent_score_aet: scores.opponent_score_aet ?? null,
-      spurs_score_pens: scores.spurs_score_pens ?? null,
-      opponent_score_pens: scores.opponent_score_pens ?? null,
-    })),
+    saved(
+      await updateMatch({
+        id: match_id,
+        spurs_score: scores.spurs_score,
+        opponent_score: scores.opponent_score,
+        spurs_score_aet: scores.spurs_score_aet ?? null,
+        opponent_score_aet: scores.opponent_score_aet ?? null,
+        spurs_score_pens: scores.spurs_score_pens ?? null,
+        opponent_score_pens: scores.opponent_score_pens ?? null,
+      })
+    ),
 });
 
 // --- player stats ----------------------------------------------------------
@@ -261,7 +277,7 @@ const playerStatsShape = {
   started: flag('Started the match.'),
   captain: z.boolean().nullable().optional().describe('Captained the side.'),
   was_substitute: flag('Came on as a substitute.'),
-  was_unused_substitute: flag('On the bench but didn\'t play.'),
+  was_unused_substitute: flag("On the bench but didn't play."),
   minute_on: nullableCount('Minute she came on'),
   minute_off: nullableCount('Minute she went off'),
   minutes_played: nullableCount('Minutes played'),
@@ -287,9 +303,11 @@ const playerStatsShape = {
 
 const addPlayerStatsTool = defineTool({
   name: 'add_player_stats',
-  title: 'Add a player\'s match stats',
+  title: "Add a player's match stats",
   description:
-    'Record one player\'s appearance and stats for a match (one call per player). ' + READ_FIRST + ' ' +
+    "Record one player's appearance and stats for a match (one call per player). " +
+    READ_FIRST +
+    ' ' +
     'Get player_id from search_players and match_id from get_previous_matches or get_match; get_match also shows ' +
     'who already has stats. For a new appearance, stats you leave out are not recorded (null), not 0. If she ' +
     'already has stats for that match, only the fields you pass change, the rest (and her team) are kept, and ' +
@@ -298,7 +316,8 @@ const addPlayerStatsTool = defineTool({
   inputSchema: z.object({
     player_id: recordId('Player'),
     match_id: recordId('Match'),
-    team_id: teamId('The team she played for').optional()
+    team_id: teamId('The team she played for')
+      .optional()
       .describe('The team she played for (integer, from search_teams). Defaults to Tottenham for a new appearance.'),
     ...playerStatsShape,
   }),
@@ -309,17 +328,21 @@ const addPlayerStatsTool = defineTool({
     // move an opponent's player to Spurs.
     const existingId = await findPlayerStatsId({ player_id, match_id });
     if (existingId) {
-      return saved(await updatePlayerStats({ id: existingId, ...stats, ...(team_id === undefined ? {} : { team_id }) }));
+      return saved(
+        await updatePlayerStats({ id: existingId, ...stats, ...(team_id === undefined ? {} : { team_id }) })
+      );
     }
-    return saved(await createPlayerStats({ player_id, match_id, ...stats, team_id: team_id ?? await getSpursTeamId() }));
+    return saved(
+      await createPlayerStats({ player_id, match_id, ...stats, team_id: team_id ?? (await getSpursTeamId()) })
+    );
   },
 });
 
 const updatePlayerStatsTool = defineTool({
   name: 'update_player_stats',
-  title: 'Update a player\'s match stats',
+  title: "Update a player's match stats",
   description:
-    'Correct an existing player_stats row by its own id: player_stats_id on each player in get_match\'s ' +
+    "Correct an existing player_stats row by its own id: player_stats_id on each player in get_match's " +
     'line-ups. Call get_match first. Only the fields you pass change; pass null to clear a stat, minute, rating or captain. ' +
     'If you only have the player and match, add_player_stats does the same job.',
   annotations: OVERWRITES,
@@ -342,7 +365,7 @@ const playerShape = {
   height_cm: nullableCount('Height in cm'),
   weight_kg: nullableCount('Weight in kg'),
   profile_image_url: nullableText('Profile photo URL (http/https).'),
-  legacy_number: nullableCount('Legacy number (the club\'s all-time player number)'),
+  legacy_number: nullableCount("Legacy number (the club's all-time player number)"),
   retired_on: nullableText(
     'Date she retired from playing (YYYY-MM-DD). Close her last club spell too (update_player_history), or the site ' +
       'keeps showing that club. ' +
@@ -354,7 +377,7 @@ const createPlayerTool = defineTool({
   name: 'create_player',
   title: 'Create a player',
   description:
-    'Add a new player. Call search_players first (try the surname, and spelling without accents) so you don\'t ' +
+    "Add a new player. Call search_players first (try the surname, and spelling without accents) so you don't " +
     'add a duplicate. Squad numbers and club spells are player history: add them with add_player_history.',
   annotations: CREATES,
   inputSchema: z.object({
@@ -368,7 +391,7 @@ const updatePlayerTool = defineTool({
   name: 'update_player',
   title: 'Update a player',
   description:
-    'Change an existing player\'s profile. Call get_player first to check the current values. ' +
+    "Change an existing player's profile. Call get_player first to check the current values. " +
     'Only the fields you pass change; pass null to clear any field except last_name.',
   annotations: OVERWRITES,
   inputSchema: z.object({
@@ -387,23 +410,29 @@ const updatePlayerTool = defineTool({
 const playerHistoryShape = {
   squad_number: nullableCount('Squad number she wore in this spell'),
   left_on: nullableText('Date she left (YYYY-MM-DD). Leave out or null while the spell is ongoing.'),
-  on_loan_from_team_id: z.number().int().nullable().optional()
+  on_loan_from_team_id: z
+    .number()
+    .int()
+    .nullable()
+    .optional()
     .describe('For a loan: the parent club she was loaned from (integer team id). null = not a loan.'),
 };
 
 const addPlayerHistoryTool = defineTool({
   name: 'add_player_history',
-  title: 'Add a club spell to a player\'s history',
+  title: "Add a club spell to a player's history",
   description:
-    'Record one spell at a club in a player\'s club history: Tottenham or any other club, before or after her time ' +
-    'at Tottenham, or a loan. ' + READ_FIRST + ' ' +
+    "Record one spell at a club in a player's club history: Tottenham or any other club, before or after her time " +
+    'at Tottenham, or a loan. ' +
+    READ_FIRST +
+    ' ' +
     'Call get_player first: its club_history shows the spells already recorded (it can lag behind writes made since ' +
     'the last refresh_cache, but a spell at the same club from the same date is refused anyway). ' +
-    'Get team_id from search_teams; if the club isn\'t there, add it with create_team. ' +
+    "Get team_id from search_teams; if the club isn't there, add it with create_team. " +
     'One row per spell, and a new row when her squad number changes partway through a spell (adjoining dates). ' +
     'Leave left_on out only for the club she is at now: an open spell becomes her current club. ' +
     'For a loan, team_id is the club she went to and on_loan_from_team_id her parent club. ' +
-    'The saved row\'s id is the history_id that update_player_history takes.',
+    "The saved row's id is the history_id that update_player_history takes.",
   annotations: CREATES,
   inputSchema: z.object({
     player_id: recordId('Player'),
@@ -426,9 +455,9 @@ const addPlayerHistoryTool = defineTool({
 
 const updatePlayerHistoryTool = defineTool({
   name: 'update_player_history',
-  title: 'Update a club spell in a player\'s history',
+  title: "Update a club spell in a player's history",
   description:
-    'Correct an existing club spell by its id: history_id on each entry in get_player\'s club_history. ' +
+    "Correct an existing club spell by its id: history_id on each entry in get_player's club_history. " +
     'Call get_player first to check the current values. Only the fields you pass change; pass null to clear ' +
     'left_on (the spell is ongoing again), squad_number or on_loan_from_team_id (not a loan). ' +
     'Use it to close a spell when she leaves a club, by setting left_on.',
@@ -457,8 +486,8 @@ const createTeamTool = defineTool({
   title: 'Create a team',
   description:
     'Add a new team: an opponent, or a club a player has played for. Call search_teams first (try the short name ' +
-    'too) so you don\'t add a duplicate. Returns the new team\'s integer id, for create_match or add_player_history. ' +
-    'A team only appears on the site\'s Teams page once it has a match against Tottenham.',
+    "too) so you don't add a duplicate. Returns the new team's integer id, for create_match or add_player_history. " +
+    "A team only appears on the site's Teams page once it has a match against Tottenham.",
   annotations: CREATES,
   inputSchema: z.object({
     name: z.string().describe('Full name, e.g. "Arsenal Women".'),
@@ -471,9 +500,9 @@ const updateTeamTool = defineTool({
   name: 'update_team',
   title: 'Update a team',
   description:
-    'Change an existing team\'s name, short name or colours by its integer id. Call search_teams or get_team ' +
+    "Change an existing team's name, short name or colours by its integer id. Call search_teams or get_team " +
     'first to check the current values. Only the fields you pass change; pass null to clear the short name or a ' +
-    'colour. Whether a team is Tottenham (is_tottenham) can\'t be changed here: that is done in the admin UI.',
+    "colour. Whether a team is Tottenham (is_tottenham) can't be changed here: that is done in the admin UI.",
   annotations: OVERWRITES,
   inputSchema: z.object({
     team_id: teamId('The team'),
@@ -493,7 +522,7 @@ const addStadiumNameTool = defineTool({
   annotations: CREATES,
   inputSchema: z.object({
     stadium_id: recordId('Ground'),
-    name: z.string().describe('The ground\'s name.'),
+    name: z.string().describe("The ground's name."),
     valid_from: date('Date the name took effect'),
     valid_to: nullableText('Date the name stopped being used (YYYY-MM-DD). Leave out if it is still current.'),
     is_primary: flag('Whether this is the name to show by default.'),
@@ -520,7 +549,7 @@ async function refuseDuplicateLink(match_id: string, url: string, ownId?: string
 const mediaShape = {
   title: nullableText('Title shown on the match page, e.g. the article headline or video title.'),
   caption: nullableText('Optional caption or short description.'),
-  sort_order: z.number().int().optional().describe('Display order within the match\'s media, lower first (default 0).'),
+  sort_order: z.number().int().optional().describe("Display order within the match's media, lower first (default 0)."),
 };
 
 const addMediaTool = defineTool({
@@ -528,7 +557,7 @@ const addMediaTool = defineTool({
   title: 'Add a media link to a match',
   description:
     'Link an article, social media post or video to a match. Call get_match first: its media list shows what is ' +
-    'already linked, and the same url can\'t be added twice to one match. ' +
+    "already linked, and the same url can't be added twice to one match. " +
     'type "video-external" is a YouTube (or other) video link, "social media" a post (e.g. Bluesky), "article" a ' +
     'news report or blog post. Photos and photo albums are added through the admin upload flow, not here.',
   annotations: CREATES,
@@ -548,7 +577,7 @@ const updateMediaTool = defineTool({
   name: 'update_media',
   title: 'Update a match media link',
   description:
-    'Correct an existing media link by its id (the id on each item in get_match\'s media). Call get_match first. ' +
+    "Correct an existing media link by its id (the id on each item in get_match's media). Call get_match first. " +
     'Only the fields you pass change; pass null to clear the title or caption. ' +
     'To move a link to another match, pass match_id. Only article, social media and video links can be changed ' +
     'here: photos and photo albums are managed in the admin UI.',
@@ -581,8 +610,8 @@ const refreshCacheTool = defineTool({
   name: 'refresh_cache',
   title: 'Refresh the site cache',
   description:
-    'Clear the site\'s cached data so pages show the latest saves. Call it once after a batch of writes ' +
-    '(for example after adding all of a research ticket\'s media links), not after every write. ' +
+    "Clear the site's cached data so pages show the latest saves. Call it once after a batch of writes " +
+    "(for example after adding all of a research ticket's media links), not after every write. " +
     'Pass the tags to clear, or leave tags out to clear everything. Writes to media need "media", match ' +
     'details and scores "matches", player stats "players" and "matches", club history "players" and "teams", team names and colours "teams", "matches", "players" and "stadiums".',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },

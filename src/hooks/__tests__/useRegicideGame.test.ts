@@ -180,7 +180,9 @@ describe('useRegicideGame', () => {
     });
 
     it('allows same-rank sets of 2s (up to 4), 3s (up to 3), 4s (up to 2) and 5s (up to 2)', () => {
-      expect(isValidSelection([card('hearts', '2'), card('spades', '2'), card('clubs', '2')], card('diamonds', '2'))).toBe(true);
+      expect(
+        isValidSelection([card('hearts', '2'), card('spades', '2'), card('clubs', '2')], card('diamonds', '2'))
+      ).toBe(true);
       expect(
         isValidSelection(
           [card('hearts', '2'), card('spades', '2'), card('clubs', '2'), card('diamonds', '2')],
@@ -189,7 +191,9 @@ describe('useRegicideGame', () => {
       ).toBe(false); // already at the 4-card limit for rank 2
 
       expect(isValidSelection([card('hearts', '3'), card('spades', '3')], card('clubs', '3'))).toBe(true);
-      expect(isValidSelection([card('hearts', '3'), card('spades', '3'), card('clubs', '3')], card('diamonds', '3'))).toBe(false);
+      expect(
+        isValidSelection([card('hearts', '3'), card('spades', '3'), card('clubs', '3')], card('diamonds', '3'))
+      ).toBe(false);
 
       expect(isValidSelection([card('hearts', '4')], card('spades', '4'))).toBe(true);
       expect(isValidSelection([card('hearts', '4'), card('spades', '4')], card('clubs', '4'))).toBe(false);
@@ -454,7 +458,14 @@ describe('useRegicideGame', () => {
       const { gameData } = result.current;
       // Three more Jacks remain queued (only diamonds-J was fought), so the next
       // royal drawn is clubs-J - the defeated diamonds-J itself is what matters here.
-      expect(gameData.royalCard).toEqual({ suit: 'clubs', rank: 'J', attack: 10, maxAttack: 10, health: 20, maxHealth: 20 });
+      expect(gameData.royalCard).toEqual({
+        suit: 'clubs',
+        rank: 'J',
+        attack: 10,
+        maxAttack: 10,
+        health: 20,
+        maxHealth: 20,
+      });
       expect(gameData.royalDeck).toHaveLength(10);
       expect(gameData.discardPile.some((c) => c.rank === 'J' && c.suit === 'diamonds')).toBe(false);
       expect(gameData.tavernDeck.some((c) => c.rank === 'J' && c.suit === 'diamonds')).toBe(true);
@@ -573,11 +584,16 @@ describe('useRegicideGame', () => {
       const rendered = dealFixtureGame();
       const { result } = rendered;
       const play = (index: number) => act(() => result.current.selectHandCard(index));
-      play(0); act(() => result.current.attack()); // 2h, Jack hits back for 10
-      play(6); play(5); // discard 9h, 8h
-      play(0); act(() => result.current.attack()); // 3h
-      play(3); play(2); // discard 7h, 6h
-      play(0); act(() => result.current.attack()); // 4h
+      play(0);
+      act(() => result.current.attack()); // 2h, Jack hits back for 10
+      play(6);
+      play(5); // discard 9h, 8h
+      play(0);
+      act(() => result.current.attack()); // 3h
+      play(3);
+      play(2); // discard 7h, 6h
+      play(0);
+      act(() => result.current.attack()); // 4h
       expect(result.current.gameData.phase).toBe('defend');
       expect(result.current.gameData.defenceRemaining).toBe(10);
       expect(result.current.gameData.playerHand.map(cardLabel)).toEqual(['hearts-5']);

@@ -133,17 +133,25 @@ export function MatchesTabPanel({
               records={mediaRecords}
               columns={[
                 { key: 'title', label: 'Title' },
-                { key: 'url', label: 'URL', render: (value: unknown) => {
-                  const url = value as string;
-                  return (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="spurs-text hover:underline">
-                      {url.length > 50 ? `${url.substring(0, 50)}...` : url}
-                    </a>
-                  );
-                }},
+                {
+                  key: 'url',
+                  label: 'URL',
+                  render: (value: unknown) => {
+                    const url = value as string;
+                    return (
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="spurs-text hover:underline">
+                        {url.length > 50 ? `${url.substring(0, 50)}...` : url}
+                      </a>
+                    );
+                  },
+                },
                 { key: 'sort_order', label: 'Sort Order' },
               ]}
-              onNew={() => mediaType === 'photo album' ? photoUpload.openPhotoUploadModal() : openNewMedia(mediaType as Media['type'])}
+              onNew={() =>
+                mediaType === 'photo album'
+                  ? photoUpload.openPhotoUploadModal()
+                  : openNewMedia(mediaType as Media['type'])
+              }
               onRecordClick={mediaType === 'photo album' ? () => photoUpload.openPhotoUploadModal() : openEditMedia}
               emptyMessage={`No ${mediaType} records found`}
             />
@@ -159,12 +167,12 @@ export function MatchesTabPanel({
                 label: 'Player',
                 render: (value: unknown) => {
                   const playerId = value as string;
-                  const player = players.find(p => p.id === playerId);
+                  const player = players.find((p) => p.id === playerId);
                   return player ? `${player.first_name} ${player.last_name}` : playerId;
-                }
+                },
               },
-              { key: 'started', label: 'Started', render: (value: unknown) => (value as boolean) ? 'Yes' : 'No' },
-              { key: 'captain', label: 'Captain', render: (value: unknown) => (value as boolean) ? 'Yes' : 'No' },
+              { key: 'started', label: 'Started', render: (value: unknown) => ((value as boolean) ? 'Yes' : 'No') },
+              { key: 'captain', label: 'Captain', render: (value: unknown) => ((value as boolean) ? 'Yes' : 'No') },
               { key: 'goals', label: 'Goals' },
               { key: 'assists', label: 'Assists' },
             ]}

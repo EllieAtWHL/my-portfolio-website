@@ -118,7 +118,7 @@ describe('useStadiumsAdmin', () => {
       const { result } = setup([stadium, anfield]);
 
       expect(result.current.stadiumScope).toBe('spurs-women');
-      expect(result.current.paginatedItems.map(s => s.id)).toEqual(['stadium-1']);
+      expect(result.current.paginatedItems.map((s) => s.id)).toEqual(['stadium-1']);
     });
 
     it('can show only Groundhopper grounds, or all of them, resetting to page 1', () => {
@@ -126,11 +126,11 @@ describe('useStadiumsAdmin', () => {
 
       act(() => result.current.setCurrentPage(2));
       act(() => result.current.setStadiumScope('game-only'));
-      expect(result.current.paginatedItems.map(s => s.id)).toEqual(['stadium-2']);
+      expect(result.current.paginatedItems.map((s) => s.id)).toEqual(['stadium-2']);
       expect(result.current.currentPage).toBe(1);
 
       act(() => result.current.setStadiumScope('all'));
-      expect(result.current.paginatedItems.map(s => s.id)).toEqual(['stadium-1', 'stadium-2']);
+      expect(result.current.paginatedItems.map((s) => s.id)).toEqual(['stadium-1', 'stadium-2']);
     });
   });
 
@@ -463,7 +463,7 @@ describe('useStadiumsAdmin', () => {
       expect(result.current.stadiumForm).toEqual(expectedPayload);
     });
 
-    it('shows the server\'s reason when an update is refused (WEB-222)', async () => {
+    it("shows the server's reason when an update is refused (WEB-222)", async () => {
       mockCallAdminApi.mockResolvedValueOnce({ data: [] }); // related-names GET
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: false,
@@ -479,7 +479,10 @@ describe('useStadiumsAdmin', () => {
         await result.current.handleStadiumSubmit(fakeEvent);
       });
 
-      expect(showMessage).toHaveBeenCalledWith('This ground has 3 Spurs Women matches, so it has to stay a Spurs Women ground.', 'error');
+      expect(showMessage).toHaveBeenCalledWith(
+        'This ground has 3 Spurs Women matches, so it has to stay a Spurs Women ground.',
+        'error'
+      );
       expect(result.current.isStadiumEditMode).toBe(true);
     });
 
@@ -634,7 +637,14 @@ describe('useStadiumsAdmin', () => {
       await act(async () => {
         await result.current.handleEditStadium(stadium); // editingStadiumId = 'stadium-1'
       });
-      act(() => result.current.setStadiumNameForm({ stadium_id: 'stadium-1', name: 'New Name', valid_from: '2021-01-01', valid_to: '' }));
+      act(() =>
+        result.current.setStadiumNameForm({
+          stadium_id: 'stadium-1',
+          name: 'New Name',
+          valid_from: '2021-01-01',
+          valid_to: '',
+        })
+      );
 
       await act(async () => {
         await result.current.handleStadiumNameSubmit();
@@ -662,7 +672,14 @@ describe('useStadiumsAdmin', () => {
         .mockResolvedValueOnce({ data: [] }); // reload GET
       const { result } = setup();
 
-      act(() => result.current.setStadiumNameForm({ stadium_id: '', name: 'New Name', valid_from: '2021-01-01', valid_to: '2022-01-01' }));
+      act(() =>
+        result.current.setStadiumNameForm({
+          stadium_id: '',
+          name: 'New Name',
+          valid_from: '2021-01-01',
+          valid_to: '2022-01-01',
+        })
+      );
       await act(async () => {
         await result.current.handleStadiumNameSubmit();
       });
@@ -702,7 +719,9 @@ describe('useStadiumsAdmin', () => {
       mockCallAdminApi.mockRejectedValueOnce(new Error('Name already exists'));
       const { result } = setup();
 
-      act(() => result.current.setStadiumNameForm({ stadium_id: '', name: 'Dup', valid_from: '2021-01-01', valid_to: null }));
+      act(() =>
+        result.current.setStadiumNameForm({ stadium_id: '', name: 'Dup', valid_from: '2021-01-01', valid_to: null })
+      );
       await act(async () => {
         await result.current.handleStadiumNameSubmit();
       });
@@ -718,7 +737,14 @@ describe('useStadiumsAdmin', () => {
         .mockResolvedValueOnce({}); // reload GET, no data
       const { result } = setup();
 
-      act(() => result.current.setStadiumNameForm({ stadium_id: '', name: 'New Name', valid_from: '2021-01-01', valid_to: null }));
+      act(() =>
+        result.current.setStadiumNameForm({
+          stadium_id: '',
+          name: 'New Name',
+          valid_from: '2021-01-01',
+          valid_to: null,
+        })
+      );
       await act(async () => {
         await result.current.handleStadiumNameSubmit();
       });
@@ -730,7 +756,14 @@ describe('useStadiumsAdmin', () => {
       mockCallAdminApi.mockRejectedValueOnce(new Error('boom'));
       const { result, setLoading } = setup();
 
-      act(() => result.current.setStadiumNameForm({ stadium_id: '', name: 'New Name', valid_from: '2021-01-01', valid_to: null }));
+      act(() =>
+        result.current.setStadiumNameForm({
+          stadium_id: '',
+          name: 'New Name',
+          valid_from: '2021-01-01',
+          valid_to: null,
+        })
+      );
       await act(async () => {
         await result.current.handleStadiumNameSubmit();
       });

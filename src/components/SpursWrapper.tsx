@@ -5,9 +5,5 @@ interface SpursWrapperProps {
 }
 
 export function SpursWrapper({ children }: SpursWrapperProps) {
-  return (
-    <div className="spurs-wrapper min-h-screen">
-      {children}
-    </div>
-  );
+  return <div className="spurs-wrapper min-h-screen">{children}</div>;
 }

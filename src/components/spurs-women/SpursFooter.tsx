@@ -6,7 +6,6 @@ import { useCookieConsent } from '../CookieConsentProvider';
 import { Button } from '../Button';
 import CookieIcon from '../CookieIcon';
 
-
 export default function Footer() {
   const { openPreferences } = useCookieConsent();
 
@@ -14,7 +13,7 @@ export default function Footer() {
     <footer className={`spurs footer`}>
       <div className="findMe floatLeft">
         <p>
-          Follow me on {' '}
+          Follow me on{' '}
           <a
             href="https://bsky.app/profile/ellieatwhl.co.uk"
             target="_blank"
@@ -45,7 +44,6 @@ export default function Footer() {
           <CookieIcon size={18} />
         </Button>
       </div>
-
     </footer>
   );
 }

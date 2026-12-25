@@ -64,5 +64,4 @@ describe('query-builders', () => {
       expect(selectArg.trim()).not.toBe('*');
     });
   });
-
 });

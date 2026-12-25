@@ -20,11 +20,11 @@ export async function GET() {
         .order('id', { ascending: true })
         .range(from, to)
     );
-    
+
     if (error) {
       return NextResponse.json(handleApiError(error, 'Failed to fetch player history'), { status: 400 });
     }
-    
+
     return NextResponse.json({ data });
   } catch (error) {
     return NextResponse.json(handleApiError(error, 'Internal server error'), { status: 500 });

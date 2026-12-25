@@ -52,7 +52,7 @@ export async function createEntityAndReload<T>(
 ): Promise<void> {
   try {
     await callAdminApi(endpoint, 'POST', payload);
-    
+
     // Reload data
     const reloadResponse = await callAdminApi(reloadEndpoint, 'GET');
     if (reloadResponse.data) {

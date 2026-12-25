@@ -19,7 +19,8 @@ interface GroundhopperMapProps {
 // the answer away. Needs no API key (CARTO's dark_nolabels now does). Tiles
 // are <img>s, which the CSP's img-src (https:) already allows. See
 // reference/spurs-women/groundhopper/README.md for the provider choice.
-const TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 const TILE_ATTRIBUTION = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 // The base layer starts drawing road names from about zoom 15 ("Stadium Way"
 // would be a giveaway); at 13 only county boundary names show, and individual
@@ -114,7 +115,11 @@ export default function GroundhopperMap({ guess, answer, interactive, onGuess, r
     if (answer) {
       L.circleMarker(toLeaflet(answer), { radius: 9, weight: 3, className: 'groundhopper-answer-marker' }).addTo(layer);
       if (guess) {
-        L.polyline([toLeaflet(guess), toLeaflet(answer)], { weight: 2, dashArray: '6 6', className: 'groundhopper-line' }).addTo(layer);
+        L.polyline([toLeaflet(guess), toLeaflet(answer)], {
+          weight: 2,
+          dashArray: '6 6',
+          className: 'groundhopper-line',
+        }).addTo(layer);
         map.fitBounds(L.latLngBounds([toLeaflet(guess), toLeaflet(answer)]), { padding: [48, 48], maxZoom: MAX_ZOOM });
       } else {
         map.setView(toLeaflet(answer), MAX_ZOOM);

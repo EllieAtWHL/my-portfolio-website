@@ -15,7 +15,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
   const triggerRef = useRef<HTMLDivElement>(null);
 
   const competitions = useMemo(() => {
-    const uniqueCompetitions = [...new Set(matches.map(match => match.competitions?.name).filter(Boolean))];
+    const uniqueCompetitions = [...new Set(matches.map((match) => match.competitions?.name).filter(Boolean))];
     return uniqueCompetitions.sort();
   }, [matches]);
 
@@ -48,8 +48,12 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
     if (!isDropdownOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node) &&
-          triggerRef.current && !triggerRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        triggerRef.current &&
+        !triggerRef.current.contains(event.target as Node)
+      ) {
         setIsDropdownOpen(false);
       }
     };
@@ -91,16 +95,13 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
           }}
         >
           <div className="flex justify-between items-center">
-            <span>
-              {value.length === 0
-                ? 'All'
-                : value.length === 1
-                  ? value[0]
-                  : `${value.length} selected`
-              }
-            </span>
+            <span>{value.length === 0 ? 'All' : value.length === 1 ? value[0] : `${value.length} selected`}</span>
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                clipRule="evenodd"
+              />
             </svg>
           </div>
         </div>
@@ -110,7 +111,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
           style={{
             maxHeight: '200px',
             overflowY: 'auto',
-            minWidth: '200px'
+            minWidth: '200px',
           }}
         >
           <div className="p-2">
@@ -128,8 +129,11 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
               />
               <span className="text-sm text-white">All</span>
             </label>
-            {competitions.map(competition => (
-              <label key={competition || 'unknown'} className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded cursor-pointer">
+            {competitions.map((competition) => (
+              <label
+                key={competition || 'unknown'}
+                className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded cursor-pointer"
+              >
                 <input
                   type="checkbox"
                   checked={value.includes(competition || 'unknown')}
@@ -137,15 +141,17 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
                     e.stopPropagation();
                     const checkboxValue = competition || 'unknown';
                     if (e.target.checked) {
-                      onChange([...value.filter(c => c !== 'unknown'), checkboxValue]);
+                      onChange([...value.filter((c) => c !== 'unknown'), checkboxValue]);
                     } else {
-                      onChange(value.filter(c => c !== checkboxValue));
+                      onChange(value.filter((c) => c !== checkboxValue));
                     }
                   }}
                   className="rounded text-[var(--spurs-input-focus-ring)] focus:ring-[var(--spurs-input-focus-ring)]"
                 />
                 <span className="text-sm text-white">
-                  {(competition && competition.length > 20) ? competition.substring(0, 17) + '...' : competition || 'Unknown'}
+                  {competition && competition.length > 20
+                    ? competition.substring(0, 17) + '...'
+                    : competition || 'Unknown'}
                 </span>
               </label>
             ))}

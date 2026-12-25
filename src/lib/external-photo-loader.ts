@@ -3,7 +3,7 @@ import { Media } from '@/lib/data/media';
 
 /**
  * External Repository Photo Loading System
- * 
+ *
  * Loads images from external GitHub repository via CDN
  */
 
@@ -23,13 +23,9 @@ export function loadPhotosFromExternalRepo(folderKey: FolderKey, manifest: Photo
  * @param manifest - The photo manifest
  * @returns Array of image URLs
  */
-export function loadPhotosFromGitHub(
-  photo: Media, 
-  manifest: PhotoManifest
-): string[] {
+export function loadPhotosFromGitHub(photo: Media, manifest: PhotoManifest): string[] {
   return loadPhotosFromExternalRepo(photo.url, manifest);
 }
-
 
 /**
  * Validates external repository configuration
@@ -38,26 +34,25 @@ export function loadPhotosFromGitHub(
 export function validateExternalRepoConfig() {
   const requiredEnvVars = ['EXTERNAL_REPO_OWNER', 'EXTERNAL_REPO_NAME'];
   const optionalEnvVars = ['GITHUB_TOKEN', 'CDN_PROVIDER', 'CDN_BASE_URL'];
-  
+
   const validation = {
     required: {} as Record<string, boolean>,
     optional: {} as Record<string, boolean>,
     hasToken: false,
-    canUseApi: false
+    canUseApi: false,
   };
-  
-  requiredEnvVars.forEach(envVar => {
+
+  requiredEnvVars.forEach((envVar) => {
     validation.required[envVar] = !!process.env[envVar];
   });
-  
-  optionalEnvVars.forEach(envVar => {
+
+  optionalEnvVars.forEach((envVar) => {
     validation.optional[envVar] = !!process.env[envVar];
   });
-  
+
   validation.hasToken = !!process.env.GITHUB_TOKEN;
-  validation.canUseApi = validation.hasToken && 
-                        validation.required['EXTERNAL_REPO_OWNER'] && 
-                        validation.required['EXTERNAL_REPO_NAME'];
-  
+  validation.canUseApi =
+    validation.hasToken && validation.required['EXTERNAL_REPO_OWNER'] && validation.required['EXTERNAL_REPO_NAME'];
+
   return validation;
 }

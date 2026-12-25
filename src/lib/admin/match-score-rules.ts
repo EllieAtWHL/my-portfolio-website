@@ -29,8 +29,7 @@ export const PENS_WITHOUT_EXTRA_TIME_WARNING =
 
 type Pair = { spurs: number; opponent: number } | null;
 
-const isSet = (value: number | null | undefined): value is number =>
-  value !== null && value !== undefined;
+const isSet = (value: number | null | undefined): value is number => value !== null && value !== undefined;
 
 /** The pair if both sides are entered, null if neither; records an error if only one is. */
 function readPair(
@@ -60,7 +59,7 @@ export function checkMatchScores(scores: MatchScores): MatchScoreCheck {
     } else if (fullTime.spurs !== fullTime.opponent) {
       errors.push('Extra time is only possible when the 90-minute score is level.');
     } else if (extraTime.spurs < fullTime.spurs || extraTime.opponent < fullTime.opponent) {
-      errors.push('The extra-time score includes the 90-minute goals, so it can\'t be lower than the 90-minute score.');
+      errors.push("The extra-time score includes the 90-minute goals, so it can't be lower than the 90-minute score.");
     }
   }
 
@@ -76,7 +75,7 @@ export function checkMatchScores(scores: MatchScores): MatchScoreCheck {
       );
     }
     if (pens.spurs === pens.opponent) {
-      errors.push('A penalty shootout can\'t end level.');
+      errors.push("A penalty shootout can't end level.");
     }
     // Not an error: some competitions go straight to penalties (every League
     // Cup shootout on record so far), but FA Cup ties have been entered

@@ -38,12 +38,7 @@ export default function AsyncPageShell({
         ) : hasError ? (
           <>
             <h1 className="spurs-text font-bold mb-8 text-center">{heading}</h1>
-            <ErrorState
-              message={errorMessage}
-              onRetry={onRetry}
-              cardVariant="spursAccent"
-              buttonVariant="spurs"
-            />
+            <ErrorState message={errorMessage} onRetry={onRetry} cardVariant="spursAccent" buttonVariant="spurs" />
           </>
         ) : (
           children

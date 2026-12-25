@@ -7,19 +7,19 @@ interface TeamPillProps {
   className?: string;
 }
 
-export default function TeamPill({ 
-  teamName, 
-  primaryColor, 
+export default function TeamPill({
+  teamName,
+  primaryColor,
   secondaryColor,
-  className = "inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-medium transition-colors"
+  className = 'inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-medium transition-colors',
 }: TeamPillProps) {
   return (
-    <span 
+    <span
       className={className}
-      style={{ 
+      style={{
         backgroundColor: getTeamColor(primaryColor || undefined),
         color: getTeamColor(secondaryColor || undefined) || '#ffffff',
-        WebkitTextFillColor: getTeamColor(secondaryColor || undefined) || '#ffffff'
+        WebkitTextFillColor: getTeamColor(secondaryColor || undefined) || '#ffffff',
       }}
     >
       {teamName}

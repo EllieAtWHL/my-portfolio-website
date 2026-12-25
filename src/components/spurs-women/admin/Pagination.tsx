@@ -9,14 +9,7 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-export function Pagination({
-  currentPage,
-  totalPages,
-  totalItems,
-  perPage,
-  itemLabel,
-  onPageChange,
-}: PaginationProps) {
+export function Pagination({ currentPage, totalPages, totalItems, perPage, itemLabel, onPageChange }: PaginationProps) {
   if (totalPages <= 1) return null;
 
   const start = (currentPage - 1) * perPage + 1;
@@ -28,12 +21,7 @@ export function Pagination({
         Showing {start} to {end} of {totalItems} {itemLabel}
       </div>
       <div className="flex space-x-2">
-        <Button
-          variant="spurs"
-          size="sm"
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-        >
+        <Button variant="spurs" size="sm" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
           Previous
         </Button>
         <span className="px-3 py-1 text-sm text-gray-300">

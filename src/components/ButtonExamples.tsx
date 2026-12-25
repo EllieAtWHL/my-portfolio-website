@@ -7,23 +7,41 @@ export function ButtonExamples() {
     <div className="space-y-4 p-8">
       {/* Primary buttons */}
       <div className="flex gap-4">
-        <Button variant="primary" size="sm">Small Primary</Button>
-        <Button variant="primary" size="md">Medium Primary</Button>
-        <Button variant="primary" size="lg">Large Primary</Button>
+        <Button variant="primary" size="sm">
+          Small Primary
+        </Button>
+        <Button variant="primary" size="md">
+          Medium Primary
+        </Button>
+        <Button variant="primary" size="lg">
+          Large Primary
+        </Button>
       </div>
 
       {/* Secondary buttons */}
       <div className="flex gap-4">
-        <Button variant="secondary" size="sm">Small Secondary</Button>
-        <Button variant="secondary" size="md">Medium Secondary</Button>
-        <Button variant="secondary" size="lg">Large Secondary</Button>
+        <Button variant="secondary" size="sm">
+          Small Secondary
+        </Button>
+        <Button variant="secondary" size="md">
+          Medium Secondary
+        </Button>
+        <Button variant="secondary" size="lg">
+          Large Secondary
+        </Button>
       </div>
 
       {/* Ghost buttons */}
       <div className="flex gap-4">
-        <Button variant="ghost" size="sm">Ghost Small</Button>
-        <Button variant="ghost" size="md">Ghost Medium</Button>
-        <Button variant="ghost" size="lg">Ghost Large</Button>
+        <Button variant="ghost" size="sm">
+          Ghost Small
+        </Button>
+        <Button variant="ghost" size="md">
+          Ghost Medium
+        </Button>
+        <Button variant="ghost" size="lg">
+          Ghost Large
+        </Button>
       </div>
 
       {/* Buttons with icons */}

@@ -20,7 +20,13 @@ const stadium: Stadium = {
 
 const names: StadiumName[] = [
   { id: 'name-1', stadium_id: 'stadium-1', name: 'White Hart Lane', valid_from: null, valid_to: '2017-05-14' },
-  { id: 'name-2', stadium_id: 'stadium-1', name: 'Tottenham Hotspur Stadium', valid_from: '2019-04-03', valid_to: null },
+  {
+    id: 'name-2',
+    stadium_id: 'stadium-1',
+    name: 'Tottenham Hotspur Stadium',
+    valid_from: '2019-04-03',
+    valid_to: null,
+  },
 ];
 
 describe('getCurrentStadiumName', () => {

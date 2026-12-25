@@ -1,8 +1,4 @@
-import {
-  loadPhotosFromExternalRepo,
-  loadPhotosFromGitHub,
-  validateExternalRepoConfig,
-} from '../external-photo-loader';
+import { loadPhotosFromExternalRepo, loadPhotosFromGitHub, validateExternalRepoConfig } from '../external-photo-loader';
 import type { PhotoManifest } from '@/types/photo-manifest';
 import type { Media } from '@/lib/data/media';
 

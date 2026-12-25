@@ -1,7 +1,10 @@
 import { unstable_cache } from 'next/cache';
 
 export class CacheError extends Error {
-  constructor(message: string, public readonly originalError?: Error) {
+  constructor(
+    message: string,
+    public readonly originalError?: Error
+  ) {
     super(message);
     this.name = 'CacheError';
   }
@@ -40,10 +43,10 @@ export const CACHE_TAGS = {
   TEAMS: 'teams',
 } as const;
 
-export type CacheTag = typeof CACHE_TAGS[keyof typeof CACHE_TAGS];
+export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
 export const CACHE_KEYS = {
-  matches: (season?: string, competition?: string, variant?: string) => 
+  matches: (season?: string, competition?: string, variant?: string) =>
     `matches${season ? `:${season}` : ''}${competition ? `:${competition}` : ''}${variant ? `:${variant}` : ''}`,
   seasonSummary: (season: string) => `season-summary:${season}`,
   article: (slug: string) => `article:slug:${slug}`,
@@ -62,10 +65,7 @@ export interface CacheOptions {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function createCachedFunction<T extends (...args: any[]) => Promise<any>>(
-  fn: T,
-  options: CacheOptions
-): T {
+export function createCachedFunction<T extends (...args: any[]) => Promise<any>>(fn: T, options: CacheOptions): T {
   const cachedFn = unstable_cache(fn, options.keyParts, {
     tags: options.tags,
     revalidate: options.revalidate || (options.ttl ? CACHE_TTL[options.ttl] : CACHE_TTL.STATIC_CONTENT),
@@ -74,7 +74,7 @@ export function createCachedFunction<T extends (...args: any[]) => Promise<any>>
   return (async (...args: Parameters<T>) => {
     const startTime = Date.now();
     const cacheKey = options.keyParts.join(':');
-    
+
     try {
       if (typeof window === 'undefined') {
         const result = await cachedFn(...args);
@@ -88,7 +88,7 @@ export function createCachedFunction<T extends (...args: any[]) => Promise<any>>
     } catch (error) {
       const duration = Date.now() - startTime;
       console.error(`Cache ERROR: ${cacheKey} after ${duration}ms:`, error);
-      
+
       try {
         console.log(`Cache FALLBACK: Fetching fresh data for ${cacheKey}`);
         const result = await fn(...args);

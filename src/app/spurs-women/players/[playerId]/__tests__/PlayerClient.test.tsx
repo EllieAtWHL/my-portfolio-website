@@ -8,8 +8,22 @@ const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   id: 'match-1',
   date: '2026-03-01',
   kickoff_time: '15:00',
-  home_team: { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', primary_color: '#132257', secondary_color: '#ffffff', is_tottenham: true },
-  away_team: { id: 2, name: 'Chelsea', short_name: 'Chelsea', primary_color: '#034694', secondary_color: '#ffffff', is_tottenham: false },
+  home_team: {
+    id: 1,
+    name: 'Tottenham Hotspur',
+    short_name: 'Spurs',
+    primary_color: '#132257',
+    secondary_color: '#ffffff',
+    is_tottenham: true,
+  },
+  away_team: {
+    id: 2,
+    name: 'Chelsea',
+    short_name: 'Chelsea',
+    primary_color: '#034694',
+    secondary_color: '#ffffff',
+    is_tottenham: false,
+  },
   spurs_score: 2,
   opponent_score: 1,
   spurs_score_aet: null,
@@ -37,8 +51,7 @@ const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   ...overrides,
 });
 
-const statValue = (label: string): string =>
-  screen.getByText(label).previousElementSibling!.textContent!;
+const statValue = (label: string): string => screen.getByText(label).previousElementSibling!.textContent!;
 
 const makeAppearance = (overrides: Partial<PlayerMatchAppearance> = {}): PlayerMatchAppearance => ({
   match: makeMatch(),
@@ -116,7 +129,9 @@ describe('PlayerClient', () => {
   });
 
   it('links Current Club to the team page when the player has a current club', () => {
-    render(<PlayerClient player={{ ...basePlayer, current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null } }} />);
+    render(
+      <PlayerClient player={{ ...basePlayer, current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null } }} />
+    );
 
     const link = screen.getByRole('link', { name: 'Tottenham Hotspur' });
     expect(link).toHaveAttribute('href', '/spurs-women/teams/1');
@@ -154,7 +169,11 @@ describe('PlayerClient', () => {
   it('shows her current club rather than "Retired" while a club spell is still open', () => {
     render(
       <PlayerClient
-        player={{ ...basePlayer, current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null }, retired_on: '2025-05-31' }}
+        player={{
+          ...basePlayer,
+          current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null },
+          retired_on: '2025-05-31',
+        }}
       />
     );
 
@@ -200,7 +219,13 @@ describe('PlayerClient', () => {
         player={{
           ...basePlayer,
           history: [
-            { team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2023-01-05', left_on: null, squad_number: 7, on_loan_from_team: null },
+            {
+              team: { id: 1, name: 'Tottenham Hotspur' },
+              joined_on: '2023-01-05',
+              left_on: null,
+              squad_number: 7,
+              on_loan_from_team: null,
+            },
           ],
         }}
       />
@@ -223,7 +248,13 @@ describe('PlayerClient', () => {
   it('sums appearances, goals, assists, and cards across all matches into Career Stats', () => {
     const matchHistory = [
       makeAppearance({ match: makeMatch({ id: 'm1' }), goals: 2, assists: 1, yellow_cards: 1, red_cards: 0 }),
-      makeAppearance({ match: makeMatch({ id: 'm2', date: '2026-03-08' }), goals: 0, assists: 1, yellow_cards: 0, red_cards: 1 }),
+      makeAppearance({
+        match: makeMatch({ id: 'm2', date: '2026-03-08' }),
+        goals: 0,
+        assists: 1,
+        yellow_cards: 0,
+        red_cards: 1,
+      }),
     ];
     render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
 
@@ -237,9 +268,29 @@ describe('PlayerClient', () => {
 
   it('does not count an unused substitute appearance towards Appearances', () => {
     const matchHistory = [
-      makeAppearance({ match: makeMatch({ id: 'm1' }), started: true, was_substitute: false, was_unused_substitute: false }),
-      makeAppearance({ match: makeMatch({ id: 'm2' }), started: false, was_substitute: true, was_unused_substitute: false }),
-      makeAppearance({ match: makeMatch({ id: 'm3' }), started: false, was_substitute: false, was_unused_substitute: true, minutes_played: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 }),
+      makeAppearance({
+        match: makeMatch({ id: 'm1' }),
+        started: true,
+        was_substitute: false,
+        was_unused_substitute: false,
+      }),
+      makeAppearance({
+        match: makeMatch({ id: 'm2' }),
+        started: false,
+        was_substitute: true,
+        was_unused_substitute: false,
+      }),
+      makeAppearance({
+        match: makeMatch({ id: 'm3' }),
+        started: false,
+        was_substitute: false,
+        was_unused_substitute: true,
+        minutes_played: 0,
+        goals: 0,
+        assists: 0,
+        yellow_cards: 0,
+        red_cards: 0,
+      }),
     ];
     render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
 
@@ -265,11 +316,29 @@ describe('PlayerClient', () => {
     expect(screen.getByText('Started')).toBeInTheDocument();
   });
 
-  it('labels each match row with the player\'s role: Started, Sub (on), or Unused Sub', () => {
+  it("labels each match row with the player's role: Started, Sub (on), or Unused Sub", () => {
     const matchHistory = [
-      makeAppearance({ match: makeMatch({ id: 'm1' }), started: true, was_substitute: false, was_unused_substitute: false, minutes_played: 90 }),
-      makeAppearance({ match: makeMatch({ id: 'm2' }), started: false, was_substitute: true, was_unused_substitute: false, minutes_played: 20 }),
-      makeAppearance({ match: makeMatch({ id: 'm3' }), started: false, was_substitute: false, was_unused_substitute: true, minutes_played: 0 }),
+      makeAppearance({
+        match: makeMatch({ id: 'm1' }),
+        started: true,
+        was_substitute: false,
+        was_unused_substitute: false,
+        minutes_played: 90,
+      }),
+      makeAppearance({
+        match: makeMatch({ id: 'm2' }),
+        started: false,
+        was_substitute: true,
+        was_unused_substitute: false,
+        minutes_played: 20,
+      }),
+      makeAppearance({
+        match: makeMatch({ id: 'm3' }),
+        started: false,
+        was_substitute: false,
+        was_unused_substitute: true,
+        minutes_played: 0,
+      }),
     ];
     render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
 
@@ -288,7 +357,14 @@ describe('PlayerClient', () => {
         match: makeMatch({
           id: 'm2',
           competitions: { name: 'FA Cup' },
-          away_team: { id: 3, name: 'Arsenal', short_name: 'Arsenal', primary_color: '#EF0107', secondary_color: '#ffffff', is_tottenham: false },
+          away_team: {
+            id: 3,
+            name: 'Arsenal',
+            short_name: 'Arsenal',
+            primary_color: '#EF0107',
+            secondary_color: '#ffffff',
+            is_tottenham: false,
+          },
         }),
         goals: 5,
       }),

@@ -33,8 +33,12 @@ export const RETIRED_WITH_CURRENT_CLUB_WARNING =
   'She has a club spell with no Left On date, or one after her retirement date, so the site will keep showing that club rather than "Retired" until you set its Left On in her player history.';
 
 async function checkPlayer(row: Row, context: CheckContext): Promise<string[]> {
-  if (typeof row.retired_on === 'string' && typeof row.date_of_birth === 'string' && row.retired_on < row.date_of_birth) {
-    throw new AdminServiceError('Retired On can\'t be before Date of Birth.');
+  if (
+    typeof row.retired_on === 'string' &&
+    typeof row.date_of_birth === 'string' &&
+    row.retired_on < row.date_of_birth
+  ) {
+    throw new AdminServiceError("Retired On can't be before Date of Birth.");
   }
 
   // A current club always wins over retired_on on the site, so flag the

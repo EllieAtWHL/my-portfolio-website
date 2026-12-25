@@ -41,7 +41,7 @@ describe('AsyncPageShell', () => {
     expect(screen.queryByText('Loading widgets...')).not.toBeInTheDocument();
   });
 
-  it('calls onRetry when the error state\'s retry button is clicked', () => {
+  it("calls onRetry when the error state's retry button is clicked", () => {
     render(
       <AsyncPageShell {...defaultProps} hasError={true}>
         <p>Success content</p>

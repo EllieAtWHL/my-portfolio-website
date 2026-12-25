@@ -29,21 +29,16 @@ export function GameStart({ onStartGame }: GameStartProps) {
     <div className="text-center py-8">
       {/* Title Section */}
       <div className="mb-12">
-        <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight">
-          MICROBREW
-        </h1>
+        <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight">MICROBREW</h1>
         <div className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4 font-light">
           A Game of Crafting and Brewing
         </div>
         <p className="max-w-2xl mx-auto mb-4 text-gray-600 dark:text-gray-400">
-          Microbrew is a medium-weight worker placement / puzzle game hybrid
-          for two players. Run rival breweries: mash malt, arrange your Copper,
-          bottle and ferment your beer, then serve it to customers for cash
-          and reputation.
+          Microbrew is a medium-weight worker placement / puzzle game hybrid for two players. Run rival breweries: mash
+          malt, arrange your Copper, bottle and ferment your beer, then serve it to customers for cash and reputation.
         </p>
         <p className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
-          Microbrew was designed by Nigel and Sarah Kennington and Kickstarted
-          by{' '}
+          Microbrew was designed by Nigel and Sarah Kennington and Kickstarted by{' '}
           <a
             href="https://www.onefreeelephant.co.uk/"
             target="_blank"
@@ -52,8 +47,7 @@ export function GameStart({ onStartGame }: GameStartProps) {
           >
             One Free Elephant
           </a>{' '}
-          in May 2019. This is an unofficial fan-made digital version, and
-          it isn&apos;t for sale. You can{' '}
+          in May 2019. This is an unofficial fan-made digital version, and it isn&apos;t for sale. You can{' '}
           <a
             href="https://www.onefreeelephant.co.uk/Microbrew/"
             target="_blank"
@@ -109,9 +103,7 @@ export function GameStart({ onStartGame }: GameStartProps) {
         >
           Play Game
         </Button>
-        {!onStartGame && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">Coming soon</p>
-        )}
+        {!onStartGame && <p className="text-sm text-gray-600 dark:text-gray-400">Coming soon</p>}
       </form>
     </div>
   );

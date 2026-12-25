@@ -117,7 +117,8 @@ export function StadiumsTabPanel({ stadiumsAdmin, teams, loading }: StadiumsTabP
       <div className="mt-8 spurs-accent-card rounded-lg p-6">
         <div className="flex justify-between items-center mb-4">
           <h3 className="font-semibold spurs-text">
-            {SCOPE_HEADINGS[stadiumScope]} ({filteredStadiumsCount}{stadiumSearch ? ' matching' : ''})
+            {SCOPE_HEADINGS[stadiumScope]} ({filteredStadiumsCount}
+            {stadiumSearch ? ' matching' : ''})
           </h3>
         </div>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row">
@@ -132,7 +133,9 @@ export function StadiumsTabPanel({ stadiumsAdmin, teams, loading }: StadiumsTabP
             />
           </div>
           <div className="sm:w-56">
-            <label htmlFor="admin-stadiums-scope" className="sr-only">Show</label>
+            <label htmlFor="admin-stadiums-scope" className="sr-only">
+              Show
+            </label>
             <SelectInput
               id="admin-stadiums-scope"
               value={stadiumScope}

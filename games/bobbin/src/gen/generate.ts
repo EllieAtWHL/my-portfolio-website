@@ -2,14 +2,14 @@
 // builds exactly the same puzzle on every device, so nothing in here may use
 // Math.random, the clock, or engine-approximated maths (see core/math.ts).
 
-import { parseCode } from "../core/codes.ts";
-import { COLOUR_KEYS, type Colour } from "../core/palette.ts";
-import type { Bobbin, Grid } from "../core/rules.ts";
-import { mulberry32, shuffle } from "../core/rng.ts";
-import { winRate } from "../sim/simulate.ts";
-import { deal, peelBobbins, scramble } from "./bobbins.ts";
-import { DIFFICULTIES, type DifficultyConfig } from "./difficulty.ts";
-import { genPicture, genRings, type PictureMath } from "./pictures.ts";
+import { parseCode } from '../core/codes.ts';
+import { COLOUR_KEYS, type Colour } from '../core/palette.ts';
+import type { Bobbin, Grid } from '../core/rules.ts';
+import { mulberry32, shuffle } from '../core/rng.ts';
+import { winRate } from '../sim/simulate.ts';
+import { deal, peelBobbins, scramble } from './bobbins.ts';
+import { DIFFICULTIES, type DifficultyConfig } from './difficulty.ts';
+import { genPicture, genRings, type PictureMath } from './pictures.ts';
 
 export interface Puzzle {
   code: string;
@@ -21,7 +21,7 @@ export interface Puzzle {
   casual?: number;
   smart?: number;
   /** How the puzzle was chosen: in the target band, closest miss, or fallback. */
-  source: "band" | "closest" | "fallback";
+  source: 'band' | 'closest' | 'fallback';
 }
 
 const ATTEMPTS = 30;
@@ -53,14 +53,14 @@ export function generate(input: string, options: GenerateOptions = {}): Puzzle {
     const cols = deal(rng, bobbins, cfg.deal);
 
     // Must be winnable by a careful player...
-    const smart = winRate(grid, cols, cfg, "smart", SMART_RUNS, rng);
+    const smart = winRate(grid, cols, cfg, 'smart', SMART_RUNS, rng);
     if (smart === 0) continue;
     // ...and land in the band for a casual one.
-    const casual = winRate(grid, cols, cfg, "casual", CASUAL_RUNS, rng);
-    const puzzle: Puzzle = { code: p.code, grid, cols, cfg, casual, smart, source: "band" };
+    const casual = winRate(grid, cols, cfg, 'casual', CASUAL_RUNS, rng);
+    const puzzle: Puzzle = { code: p.code, grid, cols, cfg, casual, smart, source: 'band' };
     if (casual >= cfg.casual[0] && casual <= cfg.casual[1]) return puzzle;
     const miss = casual < cfg.casual[0] ? cfg.casual[0] - casual : casual - cfg.casual[1];
-    if (!best || miss < best.miss) best = { puzzle: { ...puzzle, source: "closest" }, miss };
+    if (!best || miss < best.miss) best = { puzzle: { ...puzzle, source: 'closest' }, miss };
   }
 
   if (best) return best.puzzle;
@@ -71,5 +71,5 @@ export function generate(input: string, options: GenerateOptions = {}): Puzzle {
   const grid = genRings(rng, cfg.size[0], cfg.size[0], colours, options.math);
   const cols: Bobbin[][] = [[], [], []];
   peelBobbins(grid, cfg.maxCap).forEach((b, i) => cols[i % 3].push(b));
-  return { code: p.code, grid, cols, cfg: { ...cfg, rack: 5, belt: 5 }, source: "fallback" };
+  return { code: p.code, grid, cols, cfg: { ...cfg, rack: 5, belt: 5 }, source: 'fallback' };
 }

@@ -19,20 +19,23 @@ import { registerWriteTools } from '@/lib/mcp/write-tools';
 import { isAuthorizedAdminRequest, unauthorizedResponse } from '@/lib/mcp/admin-auth';
 import { rateLimitResponse } from '@/lib/rate-limit';
 
-const mcpHandler = createMcpHandler((server) => {
-  registerReadTools(server);
-  registerWriteTools(server);
-}, {
-  serverInfo: { name: 'spurs-women-admin', version: '1.0.0' },
-  instructions:
-    'Private admin access to the unofficial Tottenham Hotspur Women fan site data: fixtures, results, ' +
-    'line-ups, player stats, seasons, opponents and grounds. Use the search_* and list_seasons tools to ' +
-    'find ids before calling the get_* tools, and get_leaderboard for rankings. List tools are paginated - ' +
-    'check has_more and pass offset for the next page. The create_*, update_*, set_* and add_* tools write ' +
-    'to the live site: always read first (look up ids, check the existing record and that you are not ' +
-    'adding a duplicate), and confirm with the user before writing anything they did not ask for. Deletes ' +
-    'are not available here; they are done in the admin UI.',
-});
+const mcpHandler = createMcpHandler(
+  (server) => {
+    registerReadTools(server);
+    registerWriteTools(server);
+  },
+  {
+    serverInfo: { name: 'spurs-women-admin', version: '1.0.0' },
+    instructions:
+      'Private admin access to the unofficial Tottenham Hotspur Women fan site data: fixtures, results, ' +
+      'line-ups, player stats, seasons, opponents and grounds. Use the search_* and list_seasons tools to ' +
+      'find ids before calling the get_* tools, and get_leaderboard for rankings. List tools are paginated - ' +
+      'check has_more and pass offset for the next page. The create_*, update_*, set_* and add_* tools write ' +
+      'to the live site: always read first (look up ids, check the existing record and that you are not ' +
+      'adding a duplicate), and confirm with the user before writing anything they did not ask for. Deletes ' +
+      'are not available here; they are done in the admin UI.',
+  }
+);
 
 async function handler(request: Request): Promise<Response> {
   // Same budget as /api/admin/*. Checked before auth so token guessing is

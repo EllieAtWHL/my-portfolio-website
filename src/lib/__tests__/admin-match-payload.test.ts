@@ -37,10 +37,7 @@ describe('buildMatchPayload', () => {
   });
 
   it('preserves a real score of 0 (a genuine 0-0 draw) instead of treating it as blank', () => {
-    const payload = buildMatchPayload(
-      { ...baseForm, spurs_score: 0, opponent_score: 0 },
-      spursTeam
-    );
+    const payload = buildMatchPayload({ ...baseForm, spurs_score: 0, opponent_score: 0 }, spursTeam);
 
     expect(payload.spurs_score).toBe(0);
     expect(payload.opponent_score).toBe(0);

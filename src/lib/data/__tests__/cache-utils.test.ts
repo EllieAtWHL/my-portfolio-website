@@ -115,7 +115,7 @@ describe('Cache Utils', () => {
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
         tags: [CACHE_TAGS.MATCHES],
-        ttl: 'STATIC_CONTENT'
+        ttl: 'STATIC_CONTENT',
       };
 
       const cachedFn = createCachedFunction(mockFn, options);
@@ -127,7 +127,7 @@ describe('Cache Utils', () => {
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
         tags: [CACHE_TAGS.MATCHES],
-        ttl: 'STATIC_CONTENT'
+        ttl: 'STATIC_CONTENT',
       };
 
       const cachedFn = createCachedFunction(mockFn, options);
@@ -143,7 +143,7 @@ describe('Cache Utils', () => {
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
         tags: [CACHE_TAGS.MATCHES],
-        ttl: 'STATIC_CONTENT'
+        ttl: 'STATIC_CONTENT',
       };
 
       const cachedFn = createCachedFunction(mockFn, options);
@@ -152,12 +152,11 @@ describe('Cache Utils', () => {
       await expect(cachedFn()).rejects.toThrow('Both cache and direct fetch failed');
     });
 
-
     it('should use default revalidate time when not specified', async () => {
       mockFn.mockResolvedValue('test-result');
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
-        tags: [CACHE_TAGS.MATCHES]
+        tags: [CACHE_TAGS.MATCHES],
       };
 
       const cachedFn = createCachedFunction(mockFn, options);
@@ -171,7 +170,7 @@ describe('Cache Utils', () => {
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
         tags: [CACHE_TAGS.MATCHES],
-        revalidate: 300
+        revalidate: 300,
       };
 
       const cachedFn = createCachedFunction(mockFn, options);
@@ -185,7 +184,7 @@ describe('Cache Utils', () => {
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
         tags: [CACHE_TAGS.MATCHES],
-        ttl: 'STATIC_CONTENT'
+        ttl: 'STATIC_CONTENT',
       };
 
       const cachedFn = createCachedFunction(mockFn, options);
@@ -200,7 +199,7 @@ describe('Cache Utils', () => {
       const options: CacheOptions = {
         keyParts: ['test', 'key'],
         tags: [CACHE_TAGS.MATCHES],
-        ttl: 'STATIC_CONTENT'
+        ttl: 'STATIC_CONTENT',
       };
 
       const cachedFn = createCachedFunction(mockFn, options);

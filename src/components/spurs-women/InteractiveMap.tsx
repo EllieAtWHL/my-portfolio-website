@@ -13,14 +13,16 @@ export default function InteractiveMap({ latitude, longitude, stadiumName, class
   const mapRef = useRef<HTMLIFrameElement>(null);
 
   if (!latitude || !longitude) {
-    return (  
-      <div className={`bg-[var(--spurs-placeholder-bg-subtle)] rounded-lg flex items-center justify-center h-64 ${className}`}>
+    return (
+      <div
+        className={`bg-[var(--spurs-placeholder-bg-subtle)] rounded-lg flex items-center justify-center h-64 ${className}`}
+      >
         <p className="text-[var(--spurs-text-muted)]">Map coordinates not available</p>
       </div>
     );
   }
 
-  const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${longitude-0.0005},${latitude+0.0005},${longitude+0.0005},${latitude-0.0005}&layer=mapnik&marker=${latitude},${longitude}`;
+  const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.0005},${latitude + 0.0005},${longitude + 0.0005},${latitude - 0.0005}&layer=mapnik&marker=${latitude},${longitude}`;
 
   return (
     <div className={`rounded-lg overflow-hidden h-64 w-full ${className}`}>

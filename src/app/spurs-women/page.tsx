@@ -27,7 +27,7 @@ export default async function HomePage() {
   const getMatchesHeaderText = (matches: Match[], isUpcoming: boolean) => {
     const count = matches.length;
     const type = isUpcoming ? 'Next' : 'Previous';
-    
+
     if (count === 0) {
       return `No ${isUpcoming ? 'upcoming' : 'previous'} matches`;
     }
@@ -44,16 +44,14 @@ export default async function HomePage() {
       <div className="lg:grid lg:grid-cols-2 lg:gap-8 space-y-8 lg:space-y-0">
         {/* Upcoming Matches Section */}
         <section>
-            <h2 className="font-semibold mb-4">{getMatchesHeaderText(upcoming, true)}</h2>
-            <div className="space-y-4">
-              {upcoming.length > 0 ? (
-                upcoming.map((match: Match) => (
-                  <MatchCard key={match.id} match={match} />
-                ))
-              ) : (
-                <p className="text-[var(--spurs-text-subtle)] italic">No upcoming matches scheduled</p>
-              )}
-            </div>
+          <h2 className="font-semibold mb-4">{getMatchesHeaderText(upcoming, true)}</h2>
+          <div className="space-y-4">
+            {upcoming.length > 0 ? (
+              upcoming.map((match: Match) => <MatchCard key={match.id} match={match} />)
+            ) : (
+              <p className="text-[var(--spurs-text-subtle)] italic">No upcoming matches scheduled</p>
+            )}
+          </div>
         </section>
 
         {/* Previous Matches Section */}
@@ -61,12 +59,10 @@ export default async function HomePage() {
           <h2 className="font-semibold mb-4">{getMatchesHeaderText(previous, false)}</h2>
           <div className="space-y-4">
             {previous.length > 0 ? (
-              previous.map((match: Match) => (
-                <MatchCard key={match.id} match={match} />
-              ))
+              previous.map((match: Match) => <MatchCard key={match.id} match={match} />)
             ) : (
               <p className="text-[var(--spurs-text-subtle)] italic">No previous matches</p>
-              )}
+            )}
           </div>
         </section>
       </div>
@@ -74,9 +70,7 @@ export default async function HomePage() {
       {/* Link to Seasons page */}
       <div className="mt-12 text-center">
         <Button variant="spurs" asChild>
-          <Link href="/spurs-women/seasons">
-            View All Seasons
-          </Link>
+          <Link href="/spurs-women/seasons">View All Seasons</Link>
         </Button>
       </div>
 
@@ -108,7 +102,8 @@ export default async function HomePage() {
           <h2 className="font-semibold mb-6 text-center">Latest Podcast Episodes</h2>
           <div className="mt-6 mb-8 text-center">
             <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
-              Featuring {describePodcastFeeds()}. These are independent podcasts and are not affiliated with this website or Tottenham Hotspur.
+              Featuring {describePodcastFeeds()}. These are independent podcasts and are not affiliated with this
+              website or Tottenham Hotspur.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -138,7 +133,7 @@ export default async function HomePage() {
               className="inline-flex items-center spurs-text text-sm font-medium"
             >
               <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
               </svg>
               Visit Spurs Women YouTube
             </a>

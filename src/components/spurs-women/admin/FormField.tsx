@@ -13,7 +13,9 @@ export function FormField({ label, required, htmlFor, children }: FormFieldProps
       <label className="block text-sm font-medium mb-2" htmlFor={htmlFor}>
         {label}{' '}
         {required ? (
-          <span style={{ color: 'var(--spurs-dark-accent)' }} aria-hidden="true">*</span>
+          <span style={{ color: 'var(--spurs-dark-accent)' }} aria-hidden="true">
+            *
+          </span>
         ) : (
           <span className="text-gray-400">(optional)</span>
         )}
@@ -34,15 +36,15 @@ interface TextInputProps {
   placeholder?: string;
 }
 
-export function TextInput({ 
-  id, 
-  name, 
-  type = 'text', 
-  value, 
-  onChange, 
+export function TextInput({
+  id,
+  name,
+  type = 'text',
+  value,
+  onChange,
   required = false,
   className = '',
-  placeholder 
+  placeholder,
 }: TextInputProps) {
   return (
     <input
@@ -70,16 +72,7 @@ interface NumberInputProps {
   className?: string;
 }
 
-export function NumberInput({ 
-  id, 
-  name, 
-  value, 
-  onChange, 
-  min, 
-  max, 
-  step,
-  className = ''
-}: NumberInputProps) {
+export function NumberInput({ id, name, value, onChange, min, max, step, className = '' }: NumberInputProps) {
   return (
     <input
       id={id}
@@ -89,7 +82,11 @@ export function NumberInput({
       max={max}
       step={step}
       value={value === null || value === undefined ? '' : value}
-      onChange={(e) => onChange(e.target.value !== '' ? (step === 'any' ? parseFloat(e.target.value) : parseInt(e.target.value)) : null)}
+      onChange={(e) =>
+        onChange(
+          e.target.value !== '' ? (step === 'any' ? parseFloat(e.target.value) : parseInt(e.target.value)) : null
+        )
+      }
       className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)] spurs-text ${className}`}
     />
   );
@@ -106,15 +103,15 @@ interface SelectInputProps {
   placeholder?: string;
 }
 
-export function SelectInput({ 
-  id, 
-  name, 
-  value, 
-  onChange, 
-  options, 
+export function SelectInput({
+  id,
+  name,
+  value,
+  onChange,
+  options,
   required = false,
   className = '',
-  placeholder = 'Select option'
+  placeholder = 'Select option',
 }: SelectInputProps) {
   return (
     <select
@@ -145,14 +142,7 @@ interface CheckboxInputProps {
   className?: string;
 }
 
-export function CheckboxInput({ 
-  id, 
-  name, 
-  checked, 
-  onChange, 
-  label,
-  className = ''
-}: CheckboxInputProps) {
+export function CheckboxInput({ id, name, checked, onChange, label, className = '' }: CheckboxInputProps) {
   return (
     <label className="flex items-center">
       <input
@@ -207,14 +197,7 @@ interface TextAreaProps {
   className?: string;
 }
 
-export function TextArea({ 
-  id, 
-  name, 
-  value, 
-  onChange, 
-  rows = 4,
-  className = ''
-}: TextAreaProps) {
+export function TextArea({ id, name, value, onChange, rows = 4, className = '' }: TextAreaProps) {
   return (
     <textarea
       id={id}

@@ -19,15 +19,7 @@ import { useMatchesAdmin } from '@/hooks/admin/useMatchesAdmin';
 import { usePlayerStatsModal } from '@/hooks/admin/usePlayerStatsModal';
 import { usePhotoUploadModal } from '@/hooks/admin/usePhotoUploadModal';
 import FootballLoader from '@/components/spurs-women/FootballLoader';
-import type {
-  Team,
-  Competition,
-  Season,
-  Match,
-  Player,
-  Stadium,
-  StadiumName,
-} from '@/types/spurs-women-admin';
+import type { Team, Competition, Season, Match, Player, Stadium, StadiumName } from '@/types/spurs-women-admin';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<'matches' | 'teams' | 'players' | 'stadiums'>('matches');
@@ -64,7 +56,14 @@ export default function AdminPage() {
   const matchesAdmin = useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumNames, setLoading, showMessage });
   const teamsAdmin = useTeamsAdmin({ teams, setTeams, setLoading, showMessage });
   const playersAdmin = usePlayersAdmin({ players, setPlayers, setLoading, showMessage });
-  const stadiumsAdmin = useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadiums, setStadiumNames, setLoading, showMessage });
+  const stadiumsAdmin = useStadiumsAdmin({
+    recentStadiums,
+    setStadiums,
+    setRecentStadiums,
+    setStadiumNames,
+    setLoading,
+    showMessage,
+  });
 
   const {
     isEditMode,
@@ -128,7 +127,9 @@ export default function AdminPage() {
   // Fetch user on mount
   useEffect(() => {
     const fetchUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         setUser({ email: user.email! });
       }
@@ -161,15 +162,16 @@ export default function AdminPage() {
       setLoading(true);
       try {
         // Load all dropdown data via API calls
-        const [matchesRes, teamsRes, competitionsRes, seasonsRes, playersRes, stadiumsRes, stadiumNamesRes] = await Promise.all([
-          callAdminApi('matches', 'GET'),
-          callAdminApi('teams', 'GET'),
-          callAdminApi('competitions', 'GET'),
-          callAdminApi('seasons', 'GET'),
-          callAdminApi('players', 'GET'),
-          callAdminApi('stadia', 'GET'),
-          callAdminApi('stadium-names', 'GET'),
-        ]);
+        const [matchesRes, teamsRes, competitionsRes, seasonsRes, playersRes, stadiumsRes, stadiumNamesRes] =
+          await Promise.all([
+            callAdminApi('matches', 'GET'),
+            callAdminApi('teams', 'GET'),
+            callAdminApi('competitions', 'GET'),
+            callAdminApi('seasons', 'GET'),
+            callAdminApi('players', 'GET'),
+            callAdminApi('stadia', 'GET'),
+            callAdminApi('stadium-names', 'GET'),
+          ]);
 
         if (teamsRes.data) setTeams(teamsRes.data as Team[]);
         if (competitionsRes.data) setCompetitions(competitionsRes.data as Competition[]);
@@ -204,7 +206,6 @@ export default function AdminPage() {
   // Functions to fetch recent records for each entity type
   const fetchRecentRecords = useCallback(async () => {
     try {
-
       // Determine which table to fetch based on active tab
       let tableName = '';
 
@@ -225,7 +226,7 @@ export default function AdminPage() {
       if (tableName) {
         // Fetch data via API - map table names to API endpoint names
         const apiEndpointMap: Record<string, string> = {
-          'stadia': 'stadia',
+          stadia: 'stadia',
         };
         const apiEndpoint = apiEndpointMap[tableName] || tableName;
         const dataRes = await callAdminApi(apiEndpoint, 'GET');
@@ -276,7 +277,11 @@ export default function AdminPage() {
           <h1 className="spurs-text font-bold">Spurs Women Admin</h1>
           {user && (
             <div className="flex flex-wrap items-center justify-end gap-4">
-              <Link href="/spurs-women/profile" className="text-sm hover:opacity-80 transition-opacity" style={{ color: 'var(--spurs-dark-accent)' }}>
+              <Link
+                href="/spurs-women/profile"
+                className="text-sm hover:opacity-80 transition-opacity"
+                style={{ color: 'var(--spurs-dark-accent)' }}
+              >
                 {user.email}
               </Link>
               <Button
@@ -288,11 +293,7 @@ export default function AdminPage() {
               >
                 Invalidate Cache
               </Button>
-              <Button
-                variant="spurs"
-                size="sm"
-                onClick={handleLogout}
-              >
+              <Button variant="spurs" size="sm" onClick={handleLogout}>
                 Sign Out
               </Button>
             </div>
@@ -306,9 +307,7 @@ export default function AdminPage() {
           <div
             role={message.type === 'success' ? 'status' : 'alert'}
             className={`fixed top-4 left-1/2 -translate-x-1/2 z-[60] p-4 rounded shadow-lg ${
-              message.type === 'success'
-                ? 'bg-green-600 text-white'
-                : 'bg-red-600 text-white'
+              message.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
             }`}
           >
             {message.text}
@@ -329,22 +328,42 @@ export default function AdminPage() {
           />
 
           {!initialLoading && activeTab === 'matches' && !isEditMode && (
-            <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showMatchForm ? handleCancelEdit() : setShowMatchForm(true))}>
+            <Button
+              className="mb-2"
+              variant="spurs"
+              size="sm"
+              onClick={() => (showMatchForm ? handleCancelEdit() : setShowMatchForm(true))}
+            >
               {showMatchForm ? 'Cancel' : '+ New Match'}
             </Button>
           )}
           {!initialLoading && activeTab === 'teams' && !isTeamEditMode && (
-            <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showTeamForm ? handleCancelEditTeam() : setShowTeamForm(true))}>
+            <Button
+              className="mb-2"
+              variant="spurs"
+              size="sm"
+              onClick={() => (showTeamForm ? handleCancelEditTeam() : setShowTeamForm(true))}
+            >
               {showTeamForm ? 'Cancel' : '+ New Team'}
             </Button>
           )}
           {!initialLoading && activeTab === 'players' && !isPlayerEditMode && (
-            <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showPlayerForm ? handleCancelEditPlayer() : setShowPlayerForm(true))}>
+            <Button
+              className="mb-2"
+              variant="spurs"
+              size="sm"
+              onClick={() => (showPlayerForm ? handleCancelEditPlayer() : setShowPlayerForm(true))}
+            >
               {showPlayerForm ? 'Cancel' : '+ New Player'}
             </Button>
           )}
           {!initialLoading && activeTab === 'stadiums' && !isStadiumEditMode && (
-            <Button className="mb-2" variant="spurs" size="sm" onClick={() => (showStadiumForm ? handleCancelEditStadium() : setShowStadiumForm(true))}>
+            <Button
+              className="mb-2"
+              variant="spurs"
+              size="sm"
+              onClick={() => (showStadiumForm ? handleCancelEditStadium() : setShowStadiumForm(true))}
+            >
               {showStadiumForm ? 'Cancel' : '+ New Stadium'}
             </Button>
           )}
@@ -367,9 +386,7 @@ export default function AdminPage() {
           />
         )}
 
-        {!initialLoading && activeTab === 'teams' && (
-          <TeamsTabPanel teamsAdmin={teamsAdmin} loading={loading} />
-        )}
+        {!initialLoading && activeTab === 'teams' && <TeamsTabPanel teamsAdmin={teamsAdmin} loading={loading} />}
 
         {!initialLoading && activeTab === 'players' && (
           <PlayersTabPanel

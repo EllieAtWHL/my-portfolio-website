@@ -8,7 +8,10 @@
  * 404 - the row being updated or deleted doesn't exist.
  */
 export class AdminServiceError extends Error {
-  constructor(message: string, readonly status: 400 | 404 = 400) {
+  constructor(
+    message: string,
+    readonly status: 400 | 404 = 400
+  ) {
     super(message);
     this.name = 'AdminServiceError';
   }

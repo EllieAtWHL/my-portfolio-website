@@ -20,7 +20,14 @@ describe('stadiums data layer', () => {
         id: 's1',
         name: 'Tottenham Hotspur Stadium',
         slug: 'tottenham-hotspur-stadium',
-        home_team: { id: 1, name: 'Tottenham', short_name: 'Spurs', primary_color: null, secondary_color: null, is_tottenham: true },
+        home_team: {
+          id: 1,
+          name: 'Tottenham',
+          short_name: 'Spurs',
+          primary_color: null,
+          secondary_color: null,
+          is_tottenham: true,
+        },
       };
       const mockFrom = mockSupabaseFrom({ stadia: { data: stadium, error: null } });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
@@ -220,7 +227,9 @@ describe('stadiums data layer', () => {
 
     it('getStadiumsWithMatchCounts delegates to fetchWithSingleMatchCountFromDB with the stadium_id column', async () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const fetchWithSingleMatchCountFromDB = jest.fn(async (..._args: unknown[]) => [{ id: 's1', name: 'Tottenham Hotspur Stadium', match_count: 12 }]);
+      const fetchWithSingleMatchCountFromDB = jest.fn(async (..._args: unknown[]) => [
+        { id: 's1', name: 'Tottenham Hotspur Stadium', match_count: 12 },
+      ]);
       jest.doMock('@/lib/data/generic-fetchers', () => ({
         fetchAllFromDB: jest.fn(),
         fetchWithSingleMatchCountFromDB,
@@ -229,7 +238,9 @@ describe('stadiums data layer', () => {
       const { getStadiumsWithMatchCounts } = await import('@/lib/data/stadiums');
       const result = await getStadiumsWithMatchCounts();
 
-      expect(fetchWithSingleMatchCountFromDB).toHaveBeenCalledWith('stadia', 'matches', 'stadium_id', 'name', { spurs_women: true });
+      expect(fetchWithSingleMatchCountFromDB).toHaveBeenCalledWith('stadia', 'matches', 'stadium_id', 'name', {
+        spurs_women: true,
+      });
       expect(result).toEqual([{ id: 's1', name: 'Tottenham Hotspur Stadium', match_count: 12 }]);
     });
   });
@@ -251,10 +262,18 @@ describe('stadiums data layer', () => {
 
     it.each([
       ['getAllStadiums', 'fetchAllFromDB', (m: typeof import('@/lib/data/stadiums')) => m.getAllStadiums()],
-      ['getStadiumsWithMatchCounts', 'fetchWithSingleMatchCountFromDB', (m: typeof import('@/lib/data/stadiums')) => m.getStadiumsWithMatchCounts()],
+      [
+        'getStadiumsWithMatchCounts',
+        'fetchWithSingleMatchCountFromDB',
+        (m: typeof import('@/lib/data/stadiums')) => m.getStadiumsWithMatchCounts(),
+      ],
     ])('%s passes the spurs_women filter to %s', async (_name, fetcher, call) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const mocks = { fetchAllFromDB: jest.fn(async (..._args: unknown[]) => []), fetchWithSingleMatchCountFromDB: jest.fn(async (..._args: unknown[]) => []) };
+      const mocks = {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        fetchAllFromDB: jest.fn(async (..._args: unknown[]) => []),
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        fetchWithSingleMatchCountFromDB: jest.fn(async (..._args: unknown[]) => []),
+      };
       jest.doMock('@/lib/data/generic-fetchers', () => mocks);
 
       await call(await import('@/lib/data/stadiums'));

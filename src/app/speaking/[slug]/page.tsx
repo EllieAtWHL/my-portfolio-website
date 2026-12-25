@@ -117,7 +117,9 @@ function SingleEventSubtitle({ delivery }: { delivery: Talk }) {
 function EventsCard({ title, deliveries }: { title: string; deliveries: Talk[] }) {
   return (
     <Card variant="accent" padding="md" className="mb-6">
-      <h2 id="events" className="speaking-heading">Events</h2>
+      <h2 id="events" className="speaking-heading">
+        Events
+      </h2>
       <ul className="speaking-list">
         {deliveries.map((delivery) => {
           const details = [delivery.location, delivery.format].filter(Boolean).join(' · ');
@@ -195,7 +197,9 @@ export default async function TalkPage({ params }: TalkPageProps) {
             {repeated && <EventsCard title={talk.title} deliveries={deliveries} />}
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 id="slides" className="speaking-heading">Slides</h2>
+              <h2 id="slides" className="speaking-heading">
+                Slides
+              </h2>
               {decks.length > 0 ? (
                 <TalkDecks
                   decks={decks.map(({ from, slides, alsoAt }) => ({
@@ -204,7 +208,9 @@ export default async function TalkPage({ params }: TalkPageProps) {
                     src: slides,
                     href: slidesPageUrl(slides),
                     title: repeated ? `Slides from ${from.event}: ${from.title}` : `Slides: ${talk.title}`,
-                    linkLabel: repeated ? `View the ${from.event} slides on Google Slides` : 'View the slides on Google Slides',
+                    linkLabel: repeated
+                      ? `View the ${from.event} slides on Google Slides`
+                      : 'View the slides on Google Slides',
                     alsoUsedAt: alsoAt.length
                       ? `Also used at ${alsoAt.map((d) => `${d.event}, ${formatDate(d.date)}`).join('; ')}.`
                       : undefined,
@@ -219,7 +225,9 @@ export default async function TalkPage({ params }: TalkPageProps) {
 
             {talk.resources && talk.resources.length > 0 && (
               <Card variant="accent" padding="md" className="mb-6">
-                <h2 id="resources" className="speaking-heading">Resources</h2>
+                <h2 id="resources" className="speaking-heading">
+                  Resources
+                </h2>
                 {groupResources(talk.resources).map(({ group, resources }) => (
                   <Fragment key={group ?? ''}>
                     {group && <h3 className="talk-subheading">{group}</h3>}
@@ -239,7 +247,9 @@ export default async function TalkPage({ params }: TalkPageProps) {
             )}
 
             <Card variant="accent" padding="md" className="mb-6">
-              <h2 id="share" className="speaking-heading">Share this talk</h2>
+              <h2 id="share" className="speaking-heading">
+                Share this talk
+              </h2>
               <ShareLinks url={talkUrl(slug)} title={talk.title} />
               {/* The branded QR code (WEB-306) is built per talk by the qr.svg/qr.png routes. */}
               <details className="talk-qr">

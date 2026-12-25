@@ -54,9 +54,7 @@ function decide(env, git, log = console.log) {
     const url = `https://github.com/${owner}/${slug}.git`;
     git(['fetch', '--quiet', '--no-tags', `--depth=${FETCH_DEPTH}`, url, `+refs/heads/main:${BASE_REF}`, sha]);
     const mergeBase = git(['merge-base', BASE_REF, sha]);
-    files = git(['diff', '--name-only', '--no-renames', mergeBase, sha])
-      .split('\n')
-      .filter(Boolean);
+    files = git(['diff', '--name-only', '--no-renames', mergeBase, sha]).split('\n').filter(Boolean);
   } catch (error) {
     log(`Couldn't work out what changed (${error.message.split('\n')[0]}): building to be safe.`);
     return BUILD;

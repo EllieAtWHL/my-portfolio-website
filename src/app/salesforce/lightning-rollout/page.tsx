@@ -5,10 +5,12 @@ import { SITE_IMAGE } from '@/lib/site';
 export const metadata = {
   alternates: { canonical: '/salesforce/lightning-rollout' },
   title: 'Salesforce Lightning Rollout Series',
-  description: 'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
+  description:
+    'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
   openGraph: {
     title: 'Salesforce Lightning Rollout Series | Ellie Matthewman',
-    description: 'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
+    description:
+      'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
     url: '/salesforce/lightning-rollout',
     type: 'website',
     images: [{ url: SITE_IMAGE, alt: 'Salesforce Lightning Rollout Series' }],
@@ -16,7 +18,8 @@ export const metadata = {
   twitter: {
     card: 'summary',
     title: 'Salesforce Lightning Rollout Series | Ellie Matthewman',
-    description: 'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
+    description:
+      'A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
     images: [SITE_IMAGE],
   },
 };

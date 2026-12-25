@@ -5,24 +5,39 @@
 //
 // Usage: node games/bobbin/scripts/prototype-fixtures.mjs
 // Only needs re-running if the code list below changes - the prototype is frozen.
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import vm from "node:vm";
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
-const html = readFileSync(join(root, "reference/bobbin/prototype.html"), "utf8");
+const root = join(here, '../../..');
+const html = readFileSync(join(root, 'reference/bobbin/prototype.html'), 'utf8');
 
 // Everything before `const TICK` is pure rules/generation code with no DOM access.
-const script = html.split("<script>")[1].split("const TICK")[0];
+const script = html.split('<script>')[1].split('const TICK')[0];
 const context = vm.createContext({ Math });
 vm.runInContext(`${script}; this.generate = generate;`, context);
 
 export const CODES = [
-  "E-2222", "E-4K7P", "E-ZZZZ", "E-MNPQ", "E-8B3D", "E-QR5T",
-  "M-2222", "M-4K7P", "M-ZZZZ", "M-MNPQ", "M-8B3D", "M-QR5T",
-  "H-2222", "H-4K7P", "H-ZZZZ", "H-MNPQ", "H-8B3D", "H-QR5T",
+  'E-2222',
+  'E-4K7P',
+  'E-ZZZZ',
+  'E-MNPQ',
+  'E-8B3D',
+  'E-QR5T',
+  'M-2222',
+  'M-4K7P',
+  'M-ZZZZ',
+  'M-MNPQ',
+  'M-8B3D',
+  'M-QR5T',
+  'H-2222',
+  'H-4K7P',
+  'H-ZZZZ',
+  'H-MNPQ',
+  'H-8B3D',
+  'H-QR5T',
 ];
 
 const out = {};
@@ -35,6 +50,6 @@ for (const code of CODES) {
     belt: lv.cfg.belt,
   };
 }
-const target = join(here, "../src/__tests__/fixtures/prototype-v8.json");
-writeFileSync(target, JSON.stringify(out) + "\n");
+const target = join(here, '../src/__tests__/fixtures/prototype-v8.json');
+writeFileSync(target, JSON.stringify(out) + '\n');
 console.log(`Wrote ${CODES.length} prototype puzzles to ${target}`);

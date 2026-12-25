@@ -45,7 +45,7 @@ describe('PhotoUploadModal', () => {
     expect(screen.getByText('Uploading...')).toBeInTheDocument();
   });
 
-  it('calls onRetry only for the failed item\'s button', () => {
+  it("calls onRetry only for the failed item's button", () => {
     const onRetry = jest.fn();
     const queue = [makeItem({ id: '1', status: 'done' }), makeItem({ id: '2', status: 'error', error: 'boom' })];
 

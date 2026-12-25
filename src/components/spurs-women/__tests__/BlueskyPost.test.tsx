@@ -21,9 +21,7 @@ describe('BlueskyPost', () => {
   it("injects the embed blockquote and script for the post author's URI", async () => {
     mockGetBlueskyEmbedUri.mockResolvedValue('at://did:plc:someone/app.bsky.feed.post/3abc');
 
-    const { container } = render(
-      <BlueskyPost url="https://bsky.app/profile/someone.bsky.social/post/3abc" />
-    );
+    const { container } = render(<BlueskyPost url="https://bsky.app/profile/someone.bsky.social/post/3abc" />);
 
     await waitFor(() => {
       expect(container.querySelector('blockquote.bluesky-embed')).toHaveAttribute(
@@ -31,10 +29,7 @@ describe('BlueskyPost', () => {
         'at://did:plc:someone/app.bsky.feed.post/3abc'
       );
     });
-    expect(document.querySelector('script')).toHaveAttribute(
-      'src',
-      'https://embed.bsky.app/static/embed.js'
-    );
+    expect(document.querySelector('script')).toHaveAttribute('src', 'https://embed.bsky.app/static/embed.js');
   });
 
   it('re-scans with the already-loaded script instead of loading it again', async () => {
@@ -80,7 +75,11 @@ describe('BlueskyPost', () => {
   it('replaces the previous embed when the URL changes, ignoring a stale lookup', async () => {
     let resolveFirst: (uri: string) => void = () => {};
     mockGetBlueskyEmbedUri
-      .mockReturnValueOnce(new Promise((resolve) => { resolveFirst = resolve; }))
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        })
+      )
       .mockResolvedValueOnce('at://did:plc:second/app.bsky.feed.post/2');
 
     const { container, rerender } = render(<BlueskyPost url="https://bsky.app/profile/a/post/1" />);

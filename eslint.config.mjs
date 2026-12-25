@@ -1,8 +1,8 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
-import jsxA11y from "eslint-plugin-jsx-a11y";
-import prettierConfig from "eslint-config-prettier/flat";
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import prettierConfig from 'eslint-config-prettier/flat';
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -17,21 +17,21 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
     // Bobbin's Vite build output (gitignored).
-    "public/bobbin/**",
+    'public/bobbin/**',
     // Jest's generated coverage report (gitignored).
-    "coverage/**",
+    'coverage/**',
   ]),
   {
     // Standalone CommonJS Node CLI scripts, run directly via `node scripts/x.js`
     // (and the CI change-detection rules, run by .github/actions/detect-code-changes).
-    files: ["scripts/**/*.js", ".github/**/*.js"],
+    files: ['scripts/**/*.js', '.github/**/*.js'],
     rules: {
-      "@typescript-eslint/no-require-imports": "off",
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   // Last, so it switches off any stylistic rule above that would fight

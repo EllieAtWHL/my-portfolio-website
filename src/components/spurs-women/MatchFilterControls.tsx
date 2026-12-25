@@ -28,7 +28,7 @@ export default function MatchFilterControls({
   showVenueFilter = true,
   showAttendedFilter = true,
   showResultFilter = true,
-  showMonthFilter = true
+  showMonthFilter = true,
 }: MatchFilterControlsProps) {
   const [competitionFilter, setCompetitionFilter] = useState<string[]>([]);
   const [venueFilter, setVenueFilter] = useState<string>('all');
@@ -40,7 +40,7 @@ export default function MatchFilterControls({
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   const filteredMatches = useMemo(() => {
-    const filtered = matches.filter(match => {
+    const filtered = matches.filter((match) => {
       if (showCompetitionFilter && competitionFilter.length > 0) {
         if (competitionFilter.includes('unknown')) {
           if (match.competitions?.name) return false;
@@ -90,7 +90,21 @@ export default function MatchFilterControls({
       const dateB = new Date(b.date);
       return sortOrder === 'asc' ? dateA.getTime() - dateB.getTime() : dateB.getTime() - dateA.getTime();
     });
-  }, [matches, competitionFilter, venueFilter, attendedFilter, resultFilter, dateFromFilter, dateToFilter, showCompetitionFilter, showVenueFilter, showAttendedFilter, showResultFilter, showMonthFilter, sortOrder]);
+  }, [
+    matches,
+    competitionFilter,
+    venueFilter,
+    attendedFilter,
+    resultFilter,
+    dateFromFilter,
+    dateToFilter,
+    showCompetitionFilter,
+    showVenueFilter,
+    showAttendedFilter,
+    showResultFilter,
+    showMonthFilter,
+    sortOrder,
+  ]);
 
   const prevFilteredMatchesRef = useRef<Match[]>([]);
 
@@ -110,18 +124,19 @@ export default function MatchFilterControls({
     setDateToFilter('');
   };
 
-  const hasActiveFilters = (showCompetitionFilter && competitionFilter.length > 0) ||
-                          (showVenueFilter && venueFilter !== 'all') ||
-                          (showAttendedFilter && attendedFilter !== 'all') ||
-                          (showResultFilter && resultFilter !== 'all') ||
-                          (showMonthFilter && (dateFromFilter || dateToFilter));
+  const hasActiveFilters =
+    (showCompetitionFilter && competitionFilter.length > 0) ||
+    (showVenueFilter && venueFilter !== 'all') ||
+    (showAttendedFilter && attendedFilter !== 'all') ||
+    (showResultFilter && resultFilter !== 'all') ||
+    (showMonthFilter && (dateFromFilter || dateToFilter));
 
   const filterCount = [
     showCompetitionFilter && competitionFilter.length > 0 ? competitionFilter.length : 0,
     showVenueFilter && venueFilter !== 'all',
     showAttendedFilter && attendedFilter !== 'all',
     showResultFilter && resultFilter !== 'all',
-    showMonthFilter && (dateFromFilter || dateToFilter)
+    showMonthFilter && (dateFromFilter || dateToFilter),
   ].filter(Boolean).length;
 
   return (
@@ -137,12 +152,7 @@ export default function MatchFilterControls({
         </div>
         <div className="flex items-center gap-2">
           {hasActiveFilters && (
-            <Button
-              variant="spurs"
-              size="xs"
-              onClick={clearFilters}
-              aria-label="Clear filters"
-            >
+            <Button variant="spurs" size="xs" onClick={clearFilters} aria-label="Clear filters">
               <svg
                 className="w-4 h-4"
                 viewBox="-3.2 -3.2 38.4 38.4"
@@ -150,9 +160,9 @@ export default function MatchFilterControls({
                 stroke="currentColor"
                 strokeWidth={4}
               >
-                <path d="M22.5,9A7.4522,7.4522,0,0,0,16,12.792V8H14v8h8V14H17.6167A5.4941,5.4941,0,1,1,22.5,22H22v2h.5a7.5,7.5,0,0,0,0-15Z"/>
-                <path d="M26,6H4V9.171l7.4142,7.4143L12,17.171V26h4V24h2v2a2,2,0,0,1-2,2H12a2,2,0,0,1-2-2V18L2.5858,10.5853A2,2,0,0,1,2,9.171V6A2,2,0,0,1,4,4H26Z"/>
-                <rect width="32" height="32" fill="none"/>
+                <path d="M22.5,9A7.4522,7.4522,0,0,0,16,12.792V8H14v8h8V14H17.6167A5.4941,5.4941,0,1,1,22.5,22H22v2h.5a7.5,7.5,0,0,0,0-15Z" />
+                <path d="M26,6H4V9.171l7.4142,7.4143L12,17.171V26h4V24h2v2a2,2,0,0,1-2,2H12a2,2,0,0,1-2-2V18L2.5858,10.5853A2,2,0,0,1,2,9.171V6A2,2,0,0,1,4,4H26Z" />
+                <rect width="32" height="32" fill="none" />
               </svg>
             </Button>
           )}
@@ -168,7 +178,11 @@ export default function MatchFilterControls({
               viewBox="0 0 20 20"
               style={{ transform: sortOrder === 'desc' ? 'rotate(180deg)' : 'rotate(0deg)' }}
             >
-              <path fillRule="evenodd" d="M3 3a1 1 0 000 2h11a1 1 0 100-2H3zM3 7a1 1 0 000 2h7a1 1 0 100-2H3zM3 11a1 1 0 100 2h4a1 1 0 100-2H3z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M3 3a1 1 0 000 2h11a1 1 0 100-2H3zM3 7a1 1 0 000 2h7a1 1 0 100-2H3zM3 11a1 1 0 100 2h4a1 1 0 100-2H3z"
+                clipRule="evenodd"
+              />
             </svg>
           </Button>
           <Button
@@ -198,17 +212,11 @@ export default function MatchFilterControls({
               <CompetitionFilter matches={matches} value={competitionFilter} onChange={setCompetitionFilter} />
             )}
 
-            {showVenueFilter && (
-              <VenueFilter value={venueFilter} onChange={setVenueFilter} />
-            )}
+            {showVenueFilter && <VenueFilter value={venueFilter} onChange={setVenueFilter} />}
 
-            {showAttendedFilter && (
-              <AttendedFilter value={attendedFilter} onChange={setAttendedFilter} />
-            )}
+            {showAttendedFilter && <AttendedFilter value={attendedFilter} onChange={setAttendedFilter} />}
 
-            {showResultFilter && (
-              <ResultFilter value={resultFilter} onChange={setResultFilter} />
-            )}
+            {showResultFilter && <ResultFilter value={resultFilter} onChange={setResultFilter} />}
 
             {showMonthFilter && (
               <DateRangeFilter

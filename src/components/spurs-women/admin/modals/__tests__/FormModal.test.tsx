@@ -45,7 +45,13 @@ describe('FormModal', () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
 
     rerender(
-      <FormModal title="Add Thing" error="Something went wrong" onCancel={() => {}} onSubmit={() => {}} submitLabel="Create">
+      <FormModal
+        title="Add Thing"
+        error="Something went wrong"
+        onCancel={() => {}}
+        onSubmit={() => {}}
+        submitLabel="Create"
+      >
         <div />
       </FormModal>
     );
@@ -54,7 +60,13 @@ describe('FormModal', () => {
 
   it('announces the error banner as a live region', () => {
     render(
-      <FormModal title="Add Thing" error="Something went wrong" onCancel={() => {}} onSubmit={() => {}} submitLabel="Create">
+      <FormModal
+        title="Add Thing"
+        error="Something went wrong"
+        onCancel={() => {}}
+        onSubmit={() => {}}
+        submitLabel="Create"
+      >
         <div />
       </FormModal>
     );

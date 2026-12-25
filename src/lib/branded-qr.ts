@@ -111,5 +111,7 @@ export function brandedQrSvg(url: string, { size = 1024, logo = true }: BrandedQ
 /** The branded QR code for `url` as a PNG, `size` pixels square. */
 export async function brandedQrPng(url: string, options: BrandedQrOptions = {}): Promise<Buffer> {
   const { default: sharp } = await import('sharp');
-  return sharp(Buffer.from(brandedQrSvg(url, { size: 2048, ...options }))).png().toBuffer();
+  return sharp(Buffer.from(brandedQrSvg(url, { size: 2048, ...options })))
+    .png()
+    .toBuffer();
 }

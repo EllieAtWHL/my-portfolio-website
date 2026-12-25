@@ -81,8 +81,7 @@ export async function POST(request: NextRequest) {
     // to-one relationship at runtime (matches the shape scripts/publish-match-photos.js
     // already relies on) - unwrap defensively so this compiles without
     // assuming which one is actually correct.
-    const unwrapOne = <T,>(value: T | T[] | null): T | null =>
-      Array.isArray(value) ? value[0] ?? null : value;
+    const unwrapOne = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
 
     let folderKey: string;
     try {

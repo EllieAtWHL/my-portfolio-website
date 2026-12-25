@@ -7,8 +7,8 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
   auth: {
     autoRefreshToken: false,
-    persistSession: false
-  }
+    persistSession: false,
+  },
 });
 
 // Generic API response handler
@@ -16,7 +16,7 @@ export function handleApiError(error: unknown, defaultMessage: string = 'Operati
   console.error('Admin API error:', error);
   return {
     error: (error as Error)?.message || defaultMessage,
-    code: (error as { code?: string })?.code || 'UNKNOWN_ERROR'
+    code: (error as { code?: string })?.code || 'UNKNOWN_ERROR',
   };
 }
 
@@ -24,6 +24,6 @@ export function handleApiSuccess(data: unknown, message: string = 'Operation suc
   return {
     data,
     message,
-    success: true
+    success: true,
   };
 }

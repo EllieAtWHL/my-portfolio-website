@@ -10,12 +10,12 @@ export default function ThankYou() {
   useEffect(() => {
     // Track thank you page view
     trackPageView('/contact-me/thank-you', 'Contact Thank You');
-    
+
     // Track successful form submission
     trackEvent('Form Completed', {
       formType: 'contact',
       step: 'thank_you_page',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   }, []);
 
@@ -26,13 +26,16 @@ export default function ThankYou() {
           <div className="max-w-2xl mx-auto text-center">
             <div className="mb-8">
               <div className="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg className="w-10 h-10 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-10 h-10 text-green-600 dark:text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h1 className="heading-1">
-                Thank You!
-              </h1>
+              <h1 className="heading-1">Thank You!</h1>
               <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
                 Your message has been successfully submitted.
               </p>
@@ -40,12 +43,10 @@ export default function ThankYou() {
                 I&apos;ll get back to you as soon as possible. Looking forward to connecting with you!
               </p>
             </div>
-            
+
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-100 dark:border-gray-700">
               <div className="space-y-4">
-                <h2 className="heading-2">
-                  What happens next?
-                </h2>
+                <h2 className="heading-2">What happens next?</h2>
                 <div className="grid md:grid-cols-3 gap-6 text-left">
                   <div className="text-center">
                     <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -70,17 +71,13 @@ export default function ThankYou() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="mt-8 space-y-4">
                 <Button variant="primary" size="lg" fullWidth asChild>
-                  <Link href="/">
-                    Return to Home
-                  </Link>
+                  <Link href="/">Return to Home</Link>
                 </Button>
                 <Button variant="secondary" size="lg" fullWidth asChild>
-                  <Link href="/experience">
-                    View My Experience
-                  </Link>
+                  <Link href="/experience">View My Experience</Link>
                 </Button>
               </div>
             </div>

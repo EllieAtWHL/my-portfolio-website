@@ -59,11 +59,12 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
         <BeerColourBadge colour={recipe.colour} />
       </div>
       <p className="text-sm">
-        Perfect{' '}
-        <span className={recipe.perfectStruckThrough ? 'line-through' : undefined}>${perfect}</span> · Smooth $
+        Perfect <span className={recipe.perfectStruckThrough ? 'line-through' : undefined}>${perfect}</span> · Smooth $
         {smooth} · Rough ${rough} · Muddled ${muddled}
       </p>
-      {recipe.flavours.length > 0 && <p className={cn(mutedClassName, 'first-letter:uppercase')}>{recipe.flavours.join(', ')}</p>}
+      {recipe.flavours.length > 0 && (
+        <p className={cn(mutedClassName, 'first-letter:uppercase')}>{recipe.flavours.join(', ')}</p>
+      )}
     </div>
   );
 }
@@ -208,8 +209,8 @@ function BrewStep({ game, picked, notice, onCancel, onEndBrew }: BrewStepProps) 
         </p>
       </div>
       <p className={mutedClassName}>
-        Tokens swap along the lines. Light malts rise and dark malts sink: a swap always leaves the lighter malt on
-        top. Hops swap with anything.
+        Tokens swap along the lines. Light malts rise and dark malts sink: a swap always leaves the lighter malt on top.
+        Hops swap with anything.
       </p>
       <p className={mutedClassName}>Other actions and turns arrive in later updates.</p>
     </div>
@@ -251,15 +252,12 @@ export function GameScreen({
       targetSlots: targets,
       // Mid-chain only the moving token's targets are live; otherwise any token
       // with a legal move can be picked (or re-picked).
-      isSlotEnabled: (slot) =>
-        isTarget(slot) || (!game.brew && getLegalTargets(player.copper, slot).length > 0),
+      isSlotEnabled: (slot) => isTarget(slot) || (!game.brew && getLegalTargets(player.copper, slot).length > 0),
       onSlotClick: (slot) => {
         if (movingSlot && isTarget(slot)) {
           const after = swapTokens(player.copper, movingSlot, slot);
           setNotice(
-            getLegalTargets(after, slot).length === 0
-              ? "Brew finished: that token can't move any further."
-              : null,
+            getLegalTargets(after, slot).length === 0 ? "Brew finished: that token can't move any further." : null
           );
           setPicked(null);
           onBrewSwap(movingSlot, slot);
@@ -276,8 +274,7 @@ export function GameScreen({
     onEndBrew();
   };
 
-  const heading =
-    game.phase === 'playing' ? `${player.name}'s turn` : 'Setup';
+  const heading = game.phase === 'playing' ? `${player.name}'s turn` : 'Setup';
 
   return (
     <div className="py-8 space-y-8">
@@ -325,8 +322,8 @@ export function GameScreen({
         <h3 className="text-lg font-semibold">Shared table</h3>
         <p className="text-sm">
           Brewmaster on <span className="capitalize">{board.brewmaster}</span> · Tin: {board.tin.length} tokens ·
-          Supply: {board.supply.upgradeTokens} upgrade tokens, {board.supply.spareBrewers[0] + board.supply.spareBrewers[1]}{' '}
-          spare brewers
+          Supply: {board.supply.upgradeTokens} upgrade tokens,{' '}
+          {board.supply.spareBrewers[0] + board.supply.spareBrewers[1]} spare brewers
         </p>
         <p className="text-sm">Public reputation: {reputationLabel(board.publicReputation)}</p>
         <div>

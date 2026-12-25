@@ -15,12 +15,12 @@ export default function Header() {
 
   // Navigation items for main site
   const navItems = [
-    { href: "/", label: "Home" },
-    { href: "/about-me", label: "About Me" },
-    { href: "/experience", label: "Experience" },
-    { href: "/projects", label: "Projects" },
-    { href: "/spurs-women", label: "Spurs Women" },
-    { href: "/contact-me", label: "Contact Me" },
+    { href: '/', label: 'Home' },
+    { href: '/about-me', label: 'About Me' },
+    { href: '/experience', label: 'Experience' },
+    { href: '/projects', label: 'Projects' },
+    { href: '/spurs-women', label: 'Spurs Women' },
+    { href: '/contact-me', label: 'Contact Me' },
   ];
 
   const handleLinkClick = () => {
@@ -31,17 +31,10 @@ export default function Header() {
     <header className={`navbar ${isDarkMode ? 'dark' : ''}`}>
       <div className="brand-title">
         <Link href="/">
-          <Image
-            src="/logo.png"
-            alt={"EllieAtWHL"}
-            width={50}
-            height={35}
-            className="logo"
-            priority
-          />
+          <Image src="/logo.png" alt={'EllieAtWHL'} width={50} height={35} className="logo" priority />
         </Link>
       </div>
-      
+
       <div
         className="toggle-button"
         onClick={toggleMenu}

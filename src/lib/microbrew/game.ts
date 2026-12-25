@@ -216,7 +216,7 @@ function assertPhase(game: GameState, phase: GamePhase) {
 function updatePlayer(
   players: GameState['players'],
   index: PlayerIndex,
-  update: (player: PlayerState) => PlayerState,
+  update: (player: PlayerState) => PlayerState
 ): GameState['players'] {
   const next: GameState['players'] = [...players];
   next[index] = update(players[index]);
@@ -263,7 +263,7 @@ export function swapSetupHop(game: GameState, target: CopperSlot): GameState {
   const players = updatePlayer(game.players, game.currentPlayer, (p) => ({
     ...p,
     copper: p.copper.map((column, c) =>
-      c === target.column ? column.map((t, s) => (s === target.slot ? 'hops' : t)) : column,
+      c === target.column ? column.map((t, s) => (s === target.slot ? 'hops' : t)) : column
     ),
   }));
   const tin = [...game.board.tin, token];
@@ -305,7 +305,7 @@ export function brewSwap(game: GameState, from: CopperSlot, to: CopperSlot): Gam
   const current = game.players[game.currentPlayer].copper;
   if (!isLegalSwap(current, from, to)) {
     throw new Error(
-      `Illegal Brew swap from column ${from.column} slot ${from.slot} to column ${to.column} slot ${to.slot}`,
+      `Illegal Brew swap from column ${from.column} slot ${from.slot} to column ${to.column} slot ${to.slot}`
     );
   }
   const copper = swapTokens(current, from, to);

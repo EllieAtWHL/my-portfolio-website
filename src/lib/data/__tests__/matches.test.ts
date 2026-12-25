@@ -39,7 +39,7 @@ describe('data/matches', () => {
   });
 
   describe('getUpcomingMatches', () => {
-    it('combines today\'s unscored matches with future matches, today first, sliced to the limit', async () => {
+    it("combines today's unscored matches with future matches, today first, sliced to the limit", async () => {
       currentMockFrom = mockSupabaseFrom({
         [TABLE]: [
           { data: [{ id: 'today-1' }], error: null },
@@ -137,10 +137,7 @@ describe('data/matches', () => {
       });
 
       await expect(getUpcomingMatches(3)).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching upcoming matches:',
-        { message: 'today query failed' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching upcoming matches:', { message: 'today query failed' });
     });
 
     it('rejects when the future-matches query errors after the today query succeeds', async () => {
@@ -152,15 +149,12 @@ describe('data/matches', () => {
       });
 
       await expect(getUpcomingMatches(3)).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching future matches:',
-        { message: 'future query failed' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching future matches:', { message: 'future query failed' });
     });
   });
 
   describe('getPreviousMatches', () => {
-    it('combines today\'s completed matches with earlier matches, today first, sliced to the limit', async () => {
+    it("combines today's completed matches with earlier matches, today first, sliced to the limit", async () => {
       currentMockFrom = mockSupabaseFrom({
         [TABLE]: [
           { data: [{ id: 'today-1' }], error: null },
@@ -228,10 +222,9 @@ describe('data/matches', () => {
       });
 
       await expect(getPreviousMatches(3)).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        "Error fetching today's completed matches:",
-        { message: 'today completed query failed' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith("Error fetching today's completed matches:", {
+        message: 'today completed query failed',
+      });
     });
 
     it('rejects when the earlier-matches query errors after the today query succeeds', async () => {
@@ -243,10 +236,7 @@ describe('data/matches', () => {
       });
 
       await expect(getPreviousMatches(3)).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching previous matches:',
-        { message: 'before query failed' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching previous matches:', { message: 'before query failed' });
     });
   });
 
@@ -314,10 +304,7 @@ describe('data/matches', () => {
       });
 
       await expect(getAllMatches()).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching all matches:',
-        { message: 'all matches failed' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching all matches:', { message: 'all matches failed' });
     });
 
     it('getMatchesWithFilter("all") behaves the same as no filter (no date bound)', async () => {
@@ -384,10 +371,7 @@ describe('data/matches', () => {
       });
 
       await expect(getSeasonMatches('season-42')).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching season matches:',
-        { message: 'season query failed' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching season matches:', { message: 'season query failed' });
     });
 
     it('returns [] for a malformed season id (22P02), so a bad URL still 404s', async () => {
@@ -564,10 +548,7 @@ describe('data/matches', () => {
       currentMockFrom = mockSupabaseFrom({ [TABLE]: [failed, next, failed, next] });
 
       await expect(getAdjacentMatches('match-mid', '2026-08-10')).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching previous adjacent match:',
-        { message: 'connection reset' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching previous adjacent match:', { message: 'connection reset' });
     });
 
     it('rejects and logs when the next query errors', async () => {
@@ -576,10 +557,7 @@ describe('data/matches', () => {
       currentMockFrom = mockSupabaseFrom({ [TABLE]: [previous, failed, previous, failed] });
 
       await expect(getAdjacentMatches('match-mid', '2026-08-10')).rejects.toBeInstanceOf(CacheError);
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Error fetching next adjacent match:',
-        { message: 'connection reset' }
-      );
+      expect(errorSpy).toHaveBeenCalledWith('Error fetching next adjacent match:', { message: 'connection reset' });
     });
 
     it('queries previous with lt/descending/limit(1) and next with gt/ascending/limit(1)', async () => {

@@ -81,7 +81,18 @@ export function invalidateAllRelatedCaches() {
 }
 
 export function invalidateCacheByEntityType(
-  entityType: 'match' | 'season' | 'media' | 'news' | 'video' | 'player' | 'team' | 'playerHistory' | 'playerStats' | 'stadium' | 'stadiumName'
+  entityType:
+    | 'match'
+    | 'season'
+    | 'media'
+    | 'news'
+    | 'video'
+    | 'player'
+    | 'team'
+    | 'playerHistory'
+    | 'playerStats'
+    | 'stadium'
+    | 'stadiumName'
 ) {
   switch (entityType) {
     case 'match':

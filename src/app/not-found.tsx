@@ -78,44 +78,44 @@ export default function NotFound() {
     isDraggingRef.current = true;
     isTooFastRef.current = false;
     ballWentThroughGoalRef.current = false;
-    
+
     // Store in closure variables for immediate access
     const startX = e.clientX;
     const startY = e.clientY;
     const startBallX = ballPosition.x;
     const startBallY = ballPosition.y;
-    
+
     const handleMouseMoveLocal = (e: MouseEvent) => {
       if (!isDraggingRef.current || isFlying) return;
       const deltaX = e.clientX - startX;
       const deltaY = e.clientY - startY;
       setBallPosition({ x: startBallX + deltaX / 10, y: startBallY + deltaY / 10, z: 0 });
     };
-    
+
     const handleMouseUpLocal = (e: MouseEvent) => {
       if (!isDraggingRef.current || isFlying) return;
       setIsDragging(false);
       isDraggingRef.current = false;
-      
+
       document.removeEventListener('mouseup', handleMouseUpLocal);
       document.removeEventListener('mousemove', handleMouseMoveLocal);
-      
+
       setBallPosition({ x: 50, y: 50, z: 0 });
-      
+
       const dragDeltaX = e.clientX - startX;
       const dragDeltaY = e.clientY - startY;
       const dragDistance = Math.sqrt(dragDeltaX * dragDeltaX + dragDeltaY * dragDeltaY);
-      
+
       const zVelocity = Math.min(dragDistance * 0.15, 25);
-      
+
       // Cap velocity to prevent automatic misses from too-fast kicks
       const maxVelocity = 30;
       let xVelocity = -dragDeltaX / 3;
       let yVelocity = -dragDeltaY / 3;
-      
+
       // Calculate total velocity magnitude
       const velocityMagnitude = Math.sqrt(xVelocity * xVelocity + yVelocity * yVelocity + zVelocity * zVelocity);
-      
+
       // Scale down if velocity is too high and show miss message
       if (velocityMagnitude > maxVelocity) {
         const scale = maxVelocity / velocityMagnitude;
@@ -131,17 +131,17 @@ export default function NotFound() {
       } else {
         isTooFastRef.current = false;
       }
-      
+
       const newVelocity = {
         x: xVelocity,
         y: yVelocity,
-        z: zVelocity
+        z: zVelocity,
       };
-      
+
       setIsFlying(true);
       animateBall(newVelocity);
     };
-    
+
     document.addEventListener('mouseup', handleMouseUpLocal);
     document.addEventListener('mousemove', handleMouseMoveLocal);
   };
@@ -154,13 +154,13 @@ export default function NotFound() {
     isTooFastRef.current = false;
     ballWentThroughGoalRef.current = false;
     const touch = e.touches[0];
-    
+
     // Store in closure variables for immediate access
     const startX = touch.clientX;
     const startY = touch.clientY;
     const startBallX = ballPosition.x;
     const startBallY = ballPosition.y;
-    
+
     const handleTouchMoveLocal = (e: TouchEvent) => {
       if (!isDraggingRef.current || isFlying) return;
       e.preventDefault();
@@ -169,32 +169,32 @@ export default function NotFound() {
       const deltaY = touch.clientY - startY;
       setBallPosition({ x: startBallX + deltaX / 10, y: startBallY + deltaY / 10, z: 0 });
     };
-    
+
     const handleTouchEndLocal = (e: TouchEvent) => {
       if (!isDraggingRef.current || isFlying) return;
       setIsDragging(false);
       isDraggingRef.current = false;
-      
+
       document.removeEventListener('touchend', handleTouchEndLocal);
       document.removeEventListener('touchmove', handleTouchMoveLocal);
-      
+
       setBallPosition({ x: 50, y: 50, z: 0 });
-      
+
       const touch = e.changedTouches[0];
       const dragDeltaX = touch.clientX - startX;
       const dragDeltaY = touch.clientY - startY;
       const dragDistance = Math.sqrt(dragDeltaX * dragDeltaX + dragDeltaY * dragDeltaY);
-      
+
       const zVelocity = Math.min(dragDistance * 0.15, 25);
-      
+
       // Cap velocity to prevent automatic misses from too-fast kicks
       const maxVelocity = 30;
       let xVelocity = -dragDeltaX / 3;
       let yVelocity = -dragDeltaY / 3;
-      
+
       // Calculate total velocity magnitude
       const velocityMagnitude = Math.sqrt(xVelocity * xVelocity + yVelocity * yVelocity + zVelocity * zVelocity);
-      
+
       // Scale down if velocity is too high and show miss message
       if (velocityMagnitude > maxVelocity) {
         const scale = maxVelocity / velocityMagnitude;
@@ -210,17 +210,17 @@ export default function NotFound() {
       } else {
         isTooFastRef.current = false;
       }
-      
+
       const newVelocity = {
         x: xVelocity,
         y: yVelocity,
-        z: zVelocity
+        z: zVelocity,
       };
-      
+
       setIsFlying(true);
       animateBall(newVelocity);
     };
-    
+
     document.addEventListener('touchend', handleTouchEndLocal);
     document.addEventListener('touchmove', handleTouchMoveLocal);
   };
@@ -243,22 +243,34 @@ export default function NotFound() {
 
       // Check for bullseye (target) hit - smaller zone around target position
       const targetHitbox = 15; // 15% margin around target (increased for easier hitting)
-      if (!goalChecked && !isTooFastRef.current && 
-          currentX > targetPosition.x - targetHitbox && 
-          currentX < targetPosition.x + targetHitbox && 
-          currentY > targetPosition.y - targetHitbox && 
-          currentY < targetPosition.y + targetHitbox && 
-          currentZ > targetPosition.z - targetHitbox && 
-          currentZ < targetPosition.z + targetHitbox) {
+      if (
+        !goalChecked &&
+        !isTooFastRef.current &&
+        currentX > targetPosition.x - targetHitbox &&
+        currentX < targetPosition.x + targetHitbox &&
+        currentY > targetPosition.y - targetHitbox &&
+        currentY < targetPosition.y + targetHitbox &&
+        currentZ > targetPosition.z - targetHitbox &&
+        currentZ < targetPosition.z + targetHitbox
+      ) {
         goalChecked = true;
-        setScore(prev => prev + 5);
+        setScore((prev) => prev + 5);
         setShowBullseye(true);
         setTimeout(() => setShowBullseye(false), 1000);
       }
       // Check for regular goal hit
-      else if (!goalChecked && !isTooFastRef.current && currentX > 10 && currentX < 90 && currentY < 20 && currentY > 0 && currentZ > 5 && currentZ < 30) {
+      else if (
+        !goalChecked &&
+        !isTooFastRef.current &&
+        currentX > 10 &&
+        currentX < 90 &&
+        currentY < 20 &&
+        currentY > 0 &&
+        currentZ > 5 &&
+        currentZ < 30
+      ) {
         goalChecked = true;
-        setScore(prev => prev + 1);
+        setScore((prev) => prev + 1);
         setShowGoal(true);
         setTimeout(() => setShowGoal(false), 1000);
       }
@@ -271,11 +283,11 @@ export default function NotFound() {
       if (currentX < -20 || currentX > 120 || currentY > 120 || currentZ < -50 || currentZ > 100) {
         setIsFlying(false);
         setIsDragging(false);
-        
+
         // Decrement balls remaining
-        setBallsRemaining(prev => {
+        setBallsRemaining((prev) => {
           const newRemaining = prev - 1;
-          
+
           // Check if game is over
           if (newRemaining === 0) {
             setGameOver(true);
@@ -286,14 +298,14 @@ export default function NotFound() {
               localStorage.setItem('footballHighScore', newHighScore.toString());
             }
           }
-          
+
           return newRemaining;
         });
-        
+
         // Randomize target and ball position for next shot
         randomizeTarget();
         randomizeBallPosition();
-        
+
         // Show miss message if not a goal and not too fast
         if (!showGoal && !isTooFastRef.current && !ballWentThroughGoalRef.current) {
           setShowMiss(true);
@@ -326,29 +338,29 @@ export default function NotFound() {
     hasPlayedIntroRef.current = true;
 
     setIsIntroPlaying(true);
-    
+
     const isLeft = Math.random() < 0.5;
     const startX = isLeft ? 15 : 85;
-    
+
     setBallPosition({ x: startX, y: 25, z: 0 });
-    
+
     let currentX = startX;
     let currentY = 25;
     let velocityX = (50 - startX) * 0.01;
     let velocityY = 0;
     let bounces = 0;
-    
+
     const animateIntro = () => {
       velocityY += 0.3;
       currentX += velocityX;
       currentY += velocityY;
-      
+
       if (currentY > 42 && velocityY > 0 && bounces < 1) {
         velocityY = -velocityY * 0.4;
         velocityX *= 0.9;
         bounces++;
       }
-      
+
       if (currentY >= 50) {
         currentY = 50;
         velocityY = 0;
@@ -357,11 +369,11 @@ export default function NotFound() {
         setIsIntroPlaying(false);
         return;
       }
-      
+
       setBallPosition({ x: currentX, y: currentY, z: 0 });
       animationRef.current = requestAnimationFrame(animateIntro);
     };
-    
+
     setTimeout(() => {
       animationRef.current = requestAnimationFrame(animateIntro);
     }, 500);
@@ -374,20 +386,20 @@ export default function NotFound() {
         <div className="crossbar"></div>
         <div className="post right-post"></div>
         <div className="net"></div>
-        <div 
+        <div
           className="target"
           style={{
             left: `${targetPosition.x}%`,
             top: `${targetPosition.y}%`,
-            transform: `translate(-50%, -50%) scale(${1 + targetPosition.z * 0.02})`
+            transform: `translate(-50%, -50%) scale(${1 + targetPosition.z * 0.02})`,
           }}
         ></div>
         {showGoal && <div className="goal-message">GOAL!</div>}
         {showBullseye && <div className="bullseye-message">BULLSEYE! +5</div>}
         {showMiss && <div className="miss-message">MISS - {missReason}</div>}
       </div>
-      
-      <div 
+
+      <div
         ref={ballRef}
         className={`football ${isDragging ? 'dragging' : ''} ${isFlying ? 'flying' : ''}`}
         style={{
@@ -395,7 +407,7 @@ export default function NotFound() {
           top: `${ballPosition.y}%`,
           transform: `translate(-50%, -50%) scale(${1 + ballPosition.z * 0.01})`,
           zIndex: Math.max(20, Math.floor(ballPosition.z)),
-          pointerEvents: gameOver ? 'none' : 'auto'
+          pointerEvents: gameOver ? 'none' : 'auto',
         }}
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
@@ -405,17 +417,15 @@ export default function NotFound() {
       >
         ⚽
       </div>
-      
+
       <div className="not-found-content">
         <div className="not-found-header">
           <h1 className="not-found-title">404</h1>
           <p className="not-found-subtitle">Page Not Found</p>
         </div>
-        <p className="not-found-message">
-          Looks like the ball hit the post! This page doesn&apos;t exist.
-        </p>
+        <p className="not-found-message">Looks like the ball hit the post! This page doesn&apos;t exist.</p>
       </div>
-      
+
       <div className="not-found-content not-found-game-info">
         <p className="score-display">
           Goals scored: <span className="score-number">{score}</span>
@@ -427,23 +437,18 @@ export default function NotFound() {
           High score: <span className="score-number">{highScore}</span>
         </p>
         <p className="game-hint">Drag the ball and release to flick it into the goal!</p>
-        
+
         {gameOver && (
           <div style={{ marginTop: '1rem' }}>
             <p className="score-display" style={{ fontSize: '1.5rem', fontWeight: '700' }}>
               Game Over!
             </p>
-            <Button 
-              variant="primary" 
-              size="lg" 
-              onClick={resetGame}
-              style={{ marginTop: '0.5rem' }}
-            >
+            <Button variant="primary" size="lg" onClick={resetGame} style={{ marginTop: '0.5rem' }}>
               Play Again
             </Button>
           </div>
         )}
-        
+
         <Link href="/">
           <Button variant="secondary" size="lg" style={{ marginTop: '1rem' }}>
             Back to Home

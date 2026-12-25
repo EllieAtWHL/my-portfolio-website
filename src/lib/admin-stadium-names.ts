@@ -7,10 +7,10 @@ export function getCurrentStadiumName(
   stadiumId: string,
   matchDate: string
 ): string {
-  const stadium = stadiums.find(s => s.id === stadiumId);
+  const stadium = stadiums.find((s) => s.id === stadiumId);
   if (!stadium) return '';
 
-  const validNames = stadiumNames.filter(sn => {
+  const validNames = stadiumNames.filter((sn) => {
     if (sn.stadium_id !== stadiumId) return false;
 
     const validFrom = sn.valid_from ? new Date(sn.valid_from) : null;

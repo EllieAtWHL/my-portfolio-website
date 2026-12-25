@@ -50,9 +50,7 @@ describe('PlayersClient', () => {
     render(<PlayersClient />);
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        "Couldn't load players. Please try again."
-      );
+      expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load players. Please try again.");
     });
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -70,7 +68,7 @@ describe('PlayersClient', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('retries the fetch when the error state\'s retry button is clicked', async () => {
+  it("retries the fetch when the error state's retry button is clicked", async () => {
     mockGetAllPlayers.mockRejectedValueOnce(new Error('network down')).mockResolvedValue([makePlayer()]);
 
     render(<PlayersClient />);

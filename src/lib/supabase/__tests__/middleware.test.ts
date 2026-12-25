@@ -26,10 +26,7 @@ class FakeNextURL extends URL {
   }
 }
 
-function makeRequest(
-  pathname: string,
-  options: { method?: string; origin?: string | null } = {}
-): NextRequest {
+function makeRequest(pathname: string, options: { method?: string; origin?: string | null } = {}): NextRequest {
   const { method = 'GET', origin } = options;
   const headerEntries: [string, string][] = origin != null ? [['origin', origin]] : [];
   return {
@@ -70,9 +67,7 @@ describe('updateSession', () => {
     const response = await updateSession(request);
 
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe(
-      'http://localhost/spurs-women/login?next=%2Fspurs-women%2Fadmin'
-    );
+    expect(response.headers.get('location')).toBe('http://localhost/spurs-women/login?next=%2Fspurs-women%2Fadmin');
   });
 
   it('(a2) keeps the full admin path and query in next, and does not copy the query onto the login page itself (WEB-322)', async () => {
@@ -285,17 +280,14 @@ describe('updateSession', () => {
       expect(response.status).toBe(403);
     });
 
-    it.each(['PUT', 'DELETE', 'PATCH'])(
-      'applies the same Origin check to %s as it does to POST',
-      async (method) => {
-        process.env.ADMIN_EMAIL = 'admin@example.com';
-        mockUser({ email: 'admin@example.com' });
-        const request = makeRequest('/api/admin/matches', { method });
+    it.each(['PUT', 'DELETE', 'PATCH'])('applies the same Origin check to %s as it does to POST', async (method) => {
+      process.env.ADMIN_EMAIL = 'admin@example.com';
+      mockUser({ email: 'admin@example.com' });
+      const request = makeRequest('/api/admin/matches', { method });
 
-        const response = await updateSession(request);
+      const response = await updateSession(request);
 
-        expect(response.status).toBe(403);
-      }
-    );
+      expect(response.status).toBe(403);
+    });
   });
 });

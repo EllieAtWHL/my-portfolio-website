@@ -14,12 +14,9 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { teamId } = await params;
   const team = await getTeamById(teamId);
-  
+
   if (!team) {
-    return generatePageMetadata(
-      'Team Not Found - Tottenham Hotspur Women',
-      'The requested team could not be found'
-    );
+    return generatePageMetadata('Team Not Found - Tottenham Hotspur Women', 'The requested team could not be found');
   }
 
   return generatePageMetadata(
@@ -30,10 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function TeamPage({ params }: PageProps) {
   const { teamId } = await params;
-  const [team, stadiums] = await Promise.all([
-    getTeamById(teamId),
-    getStadiumsForTeam(teamId),
-  ]);
+  const [team, stadiums] = await Promise.all([getTeamById(teamId), getStadiumsForTeam(teamId)]);
 
   if (!team) {
     notFound();

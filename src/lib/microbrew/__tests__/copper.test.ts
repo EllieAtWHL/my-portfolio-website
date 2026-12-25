@@ -31,7 +31,7 @@ const SAMPLE = copperOf(
   'BOYY', // col 0: (0,0)=B (1,1)'s down-left, (0,1)=O its up-left
   'YYOB', // col 1: (1,1)=Y is the example's centre token
   'OYBH', // col 2: (2,0)=O down-right, (2,1)=Y up-right, (2,3)=H
-  'YOB.', // col 3: (3,3) is empty
+  'YOB.' // col 3: (3,3) is empty
 );
 
 describe('slotHeight', () => {
@@ -177,7 +177,7 @@ describe('light malts rise, dark malts sink', () => {
             expect(isLegalSwap(copper, from, to)).toBe(lighterEndsOnTop);
             checked[lighterEndsOnTop ? 'legal' : 'illegal']++;
           }
-        }),
+        })
       );
     }
     // Guard against a vacuous pass: plenty of both outcomes were exercised.

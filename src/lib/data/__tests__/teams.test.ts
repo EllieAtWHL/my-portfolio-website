@@ -25,7 +25,9 @@ describe('teams data layer', () => {
 
     it('getTeamsWithMatchCounts delegates to fetchWithMatchCountFromDB with home/away columns', async () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const fetchWithMatchCountFromDB = jest.fn(async (..._args: unknown[]) => [{ id: 1, name: 'Tottenham', match_count: 5 }]);
+      const fetchWithMatchCountFromDB = jest.fn(async (..._args: unknown[]) => [
+        { id: 1, name: 'Tottenham', match_count: 5 },
+      ]);
       jest.doMock('@/lib/data/generic-fetchers', () => ({
         fetchAllFromDB: jest.fn(),
         fetchByIdFromDB: jest.fn(),
@@ -35,7 +37,13 @@ describe('teams data layer', () => {
       const { getTeamsWithMatchCounts } = await import('@/lib/data/teams');
       const result = await getTeamsWithMatchCounts();
 
-      expect(fetchWithMatchCountFromDB).toHaveBeenCalledWith('teams', 'matches', 'home_team_id', 'away_team_id', 'name');
+      expect(fetchWithMatchCountFromDB).toHaveBeenCalledWith(
+        'teams',
+        'matches',
+        'home_team_id',
+        'away_team_id',
+        'name'
+      );
       expect(result).toEqual([{ id: 1, name: 'Tottenham', match_count: 5 }]);
     });
 
@@ -221,7 +229,12 @@ describe('teams data layer', () => {
       // A full first page of 1000 rows for other players, then a second page containing
       // the row that would be silently dropped without pagination.
       const firstPage = Array.from({ length: 1000 }, () => ({
-        player_id: 'other', goals: 0, assists: 0, yellow_cards: 0, red_cards: 0, was_unused_substitute: false,
+        player_id: 'other',
+        goals: 0,
+        assists: 0,
+        yellow_cards: 0,
+        red_cards: 0,
+        was_unused_substitute: false,
       }));
       const secondPage = [
         { player_id: 'A', goals: 1, assists: 0, yellow_cards: 0, red_cards: 0, was_unused_substitute: false },
@@ -263,8 +276,18 @@ describe('teams data layer', () => {
     it('only lists a player once, as current, when they have a past record and a current record (e.g. re-signed under a new squad number)', async () => {
       const playerHistory = [
         // Player left under squad number 22, then re-signed and is now current under 14
-        { player: { id: 'A', last_name: 'Tandberg', first_name: 'Tinka' }, left_on: '2022-06-30', squad_number: 22, joined_on: '2020-08-01' },
-        { player: { id: 'A', last_name: 'Tandberg', first_name: 'Tinka' }, left_on: null, squad_number: 14, joined_on: '2023-07-01' },
+        {
+          player: { id: 'A', last_name: 'Tandberg', first_name: 'Tinka' },
+          left_on: '2022-06-30',
+          squad_number: 22,
+          joined_on: '2020-08-01',
+        },
+        {
+          player: { id: 'A', last_name: 'Tandberg', first_name: 'Tinka' },
+          left_on: null,
+          squad_number: 14,
+          joined_on: '2023-07-01',
+        },
       ];
       const mockFrom = mockSupabaseFrom({
         player_history: { data: playerHistory, error: null },
@@ -282,24 +305,56 @@ describe('teams data layer', () => {
 
     describe('for a non-Tottenham team (WEB-344)', () => {
       const spursRow = (joined_on: string, left_on: string | null) => ({
-        team_id: 1, joined_on, left_on, created_at: joined_on, team: { id: 1, name: 'Tottenham Hotspur' }, on_loan_from_team: null,
+        team_id: 1,
+        joined_on,
+        left_on,
+        created_at: joined_on,
+        team: { id: 1, name: 'Tottenham Hotspur' },
+        on_loan_from_team: null,
       });
 
       it("skips player_stats, and resolves each player's current club and Tottenham spells from her full history", async () => {
         const exSpur = {
-          id: 'A', last_name: 'Ex-Spur', first_name: 'X', retired_on: null,
+          id: 'A',
+          last_name: 'Ex-Spur',
+          first_name: 'X',
+          retired_on: null,
           player_history: [
             spursRow('2019-07-01', '2021-06-30'),
             // Squad-number change: adjoining row, still one spell.
             spursRow('2021-07-01', '2023-06-30'),
-            { team_id: 3, joined_on: '2023-07-01', left_on: null, created_at: '2023-07-01', team: { id: 3, name: 'Arsenal' }, on_loan_from_team: null },
+            {
+              team_id: 3,
+              joined_on: '2023-07-01',
+              left_on: null,
+              created_at: '2023-07-01',
+              team: { id: 3, name: 'Arsenal' },
+              on_loan_from_team: null,
+            },
           ],
         };
         const movedOn = {
-          id: 'B', last_name: 'Moved-On', first_name: 'Y', retired_on: null,
+          id: 'B',
+          last_name: 'Moved-On',
+          first_name: 'Y',
+          retired_on: null,
           player_history: [
-            { team_id: 3, joined_on: '2018-07-01', left_on: '2020-06-30', created_at: '2018-07-01', team: { id: 3, name: 'Arsenal' }, on_loan_from_team: null },
-            { team_id: 4, joined_on: '2020-07-01', left_on: null, created_at: '2020-07-01', team: { id: 4, name: 'Chelsea' }, on_loan_from_team: null },
+            {
+              team_id: 3,
+              joined_on: '2018-07-01',
+              left_on: '2020-06-30',
+              created_at: '2018-07-01',
+              team: { id: 3, name: 'Arsenal' },
+              on_loan_from_team: null,
+            },
+            {
+              team_id: 4,
+              joined_on: '2020-07-01',
+              left_on: null,
+              created_at: '2020-07-01',
+              team: { id: 4, name: 'Chelsea' },
+              on_loan_from_team: null,
+            },
           ],
         };
         const playerHistory = [

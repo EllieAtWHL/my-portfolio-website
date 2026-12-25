@@ -23,9 +23,7 @@ export default function London2012Layout({ children, date, dateTime }: London201
             className="w-full flex items-center justify-between p-4 mobile-nav-button rounded-lg hover:bg-gray-50 dark:hover:bg-dark-bg-2 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <h3 className="heading-3">
-                My Olympic Journey
-              </h3>
+              <h3 className="heading-3">My Olympic Journey</h3>
               <span className="text-sm text-neutral-gray dark:text-dark-gray-medium">Navigation</span>
             </div>
             <svg
@@ -38,12 +36,14 @@ export default function London2012Layout({ children, date, dateTime }: London201
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
-          
+
           {/* Collapsible Navigation Content */}
-          <div className={`
+          <div
+            className={`
             overflow-hidden transition-all duration-300 ease-in-out
             ${isNavigationOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}
-          `}>
+          `}
+          >
             <div className="p-4 bg-white dark:bg-dark-bg-1 rounded-b-lg border-x border-b border-brand-dark dark:border-dark-accent">
               <London2012Sidebar showHeader={false} />
             </div>

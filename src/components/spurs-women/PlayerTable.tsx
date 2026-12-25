@@ -28,7 +28,19 @@ interface PlayerTableProps {
   showSpursSpell?: boolean;
 }
 
-type SortColumn = 'squad_number' | 'name' | 'nationality' | 'position' | 'current_club' | 'spurs_spell' | 'appearances' | 'goals' | 'assists' | 'yellow_cards' | 'red_cards' | 'legacy_number';
+type SortColumn =
+  | 'squad_number'
+  | 'name'
+  | 'nationality'
+  | 'position'
+  | 'current_club'
+  | 'spurs_spell'
+  | 'appearances'
+  | 'goals'
+  | 'assists'
+  | 'yellow_cards'
+  | 'red_cards'
+  | 'legacy_number';
 type SortDirection = 'asc' | 'desc';
 
 // Sorts on the text the column shows, so retired players sort as "Retired"
@@ -80,7 +92,11 @@ export default function PlayerTable({
         // On-pitch order (Goalkeeper, Defender, Midfielder, Forward), not
         // alphabetical - see getPositionSortOrder.
         case 'position':
-          return compareNullableNumbers(getPositionSortOrder(a.position), getPositionSortOrder(b.position), sortDirection);
+          return compareNullableNumbers(
+            getPositionSortOrder(a.position),
+            getPositionSortOrder(b.position),
+            sortDirection
+          );
         case 'current_club':
           aValue = currentClubSortKey(a);
           bValue = currentClubSortKey(b);
@@ -94,7 +110,11 @@ export default function PlayerTable({
         case 'red_cards':
           return compareNullableNumbers(a[sortColumn], b[sortColumn], sortDirection);
         case 'spurs_spell':
-          return compareNullableNumbers(tottenhamSpellSortKey(a.tottenham_spells), tottenhamSpellSortKey(b.tottenham_spells), sortDirection);
+          return compareNullableNumbers(
+            tottenhamSpellSortKey(a.tottenham_spells),
+            tottenhamSpellSortKey(b.tottenham_spells),
+            sortDirection
+          );
         case 'legacy_number':
           return compareNullableNumbers(a.legacy_number, b.legacy_number, sortDirection);
         default:
@@ -116,11 +136,7 @@ export default function PlayerTable({
   const sortedPlayers = getSortedPlayers();
 
   if (players.length === 0) {
-    return (
-      <div className="text-center text-[var(--spurs-text-subtle)] py-8">
-        No players to display
-      </div>
-    );
+    return <div className="text-center text-[var(--spurs-text-subtle)] py-8">No players to display</div>;
   }
 
   return (
@@ -212,16 +228,17 @@ export default function PlayerTable({
         </thead>
         <tbody>
           {sortedPlayers.map((player) => (
-            <tr key={player.id} className="border-b border-[var(--spurs-table-row-border)] dark:border-[var(--spurs-table-row-border-dark)] hover:bg-[var(--spurs-opacity-20)]">
+            <tr
+              key={player.id}
+              className="border-b border-[var(--spurs-table-row-border)] dark:border-[var(--spurs-table-row-border-dark)] hover:bg-[var(--spurs-opacity-20)]"
+            >
               <td className="py-3 px-4 text-center spurs-text font-bold">
                 {/* `||` rather than `!= null`: a genuine squad_number of 0 would show '-' too -
                     known limitation, see the matching note in getSquadNumberFromHistory */}
                 {player.squad_number || '-'}
               </td>
               <td className="py-3 px-4 text-center spurs-text">
-                {player.legacy_number != null ? (
-                  <LegacyNumberBadge number={player.legacy_number} size="sm" />
-                ) : '-'}
+                {player.legacy_number != null ? <LegacyNumberBadge number={player.legacy_number} size="sm" /> : '-'}
               </td>
               <td className="py-3 px-4 spurs-text">
                 <Link
@@ -229,15 +246,12 @@ export default function PlayerTable({
                   className="font-medium hover:underline transition-colors"
                   style={{ color: 'var(--spurs-dark-text)' }}
                 >
-                  {player.first_name && `${player.first_name} `}{player.last_name}
+                  {player.first_name && `${player.first_name} `}
+                  {player.last_name}
                 </Link>
               </td>
-              <td className="py-3 px-4 spurs-text opacity-75">
-                {player.nationality || '-'}
-              </td>
-              <td className="py-3 px-4 spurs-text opacity-75">
-                {player.position || '-'}
-              </td>
+              <td className="py-3 px-4 spurs-text opacity-75">{player.nationality || '-'}</td>
+              <td className="py-3 px-4 spurs-text opacity-75">{player.position || '-'}</td>
               {showCurrentClub && (
                 <td className="py-3 px-4 spurs-text opacity-75">
                   {player.current_club
@@ -256,21 +270,11 @@ export default function PlayerTable({
               )}
               {showStats && (
                 <>
-                  <td className="py-3 px-4 text-center spurs-text">
-                    {player.appearances}
-                  </td>
-                  <td className="py-3 px-4 text-center spurs-text">
-                    {player.goals}
-                  </td>
-                  <td className="py-3 px-4 text-center spurs-text">
-                    {player.assists}
-                  </td>
-                  <td className="py-3 px-4 text-center spurs-text">
-                    {player.yellow_cards}
-                  </td>
-                  <td className="py-3 px-4 text-center spurs-text">
-                    {player.red_cards}
-                  </td>
+                  <td className="py-3 px-4 text-center spurs-text">{player.appearances}</td>
+                  <td className="py-3 px-4 text-center spurs-text">{player.goals}</td>
+                  <td className="py-3 px-4 text-center spurs-text">{player.assists}</td>
+                  <td className="py-3 px-4 text-center spurs-text">{player.yellow_cards}</td>
+                  <td className="py-3 px-4 text-center spurs-text">{player.red_cards}</td>
                 </>
               )}
             </tr>

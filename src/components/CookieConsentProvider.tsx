@@ -68,9 +68,7 @@ function getStoredChoices(): ConsentChoices | null {
     if (!CONSENT_CATEGORIES.every((category) => typeof stored[category] === 'boolean')) return null;
 
     // Rebuilt from the known categories so stray keys don't leak through.
-    return Object.fromEntries(
-      CONSENT_CATEGORIES.map((category) => [category, stored[category]])
-    ) as ConsentChoices;
+    return Object.fromEntries(CONSENT_CATEGORIES.map((category) => [category, stored[category]])) as ConsentChoices;
   } catch {
     // Covers both real storage errors and pre-versioning values (a bare
     // "accepted"/"rejected" string isn't valid JSON) - either way, treat it
@@ -135,9 +133,7 @@ export default function CookieConsentProvider({ children }: CookieConsentProvide
       // banner this visitor reopened here to edit stays open, so their
       // unsaved ticks aren't thrown away mid-edit.
       const hadChoice = hasStoredChoice.current;
-      setIsBannerOpen((open) =>
-        stored === null ? true : fromOtherTab && open && hadChoice ? open : false
-      );
+      setIsBannerOpen((open) => (stored === null ? true : fromOtherTab && open && hadChoice ? open : false));
       hasStoredChoice.current = stored !== null;
       applySessionRecording(stored, fullStoryStopped);
     }
@@ -166,10 +162,7 @@ export default function CookieConsentProvider({ children }: CookieConsentProvide
   const acceptAll = useCallback(() => saveChoices(allChoices(true)), [saveChoices]);
   const rejectAll = useCallback(() => saveChoices(allChoices(false)), [saveChoices]);
 
-  const hasConsent = useCallback(
-    (category: ConsentCategory) => choices?.[category] === true,
-    [choices]
-  );
+  const hasConsent = useCallback((category: ConsentCategory) => choices?.[category] === true, [choices]);
 
   const openPreferences = useCallback(() => {
     setIsBannerOpen(true);

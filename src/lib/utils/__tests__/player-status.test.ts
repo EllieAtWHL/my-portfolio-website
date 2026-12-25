@@ -18,6 +18,8 @@ describe('isRetired', () => {
   });
 
   it('is false while she has a current club, which always wins', () => {
-    expect(isRetired({ retired_on: '2025-05-31', current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null } }, now)).toBe(false);
+    expect(
+      isRetired({ retired_on: '2025-05-31', current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null } }, now)
+    ).toBe(false);
   });
 });

@@ -15,7 +15,7 @@ describe('Toast', () => {
     expect(screen.getByText('Attacking K of hearts for 10 damage')).toBeInTheDocument();
   });
 
-  it('uses the site\'s green palette for an info toast, not the default Tailwind blue', () => {
+  it("uses the site's green palette for an info toast, not the default Tailwind blue", () => {
     render(<Toast text="Drawing 2 cards from tavern" tone="info" duration={3000} onDismiss={jest.fn()} />);
     const toast = screen.getByRole('button');
     expect(toast).toHaveClass('bg-[var(--bg-light-1)]', 'dark:bg-[var(--dark-bg-1)]');

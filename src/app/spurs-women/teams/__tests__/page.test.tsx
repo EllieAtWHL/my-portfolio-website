@@ -27,10 +27,7 @@ describe('TeamsPage', () => {
     render(await TeamsPage());
 
     const links = screen.getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/spurs-women/teams/4',
-      '/spurs-women/teams/2',
-    ]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/spurs-women/teams/4', '/spurs-women/teams/2']);
     expect(screen.queryByText('Bristol City')).not.toBeInTheDocument();
     expect(screen.queryByText('No matches')).not.toBeInTheDocument();
     expect(screen.getByText('1 match')).toBeInTheDocument();

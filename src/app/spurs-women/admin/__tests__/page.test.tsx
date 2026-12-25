@@ -180,8 +180,8 @@ async function defaultCallAdminApiImpl(endpoint: string): Promise<{ data: unknow
   return { data: [] };
 }
 
-const callAdminApiMock = jest.fn<Promise<{ data: unknown }>, [string, ...unknown[]]>(
-  (endpoint: string) => defaultCallAdminApiImpl(endpoint)
+const callAdminApiMock = jest.fn<Promise<{ data: unknown }>, [string, ...unknown[]]>((endpoint: string) =>
+  defaultCallAdminApiImpl(endpoint)
 );
 
 const createEntityAndReloadMock = jest.fn<Promise<unknown>, unknown[]>(async () => ({}));
@@ -204,9 +204,12 @@ beforeEach(() => {
   global.fetch = jest.fn(async (url: string, options?: { method?: string }) => {
     const method = options?.method || 'GET';
     if (method === 'GET') {
-      if (url.includes('/api/admin/teams')) return { ok: true, json: async () => ({ data: [mockTeam, mockOpponentTeam] }) } as Response;
-      if (url.includes('/api/admin/players')) return { ok: true, json: async () => ({ data: [mockPlayer] }) } as Response;
-      if (url.includes('/api/admin/matches')) return { ok: true, json: async () => ({ data: [mockMatch] }) } as Response;
+      if (url.includes('/api/admin/teams'))
+        return { ok: true, json: async () => ({ data: [mockTeam, mockOpponentTeam] }) } as Response;
+      if (url.includes('/api/admin/players'))
+        return { ok: true, json: async () => ({ data: [mockPlayer] }) } as Response;
+      if (url.includes('/api/admin/matches'))
+        return { ok: true, json: async () => ({ data: [mockMatch] }) } as Response;
     }
     // POST/PUT/DELETE create-and-update calls
     return { ok: true, json: async () => ({ data: { id: 'new-id' } }) } as Response;
@@ -233,7 +236,9 @@ describe('AdminPage', () => {
     let resolveMatches: (value: { data: unknown }) => void = () => {};
     callAdminApiMock.mockImplementation((endpoint: string) =>
       endpoint === 'matches'
-        ? new Promise((resolve) => { resolveMatches = resolve; })
+        ? new Promise((resolve) => {
+            resolveMatches = resolve;
+          })
         : defaultCallAdminApiImpl(endpoint)
     );
 
@@ -328,7 +333,9 @@ describe('AdminPage', () => {
 
   it('shows an error message if cache invalidation fails', async () => {
     callAdminApiMock.mockImplementation((endpoint: string) =>
-      endpoint === 'cache/revalidate' ? Promise.reject(new Error('Revalidation failed')) : defaultCallAdminApiImpl(endpoint)
+      endpoint === 'cache/revalidate'
+        ? Promise.reject(new Error('Revalidation failed'))
+        : defaultCallAdminApiImpl(endpoint)
     );
 
     render(<AdminPage />);

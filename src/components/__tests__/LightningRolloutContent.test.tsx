@@ -26,7 +26,11 @@ describe('LightningRolloutContent', () => {
       expect(links).toHaveLength(1);
       expect(links[0]).toHaveClass('post-link');
       expect(links[0]).toHaveAttribute('href', `/salesforce/lightning-rollout/part-${index + 1}`);
-      expect(within(card).getByText(`Read Part ${index + 1} →`).closest('a')).toBeNull();
+      expect(
+        within(card)
+          .getByText(`Read Part ${index + 1} →`)
+          .closest('a')
+      ).toBeNull();
     });
   });
 });

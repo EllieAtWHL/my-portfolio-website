@@ -143,14 +143,19 @@ async function resolveQids(titles) {
 async function fetchWikidataFacts(qids) {
   const facts = new Map();
   for (let i = 0; i < qids.length; i += 50) {
-    const values = qids.slice(i, i + 50).map((q) => `wd:${q}`).join(' ');
+    const values = qids
+      .slice(i, i + 50)
+      .map((q) => `wd:${q}`)
+      .join(' ');
     const sparql = `
       SELECT ?item ?coord ?capacity ?opened ?openedPrecision ?country ?placeLabel WHERE {
         VALUES ?item { ${values} }
         OPTIONAL { ?item wdt:P625 ?coord }
         OPTIONAL { ?item wdt:P1083 ?capacity }
         OPTIONAL { ?item p:P1619/psv:P1619 [ wikibase:timeValue ?opened ; wikibase:timePrecision ?openedPrecision ] }
-        OPTIONAL { ?item wdt:P131* ?country . VALUES ?country { ${Object.keys(COUNTRIES).map((q) => `wd:${q}`).join(' ')} } }
+        OPTIONAL { ?item wdt:P131* ?country . VALUES ?country { ${Object.keys(COUNTRIES)
+          .map((q) => `wd:${q}`)
+          .join(' ')} } }
         OPTIONAL { ?item wdt:P131 ?place }
         SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
       }`;
@@ -182,7 +187,13 @@ async function fetchWikidataFacts(qids) {
 // that need it (see placeFromAddress). Zoom 10 is city level: at 12, edge-of-
 // town grounds come back as the next village (McDiarmid Park as Scone, not Perth).
 async function reverseGeocode({ latitude, longitude }) {
-  const query = new URLSearchParams({ lat: String(latitude), lon: String(longitude), format: 'jsonv2', zoom: '10', addressdetails: '1' });
+  const query = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+    format: 'jsonv2',
+    zoom: '10',
+    addressdetails: '1',
+  });
   const result = await politeFetchJson(`https://nominatim.openstreetmap.org/reverse?${query}`);
   return placeFromAddress(result.address);
 }
@@ -190,7 +201,9 @@ async function reverseGeocode({ latitude, longitude }) {
 function printPlan({ inserts, updates, unchanged, skipped }) {
   console.log(`\nNew Groundhopper-only grounds (${inserts.length}):`);
   for (const row of inserts) {
-    console.log(`  + ${row.name} (${row.city ?? '?'}, ${row.country ?? '?'}) ${row.latitude}, ${row.longitude} cap ${row.capacity ?? '-'} opened ${row.opened_date ?? '-'} [${row.wikidata_qid}] slug=${row.slug}`);
+    console.log(
+      `  + ${row.name} (${row.city ?? '?'}, ${row.country ?? '?'}) ${row.latitude}, ${row.longitude} cap ${row.capacity ?? '-'} opened ${row.opened_date ?? '-'} [${row.wikidata_qid}] slug=${row.slug}`
+    );
   }
   console.log(`\nExisting grounds linked/filled (${updates.length}) - only blank fields, spurs_women untouched:`);
   for (const u of updates) {
@@ -222,7 +235,12 @@ async function main() {
   // One entry per ground: clubs share grounds (e.g. most WSL sides with their men's club).
   const byTitle = new Map();
   for (const row of rows) {
-    const entry = byTitle.get(row.stadiumTitle) || { title: row.stadiumTitle, city: row.city, clubs: [], leagues: new Set() };
+    const entry = byTitle.get(row.stadiumTitle) || {
+      title: row.stadiumTitle,
+      city: row.city,
+      clubs: [],
+      leagues: new Set(),
+    };
     entry.city = entry.city || row.city;
     entry.clubs.push(row.club);
     entry.leagues.add(row.league);

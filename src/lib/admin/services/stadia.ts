@@ -25,18 +25,23 @@ export const stadiumFields = z.object({
   latitude: coordinate(90),
   longitude: coordinate(180),
   capacity: blankable(
-    z.int({ error: 'must be a whole number' }).positive({ error: 'must be more than 0' }).max(200_000, { error: 'must be at most 200000' })
+    z
+      .int({ error: 'must be a whole number' })
+      .positive({ error: 'must be more than 0' })
+      .max(200_000, { error: 'must be at most 200000' })
   ).optional(),
   opened_date: blankable(isoDate).optional(),
   closed_date: blankable(isoDate).optional(),
   home_team_id: blankable(teamId).optional(),
   spurs_women: z.boolean({ error: 'must be true or false' }).optional(),
-  wikidata_qid: blankable(z.string().regex(/^Q[1-9][0-9]*$/, { error: 'must be a Wikidata id like Q19542' })).optional(),
+  wikidata_qid: blankable(
+    z.string().regex(/^Q[1-9][0-9]*$/, { error: 'must be a Wikidata id like Q19542' })
+  ).optional(),
 });
 
 async function checkStadium(row: Row, context: CheckContext): Promise<string[]> {
   if (typeof row.opened_date === 'string' && typeof row.closed_date === 'string' && row.closed_date < row.opened_date) {
-    throw new AdminServiceError('The closed date can\'t be before the opened date.');
+    throw new AdminServiceError("The closed date can't be before the opened date.");
   }
 
   // Every match's ground has to be a Spurs Women ground (the WEB-224 trigger

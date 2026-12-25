@@ -1,9 +1,30 @@
 import { resolveOpponentName, matchesPlayerStatsSearch } from '../PlayersTabPanel';
 import type { Match, PlayerStats, Team } from '@/types/spurs-women-admin';
 
-const spurs: Team = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', is_tottenham: true, primary_color: null, secondary_color: null };
-const chelsea: Team = { id: 5, name: 'Chelsea', short_name: 'Chelsea', primary_color: null, secondary_color: null, is_tottenham: false };
-const noShortName: Team = { id: 9, name: 'Wolverhampton Wanderers', short_name: '', is_tottenham: false, primary_color: null, secondary_color: null };
+const spurs: Team = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  is_tottenham: true,
+  primary_color: null,
+  secondary_color: null,
+};
+const chelsea: Team = {
+  id: 5,
+  name: 'Chelsea',
+  short_name: 'Chelsea',
+  primary_color: null,
+  secondary_color: null,
+  is_tottenham: false,
+};
+const noShortName: Team = {
+  id: 9,
+  name: 'Wolverhampton Wanderers',
+  short_name: '',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
 const teams = [spurs, chelsea, noShortName];
 
 function makeMatch(overrides: Partial<Match> = {}): Match {
@@ -69,14 +90,14 @@ function makeStat(overrides: Partial<PlayerStats> = {}): PlayerStats {
 }
 
 describe('resolveOpponentName', () => {
-  it('returns the away team when the player\'s stat is for the home team', () => {
+  it("returns the away team when the player's stat is for the home team", () => {
     const match = makeMatch({ home_team_id: 1, away_team_id: 5 });
     const stat = makeStat({ team_id: 1 });
 
     expect(resolveOpponentName(stat, match, teams)).toBe('Chelsea');
   });
 
-  it('returns the home team when the player\'s stat is for the away team', () => {
+  it("returns the home team when the player's stat is for the away team", () => {
     const match = makeMatch({ home_team_id: 5, away_team_id: 1 });
     const stat = makeStat({ team_id: 1 });
 

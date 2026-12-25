@@ -60,9 +60,9 @@ const num = (value: unknown) => (typeof value === 'number' ? value : null);
 export function playerStatsRuleErrors(row: Record<string, unknown>): string[] {
   const errors: string[] = [];
   const pairs: [string, string, string][] = [
-    ['minute_on', 'minute_off', 'Minute off can\'t be before minute on.'],
-    ['shots_on_target', 'shots', 'Shots on target can\'t be more than shots.'],
-    ['passes_completed', 'passes_attempted', 'Passes completed can\'t be more than passes attempted.'],
+    ['minute_on', 'minute_off', "Minute off can't be before minute on."],
+    ['shots_on_target', 'shots', "Shots on target can't be more than shots."],
+    ['passes_completed', 'passes_attempted', "Passes completed can't be more than passes attempted."],
   ];
   for (const [lower, upper, message] of pairs) {
     const low = num(row[lower]);

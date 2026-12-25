@@ -10,7 +10,13 @@ describe('BlogNavigation', () => {
       />
     );
 
-    expect(screen.getByRole('link', { name: '← Part 1' })).toHaveAttribute('href', '/salesforce/lightning-rollout/part-1');
-    expect(screen.getByRole('link', { name: 'Part 3 →' })).toHaveAttribute('href', '/salesforce/lightning-rollout/part-3');
+    expect(screen.getByRole('link', { name: '← Part 1' })).toHaveAttribute(
+      'href',
+      '/salesforce/lightning-rollout/part-1'
+    );
+    expect(screen.getByRole('link', { name: 'Part 3 →' })).toHaveAttribute(
+      'href',
+      '/salesforce/lightning-rollout/part-3'
+    );
   });
 });

@@ -23,9 +23,7 @@ describe('About Me page', () => {
   it('names Ellie Matthewman in the intro and the profile photo alt text', () => {
     render(<AboutMe />);
 
-    expect(
-      screen.getByRole('heading', { level: 2, name: /Ellie Matthewman/ })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Ellie Matthewman/ })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Ellie Matthewman' })).toBeInTheDocument();
   });
 
@@ -48,9 +46,7 @@ describe('About Me page', () => {
   it('mentions the Golden Hoodie award', () => {
     render(<AboutMe />);
 
-    expect(
-      screen.getByText(/Salesforce Golden Hoodie at the AIForce World Tour London/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Salesforce Golden Hoodie at the AIForce World Tour London/)).toBeInTheDocument();
   });
 
   it('links to the community group, Regicide, the London 2012 blog, contact and experience pages', () => {
@@ -140,6 +136,10 @@ describe('About Me page', () => {
   it('describes the Community Advisory Board the same way as the Experience page', () => {
     render(<AboutMe />);
 
-    expect(screen.getByText(/inaugural Salesforce Community Advisory Board, one of 28 community leaders worldwide and representing the UK/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /inaugural Salesforce Community Advisory Board, one of 28 community leaders worldwide and representing the UK/
+      )
+    ).toBeInTheDocument();
   });
 });

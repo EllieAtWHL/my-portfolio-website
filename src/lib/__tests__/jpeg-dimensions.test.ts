@@ -2,7 +2,17 @@ import { jpegDecodeSize, readJpegDimensions } from '../jpeg-dimensions';
 
 // Builds a minimal JPEG header: SOI, an APP1 segment of `app1Length` filler
 // bytes (standing in for EXIF/XMP metadata), then a SOF0 marker.
-function jpegHeader({ width, height, app1Length = 10, sofMarker = 0xc0 }: { width: number; height: number; app1Length?: number; sofMarker?: number }) {
+function jpegHeader({
+  width,
+  height,
+  app1Length = 10,
+  sofMarker = 0xc0,
+}: {
+  width: number;
+  height: number;
+  app1Length?: number;
+  sofMarker?: number;
+}) {
   const app1 = [0xff, 0xe1, ((app1Length + 2) >> 8) & 0xff, (app1Length + 2) & 0xff, ...new Array(app1Length).fill(0)];
   const sof = [0xff, sofMarker, 0x00, 0x11, 0x08, height >> 8, height & 0xff, width >> 8, width & 0xff, 0x03];
   return new Uint8Array([0xff, 0xd8, ...app1, ...sof]);
@@ -10,11 +20,17 @@ function jpegHeader({ width, height, app1Length = 10, sofMarker = 0xc0 }: { widt
 
 describe('readJpegDimensions', () => {
   it('reads width and height from the SOF marker after metadata segments', () => {
-    expect(readJpegDimensions(jpegHeader({ width: 4032, height: 3024, app1Length: 5000 }))).toEqual({ width: 4032, height: 3024 });
+    expect(readJpegDimensions(jpegHeader({ width: 4032, height: 3024, app1Length: 5000 }))).toEqual({
+      width: 4032,
+      height: 3024,
+    });
   });
 
   it('reads progressive JPEGs (SOF2)', () => {
-    expect(readJpegDimensions(jpegHeader({ width: 3000, height: 4000, sofMarker: 0xc2 }))).toEqual({ width: 3000, height: 4000 });
+    expect(readJpegDimensions(jpegHeader({ width: 3000, height: 4000, sofMarker: 0xc2 }))).toEqual({
+      width: 3000,
+      height: 4000,
+    });
   });
 
   it('does not mistake a DHT (0xC4) segment for a SOF marker', () => {

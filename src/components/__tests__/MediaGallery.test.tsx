@@ -75,18 +75,14 @@ describe('MediaGallery', () => {
     render(<MediaGallery photos={[photo({ id: 1, type: 'photo album', url: 'album-1' })]} />);
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        "Couldn't load photos for this match. Please try again."
-      );
+      expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load photos for this match. Please try again.");
     });
 
     expect(screen.queryByText('No photos available for this match.')).not.toBeInTheDocument();
   });
 
-  it('retries loading photo data when the error state\'s retry button is clicked', async () => {
-    mockFetchPhotoManifest
-      .mockRejectedValueOnce(new Error('manifest unavailable'))
-      .mockResolvedValue({});
+  it("retries loading photo data when the error state's retry button is clicked", async () => {
+    mockFetchPhotoManifest.mockRejectedValueOnce(new Error('manifest unavailable')).mockResolvedValue({});
 
     render(<MediaGallery photos={[photo({ id: 1, type: 'photo album', url: 'album-1' })]} />);
 

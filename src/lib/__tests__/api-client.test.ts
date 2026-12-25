@@ -24,7 +24,7 @@ describe('API Client Utils', () => {
       const mockResponse = { data: { id: 1 }, success: true };
       fetchMock.mockResolvedValue({
         ok: true,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
       const result = await callAdminApi('test-endpoint', 'POST', { name: 'Test' });
@@ -43,7 +43,7 @@ describe('API Client Utils', () => {
       const mockResponse = { data: [{ id: 1 }, { id: 2 }] };
       fetchMock.mockResolvedValue({
         ok: true,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
       const result = await callAdminApi('test-endpoint', 'GET');
@@ -62,7 +62,7 @@ describe('API Client Utils', () => {
       const mockResponse = { error: 'Test error' };
       fetchMock.mockResolvedValue({
         ok: false,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
       await expect(callAdminApi('test-endpoint', 'POST')).rejects.toThrow('Test error');
@@ -72,7 +72,7 @@ describe('API Client Utils', () => {
       const mockResponse = {};
       fetchMock.mockResolvedValue({
         ok: false,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
       await expect(callAdminApi('test-endpoint', 'POST')).rejects.toThrow('Failed to POST test-endpoint');
@@ -89,7 +89,7 @@ describe('API Client Utils', () => {
       const mockResponse = { data: [] };
       fetchMock.mockResolvedValue({
         ok: true,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
       await callAdminApi('test-endpoint', 'GET');
@@ -107,7 +107,7 @@ describe('API Client Utils', () => {
       const mockResponse = { data: { id: 1 } };
       fetchMock.mockResolvedValue({
         ok: true,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
       await callAdminApi('test-endpoint', 'POST', { name: 'Test' });
@@ -136,11 +136,11 @@ describe('API Client Utils', () => {
       fetchMock
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => createResponse
+          json: async () => createResponse,
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => reloadResponse
+          json: async () => reloadResponse,
         });
 
       await createEntityAndReload('test-endpoint', { name: 'Test' }, 'reload-endpoint', setDataMock);
@@ -177,7 +177,7 @@ describe('API Client Utils', () => {
       fetchMock
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => createResponse
+          json: async () => createResponse,
         })
         .mockRejectedValue(new Error('Reload error'));
 
@@ -194,11 +194,11 @@ describe('API Client Utils', () => {
       fetchMock
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => createResponse
+          json: async () => createResponse,
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => reloadResponse
+          json: async () => reloadResponse,
         });
 
       await createEntityAndReload('test-endpoint', { name: 'Test' }, 'reload-endpoint', setDataMock);
@@ -213,11 +213,11 @@ describe('API Client Utils', () => {
       fetchMock
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => createResponse
+          json: async () => createResponse,
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => reloadResponse
+          json: async () => reloadResponse,
         });
 
       await createEntityAndReload('player-stats', { name: 'Test' }, 'reload-endpoint', setDataMock);

@@ -12,35 +12,35 @@ interface CardProps {
   onClick?: () => void;
 }
 
-export function Card({ 
-  children, 
-  className = '', 
+export function Card({
+  children,
+  className = '',
   variant = 'default',
   padding = 'md',
   hover = true,
   clickable = false,
-  onClick 
+  onClick,
 }: CardProps) {
   // No box-border utility here: globals.css's universal `*, *::before,
   // *::after { box-sizing: border-box; }` reset already covers every
   // element, so an explicit box-border class would only duplicate it.
   const baseClasses = 'transition-all duration-300 w-full max-w-full';
-  
+
   const variantClasses = {
     default: 'bg-white dark:bg-gray-800 shadow-lg',
     highlight: 'highlight',
     bordered: 'bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-600 shadow-lg',
     accent: 'accent-card',
-    spursAccent: 'spurs-accent-card'
+    spursAccent: 'spurs-accent-card',
   };
-  
+
   const paddingClasses = {
     sm: 'p-4',
     md: 'p-6',
-    lg: 'p-8'
+    lg: 'p-8',
   };
-  
-  const hoverClasses = (hover && clickable) ? 'hover:shadow-xl hover:-translate-y-1 hover-enabled' : 'no-hover';
+
+  const hoverClasses = hover && clickable ? 'hover:shadow-xl hover:-translate-y-1 hover-enabled' : 'no-hover';
   // Only an onClick makes the card itself a button. `clickable` without one is
   // visual only: the card sits inside a link, which is the single tab stop, and
   // `card-link-target` draws that link's focus ring on the card (main-theme.css).
@@ -58,8 +58,10 @@ export function Card({
     paddingClasses[padding],
     hoverClasses,
     interactiveClasses,
-    className
-  ].filter(Boolean).join(' ');
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!onClick) return;

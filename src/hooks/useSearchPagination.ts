@@ -11,11 +11,7 @@ import { useMemo, useState } from 'react';
  * skip a case-insensitivity check on `search` itself as long as `filterFn`
  * lower-cases the fields it compares.
  */
-export function useSearchPagination<T>(
-  items: T[],
-  filterFn: (item: T, search: string) => unknown,
-  perPage?: number
-) {
+export function useSearchPagination<T>(items: T[], filterFn: (item: T, search: string) => unknown, perPage?: number) {
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 

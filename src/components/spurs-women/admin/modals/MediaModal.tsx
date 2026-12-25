@@ -20,7 +20,9 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
       submitLabel={editingMediaId ? 'Update' : 'Create'}
     >
       <div>
-        <label htmlFor="media-type" className="block text-sm font-medium text-gray-300 mb-1">Type</label>
+        <label htmlFor="media-type" className="block text-sm font-medium text-gray-300 mb-1">
+          Type
+        </label>
         <select
           id="media-type"
           value={form.type}
@@ -35,7 +37,9 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
         </select>
       </div>
       <div>
-        <label htmlFor="media-title" className="block text-sm font-medium text-gray-300 mb-1">Title</label>
+        <label htmlFor="media-title" className="block text-sm font-medium text-gray-300 mb-1">
+          Title
+        </label>
         <input
           id="media-title"
           type="text"
@@ -45,7 +49,9 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
         />
       </div>
       <div>
-        <label htmlFor="media-url" className="block text-sm font-medium text-gray-300 mb-1">URL</label>
+        <label htmlFor="media-url" className="block text-sm font-medium text-gray-300 mb-1">
+          URL
+        </label>
         <input
           id="media-url"
           type="text"
@@ -55,7 +61,9 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
         />
       </div>
       <div>
-        <label htmlFor="media-caption" className="block text-sm font-medium text-gray-300 mb-1">Caption</label>
+        <label htmlFor="media-caption" className="block text-sm font-medium text-gray-300 mb-1">
+          Caption
+        </label>
         <textarea
           id="media-caption"
           value={form.caption || ''}
@@ -65,7 +73,9 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
         />
       </div>
       <div>
-        <label htmlFor="media-sort-order" className="block text-sm font-medium text-gray-300 mb-1">Sort Order</label>
+        <label htmlFor="media-sort-order" className="block text-sm font-medium text-gray-300 mb-1">
+          Sort Order
+        </label>
         <input
           id="media-sort-order"
           type="number"

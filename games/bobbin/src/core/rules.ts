@@ -11,7 +11,7 @@
 // The simulator's decision slots in between so a chosen bobbin enters on the
 // same tick it was chosen, exactly as in the prototype's calibrated simulator.
 
-import type { Colour } from "./palette.ts";
+import type { Colour } from './palette.ts';
 
 export type Cell = Colour | null;
 export type Grid = Cell[][];
@@ -29,7 +29,7 @@ export interface BeltBobbin extends Bobbin {
   prev: number;
 }
 
-export type Status = "play" | "won" | "lost";
+export type Status = 'play' | 'won' | 'lost';
 
 export interface PlayState {
   grid: Grid;
@@ -49,12 +49,12 @@ export interface PlayState {
 }
 
 export type TickEvent =
-  | { type: "collect"; x: number; y: number; bobbin: BeltBobbin }
-  | { type: "empty"; bobbin: BeltBobbin }
-  | { type: "rack"; bobbin: BeltBobbin }
-  | { type: "enter"; bobbin: BeltBobbin }
-  | { type: "won" }
-  | { type: "lost"; bobbin: BeltBobbin };
+  | { type: 'collect'; x: number; y: number; bobbin: BeltBobbin }
+  | { type: 'empty'; bobbin: BeltBobbin }
+  | { type: 'rack'; bobbin: BeltBobbin }
+  | { type: 'enter'; bobbin: BeltBobbin }
+  | { type: 'won' }
+  | { type: 'lost'; bobbin: BeltBobbin };
 
 // ---------- geometry ----------
 
@@ -90,7 +90,7 @@ export function exposed(grid: Grid): [number, number][] {
   const seen = new Map<string, [number, number]>();
   for (let i = 0; i < L; i++) {
     const p = lineFirst(grid, i);
-    if (p) seen.set(p[0] + "," + p[1], p);
+    if (p) seen.set(p[0] + ',' + p[1], p);
   }
   return [...seen.values()];
 }
@@ -101,12 +101,7 @@ export function toBeltBobbin(b: Bobbin): BeltBobbin {
   return { c: b.c, n: b.n, i: -1, prev: -1 };
 }
 
-export function createPlayState(
-  grid: Grid,
-  cols: Bobbin[][],
-  rackSize: number,
-  beltMax: number,
-): PlayState {
+export function createPlayState(grid: Grid, cols: Bobbin[][], rackSize: number, beltMax: number): PlayState {
   const g = grid.map((row) => row.slice());
   return {
     grid: g,
@@ -120,7 +115,7 @@ export function createPlayState(
     rackSize,
     beltMax,
     left: g.flat().filter(Boolean).length,
-    status: "play",
+    status: 'play',
   };
 }
 
@@ -146,7 +141,7 @@ export function entryOpen(s: PlayState): boolean {
 
 /** Whether the player may send another bobbin right now. */
 export function canSend(s: PlayState): boolean {
-  return s.status === "play" && !isAutoFinishing(s) && s.belt.length + s.pending.length < s.beltMax;
+  return s.status === 'play' && !isAutoFinishing(s) && s.belt.length + s.pending.length < s.beltMax;
 }
 
 /** Player sends the front bobbin of supply column k. */
@@ -172,7 +167,7 @@ export function sendFromRack(s: PlayState, k: number): boolean {
  * the rack is full, the game is lost (the bobbin stays on the belt, frozen).
  */
 export function advance(s: PlayState, events: TickEvent[] = []): TickEvent[] {
-  if (s.status !== "play") return events;
+  if (s.status !== 'play') return events;
   for (const b of s.belt) {
     b.prev = b.i;
     b.i++;
@@ -182,33 +177,33 @@ export function advance(s: PlayState, events: TickEvent[] = []): TickEvent[] {
         s.grid[p[1]][p[0]] = null;
         b.n--;
         s.left--;
-        events.push({ type: "collect", x: p[0], y: p[1], bobbin: b });
+        events.push({ type: 'collect', x: p[0], y: p[1], bobbin: b });
       }
     }
   }
   const keep: BeltBobbin[] = [];
   for (const b of s.belt) {
     if (b.n === 0) {
-      events.push({ type: "empty", bobbin: b });
+      events.push({ type: 'empty', bobbin: b });
       continue;
     }
     if (b.i >= s.L) {
       if (s.rack.length >= s.rackSize) {
-        if (s.status === "play") events.push({ type: "lost", bobbin: b });
-        s.status = "lost";
+        if (s.status === 'play') events.push({ type: 'lost', bobbin: b });
+        s.status = 'lost';
         keep.push(b);
         continue;
       }
       s.rack.push(b);
-      events.push({ type: "rack", bobbin: b });
+      events.push({ type: 'rack', bobbin: b });
       continue;
     }
     keep.push(b);
   }
   s.belt = keep;
-  if (s.status === "play" && s.left === 0) {
-    s.status = "won";
-    events.push({ type: "won" });
+  if (s.status === 'play' && s.left === 0) {
+    s.status = 'won';
+    events.push({ type: 'won' });
   }
   return events;
 }
@@ -219,14 +214,14 @@ export function advance(s: PlayState, events: TickEvent[] = []): TickEvent[] {
  * the rack, then the first non-empty supply column.
  */
 export function feed(s: PlayState, events: TickEvent[] = []): TickEvent[] {
-  if (s.status !== "play" || !entryOpen(s)) return events;
+  if (s.status !== 'play' || !entryOpen(s)) return events;
   let b = s.pending.shift();
   if (!b && isAutoFinishing(s)) b = s.rack.shift() ?? s.cols.find((col) => col.length)?.shift();
   if (b) {
     b.i = -1;
     b.prev = -1;
     s.belt.push(b);
-    events.push({ type: "enter", bobbin: b });
+    events.push({ type: 'enter', bobbin: b });
   }
   return events;
 }

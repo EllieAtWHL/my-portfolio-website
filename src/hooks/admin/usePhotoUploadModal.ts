@@ -100,17 +100,22 @@ export function usePhotoUploadModal({
     setPhotoQueue([...queueRef.current]);
   }, []);
 
-  const updateItem = useCallback((id: string, patch: Partial<PhotoQueueItem>) => {
-    queueRef.current = queueRef.current.map((item) => (item.id === id ? { ...item, ...patch } : item));
-    commit();
-  }, [commit]);
+  const updateItem = useCallback(
+    (id: string, patch: Partial<PhotoQueueItem>) => {
+      queueRef.current = queueRef.current.map((item) => (item.id === id ? { ...item, ...patch } : item));
+      commit();
+    },
+    [commit]
+  );
 
   const acquireWakeLock = useCallback(async () => {
     try {
       if ('wakeLock' in navigator && !wakeLockRef.current) {
-        wakeLockRef.current = await (navigator as Navigator & {
-          wakeLock: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
-        }).wakeLock.request('screen');
+        wakeLockRef.current = await (
+          navigator as Navigator & {
+            wakeLock: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+          }
+        ).wakeLock.request('screen');
       }
     } catch {
       // Best-effort mitigation only - uploads still work without it.
@@ -138,120 +143,138 @@ export function usePhotoUploadModal({
   // automatic retry (used for both per-photo uploads and the batch finalize
   // call below) recovers most of them without the admin needing to notice
   // and tap Retry themselves.
-  const withOneAutoRetry = useCallback(async <T,>(attempt: () => Promise<T>): Promise<T> => {
-    try {
-      return await attempt();
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, autoRetryDelayMs));
-      return attempt();
-    }
-  }, [autoRetryDelayMs]);
+  const withOneAutoRetry = useCallback(
+    async <T>(attempt: () => Promise<T>): Promise<T> => {
+      try {
+        return await attempt();
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, autoRetryDelayMs));
+        return attempt();
+      }
+    },
+    [autoRetryDelayMs]
+  );
 
   // Returns the item with its snapshot in place, or null (with the item
   // marked as failed) if the picked file can't be read any more.
-  const snapshotItem = useCallback(async (item: PhotoQueueItem): Promise<PhotoQueueItem | null> => {
-    try {
-      const file = await snapshotPickedFile(item.file);
-      updateItem(item.id, { file, snapshotted: true });
-      return { ...item, file, snapshotted: true };
-    } catch (error) {
-      updateItem(item.id, { status: 'error', error: (error as Error).message || 'Couldn\'t read this photo' });
-      return null;
-    }
-  }, [updateItem]);
+  const snapshotItem = useCallback(
+    async (item: PhotoQueueItem): Promise<PhotoQueueItem | null> => {
+      try {
+        const file = await snapshotPickedFile(item.file);
+        updateItem(item.id, { file, snapshotted: true });
+        return { ...item, file, snapshotted: true };
+      } catch (error) {
+        updateItem(item.id, { status: 'error', error: (error as Error).message || "Couldn't read this photo" });
+        return null;
+      }
+    },
+    [updateItem]
+  );
 
-  const compressItem = useCallback(async (item: PhotoQueueItem) => {
-    // Clear the previous attempt's diagnostics, so a compression failure on
-    // a manual retry can't be reported with a stale "sent ..." from before.
-    updateItem(item.id, {
-      status: 'compressing',
-      error: undefined,
-      lastAttemptCompressed: undefined,
-      lastAttemptFallbackReason: undefined,
-      lastAttemptSizeBytes: undefined,
-    });
-    // Compression can throw (ImageTooLargeError) rather than silently
-    // falling back to a too-large original - a request over Vercel's
-    // ~4.5MB body limit is rejected before this route ever runs, so
-    // sending it anyway is not a safe fallback.
-    const { file: compressed, compressed: didCompress, fallbackReason } = await compressImageForUpload(item.file);
-
-    updateItem(item.id, {
-      status: 'uploading',
-      lastAttemptCompressed: didCompress,
-      lastAttemptFallbackReason: fallbackReason,
-      lastAttemptSizeBytes: compressed.size,
-    });
-    return compressed;
-  }, [updateItem]);
-
-  const sendPhoto = useCallback(async (item: PhotoQueueItem, compressed: File) => {
-    const body = new FormData();
-    body.append('photo', compressed, item.name);
-    body.append('matchId', editingMatchId as string);
-
-    const response = await fetch('/api/admin/photo-upload', { method: 'POST', body });
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || 'Upload failed');
-    }
-
-    return result.data as { path: string; blobSha: string; optimisedSizeBytes: number };
-  }, [editingMatchId]);
-
-  const uploadOne = useCallback(async (item: PhotoQueueItem) => {
-    if (!editingMatchId) {
-      // No match is being edited - move the item to a terminal state so
-      // processQueue's loop doesn't keep finding the same 'queued' item.
-      updateItem(item.id, { status: 'error', error: 'No match selected' });
-      return;
-    }
-
-    // Only a manual retry of a photo that was already unreadable when it was
-    // picked gets here without a snapshot - worth one more read attempt in
-    // case that was transient.
-    if (!item.snapshotted) {
-      const snapshotted = await snapshotItem(item);
-      if (!snapshotted) return;
-      item = snapshotted;
-    }
-
-    try {
-      // Compressed once, outside the auto-retry: the retry is for transient
-      // network/session failures, and re-decoding a full-resolution photo
-      // just to resend the same bytes would add memory pressure on a phone
-      // for nothing (WEB-173).
-      const compressed = await compressItem(item);
-      const { path, blobSha, optimisedSizeBytes } = await withOneAutoRetry(() => sendPhoto(item, compressed));
-      // The copy is no longer needed once uploaded - drop it so a long
-      // batch doesn't keep every finished photo's bytes in memory.
+  const compressItem = useCallback(
+    async (item: PhotoQueueItem) => {
+      // Clear the previous attempt's diagnostics, so a compression failure on
+      // a manual retry can't be reported with a stale "sent ..." from before.
       updateItem(item.id, {
-        status: 'done',
-        path,
-        blobSha,
-        optimisedSizeBytes,
-        file: new File([], item.name, { type: item.file.type }),
+        status: 'compressing',
+        error: undefined,
+        lastAttemptCompressed: undefined,
+        lastAttemptFallbackReason: undefined,
+        lastAttemptSizeBytes: undefined,
       });
-    } catch (error) {
-      // Append what was actually attempted client-side, since a "Failed to
-      // fetch" that never reaches the server (see WEB-149 findings) leaves
-      // no server-side trace to diagnose from otherwise.
-      const latest = queueRef.current.find((q) => q.id === item.id);
-      // Only once something was actually sent - a compression failure
-      // already explains itself and never reached the network.
-      const diagnostics = latest?.lastAttemptSizeBytes !== undefined
-        ? ` [sent ${latest.lastAttemptCompressed ? 'compressed' : 'UNCOMPRESSED'} ` +
-          `${Math.round(latest.lastAttemptSizeBytes / 1024)}KB` +
-          (latest.lastAttemptFallbackReason ? `, compression failed: ${latest.lastAttemptFallbackReason}` : '') +
-          `; browser online=${typeof navigator !== 'undefined' ? navigator.onLine : 'unknown'}]`
-        : '';
-      updateItem(item.id, { status: 'error', error: `${(error as Error).message || 'Upload failed'}${diagnostics}` });
-    }
-  }, [editingMatchId, updateItem, snapshotItem, compressItem, sendPhoto, withOneAutoRetry]);
+      // Compression can throw (ImageTooLargeError) rather than silently
+      // falling back to a too-large original - a request over Vercel's
+      // ~4.5MB body limit is rejected before this route ever runs, so
+      // sending it anyway is not a safe fallback.
+      const { file: compressed, compressed: didCompress, fallbackReason } = await compressImageForUpload(item.file);
+
+      updateItem(item.id, {
+        status: 'uploading',
+        lastAttemptCompressed: didCompress,
+        lastAttemptFallbackReason: fallbackReason,
+        lastAttemptSizeBytes: compressed.size,
+      });
+      return compressed;
+    },
+    [updateItem]
+  );
+
+  const sendPhoto = useCallback(
+    async (item: PhotoQueueItem, compressed: File) => {
+      const body = new FormData();
+      body.append('photo', compressed, item.name);
+      body.append('matchId', editingMatchId as string);
+
+      const response = await fetch('/api/admin/photo-upload', { method: 'POST', body });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Upload failed');
+      }
+
+      return result.data as { path: string; blobSha: string; optimisedSizeBytes: number };
+    },
+    [editingMatchId]
+  );
+
+  const uploadOne = useCallback(
+    async (item: PhotoQueueItem) => {
+      if (!editingMatchId) {
+        // No match is being edited - move the item to a terminal state so
+        // processQueue's loop doesn't keep finding the same 'queued' item.
+        updateItem(item.id, { status: 'error', error: 'No match selected' });
+        return;
+      }
+
+      // Only a manual retry of a photo that was already unreadable when it was
+      // picked gets here without a snapshot - worth one more read attempt in
+      // case that was transient.
+      if (!item.snapshotted) {
+        const snapshotted = await snapshotItem(item);
+        if (!snapshotted) return;
+        item = snapshotted;
+      }
+
+      try {
+        // Compressed once, outside the auto-retry: the retry is for transient
+        // network/session failures, and re-decoding a full-resolution photo
+        // just to resend the same bytes would add memory pressure on a phone
+        // for nothing (WEB-173).
+        const compressed = await compressItem(item);
+        const { path, blobSha, optimisedSizeBytes } = await withOneAutoRetry(() => sendPhoto(item, compressed));
+        // The copy is no longer needed once uploaded - drop it so a long
+        // batch doesn't keep every finished photo's bytes in memory.
+        updateItem(item.id, {
+          status: 'done',
+          path,
+          blobSha,
+          optimisedSizeBytes,
+          file: new File([], item.name, { type: item.file.type }),
+        });
+      } catch (error) {
+        // Append what was actually attempted client-side, since a "Failed to
+        // fetch" that never reaches the server (see WEB-149 findings) leaves
+        // no server-side trace to diagnose from otherwise.
+        const latest = queueRef.current.find((q) => q.id === item.id);
+        // Only once something was actually sent - a compression failure
+        // already explains itself and never reached the network.
+        const diagnostics =
+          latest?.lastAttemptSizeBytes !== undefined
+            ? ` [sent ${latest.lastAttemptCompressed ? 'compressed' : 'UNCOMPRESSED'} ` +
+              `${Math.round(latest.lastAttemptSizeBytes / 1024)}KB` +
+              (latest.lastAttemptFallbackReason ? `, compression failed: ${latest.lastAttemptFallbackReason}` : '') +
+              `; browser online=${typeof navigator !== 'undefined' ? navigator.onLine : 'unknown'}]`
+            : '';
+        updateItem(item.id, { status: 'error', error: `${(error as Error).message || 'Upload failed'}${diagnostics}` });
+      }
+    },
+    [editingMatchId, updateItem, snapshotItem, compressItem, sendPhoto, withOneAutoRetry]
+  );
 
   const publishPending = useCallback(async () => {
-    const toPublish = queueRef.current.filter((item) => item.status === 'done' && !item.published && item.path && item.blobSha);
+    const toPublish = queueRef.current.filter(
+      (item) => item.status === 'done' && !item.published && item.path && item.blobSha
+    );
     if (toPublish.length === 0) return;
 
     setFinalizeStatus('publishing');
@@ -298,10 +321,7 @@ export function usePhotoUploadModal({
     }
   }, [publishPending]);
 
-  const isStillReading = useCallback(
-    () => queueRef.current.some((item) => item.status === 'reading'),
-    [],
-  );
+  const isStillReading = useCallback(() => queueRef.current.some((item) => item.status === 'reading'), []);
 
   const processQueue = useCallback(async () => {
     if (processingRef.current) return;
@@ -326,37 +346,46 @@ export function usePhotoUploadModal({
     }
   }, [uploadOne, acquireWakeLock, releaseWakeLock, finalizeBatch, isStillReading]);
 
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const items: PhotoQueueItem[] = Array.from(files).map((file) => ({
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${file.name}-${Date.now()}-${Math.random()}`,
-      file,
-      name: file.name,
-      status: 'reading',
-      originalSizeBytes: file.size,
-    }));
-    queueRef.current = [...queueRef.current, ...items];
-    commit();
+  const addFiles = useCallback(
+    (files: FileList | File[]) => {
+      const items: PhotoQueueItem[] = Array.from(files).map((file) => ({
+        id:
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${file.name}-${Date.now()}-${Math.random()}`,
+        file,
+        name: file.name,
+        status: 'reading',
+        originalSizeBytes: file.size,
+      }));
+      queueRef.current = [...queueRef.current, ...items];
+      commit();
 
-    // Read every photo up front, while the picker's access is fresh, rather
-    // than when the queue reaches it (WEB-244). One at a time, so only one
-    // photo's bytes are held as a plain ArrayBuffer at once. The wake lock is
-    // taken first: if the screen locked during the reads, Android could
-    // suspend the page and the remaining reads would fail.
-    void (async () => {
-      await acquireWakeLock();
-      for (const item of items) {
-        if (await snapshotItem(item)) {
-          updateItem(item.id, { status: 'queued' });
+      // Read every photo up front, while the picker's access is fresh, rather
+      // than when the queue reaches it (WEB-244). One at a time, so only one
+      // photo's bytes are held as a plain ArrayBuffer at once. The wake lock is
+      // taken first: if the screen locked during the reads, Android could
+      // suspend the page and the remaining reads would fail.
+      void (async () => {
+        await acquireWakeLock();
+        for (const item of items) {
+          if (await snapshotItem(item)) {
+            updateItem(item.id, { status: 'queued' });
+          }
         }
-      }
-      void processQueue();
-    })();
-  }, [commit, acquireWakeLock, snapshotItem, updateItem, processQueue]);
+        void processQueue();
+      })();
+    },
+    [commit, acquireWakeLock, snapshotItem, updateItem, processQueue]
+  );
 
-  const retryItem = useCallback((id: string) => {
-    updateItem(id, { status: 'queued', error: undefined });
-    void processQueue();
-  }, [updateItem, processQueue]);
+  const retryItem = useCallback(
+    (id: string) => {
+      updateItem(id, { status: 'queued', error: undefined });
+      void processQueue();
+    },
+    [updateItem, processQueue]
+  );
 
   const retryFinalize = useCallback(() => {
     void finalizeBatch();

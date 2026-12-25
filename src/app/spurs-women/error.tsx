@@ -6,13 +6,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { trackError } from '@/lib/fullstory';
 
-export default function SpursWomenError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function SpursWomenError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Spurs Women section error:', error);
     trackError(error, 'spurs-women/error-boundary');

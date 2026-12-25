@@ -54,6 +54,9 @@ describe('BlogArticleLayout', () => {
     );
 
     expect(screen.getByRole('link', { name: '← Back' })).toHaveAttribute('href', '/salesforce/lightning-rollout');
-    expect(screen.getByRole('link', { name: 'Next →' })).toHaveAttribute('href', '/salesforce/lightning-rollout/part-2');
+    expect(screen.getByRole('link', { name: 'Next →' })).toHaveAttribute(
+      'href',
+      '/salesforce/lightning-rollout/part-2'
+    );
   });
 });

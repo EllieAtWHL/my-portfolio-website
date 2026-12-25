@@ -1,7 +1,7 @@
 // Main-thread side of puzzle generation. Uses the Web Worker when it can and
 // falls back to generating inline if workers aren't available or fail, so
 // the game always works - just possibly with a brief pause.
-import { generate, type Puzzle } from "./generate.ts";
+import { generate, type Puzzle } from './generate.ts';
 
 type Pending = { resolve: (p: Puzzle) => void; reject: (e: Error) => void };
 
@@ -24,7 +24,7 @@ export class PuzzleSource {
         if (puzzle) this.cache.set(code, puzzle);
         for (const w of waiters) {
           if (puzzle) w.resolve(puzzle);
-          else w.reject(new Error(error ?? "Generation failed"));
+          else w.reject(new Error(error ?? 'Generation failed'));
         }
       };
       this.worker.onerror = () => this.fallBackToInline();

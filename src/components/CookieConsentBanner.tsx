@@ -20,13 +20,11 @@ const CATEGORY_COPY: Record<ConsentCategory, { label: string; description: strin
   },
   analytics: {
     label: 'Analytics',
-    description:
-      'Vercel Analytics and Speed Insights count page visits and measure how fast pages load.',
+    description: 'Vercel Analytics and Speed Insights count page visits and measure how fast pages load.',
   },
   spamProtection: {
     label: 'Spam protection',
-    description:
-      'Google reCAPTCHA on the contact form, which sets a Google cookie. The form still sends without it.',
+    description: 'Google reCAPTCHA on the contact form, which sets a Google cookie. The form still sends without it.',
   },
   embeds: {
     label: 'Embedded content',
@@ -143,18 +141,14 @@ function BannerContent({ isSpursSection }: { isSpursSection: boolean }) {
     // the home page's Contact Me CTA - Playwright's home.spec caught this).
     // Only the opt-in detail view stacks, since its checkbox list needs the
     // full width.
-    <div
-      className={`max-w-5xl mx-auto flex flex-col gap-4 ${
-        showDetails ? '' : 'sm:flex-row sm:items-center'
-      }`}
-    >
+    <div className={`max-w-5xl mx-auto flex flex-col gap-4 ${showDetails ? '' : 'sm:flex-row sm:items-center'}`}>
       {/* Only the summary is a live region - announcing the banner when it
           appears without stealing focus. The checkbox list stays out of it,
           or expanding it would read every description out unprompted. */}
       <p className="text-sm flex-1" aria-live="polite">
-        This site uses optional cookies for session recording, analytics, spam protection and
-        embedded videos, posts and slides. They stay off unless you allow them, and you can change your mind
-        any time with the cookie icon in the footer. More in the{' '}
+        This site uses optional cookies for session recording, analytics, spam protection and embedded videos, posts and
+        slides. They stay off unless you allow them, and you can change your mind any time with the cookie icon in the
+        footer. More in the{' '}
         <Link href="/privacy-policy" className="underline text-inherit">
           privacy policy
         </Link>
@@ -173,9 +167,7 @@ function BannerContent({ isSpursSection }: { isSpursSection: boolean }) {
                   id={id}
                   type="checkbox"
                   checked={draft[category]}
-                  onChange={(event) =>
-                    setDraft((current) => ({ ...current, [category]: event.target.checked }))
-                  }
+                  onChange={(event) => setDraft((current) => ({ ...current, [category]: event.target.checked }))}
                   aria-describedby={`${id}-description`}
                   className={`mt-1 h-4 w-4 flex-shrink-0 cursor-pointer ${
                     isSpursSection
@@ -197,23 +189,14 @@ function BannerContent({ isSpursSection }: { isSpursSection: boolean }) {
         </fieldset>
       )}
 
-      <div
-        className={`flex flex-wrap justify-center gap-2 ${
-          showDetails ? 'sm:justify-end' : 'flex-shrink-0'
-        }`}
-      >
+      <div className={`flex flex-wrap justify-center gap-2 ${showDetails ? 'sm:justify-end' : 'flex-shrink-0'}`}>
         {/* Reject all and Accept all stay the same size and always visible
             in both views, so declining is never harder than accepting. */}
         <Button variant={secondaryVariant} size="sm" className={buttonWidth} onClick={rejectAll}>
           Reject all
         </Button>
         {showDetails ? (
-          <Button
-            variant={secondaryVariant}
-            size="sm"
-            className={middleButtonWidth}
-            onClick={() => saveChoices(draft)}
-          >
+          <Button variant={secondaryVariant} size="sm" className={middleButtonWidth} onClick={() => saveChoices(draft)}>
             Save choices
           </Button>
         ) : (

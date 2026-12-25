@@ -35,10 +35,7 @@ describe('ConsentGatedEmbed', () => {
     renderGate();
 
     expect(screen.queryByTitle('YouTube video player')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Watch this video on YouTube' })).toHaveAttribute(
-      'href',
-      VIDEO_URL
-    );
+    expect(screen.getByRole('link', { name: 'Watch this video on YouTube' })).toHaveAttribute('href', VIDEO_URL);
     expect(
       screen.getByText('YouTube sets cookies, so this only shows here once you allow "Embedded content" cookies.')
     ).toBeInTheDocument();
@@ -92,10 +89,7 @@ describe('EmbedConsentFallback', () => {
       />
     );
 
-    expect(screen.getByRole('link', { name: 'View this post on Instagram' })).toHaveClass(
-      'spurs-text',
-      'venue-link'
-    );
+    expect(screen.getByRole('link', { name: 'View this post on Instagram' })).toHaveClass('spurs-text', 'venue-link');
     expect(screen.getByRole('button', { name: 'Cookie preferences' })).toHaveClass('spurs-button');
   });
 });

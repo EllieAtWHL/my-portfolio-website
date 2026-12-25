@@ -15,7 +15,15 @@ export {
 export { createTeam, updateTeam, deleteTeam, teamFields } from './teams';
 export { createStadium, updateStadium, deleteStadium, stadiumFields } from './stadia';
 export { createStadiumName, updateStadiumName, deleteStadiumName, stadiumNameFields } from './stadium-names';
-export { createMedia, updateMedia, deleteMedia, findMediaIdsByUrl, findMediaRow, mediaFields, MEDIA_TYPES } from './media';
+export {
+  createMedia,
+  updateMedia,
+  deleteMedia,
+  findMediaIdsByUrl,
+  findMediaRow,
+  mediaFields,
+  MEDIA_TYPES,
+} from './media';
 export {
   createPlayerHistory,
   updatePlayerHistory,
@@ -24,6 +32,12 @@ export {
   playerHistoryFields,
   SPELL_AFTER_RETIREMENT_WARNING,
 } from './player-history';
-export { createPlayerStats, updatePlayerStats, deletePlayerStats, findPlayerStatsId, playerStatsFields } from './player-stats';
+export {
+  createPlayerStats,
+  updatePlayerStats,
+  deletePlayerStats,
+  findPlayerStatsId,
+  playerStatsFields,
+} from './player-stats';
 export { AdminServiceError } from './errors';
 export type { ServiceResult } from './crud';

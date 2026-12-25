@@ -6,13 +6,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { trackError } from '@/lib/fullstory';
 
-export default function AdminError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Admin section error:', error);
     trackError(error, 'spurs-women/admin/error-boundary');

@@ -2,7 +2,8 @@
 // card per project. Kept as data so new projects (WEB-273, WEB-191) are a new
 // entry here rather than new markup.
 
-export type ProjectIcon = 'conference' | 'community' | 'quote' | 'play' | 'article' | 'volunteer' | 'build' | 'football';
+export type ProjectIcon =
+  'conference' | 'community' | 'quote' | 'play' | 'article' | 'volunteer' | 'build' | 'football';
 
 export interface Project {
   id: string;
@@ -38,7 +39,8 @@ export const PROJECT_TABS: ProjectTab[] = [
         id: 'lightning-rollout',
         title: 'Lightning Rollout',
         tag: 'Blog series',
-        description: 'A three-part guide to moving from Salesforce Classic to Lightning, from business buy-in to adoption.',
+        description:
+          'A three-part guide to moving from Salesforce Classic to Lightning, from business buy-in to adoption.',
         href: '/salesforce/lightning-rollout',
         image: { src: '/salesforce/lightning-rollout/lightning.jpeg', alt: 'A lightning bolt across a dark blue sky' },
       },
@@ -74,7 +76,10 @@ export const PROJECT_TABS: ProjectTab[] = [
         tag: 'Card game',
         description: 'A challenging card game played with a standard 52-card deck.',
         href: '/regicide',
-        image: { src: '/img/projects/regicide.webp', alt: 'A game of Regicide in progress: the royal to defeat and the tavern deck' },
+        image: {
+          src: '/img/projects/regicide.webp',
+          alt: 'A game of Regicide in progress: the royal to defeat and the tavern deck',
+        },
       },
       {
         // A static Vite app served at /bobbin/play, not a Next route - the card
@@ -86,7 +91,10 @@ export const PROJECT_TABS: ProjectTab[] = [
         tag: 'Puzzle · works offline',
         description: 'An ad-free colour-sorting puzzle you can install on your phone and play without signal.',
         href: '/bobbin/play',
-        image: { src: '/img/projects/bobbin.webp', alt: 'A Bobbin puzzle: a grid of coloured bobbins on a conveyor belt' },
+        image: {
+          src: '/img/projects/bobbin.webp',
+          alt: 'A Bobbin puzzle: a grid of coloured bobbins on a conveyor belt',
+        },
       },
       {
         // Lives in the Spurs Women section (it plays on that site's stadium data).
@@ -95,7 +103,10 @@ export const PROJECT_TABS: ProjectTab[] = [
         tag: 'Daily map game',
         description: 'Five football grounds a day. Find each one on the map: the closer you tap, the more you score.',
         href: '/spurs-women/groundhopper',
-        image: { src: '/img/projects/groundhopper.webp', alt: 'Groundhopper: a stadium name beside a map of the UK and Europe' },
+        image: {
+          src: '/img/projects/groundhopper.webp',
+          alt: 'Groundhopper: a stadium name beside a map of the UK and Europe',
+        },
       },
     ],
   },
@@ -158,7 +169,10 @@ export const PROJECT_TABS: ProjectTab[] = [
         tag: 'Blog',
         description: 'My journey as a volunteer performer at the London 2012 Olympic Games.',
         href: '/london-2012',
-        image: { src: '/london-2012/parade1.jpg', alt: 'Volunteer drummers performing in the London 2012 Olympic Stadium' },
+        image: {
+          src: '/london-2012/parade1.jpg',
+          alt: 'Volunteer drummers performing in the London 2012 Olympic Stadium',
+        },
       },
       {
         // Blog tracked under the Euro 2020 Blog epic (WEB-36).

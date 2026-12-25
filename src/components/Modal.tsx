@@ -16,7 +16,16 @@ interface ModalProps {
   additionalInfo?: string;
 }
 
-export default function Modal({ isOpen, onClose, title, image, additionalImages, description, date, additionalInfo }: ModalProps) {
+export default function Modal({
+  isOpen,
+  onClose,
+  title,
+  image,
+  additionalImages,
+  description,
+  date,
+  additionalInfo,
+}: ModalProps) {
   const titleId = useId();
   const containerRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
@@ -62,12 +71,18 @@ export default function Modal({ isOpen, onClose, title, image, additionalImages,
           />
         )}
 
-        <h2 id={titleId} className="heading-2">{title}</h2>
+        <h2 id={titleId} className="heading-2">
+          {title}
+        </h2>
 
         {description && <p>{description}</p>}
-        
-        {date && <p><strong>Date:</strong> {date}</p>}
-        
+
+        {date && (
+          <p>
+            <strong>Date:</strong> {date}
+          </p>
+        )}
+
         {additionalImages && additionalImages.length > 0 && (
           <div className="additional-images">
             <h3 className="heading-3">Additional Images</h3>
@@ -86,7 +101,7 @@ export default function Modal({ isOpen, onClose, title, image, additionalImages,
             </div>
           </div>
         )}
-        
+
         {additionalInfo && (
           <div className="additional-info">
             <h3 className="heading-3">Additional Information</h3>

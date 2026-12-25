@@ -41,16 +41,11 @@ describe('MediaList', () => {
       'data-url',
       'https://bsky.app/profile/someone/post/3abc'
     );
-    expect(screen.getByTestId('instagram-post')).toHaveAttribute(
-      'data-url',
-      'https://www.instagram.com/p/C1abc/'
-    );
+    expect(screen.getByTestId('instagram-post')).toHaveAttribute('data-url', 'https://www.instagram.com/p/C1abc/');
   });
 
   it('falls back to a plain link for social media on an unsupported host', () => {
-    render(
-      <MediaList title="Media" items={[media(1, 'social media', 'https://x.com/someone/status/1')]} />
-    );
+    render(<MediaList title="Media" items={[media(1, 'social media', 'https://x.com/someone/status/1')]} />);
 
     expect(screen.queryByTestId('bluesky-post')).not.toBeInTheDocument();
     expect(screen.queryByTestId('instagram-post')).not.toBeInTheDocument();
@@ -71,10 +66,7 @@ describe('MediaList', () => {
       />
     );
 
-    expect(screen.getByRole('link', { name: 'Match report' })).toHaveAttribute(
-      'href',
-      'https://example.com/report'
-    );
+    expect(screen.getByRole('link', { name: 'Match report' })).toHaveAttribute('href', 'https://example.com/report');
     expect(screen.getByRole('link', { name: 'https://example.com/untitled' })).toBeInTheDocument();
   });
 });

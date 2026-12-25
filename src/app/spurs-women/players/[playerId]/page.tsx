@@ -13,7 +13,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { playerId } = await params;
   const player = await getPlayerById(playerId);
-  
+
   if (!player) {
     return generatePageMetadata(
       'Player Not Found - Tottenham Hotspur Women',
@@ -21,9 +21,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     );
   }
 
-  const playerName = player.first_name && player.last_name 
-    ? `${player.first_name} ${player.last_name}`
-    : player.last_name || 'Player';
+  const playerName =
+    player.first_name && player.last_name ? `${player.first_name} ${player.last_name}` : player.last_name || 'Player';
 
   return generatePageMetadata(
     `${playerName} - Tottenham Hotspur Women`,

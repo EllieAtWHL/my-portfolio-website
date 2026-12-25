@@ -1,4 +1,10 @@
-const { JOBS, RULES, ruleFor, jobsToRun, jobsToRunForPush } = require('../../.github/actions/detect-code-changes/rules');
+const {
+  JOBS,
+  RULES,
+  ruleFor,
+  jobsToRun,
+  jobsToRunForPush,
+} = require('../../.github/actions/detect-code-changes/rules');
 
 const NONE = { lint: false, typecheck: false, test: false, build: false, e2e: false };
 const ALL = { lint: true, typecheck: true, test: true, build: true, e2e: true };
@@ -78,15 +84,13 @@ describe('unclassified paths', () => {
     (file) => {
       expect(ruleFor(file).name).toMatch(/unclassified/);
       expect(jobsToRun([file])).toEqual(ALL);
-    },
+    }
   );
 });
 
 describe('jobsToRun for several files', () => {
   it('runs the union of every file’s jobs', () => {
-    expect(jobsToRun(['tests/home.spec.ts', 'jest.config.js'])).toEqual(
-      only('lint', 'typecheck', 'test', 'e2e'),
-    );
+    expect(jobsToRun(['tests/home.spec.ts', 'jest.config.js'])).toEqual(only('lint', 'typecheck', 'test', 'e2e'));
   });
 
   it('runs nothing for a docs and migrations PR', () => {

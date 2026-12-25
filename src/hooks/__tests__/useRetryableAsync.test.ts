@@ -25,10 +25,7 @@ describe('useRetryableAsync', () => {
   });
 
   it('re-runs the fetch and clears the error when retry() is called', async () => {
-    const fetchFn = jest
-      .fn()
-      .mockRejectedValueOnce(new Error('network down'))
-      .mockResolvedValue(['recovered']);
+    const fetchFn = jest.fn().mockRejectedValueOnce(new Error('network down')).mockResolvedValue(['recovered']);
     const { result } = renderHook(() => useRetryableAsync(fetchFn, [] as string[], []));
 
     await waitFor(() => expect(result.current.hasError).toBe(true));
@@ -42,10 +39,9 @@ describe('useRetryableAsync', () => {
 
   it('re-fetches when a dependency changes', async () => {
     const fetchFn = jest.fn().mockResolvedValue('data');
-    const { rerender } = renderHook(
-      ({ id }: { id: string }) => useRetryableAsync(() => fetchFn(id), '', [id]),
-      { initialProps: { id: '1' } }
-    );
+    const { rerender } = renderHook(({ id }: { id: string }) => useRetryableAsync(() => fetchFn(id), '', [id]), {
+      initialProps: { id: '1' },
+    });
 
     await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
 

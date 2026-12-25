@@ -5,10 +5,12 @@ import { SITE_IMAGE } from '@/lib/site';
 export const metadata = {
   alternates: { canonical: '/salesforce/lightning-rollout/part-1' },
   title: 'Salesforce Lightning Rollout | Part 1',
-  description: 'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
+  description:
+    'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
   openGraph: {
     title: 'Salesforce Lightning Rollout | Part 1 | Ellie Matthewman',
-    description: 'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
+    description:
+      'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
     url: '/salesforce/lightning-rollout/part-1',
     type: 'website',
     images: [{ url: SITE_IMAGE, alt: 'Salesforce Lightning Rollout Part 1' }],
@@ -16,7 +18,8 @@ export const metadata = {
   twitter: {
     card: 'summary',
     title: 'Salesforce Lightning Rollout | Part 1 | Ellie Matthewman',
-    description: 'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
+    description:
+      'How To Persuade Your Business To Let Lightning Strike. Before starting the Salesforce migration from Classic to Lightning, you need buy-in from all levels of the business.',
     images: [SITE_IMAGE],
   },
 };

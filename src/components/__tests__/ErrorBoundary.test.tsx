@@ -57,12 +57,14 @@ describe('ErrorBoundary', () => {
 
   it('renders a custom render-prop fallback with the error and a reset handle', () => {
     render(
-      <ErrorBoundary fallback={(error, reset) => (
-        <div>
-          <p>Failed: {error.message}</p>
-          <button onClick={reset}>Reset</button>
-        </div>
-      )}>
+      <ErrorBoundary
+        fallback={(error, reset) => (
+          <div>
+            <p>Failed: {error.message}</p>
+            <button onClick={reset}>Reset</button>
+          </div>
+        )}
+      >
         <Bomb shouldThrow={true} />
       </ErrorBoundary>
     );

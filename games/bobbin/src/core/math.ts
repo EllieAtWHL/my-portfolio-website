@@ -55,7 +55,7 @@ function atan(z: number): number {
   a = a / (1 + Math.sqrt(1 + a * a));
   const a2 = a * a;
   let s = 0;
-  for (let n = 27; n >= 3; n -= 2) s = (1 / n - a2 * s);
+  for (let n = 27; n >= 3; n -= 2) s = 1 / n - a2 * s;
   const result = 4 * (a - a * a2 * s);
   return sign * (inverted ? HALF_PI - result : result);
 }

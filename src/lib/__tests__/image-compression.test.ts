@@ -24,8 +24,12 @@ describe('compressImageForUpload', () => {
     global.createImageBitmap = jest.fn().mockResolvedValue({ width: 4000, height: 3000, close });
     const drawImage = jest.fn();
     const clearRect = jest.fn();
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage, clearRect } as unknown as CanvasRenderingContext2D);
-    jest.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => cb(new Blob(['compressed'], { type: 'image/jpeg' })));
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({ drawImage, clearRect } as unknown as CanvasRenderingContext2D);
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
+      .mockImplementation((cb) => cb(new Blob(['compressed'], { type: 'image/jpeg' })));
 
     const file = makeFile('photo.jpg', 1024);
     const result = await compressImageForUpload(file);
@@ -40,7 +44,9 @@ describe('compressImageForUpload', () => {
 
   it('reuses the same canvas element across multiple calls', async () => {
     global.createImageBitmap = jest.fn().mockResolvedValue({ width: 100, height: 100, close: jest.fn() });
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: jest.fn(), clearRect: jest.fn() } as unknown as CanvasRenderingContext2D);
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({ drawImage: jest.fn(), clearRect: jest.fn() } as unknown as CanvasRenderingContext2D);
     const createElementSpy = jest.spyOn(document, 'createElement');
     jest.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => cb(new Blob(['x'])));
 
@@ -138,7 +144,7 @@ describe('compressImageForUpload in a worker', () => {
     expect(global.createImageBitmap).not.toHaveBeenCalled();
   });
 
-  it('uses a fresh worker for every photo, so one photo\'s decode memory never carries over to the next', async () => {
+  it("uses a fresh worker for every photo, so one photo's decode memory never carries over to the next", async () => {
     const workers = [0, 1].map(() => fakeWorker((w) => reply(w, { blob: new Blob(['x']) })));
     mockCreateWorker.mockReturnValueOnce(workers[0]).mockReturnValueOnce(workers[1]);
 
@@ -165,10 +171,14 @@ describe('compressImageForUpload in a worker', () => {
   });
 
   it('falls back to the main thread when the worker script itself fails to run', async () => {
-    const worker = fakeWorker((w) => w.onerror?.({ message: 'script load failed', preventDefault: jest.fn() } as unknown as ErrorEvent));
+    const worker = fakeWorker((w) =>
+      w.onerror?.({ message: 'script load failed', preventDefault: jest.fn() } as unknown as ErrorEvent)
+    );
     mockCreateWorker.mockReturnValue(worker);
     global.createImageBitmap = jest.fn().mockResolvedValue({ width: 100, height: 100, close: jest.fn() });
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: jest.fn(), clearRect: jest.fn() } as unknown as CanvasRenderingContext2D);
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({ drawImage: jest.fn(), clearRect: jest.fn() } as unknown as CanvasRenderingContext2D);
     jest.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => cb(new Blob(['main'])));
 
     const result = await compressImageForUpload(makeFile('photo.jpg', 5 * 1024 * 1024));
@@ -192,7 +202,9 @@ describe('compressImageForUpload in a worker', () => {
 
   it('includes both the worker and main-thread reasons when the worker fails to run and the main thread fails too', async () => {
     mockCreateWorker.mockReturnValue(
-      fakeWorker((w) => w.onerror?.({ message: 'script load failed', preventDefault: jest.fn() } as unknown as ErrorEvent))
+      fakeWorker((w) =>
+        w.onerror?.({ message: 'script load failed', preventDefault: jest.fn() } as unknown as ErrorEvent)
+      )
     );
     global.createImageBitmap = jest.fn().mockRejectedValue(new Error('decode failed'));
 

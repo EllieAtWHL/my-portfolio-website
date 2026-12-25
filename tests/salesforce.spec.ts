@@ -25,7 +25,10 @@ test.describe('Salesforce section', () => {
 
     await expect(page).toHaveTitle('Salesforce | Ellie Matthewman');
     await expect(page.getByRole('heading', { name: 'Salesforce', level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Lightning Rollout' })).toHaveAttribute('href', '/salesforce/lightning-rollout');
+    await expect(page.getByRole('link', { name: 'Lightning Rollout' })).toHaveAttribute(
+      'href',
+      '/salesforce/lightning-rollout'
+    );
     await expect(page.getByRole('link', { name: 'Fantasy Football Draft Application' })).toHaveAttribute(
       'href',
       '/salesforce/fantasy-football-draft'

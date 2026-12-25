@@ -9,7 +9,9 @@ jest.mock('@/lib/fullstory', () => ({
 // global-error.tsx renders its own <html>/<body> (it replaces the root layout
 // entirely), so it can't use next/script's real client-side behaviour in JSDOM.
 jest.mock('next/script', () => {
-  return function MockScript() { return null; };
+  return function MockScript() {
+    return null;
+  };
 });
 
 describe('GlobalError', () => {

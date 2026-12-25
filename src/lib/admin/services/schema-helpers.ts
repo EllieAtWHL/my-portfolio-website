@@ -27,17 +27,19 @@ export const requiredText = (max: number) =>
     .max(max, { error: `must be at most ${max} characters` });
 
 export const optionalText = (max: number) =>
-  blankable(z.string().trim().max(max, { error: `must be at most ${max} characters` }));
+  blankable(
+    z
+      .string()
+      .trim()
+      .max(max, { error: `must be at most ${max} characters` })
+  );
 
 export const isoDate = z.iso.date({ error: 'must be a date (YYYY-MM-DD)' });
 
-export const nonNegativeInt = z
-  .int({ error: 'must be a whole number' })
-  .min(0, { error: 'can\'t be negative' });
+export const nonNegativeInt = z.int({ error: 'must be a whole number' }).min(0, { error: "can't be negative" });
 
 /** A nullable whole number in [0, max]; blank becomes null. */
-export const count = (max: number) =>
-  blankable(nonNegativeInt.max(max, { error: `must be at most ${max}` }));
+export const count = (max: number) => blankable(nonNegativeInt.max(max, { error: `must be at most ${max}` }));
 
 /**
  * Turns a zod error into one readable line, e.g.

@@ -21,10 +21,14 @@ export const SPELL_AFTER_RETIREMENT_WARNING =
 async function checkPlayerHistory(row: Row): Promise<string[]> {
   const errors: string[] = [];
   if (typeof row.left_on === 'string' && typeof row.joined_on === 'string' && row.left_on < row.joined_on) {
-    errors.push('Left On can\'t be before Joined On.');
+    errors.push("Left On can't be before Joined On.");
   }
-  if (row.on_loan_from_team_id !== null && row.on_loan_from_team_id !== undefined && row.on_loan_from_team_id === row.team_id) {
-    errors.push('A player can\'t be on loan from the team she\'s playing for.');
+  if (
+    row.on_loan_from_team_id !== null &&
+    row.on_loan_from_team_id !== undefined &&
+    row.on_loan_from_team_id === row.team_id
+  ) {
+    errors.push("A player can't be on loan from the team she's playing for.");
   }
   if (errors.length > 0) throw new AdminServiceError(errors.join(' '));
 
@@ -32,7 +36,11 @@ async function checkPlayerHistory(row: Row): Promise<string[]> {
   // the other side: a spell running past her retirement date would make that
   // club current again, since a current club wins over retired_on.
   const runsPastRetirement = (retiredOn: string) => typeof row.left_on !== 'string' || row.left_on > retiredOn;
-  const { data, error } = await supabaseAdmin.from('players').select('retired_on').eq('id', row.player_id).maybeSingle();
+  const { data, error } = await supabaseAdmin
+    .from('players')
+    .select('retired_on')
+    .eq('id', row.player_id)
+    .maybeSingle();
   if (error) throw fromDatabaseError(error);
   const retiredOn = (data as { retired_on?: string | null } | null)?.retired_on;
   return typeof retiredOn === 'string' && runsPastRetirement(retiredOn) ? [SPELL_AFTER_RETIREMENT_WARNING] : [];

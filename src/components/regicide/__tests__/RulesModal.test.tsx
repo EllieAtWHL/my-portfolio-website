@@ -24,7 +24,7 @@ describe('RulesModal', () => {
   // The modal's numbers come from the engine's constants, so these assert
   // against those same constants - if the engine's rules change, the rules
   // text changes with them.
-  it("lists every same-number combo the engine allows, including pairs of 5s", () => {
+  it('lists every same-number combo the engine allows, including pairs of 5s', () => {
     render(<RulesModal onClose={jest.fn()} />);
 
     Object.entries(SET_LIMITS).forEach(([rank, limit]) => {

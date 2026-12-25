@@ -2,8 +2,22 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { PlayerStatsModal } from '../PlayerStatsModal';
 import type { PlayerStats, Player, Match, Team } from '@/types/spurs-women-admin';
 
-const spurs: Team = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', is_tottenham: true, primary_color: null, secondary_color: null };
-const arsenal: Team = { id: 2, name: 'Arsenal', short_name: 'ARS', is_tottenham: false, primary_color: null, secondary_color: null };
+const spurs: Team = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  is_tottenham: true,
+  primary_color: null,
+  secondary_color: null,
+};
+const arsenal: Team = {
+  id: 2,
+  name: 'Arsenal',
+  short_name: 'ARS',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
 
 const player: Player = {
   id: 'player-1',

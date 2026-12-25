@@ -6,7 +6,15 @@ import { Card } from '../Card';
 // position, size and corner placement have all been fine-tuned by eye, and none
 // of that is obvious from reading the component alone.
 const PIP_COUNTS: Record<string, number> = {
-  '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
+  '2': 2,
+  '3': 3,
+  '4': 4,
+  '5': 5,
+  '6': 6,
+  '7': 7,
+  '8': 8,
+  '9': 9,
+  '10': 10,
 };
 
 function getPipCells(card: HTMLElement) {
@@ -49,12 +57,16 @@ describe('Regicide Card - pip layout', () => {
 
     expect(positions).toEqual(
       expect.arrayContaining([
-        { row: '1', col: '1' }, { row: '1', col: '3' },
+        { row: '1', col: '1' },
+        { row: '1', col: '3' },
         { row: '2', col: '2' },
-        { row: '3', col: '1' }, { row: '3', col: '3' },
-        { row: '5', col: '1' }, { row: '5', col: '3' },
+        { row: '3', col: '1' },
+        { row: '3', col: '3' },
+        { row: '5', col: '1' },
+        { row: '5', col: '3' },
         { row: '6', col: '2' },
-        { row: '7', col: '1' }, { row: '7', col: '3' },
+        { row: '7', col: '1' },
+        { row: '7', col: '3' },
       ])
     );
   });
@@ -79,7 +91,7 @@ describe('Regicide Card - pip layout', () => {
     }
   });
 
-  it('uses the original site\'s suit artwork as the pip icon', () => {
+  it("uses the original site's suit artwork as the pip icon", () => {
     render(<Card suit="diamonds" rank="3" />);
     const card = screen.getByRole('img', { name: '3 of Diamonds' });
     const icon = card.querySelector(':scope > .grid > span > div');
@@ -143,7 +155,7 @@ describe('Regicide Card - royal combat value badge', () => {
     ['J', '10'],
     ['Q', '15'],
     ['K', '20'],
-  ])('shows %s\'s combat value as %s', (rank, value) => {
+  ])("shows %s's combat value as %s", (rank, value) => {
     render(<Card suit="hearts" rank={rank} showValue />);
     expect(screen.getByText(value)).toBeInTheDocument();
   });

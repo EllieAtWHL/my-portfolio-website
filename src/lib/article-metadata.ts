@@ -10,10 +10,10 @@ export async function fetchFavicon(url: string): Promise<string | null> {
   try {
     const urlObj = new URL(url);
     const domain = urlObj.origin;
-    
+
     // Try Google's favicon service first (most reliable)
     const googleFavicon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
-    
+
     try {
       const response = await fetch(googleFavicon, { method: 'HEAD' });
       if (response.ok) {
@@ -24,11 +24,7 @@ export async function fetchFavicon(url: string): Promise<string | null> {
     }
 
     // Fallback to common favicon paths
-    const faviconPaths = [
-      `${domain}/favicon.ico`,
-      `${domain}/favicon.png`,
-      `${domain}/apple-touch-icon.png`,
-    ];
+    const faviconPaths = [`${domain}/favicon.ico`, `${domain}/favicon.png`, `${domain}/apple-touch-icon.png`];
 
     for (const faviconUrl of faviconPaths) {
       try {
@@ -54,11 +50,11 @@ export async function fetchArticleMetadata(url: string): Promise<ArticleMetadata
   try {
     // First try to get favicon
     const favicon = await fetchFavicon(url);
-    
+
     // Try to get basic title from a simple approach
     const title = null;
     let siteName = null;
-    
+
     try {
       // Use a simpler approach - just try to get the favicon first
       const urlObj = new URL(url);
@@ -70,7 +66,7 @@ export async function fetchArticleMetadata(url: string): Promise<ArticleMetadata
     return {
       favicon: favicon || undefined,
       title: title || undefined,
-      siteName: siteName || undefined
+      siteName: siteName || undefined,
     };
   } catch (error) {
     console.error('Error fetching article metadata:', error);
@@ -81,12 +77,12 @@ export async function fetchArticleMetadata(url: string): Promise<ArticleMetadata
 // Function to batch fetch metadata for multiple articles
 export async function fetchMultipleArticleMetadata(urls: string[]): Promise<Map<string, ArticleMetadata>> {
   const metadataMap = new Map<string, ArticleMetadata>();
-  
+
   // Fetch metadata for all URLs in parallel with a delay to avoid rate limiting
   const promises = urls.map(async (url, index) => {
     // Add a small delay between requests
-    await new Promise(resolve => setTimeout(resolve, index * 100));
-    
+    await new Promise((resolve) => setTimeout(resolve, index * 100));
+
     try {
       const metadata = await fetchArticleMetadata(url);
       if (metadata) {
@@ -98,6 +94,6 @@ export async function fetchMultipleArticleMetadata(urls: string[]): Promise<Map<
   });
 
   await Promise.all(promises);
-  
+
   return metadataMap;
 }

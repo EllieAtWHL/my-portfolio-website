@@ -1,8 +1,4 @@
-import {
-  fetchYouTubeMetadata,
-  getBasicYouTubeMetadata,
-  fetchMultipleYouTubeMetadata,
-} from '../youtube';
+import { fetchYouTubeMetadata, getBasicYouTubeMetadata, fetchMultipleYouTubeMetadata } from '../youtube';
 import type { Media } from '@/types/media';
 
 function jsonResponse(body: unknown, ok = true) {
@@ -259,7 +255,12 @@ describe('fetchMultipleYouTubeMetadata', () => {
 
   it('omits a video entirely when both the oEmbed fetch and the basic-metadata fallback fail (invalid URL)', async () => {
     global.fetch = jest.fn().mockResolvedValue(jsonResponse({}));
-    const invalidVideo: Media = { id: 3, type: 'video-external', url: 'https://example.com/not-youtube', caption: null };
+    const invalidVideo: Media = {
+      id: 3,
+      type: 'video-external',
+      url: 'https://example.com/not-youtube',
+      caption: null,
+    };
 
     const result = await fetchMultipleYouTubeMetadata([invalidVideo]);
 

@@ -10,15 +10,11 @@ beforeEach(() => {
 
 describe('siteOrigin', () => {
   it('uses the live site in production', () => {
-    expect(siteOrigin(env({ VERCEL_ENV: 'production', VERCEL_URL: 'x.vercel.app' }))).toBe(
-      'https://ellieatwhl.co.uk'
-    );
+    expect(siteOrigin(env({ VERCEL_ENV: 'production', VERCEL_URL: 'x.vercel.app' }))).toBe('https://ellieatwhl.co.uk');
   });
 
   it("uses a preview's own deployment url", () => {
-    expect(siteOrigin(env({ VERCEL_ENV: 'preview', VERCEL_URL: 'x.vercel.app' }))).toBe(
-      'https://x.vercel.app'
-    );
+    expect(siteOrigin(env({ VERCEL_ENV: 'preview', VERCEL_URL: 'x.vercel.app' }))).toBe('https://x.vercel.app');
   });
 
   it('falls back to local dev', () => {
@@ -40,12 +36,15 @@ describe('revalidateSiteTags', () => {
   });
 
   it('sends the deployment protection bypass on a preview', async () => {
-    await revalidateSiteTags(['media'], env({
-      CACHE_API_KEY: 'key',
-      VERCEL_ENV: 'preview',
-      VERCEL_URL: 'x.vercel.app',
-      VERCEL_AUTOMATION_BYPASS_SECRET: 'bypass',
-    }));
+    await revalidateSiteTags(
+      ['media'],
+      env({
+        CACHE_API_KEY: 'key',
+        VERCEL_ENV: 'preview',
+        VERCEL_URL: 'x.vercel.app',
+        VERCEL_AUTOMATION_BYPASS_SECRET: 'bypass',
+      })
+    );
 
     expect(fetchMock.mock.calls[0][1].headers['x-vercel-protection-bypass']).toBe('bypass');
   });

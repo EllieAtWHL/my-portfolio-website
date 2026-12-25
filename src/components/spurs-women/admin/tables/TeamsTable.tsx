@@ -35,7 +35,11 @@ export function TeamsTable({ teams, onSelect }: TeamsTableProps) {
         { key: 'name', label: 'Name', render: (team) => team.name },
         { key: 'short_name', label: 'Short Name', render: (team) => team.short_name },
         { key: 'primary_color', label: 'Primary Color', render: (team) => <ColorSwatch color={team.primary_color} /> },
-        { key: 'secondary_color', label: 'Secondary Color', render: (team) => <ColorSwatch color={team.secondary_color} /> },
+        {
+          key: 'secondary_color',
+          label: 'Secondary Color',
+          render: (team) => <ColorSwatch color={team.secondary_color} />,
+        },
       ]}
     />
   );

@@ -42,34 +42,49 @@ describe('validateRows', () => {
     const rows = [
       row({ goals: 2, minute_off: 74, minutes_played: 74, player_of_the_match: true }),
       row({ player_id: PLAYER_B, started: false, was_substitute: true, minute_on: 74, minutes_played: 16 }),
-      row({ player_id: '9a2b3c4d-1111-4222-8333-444455556666', started: false, was_unused_substitute: true, minutes_played: 0 }),
+      row({
+        player_id: '9a2b3c4d-1111-4222-8333-444455556666',
+        started: false,
+        was_unused_substitute: true,
+        minutes_played: 0,
+      }),
     ];
     expect(validateRows(rows, (_r, i) => `player ${i}`, rules).errors).toEqual([]);
   });
 
   it('names the player and the broken rule for a cross-field failure', () => {
-    const { errors } = validateRows([row(), row({ player_id: PLAYER_B, minute_on: 70, minute_off: 60 })], labelFor, rules);
+    const { errors } = validateRows(
+      [row(), row({ player_id: PLAYER_B, minute_on: 70, minute_off: 60 })],
+      labelFor,
+      rules
+    );
     expect(errors).toEqual(["Lize Kop: Minute off can't be before minute on."]);
   });
 
   it('names the player and field for a schema failure', () => {
     const { errors } = validateRows([row({ red_cards: 2, player_rating: 11 })], labelFor, rules);
-    expect(errors).toEqual(['Matilda Vinberg: red_cards: must be at most 1', 'Matilda Vinberg: player_rating: must be 0-10']);
+    expect(errors).toEqual([
+      'Matilda Vinberg: red_cards: must be at most 1',
+      'Matilda Vinberg: player_rating: must be 0-10',
+    ]);
   });
 
   it('rejects a null tally (NOT NULL in the database) and a bad id', () => {
     const { errors } = validateRows([row({ goals: null, player_id: 'not-an-id' })], labelFor, rules);
-    expect(errors).toEqual(expect.arrayContaining([
-      'Matilda Vinberg: player_id: must be a valid id',
-      expect.stringMatching(/^Matilda Vinberg: goals: /),
-    ]));
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        'Matilda Vinberg: player_id: must be a valid id',
+        expect.stringMatching(/^Matilda Vinberg: goals: /),
+      ])
+    );
   });
 
   it('reports every problem across all rows, not just the first', () => {
-    const { errors } = validateRows([
-      row({ shots: 1, shots_on_target: 2 }),
-      row({ player_id: PLAYER_B, yellow_cards: 3 }),
-    ], labelFor, rules);
+    const { errors } = validateRows(
+      [row({ shots: 1, shots_on_target: 2 }), row({ player_id: PLAYER_B, yellow_cards: 3 })],
+      labelFor,
+      rules
+    );
     expect(errors).toEqual([
       "Matilda Vinberg: Shots on target can't be more than shots.",
       'Lize Kop: yellow_cards: must be at most 2',
@@ -103,7 +118,8 @@ describe('loadPlayerStatsRules', () => {
     const loaded = await loadPlayerStatsRules();
 
     expect(typeof loaded.playerStatsRuleErrors).toBe('function');
-    expect(validateRows([row({ minute_on: 70, minute_off: 60 })], labelFor, loaded).errors)
-      .toEqual(["Matilda Vinberg: Minute off can't be before minute on."]);
+    expect(validateRows([row({ minute_on: 70, minute_off: 60 })], labelFor, loaded).errors).toEqual([
+      "Matilda Vinberg: Minute off can't be before minute on.",
+    ]);
   });
 });

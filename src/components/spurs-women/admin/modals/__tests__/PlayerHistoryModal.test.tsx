@@ -2,8 +2,22 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { PlayerHistoryModal } from '../PlayerHistoryModal';
 import type { PlayerHistory, Team } from '@/types/spurs-women-admin';
 
-const spurs: Team = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', is_tottenham: true, primary_color: null, secondary_color: null };
-const reading: Team = { id: 20, name: 'Reading', short_name: 'Reading', is_tottenham: false, primary_color: null, secondary_color: null };
+const spurs: Team = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  is_tottenham: true,
+  primary_color: null,
+  secondary_color: null,
+};
+const reading: Team = {
+  id: 20,
+  name: 'Reading',
+  short_name: 'Reading',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
 
 const baseForm: Partial<PlayerHistory> = {
   player_id: 'player-1',

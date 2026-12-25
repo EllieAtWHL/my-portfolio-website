@@ -83,7 +83,9 @@ describe('fetchSpursWomenNews', () => {
               isoDate: '2026-01-01T00:00:00Z',
               // CFC's feed is Atom: rss-parser leaves `categories` unset and the
               // raw <category term="..."/> tags arrive in `categoryTags`.
-              categoryTags: [{ $: { scheme: 'https://cartilagefreecaptain.sbnation.com', term: 'Tottenham Hotspur Women' } }],
+              categoryTags: [
+                { $: { scheme: 'https://cartilagefreecaptain.sbnation.com', term: 'Tottenham Hotspur Women' } },
+              ],
             },
           ],
         };
@@ -106,7 +108,7 @@ describe('fetchSpursWomenNews', () => {
               title: 'Tottenham transfer news',
               link: 'https://cartilagefreecaptain.sbnation.com/b',
               pubDate: '2026-01-01',
-              content: 'transfer rumours about the men\'s team',
+              content: "transfer rumours about the men's team",
               contentSnippet: 'transfer rumours',
               guid: 'cfc-b',
               isoDate: '2026-01-01T00:00:00Z',
@@ -186,10 +188,10 @@ describe('fetchSpursWomenNews', () => {
 
     const result = await fetchSpursWomenNews();
 
-    expect(result.map(article => article.title)).toEqual(['Curly apostrophe', 'Attributed category']);
+    expect(result.map((article) => article.title)).toEqual(['Curly apostrophe', 'Attributed category']);
   });
 
-  it('still runs the keyword filter on a category source\'s untagged articles', async () => {
+  it("still runs the keyword filter on a category source's untagged articles", async () => {
     mockParseURL.mockImplementation(async (url: string) => {
       if (url.includes('spurs-across-the-pond')) {
         return {
@@ -222,10 +224,10 @@ describe('fetchSpursWomenNews', () => {
 
     const result = await fetchSpursWomenNews();
 
-    expect(result.map(article => article.title)).toEqual(['Tottenham Hotspur Women win in the WSL']);
+    expect(result.map((article) => article.title)).toEqual(['Tottenham Hotspur Women win in the WSL']);
   });
 
-  it('includes a generic source article that has both Spurs and women\'s keywords and no exclusion keywords', async () => {
+  it("includes a generic source article that has both Spurs and women's keywords and no exclusion keywords", async () => {
     mockParseURL.mockImplementation(async (url: string) => {
       if (url.includes('bbci.co.uk')) {
         return {
@@ -251,7 +253,7 @@ describe('fetchSpursWomenNews', () => {
     expect(result[0].source).toBe('BBC Sport');
   });
 
-  it('excludes a generic source article that has Spurs keywords but no women\'s keywords', async () => {
+  it("excludes a generic source article that has Spurs keywords but no women's keywords", async () => {
     mockParseURL.mockImplementation(async (url: string) => {
       if (url.includes('bbci.co.uk')) {
         return {
@@ -276,17 +278,17 @@ describe('fetchSpursWomenNews', () => {
     expect(result).toHaveLength(0);
   });
 
-  it('excludes a generic source article with Spurs + women\'s keywords when a strong men\'s indicator is also present', async () => {
+  it("excludes a generic source article with Spurs + women's keywords when a strong men's indicator is also present", async () => {
     mockParseURL.mockImplementation(async (url: string) => {
       if (url.includes('theguardian')) {
         return {
           items: [
             {
-              title: 'Tottenham Hotspur Women and the men\'s team news roundup',
+              title: "Tottenham Hotspur Women and the men's team news roundup",
               link: 'https://theguardian.com/a',
               pubDate: '2026-01-01',
-              content: 'Meanwhile the men\'s team also played in the premier league',
-              contentSnippet: 'Meanwhile the men\'s team also played in the premier league',
+              content: "Meanwhile the men's team also played in the premier league",
+              contentSnippet: "Meanwhile the men's team also played in the premier league",
               guid: 'gdn-a',
               isoDate: '2026-01-01T00:00:00Z',
             },
@@ -301,7 +303,7 @@ describe('fetchSpursWomenNews', () => {
     expect(result).toHaveLength(0);
   });
 
-  it('excludes a generic source article with Spurs + women\'s keywords when it matches general roundup/open-thread content', async () => {
+  it("excludes a generic source article with Spurs + women's keywords when it matches general roundup/open-thread content", async () => {
     mockParseURL.mockImplementation(async (url: string) => {
       if (url.includes('shekicks')) {
         return {
@@ -332,7 +334,7 @@ describe('fetchSpursWomenNews', () => {
         return {
           items: [
             {
-              title: 'Tottenham Hotspur women\'s team WSL preview',
+              title: "Tottenham Hotspur women's team WSL preview",
               link: 'https://shekicks.net/b',
               pubDate: '2026-01-01',
               content: 'The Lilywhites womens team look ahead to their next match',
@@ -461,13 +463,16 @@ describe('normaliseCategories', () => {
     expect(
       normaliseCategories(
         ['News', { _: "Women's Team", $: { domain: 'x' } }],
-        [{ $: { scheme: 'https://example.com', term: 'Tottenham Hotspur Women' } }],
-      ),
+        [{ $: { scheme: 'https://example.com', term: 'Tottenham Hotspur Women' } }]
+      )
     ).toEqual(['News', "Women's Team", 'Tottenham Hotspur Women']);
   });
 
   it('drops duplicates across both fields, ignoring case and apostrophe style', () => {
-    expect(normaliseCategories(["Women's Team", 'News'], ['women\u2019s team', 'News'])).toEqual(["Women's Team", 'News']);
+    expect(normaliseCategories(["Women's Team", 'News'], ['women\u2019s team', 'News'])).toEqual([
+      "Women's Team",
+      'News',
+    ]);
   });
 
   it('returns an empty array for missing, non-array or unrecognised input', () => {
@@ -477,13 +482,13 @@ describe('normaliseCategories', () => {
 
 describe('spursSources', () => {
   it('gives every source a unique url and display name', () => {
-    expect(new Set(spursSources.map(source => source.url)).size).toBe(spursSources.length);
-    expect(new Set(spursSources.map(source => source.name)).size).toBe(spursSources.length);
-    expect(spursSources.every(source => source.name.trim().length > 0)).toBe(true);
+    expect(new Set(spursSources.map((source) => source.url)).size).toBe(spursSources.length);
+    expect(new Set(spursSources.map((source) => source.name)).size).toBe(spursSources.length);
+    expect(spursSources.every((source) => source.name.trim().length > 0)).toBe(true);
   });
 
   it('gives every source a badge colour', () => {
-    const missing = spursSources.filter(source => source.badgeClass.trim().length === 0).map(source => source.name);
+    const missing = spursSources.filter((source) => source.badgeClass.trim().length === 0).map((source) => source.name);
     expect(missing).toEqual([]);
   });
 

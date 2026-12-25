@@ -11,11 +11,7 @@ export function AttendedFilter({ value, onChange }: AttendedFilterProps) {
       <label htmlFor="attended-filter" className="block spurs-text text-xs font-medium mb-1">
         Attended
       </label>
-      <SpursSelect
-        id="attended-filter"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
+      <SpursSelect id="attended-filter" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="all">All</option>
         <option value="attended">Attended</option>
         <option value="not-attended">Not Attended</option>

@@ -15,13 +15,15 @@ export async function GET() {
     const { data, error } = await fetchAllPaginated((from, to) =>
       supabaseAdmin
         .from('matches_with_stadium')
-        .select(`
+        .select(
+          `
           *,
           spurs_score_aet,
           opponent_score_aet,
           spurs_score_pens,
           opponent_score_pens
-        `)
+        `
+        )
         .order('date', { ascending: false })
         .order('id', { ascending: true })
         .range(from, to)

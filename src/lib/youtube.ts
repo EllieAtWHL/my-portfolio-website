@@ -13,7 +13,8 @@ export function extractVideoId(url: string): string | null {
   // Handle various YouTube URL formats including Shorts and Live (the
   // /live/ format YouTube uses for a livestream, both while it's live and
   // after it ends and becomes a VOD/replay - see WEB-172).
-  const regex = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([^&\n?#]+)/;
+  const regex =
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([^&\n?#]+)/;
   const match = url.match(regex);
   return match ? match[1] : null;
 }
@@ -21,7 +22,7 @@ export function extractVideoId(url: string): string | null {
 // Function to fetch YouTube video metadata using oEmbed API
 export async function fetchYouTubeMetadata(url: string): Promise<YouTubeVideoMetadata | null> {
   const videoId = extractVideoId(url);
-  
+
   if (!videoId) {
     return null;
   }
@@ -29,16 +30,16 @@ export async function fetchYouTubeMetadata(url: string): Promise<YouTubeVideoMet
   try {
     // Use YouTube oEmbed API to get basic metadata
     const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
-    
+
     const response = await fetch(oembedUrl);
-    
+
     if (!response.ok) {
       console.error('Failed to fetch YouTube metadata:', response.statusText);
       return null;
     }
 
     const data = await response.json();
-    
+
     // Try to get publish date from YouTube Data API
     let publishDate: string | undefined;
     try {
@@ -55,13 +56,13 @@ export async function fetchYouTubeMetadata(url: string): Promise<YouTubeVideoMet
       // If API call fails, continue without publish date
       console.warn('Could not fetch publish date from API:', apiError);
     }
-    
+
     return {
       title: data.title || `YouTube Video: ${videoId}`,
       channelName: data.author_name || 'Unknown Channel',
       thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
       videoId,
-      publishDate
+      publishDate,
     };
   } catch (error) {
     console.error('Error fetching YouTube metadata:', error);
@@ -72,7 +73,7 @@ export async function fetchYouTubeMetadata(url: string): Promise<YouTubeVideoMet
 // Function to get basic metadata without API call (fallback)
 export function getBasicYouTubeMetadata(url: string, caption?: string | null): YouTubeVideoMetadata | null {
   const videoId = extractVideoId(url);
-  
+
   if (!videoId) {
     return null;
   }
@@ -81,14 +82,14 @@ export function getBasicYouTubeMetadata(url: string, caption?: string | null): Y
     title: caption || `YouTube Video: ${videoId}`,
     channelName: 'YouTube',
     thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-    videoId
+    videoId,
   };
 }
 
 // Function to batch fetch metadata for multiple videos
 export async function fetchMultipleYouTubeMetadata(videos: Media[]): Promise<Map<string, YouTubeVideoMetadata>> {
   const metadataMap = new Map<string, YouTubeVideoMetadata>();
-  
+
   // Fetch metadata for all videos in parallel
   const promises = videos.map(async (video) => {
     try {
@@ -113,6 +114,6 @@ export async function fetchMultipleYouTubeMetadata(videos: Media[]): Promise<Map
   });
 
   await Promise.all(promises);
-  
+
   return metadataMap;
 }

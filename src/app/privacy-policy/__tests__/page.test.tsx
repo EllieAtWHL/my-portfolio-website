@@ -98,9 +98,7 @@ describe('Privacy policy page', () => {
   it('opens third-party policy links in a new tab without leaking the opener', () => {
     render(<PrivacyPolicyPage />);
 
-    const external = screen
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('href')?.startsWith('https://'));
+    const external = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('https://'));
     expect(external.length).toBeGreaterThanOrEqual(8);
     external.forEach((link) => {
       expect(link).toHaveAttribute('target', '_blank');

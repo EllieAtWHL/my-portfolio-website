@@ -47,18 +47,21 @@ describe('TalkDecks', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Oldest' }));
     expect(iframes()).toEqual(['Deck 3']);
-    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', screen.getByRole('tab', { name: 'Oldest' }).id);
+    expect(screen.getByRole('tabpanel')).toHaveAttribute(
+      'aria-labelledby',
+      screen.getByRole('tab', { name: 'Oldest' }).id
+    );
 
     // Arrow keys move between tabs, wrapping round (TabNavigation).
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Oldest' }), { key: 'ArrowRight' });
     expect(iframes()).toEqual(['Deck 1']);
     expect(screen.getByRole('link', { name: 'Open the slides in a new tab' })).toHaveAttribute(
       'href',
-      'https://docs.google.com/presentation/d/e/2PACX-1/pub',
+      'https://docs.google.com/presentation/d/e/2PACX-1/pub'
     );
   });
 
-  it('shows each deck\'s own link in place of the embed until embedded content is allowed', () => {
+  it("shows each deck's own link in place of the embed until embedded content is allowed", () => {
     (useCookieConsent as jest.Mock).mockReturnValue({
       hasConsent: () => false,
       isConsentKnown: true,

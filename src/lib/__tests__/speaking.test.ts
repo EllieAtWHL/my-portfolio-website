@@ -68,7 +68,7 @@ describe('userGroupTalksAsTalks', () => {
   it("carries a session's slug and slides, so it joins that talk's page (WEB-314)", () => {
     const slides = 'https://docs.google.com/presentation/d/e/2PACX-x/pubembed';
     expect(
-      userGroupTalksAsTalks([{ date: '2024-06', group: 'London Developer Group', title: 'Talk', slug: 'talk', slides }]),
+      userGroupTalksAsTalks([{ date: '2024-06', group: 'London Developer Group', title: 'Talk', slug: 'talk', slides }])
     ).toEqual([{ date: '2024-06', event: 'London Developer Group', title: 'Talk', slug: 'talk', slides }]);
   });
 
@@ -80,13 +80,9 @@ describe('userGroupTalksAsTalks', () => {
 });
 
 describe('speaking data', () => {
-  const allDates = [
-    ...TALKS,
-    ...USER_GROUP_TALKS,
-    ...FEATURED_IN,
-    ...VIDEOS_AND_PODCASTS,
-    ...ARTICLES,
-  ].map((item) => item.date);
+  const allDates = [...TALKS, ...USER_GROUP_TALKS, ...FEATURED_IN, ...VIDEOS_AND_PODCASTS, ...ARTICLES].map(
+    (item) => item.date
+  );
 
   it('uses YYYY, YYYY-MM or YYYY-MM-DD dates', () => {
     for (const date of allDates) {
@@ -161,9 +157,13 @@ describe('talk pages (WEB-304)', () => {
 
   it('accepts only Google Slides "Publish to web" embed URLs', () => {
     expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc-123/embed')).toBe(true);
-    expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc-123/pubembed?start=false')).toBe(true);
+    expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc-123/pubembed?start=false')).toBe(
+      true
+    );
     expect(
-      isGoogleSlidesEmbed('https://docs.google.com/presentation/d/e/2PACX-1vT_abc/embed?start=false&loop=false&delayms=3000')
+      isGoogleSlidesEmbed(
+        'https://docs.google.com/presentation/d/e/2PACX-1vT_abc/embed?start=false&loop=false&delayms=3000'
+      )
     ).toBe(true);
     // The editor link, not the published embed - would need sign-in and isn't public.
     expect(isGoogleSlidesEmbed('https://docs.google.com/presentation/d/1abc/edit')).toBe(false);

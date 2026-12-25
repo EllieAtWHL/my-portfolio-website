@@ -14,7 +14,14 @@ describe('SearchInput', () => {
 
   it('keeps the label accessible but visually hidden when srOnlyLabel is set', () => {
     render(
-      <SearchInput id="widgets-search" label="Search widgets" srOnlyLabel placeholder="Search..." value="" onChange={jest.fn()} />
+      <SearchInput
+        id="widgets-search"
+        label="Search widgets"
+        srOnlyLabel
+        placeholder="Search..."
+        value=""
+        onChange={jest.fn()}
+      />
     );
 
     // Still has an accessible name via the associated <label>...

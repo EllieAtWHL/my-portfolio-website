@@ -15,8 +15,7 @@ import {
 import { SUIT_ICON_SRC } from './Card';
 import { MEDAL_LABEL, MedalIcon } from './Medal';
 
-export const OFFICIAL_RULES_URL =
-  'https://www.regicidegame.com/site_files/33132/upload_files/RegicideRulesA4.pdf';
+export const OFFICIAL_RULES_URL = 'https://www.regicidegame.com/site_files/33132/upload_files/RegicideRulesA4.pdf';
 
 interface RulesModalProps {
   onClose: () => void;
@@ -55,7 +54,15 @@ function SuitIcon({ suit }: { suit: Suit }) {
   );
 }
 
-function RulesSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
+function RulesSection({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
   return (
     <details open={defaultOpen} className="group border-t border-gray-200 dark:border-dark-accent/20 first:border-t-0">
       <summary className="flex items-center justify-between gap-3 cursor-pointer list-none py-3 font-semibold text-lg [&::-webkit-details-marker]:hidden">
@@ -126,27 +133,25 @@ export function RulesModal({ onClose }: RulesModalProps) {
             </svg>
           </button>
         </div>
-        <p className="text-sm !mb-2">
-          The solo rules, in short. Tap a section to expand it.
-        </p>
+        <p className="text-sm !mb-2">The solo rules, in short. Tap a section to expand it.</p>
 
         <RulesSection title="Aim of the game" defaultOpen>
           <p>
-            Defeat all 12 royals - four Jacks, then four Queens, then four Kings - using the numbered cards
-            in your hand. Each royal you don&apos;t defeat in one go hits back, and you pay for that damage by
-            discarding cards. Run out, and the royals win.
+            Defeat all 12 royals - four Jacks, then four Queens, then four Kings - using the numbered cards in your
+            hand. Each royal you don&apos;t defeat in one go hits back, and you pay for that damage by discarding cards.
+            Run out, and the royals win.
           </p>
         </RulesSection>
 
         <RulesSection title="Setup">
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              <strong>Castle deck:</strong> the royals, shuffled within each rank, with the Jacks on top and the
-              Kings at the bottom. The top royal is the one you&apos;re fighting.
+              <strong>Castle deck:</strong> the royals, shuffled within each rank, with the Jacks on top and the Kings
+              at the bottom. The top royal is the one you&apos;re fighting.
             </li>
             <li>
-              <strong>Tavern deck:</strong> the Aces and 2 to 10 of every suit, shuffled. This is where your
-              cards come from.
+              <strong>Tavern deck:</strong> the Aces and 2 to 10 of every suit, shuffled. This is where your cards come
+              from.
             </li>
             <li>
               You start with a hand of {HAND_LIMIT} cards and {TOTAL_JESTERS} Jesters set to one side.
@@ -157,24 +162,23 @@ export function RulesModal({ onClose }: RulesModalProps) {
         <RulesSection title="Your turn">
           <ol className="list-decimal pl-5 space-y-1">
             <li>
-              <strong>Play:</strong> choose a card (or a combo) from your hand and attack. Its total value is
-              your <em>attack value</em>.
+              <strong>Play:</strong> choose a card (or a combo) from your hand and attack. Its total value is your{' '}
+              <em>attack value</em>.
             </li>
             <li>
               <strong>Suit power:</strong> each suit you played triggers its power, using the attack value.
             </li>
             <li>
-              <strong>Damage:</strong> the royal takes damage equal to the attack value (doubled by Clubs).
-              If its total damage taken reaches its health, it&apos;s defeated and the next royal steps up.
+              <strong>Damage:</strong> the royal takes damage equal to the attack value (doubled by Clubs). If its total
+              damage taken reaches its health, it&apos;s defeated and the next royal steps up.
             </li>
             <li>
-              <strong>Defend:</strong> if it survives, it hits back. Discard cards worth at least its attack
-              to survive.
+              <strong>Defend:</strong> if it survives, it hits back. Discard cards worth at least its attack to survive.
             </li>
           </ol>
           <p className="text-sm">
-            Here, click cards in your hand to choose them, then press Attack. When defending, click cards to
-            discard them. Undo takes back your last move.
+            Here, click cards in your hand to choose them, then press Attack. When defending, click cards to discard
+            them. Undo takes back your last move.
           </p>
         </RulesSection>
 
@@ -190,14 +194,16 @@ export function RulesModal({ onClose }: RulesModalProps) {
             ))}
           </ul>
           <p>
-            <strong>Immunity:</strong> a royal ignores the power of cards in its own suit - a Diamond played
-            against the Jack of Diamonds draws nothing - but those cards still deal their full damage.
+            <strong>Immunity:</strong> a royal ignores the power of cards in its own suit - a Diamond played against the
+            Jack of Diamonds draws nothing - but those cards still deal their full damage.
           </p>
           <p className="text-sm">If Hearts and Diamonds trigger together, Hearts heals first, then Diamonds draws.</p>
         </RulesSection>
 
         <RulesSection title="Combos and Aces">
-          <p>Instead of a single card, you can play several cards of the same number, as long as they total 10 or less:</p>
+          <p>
+            Instead of a single card, you can play several cards of the same number, as long as they total 10 or less:
+          </p>
           <ul className="list-disc pl-5 space-y-1">
             {combos.map(({ rank, limit }) => (
               <li key={rank}>
@@ -206,10 +212,10 @@ export function RulesModal({ onClose }: RulesModalProps) {
             ))}
           </ul>
           <p>
-            <strong>Aces</strong> (Animal Companions) are worth 1. An Ace can be paired with any one other card -
-            even another Ace - and both cards&apos; suit powers trigger using the combined value. For example, the
-            Ace of Clubs with the 8 of Diamonds is worth 9: you draw 9 cards and deal 18 damage. Aces can&apos;t
-            join a same-number combo.
+            <strong>Aces</strong> (Animal Companions) are worth 1. An Ace can be paired with any one other card - even
+            another Ace - and both cards&apos; suit powers trigger using the combined value. For example, the Ace of
+            Clubs with the 8 of Diamonds is worth 9: you draw 9 cards and deal 18 damage. Aces can&apos;t join a
+            same-number combo.
           </p>
           <p className="text-sm">Every suit in a combo triggers its power once, at the combo&apos;s total value.</p>
         </RulesSection>
@@ -218,9 +224,15 @@ export function RulesModal({ onClose }: RulesModalProps) {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-gray-200 dark:border-dark-accent/20">
-                <th scope="col" className="py-1 font-semibold">Royal</th>
-                <th scope="col" className="py-1 font-semibold">Attack</th>
-                <th scope="col" className="py-1 font-semibold">Health</th>
+                <th scope="col" className="py-1 font-semibold">
+                  Royal
+                </th>
+                <th scope="col" className="py-1 font-semibold">
+                  Attack
+                </th>
+                <th scope="col" className="py-1 font-semibold">
+                  Health
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -234,41 +246,40 @@ export function RulesModal({ onClose }: RulesModalProps) {
             </tbody>
           </table>
           <p>
-            <strong>Exact kill:</strong> defeat a royal with damage exactly equal to its remaining health and
-            it goes on top of the tavern deck, so you&apos;ll draw it next. Otherwise it&apos;s
-            discarded, along with every card played against it.
+            <strong>Exact kill:</strong> defeat a royal with damage exactly equal to its remaining health and it goes on
+            top of the tavern deck, so you&apos;ll draw it next. Otherwise it&apos;s discarded, along with every card
+            played against it.
           </p>
           <p>
-            A royal in your hand is worth its attack value (Jack {ROYAL_STATS.J.attack}, Queen{' '}
-            {ROYAL_STATS.Q.attack}, King {ROYAL_STATS.K.attack}), both when attacking and when discarding to
-            defend.
+            A royal in your hand is worth its attack value (Jack {ROYAL_STATS.J.attack}, Queen {ROYAL_STATS.Q.attack},
+            King {ROYAL_STATS.K.attack}), both when attacking and when discarding to defend.
           </p>
         </RulesSection>
 
         <RulesSection title="Defending">
           <p>
-            When a royal survives your attack, it hits back for its attack value, minus any Spades played
-            against it. Discard cards from your hand worth at least that much. Aces count as 1. If what&apos;s
-            left in your hand can&apos;t cover the damage, you lose.
+            When a royal survives your attack, it hits back for its attack value, minus any Spades played against it.
+            Discard cards from your hand worth at least that much. Aces count as 1. If what&apos;s left in your hand
+            can&apos;t cover the damage, you lose.
           </p>
         </RulesSection>
 
         <RulesSection title="Jesters">
           <p>
-            You have {TOTAL_JESTERS} Jesters. Use one to discard your whole hand and draw a fresh hand of{' '}
-            {HAND_LIMIT}. You can only use a Jester:
+            You have {TOTAL_JESTERS} Jesters. Use one to discard your whole hand and draw a fresh hand of {HAND_LIMIT}.
+            You can only use a Jester:
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>at the start of your turn, before choosing a card, or</li>
             <li>when a royal hits back, before you start discarding.</li>
           </ul>
           <p>
-            If a royal hits back for more than your whole hand is worth, use a Jester before discarding - once
-            you start discarding, it&apos;s too late.
+            If a royal hits back for more than your whole hand is worth, use a Jester before discarding - once you start
+            discarding, it&apos;s too late.
           </p>
           <p className="text-sm">
-            A Jester doesn&apos;t cancel a royal&apos;s immunity in solo play, and it doesn&apos;t reduce the damage
-            you owe.
+            A Jester doesn&apos;t cancel a royal&apos;s immunity in solo play, and it doesn&apos;t reduce the damage you
+            owe.
           </p>
         </RulesSection>
 

@@ -75,11 +75,19 @@ describe('usePhotoUploadModal', () => {
       events.push(`compress ${file.name}`);
       return { file, compressed: true };
     });
-    mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 1), uploadSuccess('folder/b.webp', 'sha-b', 2)], [finalizeSuccess()]);
+    mockFetchRouter(
+      [uploadSuccess('folder/a.webp', 'sha-a', 1), uploadSuccess('folder/b.webp', 'sha-b', 2)],
+      [finalizeSuccess()]
+    );
 
     const picked = [makeFile('a.jpg'), makeFile('b.jpg')];
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -100,13 +108,22 @@ describe('usePhotoUploadModal', () => {
 
   it('fails only the photo that can no longer be read, with an actionable message, and uploads the rest', async () => {
     mockSnapshot.mockImplementation(async (file: File) => {
-      if (file.name === 'b.jpg') throw new PhotoUnreadableError('Couldn\'t read "b.jpg" from this device - Choose it again');
+      if (file.name === 'b.jpg')
+        throw new PhotoUnreadableError('Couldn\'t read "b.jpg" from this device - Choose it again');
       return copyOf(file);
     });
-    mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 1), uploadSuccess('folder/c.webp', 'sha-c', 3)], [finalizeSuccess()]);
+    mockFetchRouter(
+      [uploadSuccess('folder/a.webp', 'sha-a', 1), uploadSuccess('folder/c.webp', 'sha-c', 3)],
+      [finalizeSuccess()]
+    );
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -121,13 +138,16 @@ describe('usePhotoUploadModal', () => {
   });
 
   it('tries reading an unreadable photo again on manual retry', async () => {
-    mockSnapshot
-      .mockRejectedValueOnce(new PhotoUnreadableError('Couldn\'t read "a.jpg"'))
-      .mockImplementation(copyOf);
+    mockSnapshot.mockRejectedValueOnce(new PhotoUnreadableError('Couldn\'t read "a.jpg"')).mockImplementation(copyOf);
     mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 1)], [finalizeSuccess()]);
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -150,7 +170,12 @@ describe('usePhotoUploadModal', () => {
     mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 1234)], [finalizeSuccess()]);
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -171,7 +196,10 @@ describe('usePhotoUploadModal', () => {
 
     expect(result.current.photoQueue[0].optimisedSizeBytes).toBe(1234);
     expect(global.fetch).toHaveBeenCalledWith('/api/admin/photo-upload', expect.objectContaining({ method: 'POST' }));
-    expect(global.fetch).toHaveBeenCalledWith('/api/admin/photo-upload/finalize', expect.objectContaining({ method: 'POST' }));
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/admin/photo-upload/finalize',
+      expect.objectContaining({ method: 'POST' })
+    );
     expect(refreshRelatedMedia).toHaveBeenCalled();
   });
 
@@ -186,7 +214,12 @@ describe('usePhotoUploadModal', () => {
     );
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -200,7 +233,9 @@ describe('usePhotoUploadModal', () => {
       expect(result.current.finalizeStatus).toBe('idle');
     });
 
-    const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize');
+    const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(
+      ([url]) => url === '/api/admin/photo-upload/finalize'
+    );
     expect(finalizeCalls).toHaveLength(1);
     const finalizeBody = JSON.parse(finalizeCalls[0][1].body);
     expect(finalizeBody.blobs).toEqual([
@@ -210,11 +245,16 @@ describe('usePhotoUploadModal', () => {
     ]);
   });
 
-  it('drops a photo\'s copied bytes once it has uploaded', async () => {
+  it("drops a photo's copied bytes once it has uploaded", async () => {
     mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 100)], [finalizeSuccess()]);
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -235,12 +275,20 @@ describe('usePhotoUploadModal', () => {
     global.fetch = jest.fn((url: string) => {
       if (url === '/api/admin/photo-upload/finalize') return Promise.resolve(finalizeSuccess());
       uploadCall += 1;
-      if (uploadCall === 1) return new Promise<Response>((resolve) => { releaseFirstUpload = resolve; });
+      if (uploadCall === 1)
+        return new Promise<Response>((resolve) => {
+          releaseFirstUpload = resolve;
+        });
       return Promise.resolve(uploadSuccess('folder/b.webp', 'sha-b', 200));
     }) as unknown as typeof fetch;
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -250,7 +298,12 @@ describe('usePhotoUploadModal', () => {
 
     // b.jpg is picked while a.jpg is uploading, and its read is still going
     // when a.jpg finishes.
-    mockSnapshot.mockImplementationOnce(() => new Promise<File>((resolve) => { releaseSecondRead = resolve; }));
+    mockSnapshot.mockImplementationOnce(
+      () =>
+        new Promise<File>((resolve) => {
+          releaseSecondRead = resolve;
+        })
+    );
     act(() => {
       result.current.addFiles([makeFile('b.jpg')] as unknown as FileList);
     });
@@ -258,7 +311,9 @@ describe('usePhotoUploadModal', () => {
       releaseFirstUpload(uploadSuccess('folder/a.webp', 'sha-a', 100));
     });
     await waitFor(() => expect(result.current.photoQueue[0].status).toBe('done'));
-    expect((global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize')).toHaveLength(0);
+    expect(
+      (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize')
+    ).toHaveLength(0);
 
     await act(async () => {
       releaseSecondRead(await copyOf(makeFile('b.jpg')));
@@ -267,7 +322,9 @@ describe('usePhotoUploadModal', () => {
       expect(result.current.photoQueue.every((item) => item.status === 'done' && item.published)).toBe(true);
     });
 
-    const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize');
+    const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(
+      ([url]) => url === '/api/admin/photo-upload/finalize'
+    );
     expect(finalizeCalls).toHaveLength(1);
     expect(JSON.parse(finalizeCalls[0][1].body).blobs).toEqual([
       { path: 'folder/a.webp', sha: 'sha-a' },
@@ -282,10 +339,20 @@ describe('usePhotoUploadModal', () => {
     mockFetchRouter([uploadSuccess('folder/a.webp', 'sha-a', 100)], [finalizeSuccess()]);
 
     let releaseRead: (file: File) => void = () => {};
-    mockSnapshot.mockImplementationOnce(() => new Promise<File>((resolve) => { releaseRead = resolve; }));
+    mockSnapshot.mockImplementationOnce(
+      () =>
+        new Promise<File>((resolve) => {
+          releaseRead = resolve;
+        })
+    );
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     try {
@@ -310,15 +377,16 @@ describe('usePhotoUploadModal', () => {
   it('surfaces a finalize failure without losing the already-uploaded photos, and allows a manual retry', async () => {
     mockFetchRouter(
       [uploadSuccess('folder/a.webp', 'sha-a', 100)],
-      [
-        jsonResponse({ error: 'boom' }, false),
-        jsonResponse({ error: 'boom' }, false),
-        finalizeSuccess(),
-      ]
+      [jsonResponse({ error: 'boom' }, false), jsonResponse({ error: 'boom' }, false), finalizeSuccess()]
     );
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -344,15 +412,17 @@ describe('usePhotoUploadModal', () => {
 
   it('automatically retries a single transient upload failure and still marks the photo done', async () => {
     mockFetchRouter(
-      [
-        jsonResponse({ error: 'Unauthorized' }, false),
-        uploadSuccess('folder/a.webp', 'sha-a', 200),
-      ],
+      [jsonResponse({ error: 'Unauthorized' }, false), uploadSuccess('folder/a.webp', 'sha-a', 200)],
       [finalizeSuccess()]
     );
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -373,7 +443,12 @@ describe('usePhotoUploadModal', () => {
     global.fetch = jest.fn();
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -390,13 +465,15 @@ describe('usePhotoUploadModal', () => {
   });
 
   it('marks a photo as error only after both the initial attempt and the automatic retry fail', async () => {
-    mockFetchRouter(
-      [jsonResponse({ error: 'boom' }, false), jsonResponse({ error: 'boom again' }, false)],
-      []
-    );
+    mockFetchRouter([jsonResponse({ error: 'boom' }, false), jsonResponse({ error: 'boom again' }, false)], []);
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -417,11 +494,20 @@ describe('usePhotoUploadModal', () => {
     // WEB-149 findings), so the error message itself needs to carry what
     // was actually attempted - specifically, whether compression silently
     // fell back to the uncompressed original.
-    mockCompress.mockImplementation(async (file: File) => ({ file, compressed: false, fallbackReason: 'decode failed' }));
+    mockCompress.mockImplementation(async (file: File) => ({
+      file,
+      compressed: false,
+      fallbackReason: 'decode failed',
+    }));
     global.fetch = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -448,7 +534,12 @@ describe('usePhotoUploadModal', () => {
     );
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -476,7 +567,12 @@ describe('usePhotoUploadModal', () => {
     global.fetch = jest.fn();
 
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: null, refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: null,
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {
@@ -493,7 +589,12 @@ describe('usePhotoUploadModal', () => {
 
   it('closePhotoUploadModal warns about any remaining failed uploads', () => {
     const { result } = renderHook(() =>
-      usePhotoUploadModal({ editingMatchId: 'match-1', refreshRelatedMedia, showMessage, autoRetryDelayMs: TEST_RETRY_DELAY_MS })
+      usePhotoUploadModal({
+        editingMatchId: 'match-1',
+        refreshRelatedMedia,
+        showMessage,
+        autoRetryDelayMs: TEST_RETRY_DELAY_MS,
+      })
     );
 
     act(() => {

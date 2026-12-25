@@ -29,7 +29,9 @@ export function FormModal({ title, error, onCancel, onDelete, onSubmit, submitLa
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <h3 id={titleId} className="text-xl font-bold text-white mb-4">{title}</h3>
+        <h3 id={titleId} className="text-xl font-bold text-white mb-4">
+          {title}
+        </h3>
         {error && (
           <div role="alert" className="mb-4 p-3 rounded bg-red-600 text-white text-sm">
             {error}

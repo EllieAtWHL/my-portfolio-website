@@ -20,22 +20,18 @@ describe('InstagramPost', () => {
   it.each([
     ['nothing is allowed', () => false],
     ['every other category is allowed', DECLINED.hasConsent],
-  ])(
-    'shows a plain link and loads no Instagram script when %s',
-    (_label, hasConsent) => {
-      mockUseCookieConsent.mockReturnValue({ hasConsent, isConsentKnown: true });
+  ])('shows a plain link and loads no Instagram script when %s', (_label, hasConsent) => {
+    mockUseCookieConsent.mockReturnValue({ hasConsent, isConsentKnown: true });
 
-      const { container } = render(<InstagramPost url={POST_URL} />);
+    const { container } = render(<InstagramPost url={POST_URL} />);
 
-      expect(screen.getByRole('link', { name: 'View this post on Instagram' })).toHaveAttribute(
-        'href',
-        POST_URL
-      );
-      expect(screen.getByText(/Instagram sets cookies, so this only shows here once you allow "Embedded content" cookies/)).toBeInTheDocument();
-      expect(container.querySelector('blockquote')).not.toBeInTheDocument();
-      expect(document.querySelector('script')).not.toBeInTheDocument();
-    }
-  );
+    expect(screen.getByRole('link', { name: 'View this post on Instagram' })).toHaveAttribute('href', POST_URL);
+    expect(
+      screen.getByText(/Instagram sets cookies, so this only shows here once you allow "Embedded content" cookies/)
+    ).toBeInTheDocument();
+    expect(container.querySelector('blockquote')).not.toBeInTheDocument();
+    expect(document.querySelector('script')).not.toBeInTheDocument();
+  });
 
   it('renders nothing until the stored consent choice has been read', () => {
     mockUseCookieConsent.mockReturnValue({ hasConsent: () => false, isConsentKnown: false });
@@ -68,10 +64,7 @@ describe('InstagramPost', () => {
     expect(blockquote).toHaveAttribute('data-instgrm-permalink', POST_URL);
     expect(blockquote?.querySelector('a')).toHaveAttribute('href', POST_URL);
     expect(blockquote?.querySelector('a')).toHaveClass('spurs-text', 'venue-link');
-    expect(document.querySelector('script')).toHaveAttribute(
-      'src',
-      'https://www.instagram.com/embed.js'
-    );
+    expect(document.querySelector('script')).toHaveAttribute('src', 'https://www.instagram.com/embed.js');
   });
 
   it('re-scans with the already-loaded script instead of loading it again', () => {
@@ -108,9 +101,6 @@ describe('InstagramPost', () => {
 
     const blockquotes = container.querySelectorAll('blockquote');
     expect(blockquotes).toHaveLength(1);
-    expect(blockquotes[0]).toHaveAttribute(
-      'data-instgrm-permalink',
-      'https://www.instagram.com/p/Other123/'
-    );
+    expect(blockquotes[0]).toHaveAttribute('data-instgrm-permalink', 'https://www.instagram.com/p/Other123/');
   });
 });

@@ -11,10 +11,7 @@ describe('retryWithBackoff', () => {
   });
 
   it('retries after a failure and returns the result once it succeeds', async () => {
-    const fn = jest
-      .fn()
-      .mockRejectedValueOnce(new Error('transient'))
-      .mockResolvedValueOnce('ok');
+    const fn = jest.fn().mockRejectedValueOnce(new Error('transient')).mockResolvedValueOnce('ok');
 
     const result = await retryWithBackoff(fn, { baseDelayMs: 1 });
 

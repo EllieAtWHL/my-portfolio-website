@@ -61,12 +61,14 @@ async function fetchMatchesForTeamFromDB(teamId: string): Promise<Match[]> {
   const { data, error } = await fetchAllPaginated((from, to) =>
     supabase
       .from('matches_with_stadium')
-      .select(`
+      .select(
+        `
         *,
         home_team:home_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         competitions:competition_id(name, icon_svg)
-      `)
+      `
+      )
       .or(`home_team_id.eq.${numericTeamId},away_team_id.eq.${numericTeamId}`)
       .order('date', { ascending: false })
       .order('id', { ascending: true })
@@ -103,12 +105,7 @@ export async function fetchPlayerStatsAggregateForTeam(teamId: string): Promise<
   // tiebreaker, unlike created_at - a whole match's rows can be upserted in one POST
   // and share a timestamp) so this single read's row order is deterministic.
   const { data: playerStats, error: statsError } = await fetchAllPaginated<PlayerStatRow>((from, to) =>
-    supabase
-      .from('player_stats')
-      .select('*')
-      .eq('team_id', teamId)
-      .order('id', { ascending: true })
-      .range(from, to)
+    supabase.from('player_stats').select('*').eq('team_id', teamId).order('id', { ascending: true }).range(from, to)
   );
 
   // Throws rather than aggregating whatever pages arrived before the failure:
@@ -189,7 +186,12 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
   // independently - a player who left and later re-signed (e.g. a squad-number
   // change) has multiple records, and must be classified once overall, not
   // once per record (which would put them in both current and former).
-  type HistoryRecord = { player: Player | null; left_on: string | null; squad_number: number | null; joined_on?: string | null };
+  type HistoryRecord = {
+    player: Player | null;
+    left_on: string | null;
+    squad_number: number | null;
+    joined_on?: string | null;
+  };
   const recordsByPlayer = new Map<string, { player: Player; records: HistoryRecord[] }>();
 
   playerHistory?.forEach((record: HistoryRecord) => {
@@ -211,13 +213,19 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
     const currentRecord = records.find(isCurrentRecord);
     // A player with no current record is former - use their most recent stint
     // (by joined_on) for squad number, since that's the number they left under.
-    const relevantRecord = currentRecord ?? records.reduce((latest, record) =>
-      (record.joined_on ?? '') > (latest.joined_on ?? '') ? record : latest
-    );
+    const relevantRecord =
+      currentRecord ??
+      records.reduce((latest, record) => ((record.joined_on ?? '') > (latest.joined_on ?? '') ? record : latest));
 
     let rosterPlayer: TeamRosterPlayer;
     if (statsByPlayer) {
-      const playerStats = statsByPlayer.get(player.id) || { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 };
+      const playerStats = statsByPlayer.get(player.id) || {
+        appearances: 0,
+        goals: 0,
+        assists: 0,
+        yellow_cards: 0,
+        red_cards: 0,
+      };
       rosterPlayer = { ...player, squad_number: relevantRecord.squad_number, ...playerStats };
     } else {
       // Drop the raw embedded history once it's been resolved, so it isn't
@@ -247,47 +255,32 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
 }
 
 // Cached functions for team data
-export const getAllTeams = createCachedFunction(
-  fetchAllTeamsFromDB,
-  {
-    keyParts: ['teams', 'all'],
-    tags: [CACHE_TAGS.TEAMS],
-    revalidate: CACHE_TTL.TEAM_DATA,
-  }
-);
+export const getAllTeams = createCachedFunction(fetchAllTeamsFromDB, {
+  keyParts: ['teams', 'all'],
+  tags: [CACHE_TAGS.TEAMS],
+  revalidate: CACHE_TTL.TEAM_DATA,
+});
 
-export const getTeamsWithMatchCounts = createCachedFunction(
-  fetchTeamsWithMatchCountsFromDB,
-  {
-    keyParts: ['teams', 'with-counts'],
-    tags: [CACHE_TAGS.TEAMS],
-    revalidate: CACHE_TTL.TEAM_DATA,
-  }
-);
+export const getTeamsWithMatchCounts = createCachedFunction(fetchTeamsWithMatchCountsFromDB, {
+  keyParts: ['teams', 'with-counts'],
+  tags: [CACHE_TAGS.TEAMS],
+  revalidate: CACHE_TTL.TEAM_DATA,
+});
 
-export const getTeamById = createCachedFunction(
-  fetchTeamByIdFromDB,
-  {
-    keyParts: ['team', 'by-id'],
-    tags: [CACHE_TAGS.TEAMS],
-    revalidate: CACHE_TTL.TEAM_DATA,
-  }
-);
+export const getTeamById = createCachedFunction(fetchTeamByIdFromDB, {
+  keyParts: ['team', 'by-id'],
+  tags: [CACHE_TAGS.TEAMS],
+  revalidate: CACHE_TTL.TEAM_DATA,
+});
 
-export const getMatchesForTeam = createCachedFunction(
-  fetchMatchesForTeamFromDB,
-  {
-    keyParts: ['matches', 'for-team'],
-    tags: [CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getMatchesForTeam = createCachedFunction(fetchMatchesForTeamFromDB, {
+  keyParts: ['matches', 'for-team'],
+  tags: [CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});
 
-export const getPlayersForTeam = createCachedFunction(
-  fetchPlayersForTeamFromDB,
-  {
-    keyParts: ['players', 'for-team'],
-    tags: [CACHE_TAGS.PLAYERS],
-    revalidate: CACHE_TTL.PLAYER_DATA,
-  }
-);
+export const getPlayersForTeam = createCachedFunction(fetchPlayersForTeamFromDB, {
+  keyParts: ['players', 'for-team'],
+  tags: [CACHE_TAGS.PLAYERS],
+  revalidate: CACHE_TTL.PLAYER_DATA,
+});

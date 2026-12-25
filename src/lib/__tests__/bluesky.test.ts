@@ -1,9 +1,4 @@
-import {
-  clearBlueskyDidCache,
-  getBlueskyEmbedUri,
-  parseBlueskyPostUrl,
-  resolveBlueskyDid,
-} from '../bluesky';
+import { clearBlueskyDidCache, getBlueskyEmbedUri, parseBlueskyPostUrl, resolveBlueskyDid } from '../bluesky';
 
 function jsonResponse(body: unknown, ok = true) {
   return {
@@ -33,12 +28,9 @@ describe('parseBlueskyPostUrl', () => {
     'https://bsky.app/post/3abc',
     'https://bsky.app/profile/%E0%A4/post/3abc',
     'not a url',
-  ])(
-    'returns null for %s',
-    (url) => {
-      expect(parseBlueskyPostUrl(url)).toBeNull();
-    }
-  );
+  ])('returns null for %s', (url) => {
+    expect(parseBlueskyPostUrl(url)).toBeNull();
+  });
 });
 
 describe('resolveBlueskyDid', () => {
@@ -117,9 +109,9 @@ describe('getBlueskyEmbedUri', () => {
   });
 
   it("builds the at:// URI against the post author's DID", async () => {
-    await expect(
-      getBlueskyEmbedUri('https://bsky.app/profile/someone.bsky.social/post/3abc')
-    ).resolves.toBe('at://did:plc:resolved/app.bsky.feed.post/3abc');
+    await expect(getBlueskyEmbedUri('https://bsky.app/profile/someone.bsky.social/post/3abc')).resolves.toBe(
+      'at://did:plc:resolved/app.bsky.feed.post/3abc'
+    );
   });
 
   it('returns null and logs for an invalid post URL', async () => {

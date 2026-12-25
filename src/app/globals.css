@@ -45,9 +45,24 @@
   --color-dark-gray-medium: var(--dark-gray-medium);
   --color-neutral-gray: var(--neutral-gray);
 
-  --background-image-brand-gradient: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
-  --background-image-spurs-gradient: linear-gradient(135deg, var(--spurs-primary-dark) 0%, var(--spurs-primary-darker) 100%);
-  --background-image-spurs-wrapper-gradient: linear-gradient(90deg, var(--spurs-dark-bg-2) 0%, var(--spurs-dark-bg-1) 25%, var(--spurs-bg-med) 50%, var(--spurs-dark-bg-1) 75%, var(--spurs-dark-bg-2) 100%);
+  --background-image-brand-gradient: linear-gradient(
+    135deg,
+    var(--brand-primary-dark) 0%,
+    var(--brand-primary-light) 100%
+  );
+  --background-image-spurs-gradient: linear-gradient(
+    135deg,
+    var(--spurs-primary-dark) 0%,
+    var(--spurs-primary-darker) 100%
+  );
+  --background-image-spurs-wrapper-gradient: linear-gradient(
+    90deg,
+    var(--spurs-dark-bg-2) 0%,
+    var(--spurs-dark-bg-1) 25%,
+    var(--spurs-bg-med) 50%,
+    var(--spurs-dark-bg-1) 75%,
+    var(--spurs-dark-bg-2) 100%
+  );
 
   /* Single source of truth for the fixed-footer clearance value, consumed
      by both the main site (.content-with-footer below) and Spurs Women
@@ -168,11 +183,10 @@
    (redundant with the box-sizing reset below, since it applies to every
    element already). */
 @layer base {
-
-/* Hide content until theme is applied to prevent flash */
-html[data-theme-loading] {
-  visibility: hidden;
-  /* Safety net: theme-script.js (beforeInteractive) is what normally removes
+  /* Hide content until theme is applied to prevent flash */
+  html[data-theme-loading] {
+    visibility: hidden;
+    /* Safety net: theme-script.js (beforeInteractive) is what normally removes
      this attribute. When Next.js falls back to its internal error shell for
      a severe SSR error (see WEB-96), that shell doesn't execute
      beforeInteractive scripts, so the attribute is never removed and the
@@ -180,81 +194,81 @@ html[data-theme-loading] {
      invisible forever. Force a reveal shortly after load so a real error
      page is never silently blank; theme-script.js normally wins this race
      by a wide margin, so this has no visible effect on a working page load. */
-  animation: force-reveal 0s 2s forwards;
-}
+    animation: force-reveal 0s 2s forwards;
+  }
 
-/* Show content when theme is applied */
-html:not([data-theme-loading]) {
-  visibility: visible;
-}
-
-@keyframes force-reveal {
-  to {
+  /* Show content when theme is applied */
+  html:not([data-theme-loading]) {
     visibility: visible;
   }
-}
 
-/* Prevent flash of incorrect theme */
-html {
-  transition: opacity 0.3s ease-in-out;
-  overflow-x: hidden;
-}
+  @keyframes force-reveal {
+    to {
+      visibility: visible;
+    }
+  }
 
-/* Base styles */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+  /* Prevent flash of incorrect theme */
+  html {
+    transition: opacity 0.3s ease-in-out;
+    overflow-x: hidden;
+  }
 
-/* Footer and navbar links migrated to main-theme.css */
+  /* Base styles */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-/* Mobile menu toggle */
-.toggle-button {
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 30px;
-  height: 21px;
-  cursor: pointer;
-  z-index: 101;
-}
+  /* Footer and navbar links migrated to main-theme.css */
 
-.toggle-button .bar {
-  height: 3px;
-  width: 100%;
-  background-color: var(--bg-light-1);
-  border-radius: 3px;
-  transition: all 0.3s ease;
-}
+  /* Mobile menu toggle */
+  .toggle-button {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 21px;
+    cursor: pointer;
+    z-index: 101;
+  }
 
-.toggle-button:hover .bar {
-  background-color: var(--bg-white);
-}
+  .toggle-button .bar {
+    height: 3px;
+    width: 100%;
+    background-color: var(--bg-light-1);
+    border-radius: 3px;
+    transition: all 0.3s ease;
+  }
 
-/* Content area */
-.scrollable {
-  padding: 1rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  min-height: calc(100vh - 160px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding-bottom: 120px;
-}
+  .toggle-button:hover .bar {
+    background-color: var(--bg-white);
+  }
 
-/* .scrollable's own 120px bottom buffer exists for pages that use it without
+  /* Content area */
+  .scrollable {
+    padding: 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: calc(100vh - 160px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 120px;
+  }
+
+  /* .scrollable's own 120px bottom buffer exists for pages that use it without
    .content-with-footer (e.g. salesforce/free-and-trial-orgs). Every page that nests
    .scrollable inside .content-with-footer already gets that wrapper's own
    96px buffer - stacking both added up to 216px of empty space below the
    footer's actual ~66px height. Higher specificity than either .scrollable
    rule above (including the mobile media query version), so this applies at
    all viewport sizes. */
-.content-with-footer .scrollable {
-  padding-bottom: 1rem;
-  /* Base .scrollable's min-height assumes 160px of top+bottom chrome, but
+  .content-with-footer .scrollable {
+    padding-bottom: 1rem;
+    /* Base .scrollable's min-height assumes 160px of top+bottom chrome, but
      .content-with-footer alone already reserves 176px (80px header
      clearance + the 96px footer clearance above) - the 16px mismatch forced
      every short-content page nested in .content-with-footer to be at least
@@ -263,9 +277,8 @@ html {
      than shrinking the footer clearance itself, which is a deliberate
      safety margin for tall pages) removes that forced scroll without
      touching how much clearance content gets above the fixed footer. */
-  min-height: calc(100vh - 176px);
-}
-
+    min-height: calc(100vh - 176px);
+  }
 } /* end @layer base */
 
 /* Typography: see .heading-1 .heading-2 .heading-3 .heading-4 in the
@@ -312,609 +325,622 @@ html {
    solid color) purely because this file was unlayered and main-theme.css
    was not - not because of anything about the buttons themselves. */
 @layer base {
+  /* Animations - more subtle and modern */
+  .slideLeft {
+    animation: slide-left 1.5s ease-out;
+  }
 
-/* Animations - more subtle and modern */
-.slideLeft {
-  animation: slide-left 1.5s ease-out;
-}
+  .slideRight {
+    opacity: 0;
+    animation: slide-right 1.5s ease-out 0.5s forwards;
+  }
 
-.slideRight {
-  opacity: 0;
-  animation: slide-right 1.5s ease-out 0.5s forwards;
-}
+  .slideDown {
+    opacity: 0;
+    animation: slide-down 1.5s ease-out 1s forwards;
+  }
 
-.slideDown {
-  opacity: 0;
-  animation: slide-down 1.5s ease-out 1s forwards;
-}
-
-.fadeIn {
-  /* visibility (not just opacity) so the Contact Me link can't be focused or
+  .fadeIn {
+    /* visibility (not just opacity) so the Contact Me link can't be focused or
      clicked while it's still invisible; fade-in makes it visible. */
-  opacity: 0;
-  visibility: hidden;
-  animation: fade-in 1.5s ease-out 1.5s forwards;
-}
+    opacity: 0;
+    visibility: hidden;
+    animation: fade-in 1.5s ease-out 1.5s forwards;
+  }
 
-/* Reduced motion: show the hero straight away instead of sliding/fading it
+  /* Reduced motion: show the hero straight away instead of sliding/fading it
    in - otherwise the tagline, strapline and Contact Me button stay hidden for
    up to 3s while the credentials strip below them (home.css) is already shown. */
-@media (prefers-reduced-motion: reduce) {
-  .slideLeft,
-  .slideRight,
-  .slideDown,
-  .fadeIn {
-    opacity: 1;
-    visibility: visible;
-    animation: none;
+  @media (prefers-reduced-motion: reduce) {
+    .slideLeft,
+    .slideRight,
+    .slideDown,
+    .fadeIn {
+      opacity: 1;
+      visibility: visible;
+      animation: none;
+    }
   }
-}
 
-/* Button styles migrated to main-theme.css */
+  /* Button styles migrated to main-theme.css */
 
-.badge-text {
-  display: block;
-  color: var(--bg-light-1);
-}
+  .badge-text {
+    display: block;
+    color: var(--bg-light-1);
+  }
 
-/* Dark mode toggle */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 60px;
-  height: 34px;
-}
+  /* Dark mode toggle */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+  }
 
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--bg-light-1-opacity-30);
-  transition: all 0.4s ease;
-  border-radius: 34px;
-  border: 2px solid var(--bg-light-1-opacity-50);
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 22px;
-  width: 22px;
-  left: 4px;
-  bottom: 4px;
-  background: var(--bg-light-1);
-  transition: all 0.4s ease;
-  border-radius: 50%;
-  box-shadow: 0 2px 8px var(--shadow-dark-medium);
-}
-
-input:checked + .slider {
-  background: var(--white-opacity-30);
-  border-color: var(--white-opacity-70);
-}
-
-input:checked + .slider:before {
-  transform: translateX(26px);
-  background: var(--bg-white);
-}
-
-.mode-label {
-  margin-right: 10px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* Footer content */
-.findMe p, .darkMode {
-  margin: 0;
-}
-
-.findMe a {
-  color: var(--bg-light-1);
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
-.findMe a:hover {
-  color: var(--bg-white);
-  text-shadow: 0 0 8px var(--text-glow-green);
-}
-
-/* Utility classes */
-.floatLeft {
-  float: left;
-}
-
-.floatRight {
-  float: right;
-}
-
-/* Animations keyframes */
-@keyframes slide-left {
-  from {
-    transform: translateX(-50px);
+  .switch input {
     opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slide-right {
-  from {
-    transform: translateX(50px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slide-down {
-  from {
-    transform: translateY(-30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    visibility: visible;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .toggle-button {
-    display: flex;
+    width: 0;
+    height: 0;
   }
 
-  .scrollable {
-    padding: 1rem;
-    padding-bottom: 120px;
-  }
-
-  .footer {
-    padding: 1rem;
-    flex-direction: column;
-    gap: 1rem;
-    text-align: center;
-    position: fixed;
-    bottom: 0;
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
     left: 0;
     right: 0;
-    width: 100%;
-    z-index: 100;
+    bottom: 0;
+    background: var(--bg-light-1-opacity-30);
+    transition: all 0.4s ease;
+    border-radius: 34px;
+    border: 2px solid var(--bg-light-1-opacity-50);
   }
 
-  .floatLeft, .floatRight {
-    float: none;
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background: var(--bg-light-1);
+    transition: all 0.4s ease;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px var(--shadow-dark-medium);
   }
-}
 
+  input:checked + .slider {
+    background: var(--white-opacity-30);
+    border-color: var(--white-opacity-70);
+  }
 
-/* Dark mode styles */
-.dark body {
-  background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
-  color: var(--dark-text);
-}
+  input:checked + .slider:before {
+    transform: translateX(26px);
+    background: var(--bg-white);
+  }
 
-.dark .content {
-  background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
-}
+  .mode-label {
+    margin-right: 10px;
+    font-size: 14px;
+    font-weight: 500;
+  }
 
-.content-with-footer {
-  padding-top: 80px;
-  padding-bottom: var(--spacing-footer-clearance);
-  background: linear-gradient(135deg, var(--bg-light-1) 0%, var(--bg-light-2) 100%);
-}
+  /* Footer content */
+  .findMe p,
+  .darkMode {
+    margin: 0;
+  }
 
-.dark .content-with-footer {
-  background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
-  color: var(--dark-text);
-}
+  .findMe a {
+    color: var(--bg-light-1);
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
 
-.dark .findMe a {
-  color: var(--dark-accent);
-}
+  .findMe a:hover {
+    color: var(--bg-white);
+    text-shadow: 0 0 8px var(--text-glow-green);
+  }
 
-.dark .findMe a:hover {
-  color: var(--dark-accent-bright);
-}
+  /* Utility classes */
+  .floatLeft {
+    float: left;
+  }
 
+  .floatRight {
+    float: right;
+  }
 
+  /* Animations keyframes */
+  @keyframes slide-left {
+    from {
+      transform: translateX(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
 
-/* Outdated Banner Styles */
-.outdated-banner {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  background: linear-gradient(135deg, var(--warning-bg) 0%, var(--warning-bg-light) 100%);
-  border: 1px solid var(--warning-border);
-  border-left: 4px solid var(--warning-accent);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 4px 12px var(--warning-shadow);
-}
+  @keyframes slide-right {
+    from {
+      transform: translateX(50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
 
-.banner-icon {
-  font-size: 2rem;
-  flex-shrink: 0;
-}
+  @keyframes slide-down {
+    from {
+      transform: translateY(-30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
 
-.banner-content {
-  flex: 1;
-}
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      visibility: visible;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+  }
 
-.banner-title {
-  margin: 0 0 0.5rem 0;
-  color: var(--warning-text);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
+  /* Responsive */
+  @media (max-width: 768px) {
+    .toggle-button {
+      display: flex;
+    }
 
-.banner-text {
-  margin: 0;
-  color: var(--warning-text);
-  font-size: 1rem;
-  line-height: 1.5;
-}
+    .scrollable {
+      padding: 1rem;
+      padding-bottom: 120px;
+    }
 
-/* Dark mode for outdated banner */
-.dark .outdated-banner {
-  background: linear-gradient(135deg, var(--warning-dark-bg) 0%, var(--warning-dark-border) 100%);
-  border-color: var(--warning-dark-border);
-  border-left-color: var(--warning-accent);
-  box-shadow: 0 4px 12px var(--warning-shadow-dark);
-}
+    .footer {
+      padding: 1rem;
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 100;
+    }
 
-.dark .banner-title {
-  color: var(--warning-dark-text);
-}
+    .floatLeft,
+    .floatRight {
+      float: none;
+    }
+  }
 
-.dark .banner-text {
-  color: var(--warning-dark-text);
-}
+  /* Dark mode styles */
+  .dark body {
+    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    color: var(--dark-text);
+  }
 
-/* Salesforce Orgs Table Styles */
-.orgs-table-container {
-  margin: 2rem 0;
-  overflow-x: auto;
-}
+  .dark .content {
+    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+  }
 
-.orgs-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--bg-white);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px var(--shadow-dark-light);
-  border: 1px solid var(--neutral-border);
-}
+  .content-with-footer {
+    padding-top: 80px;
+    padding-bottom: var(--spacing-footer-clearance);
+    background: linear-gradient(135deg, var(--bg-light-1) 0%, var(--bg-light-2) 100%);
+  }
 
-.orgs-table th,
-.orgs-table td {
-  padding: 1rem;
-  text-align: left;
-  border-bottom: 1px solid var(--neutral-border);
-}
+  .dark .content-with-footer {
+    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    color: var(--dark-text);
+  }
 
-.orgs-table th {
-  background: var(--brand-primary-dark);
-  color: var(--bg-white);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
+  .dark .findMe a {
+    color: var(--dark-accent);
+  }
 
-.orgs-table th:first-child {
-  border-top-left-radius: 12px;
-}
+  .dark .findMe a:hover {
+    color: var(--dark-accent-bright);
+  }
 
-.orgs-table th:last-child {
-  border-top-right-radius: 12px;
-}
+  /* Outdated Banner Styles */
+  .outdated-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, var(--warning-bg) 0%, var(--warning-bg-light) 100%);
+    border: 1px solid var(--warning-border);
+    border-left: 4px solid var(--warning-accent);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 12px var(--warning-shadow);
+  }
 
-.orgs-table tbody tr:hover {
-  background: var(--brand-bg-opacity-05);
-}
+  .banner-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
 
-.orgs-table tbody tr:last-child td {
-  border-bottom: none;
-}
+  .banner-content {
+    flex: 1;
+  }
 
-.org-link {
-  color: var(--brand-primary-dark);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  word-break: break-all;
-  max-width: 300px;
-  transition: color 0.3s ease;
-}
+  .banner-title {
+    margin: 0 0 0.5rem 0;
+    color: var(--warning-text);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
 
-.org-link:hover {
-  color: var(--brand-primary-darker);
-}
+  .banner-text {
+    margin: 0;
+    color: var(--warning-text);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
 
-.external-link-icon {
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-  flex-shrink: 0;
-}
+  /* Dark mode for outdated banner */
+  .dark .outdated-banner {
+    background: linear-gradient(135deg, var(--warning-dark-bg) 0%, var(--warning-dark-border) 100%);
+    border-color: var(--warning-dark-border);
+    border-left-color: var(--warning-accent);
+    box-shadow: 0 4px 12px var(--warning-shadow-dark);
+  }
 
-.org-link:hover .external-link-icon {
-  opacity: 1;
-}
+  .dark .banner-title {
+    color: var(--warning-dark-text);
+  }
 
-/* Dark mode for orgs table */
-.dark .orgs-table {
-  background: var(--dark-bg-opacity-50);
-  border-color: var(--dark-border);
-  box-shadow: 0 4px 20px var(--shadow-brand);
-}
+  .dark .banner-text {
+    color: var(--warning-dark-text);
+  }
 
-.dark .orgs-table th,
-.dark .orgs-table td {
-  border-color: var(--dark-border);
-}
+  /* Salesforce Orgs Table Styles */
+  .orgs-table-container {
+    margin: 2rem 0;
+    overflow-x: auto;
+  }
 
-.dark .orgs-table th {
-  background: var(--dark-accent);
-  color: var(--dark-text-darker);
-}
-
-.dark .orgs-table tbody tr:hover {
-  background: var(--accent-bg-opacity-05);
-}
-
-.dark .org-link {
-  color: var(--dark-accent);
-}
-
-.dark .org-link:hover {
-  color: var(--dark-accent-bright);
-}
-
-/* Responsive for orgs table */
-@media (max-width: 768px) {
   .orgs-table {
-    font-size: 0.8rem;
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-white);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px var(--shadow-dark-light);
+    border: 1px solid var(--neutral-border);
   }
-  
+
   .orgs-table th,
   .orgs-table td {
-    padding: 0.75rem 0.5rem;
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--neutral-border);
   }
-  
+
+  .orgs-table th {
+    background: var(--brand-primary-dark);
+    color: var(--bg-white);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .orgs-table th:first-child {
+    border-top-left-radius: 12px;
+  }
+
+  .orgs-table th:last-child {
+    border-top-right-radius: 12px;
+  }
+
+  .orgs-table tbody tr:hover {
+    background: var(--brand-bg-opacity-05);
+  }
+
+  .orgs-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
   .org-link {
-    font-size: 0.8rem;
-    max-width: 200px;
+    color: var(--brand-primary-dark);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    word-break: break-all;
+    max-width: 300px;
+    transition: color 0.3s ease;
   }
-}
 
-/* Main blog content text in dark mode */
-.dark .blog-content p {
-  color: var(--dark-text) !important;
-}
+  .org-link:hover {
+    color: var(--brand-primary-darker);
+  }
 
-.dark .blog-content li {
-  color: var(--dark-text) !important;
-}
+  .external-link-icon {
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+    flex-shrink: 0;
+  }
 
-.dark .blog-content a:not(.button) {
-  color: var(--dark-accent);
-}
+  .org-link:hover .external-link-icon {
+    opacity: 1;
+  }
 
-.dark .blog-content a:not(.button):hover {
-  color: var(--dark-accent-bright);
-}
+  /* Dark mode for orgs table */
+  .dark .orgs-table {
+    background: var(--dark-bg-opacity-50);
+    border-color: var(--dark-border);
+    box-shadow: 0 4px 20px var(--shadow-brand);
+  }
 
-/* Ensure all text elements in blog are bright in dark mode */
-.dark .blog-article p,
-.dark .blog-article li,
-.dark .blog-article span,
-.dark .blog-article div {
-  color: var(--dark-text) !important;
-}
+  .dark .orgs-table th,
+  .dark .orgs-table td {
+    border-color: var(--dark-border);
+  }
 
-/* :not(.button) - these are meant for plain text links in blog prose;
+  .dark .orgs-table th {
+    background: var(--dark-accent);
+    color: var(--dark-text-darker);
+  }
+
+  .dark .orgs-table tbody tr:hover {
+    background: var(--accent-bg-opacity-05);
+  }
+
+  .dark .org-link {
+    color: var(--dark-accent);
+  }
+
+  .dark .org-link:hover {
+    color: var(--dark-accent-bright);
+  }
+
+  /* Responsive for orgs table */
+  @media (max-width: 768px) {
+    .orgs-table {
+      font-size: 0.8rem;
+    }
+
+    .orgs-table th,
+    .orgs-table td {
+      padding: 0.75rem 0.5rem;
+    }
+
+    .org-link {
+      font-size: 0.8rem;
+      max-width: 200px;
+    }
+  }
+
+  /* Main blog content text in dark mode */
+  .dark .blog-content p {
+    color: var(--dark-text) !important;
+  }
+
+  .dark .blog-content li {
+    color: var(--dark-text) !important;
+  }
+
+  .dark .blog-content a:not(.button) {
+    color: var(--dark-accent);
+  }
+
+  .dark .blog-content a:not(.button):hover {
+    color: var(--dark-accent-bright);
+  }
+
+  /* Ensure all text elements in blog are bright in dark mode */
+  .dark .blog-article p,
+  .dark .blog-article li,
+  .dark .blog-article span,
+  .dark .blog-article div {
+    color: var(--dark-text) !important;
+  }
+
+  /* :not(.button) - these are meant for plain text links in blog prose;
    without it, they also capture .button-styled call-to-action links
    (e.g. the Lightning Rollout post navigation), forcing light mint-green
    text onto a light mint-green button background. Pre-existing bug,
    predates the cascade-layers work - found while investigating a user
    report of wrong-colored buttons on the Lightning Rollout pages. */
-.dark .blog-article a:not(.button) {
-  color: var(--dark-accent) !important;
-}
+  .dark .blog-article a:not(.button) {
+    color: var(--dark-accent) !important;
+  }
 
-.dark .blog-article a:not(.button):hover {
-  color: var(--dark-accent-bright) !important;
-}
+  .dark .blog-article a:not(.button):hover {
+    color: var(--dark-accent-bright) !important;
+  }
 
-/* Dark Mode Styles */
-.dark,
-.dark .content {
-  background: linear-gradient(135deg, var(--dark-bg-2) 0%, var(--dark-bg-1) 100%) !important;
-  color: var(--dark-text) !important;
-}
+  /* Dark Mode Styles */
+  .dark,
+  .dark .content {
+    background: linear-gradient(135deg, var(--dark-bg-2) 0%, var(--dark-bg-1) 100%) !important;
+    color: var(--dark-text) !important;
+  }
 
-.dark button,
-.dark .button {
-  background: var(--dark-text);
-  color: var(--dark-text-darker);
-}
+  .dark button,
+  .dark .button {
+    background: var(--dark-text);
+    color: var(--dark-text-darker);
+  }
 
-/* Dark Mode Switch Styles */
-.floatLeft {
-  float: left;
-}
+  /* Dark Mode Switch Styles */
+  .floatLeft {
+    float: left;
+  }
 
-.floatRight {
-  float: right;
-}
+  .floatRight {
+    float: right;
+  }
 
-.darkMode {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+  .darkMode {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 60px;
-  height: 34px;
-}
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+  }
 
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
 
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--slider-gray);
-  transition: .4s;
-}
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--slider-gray);
+    transition: 0.4s;
+  }
 
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 26px;
-  width: 26px;
-  left: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  background-color: white;
-  transition: .4s;
-}
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: white;
+    transition: 0.4s;
+  }
 
-input:checked + .slider {
-  background-color: var(--brand-primary-dark);
-}
+  input:checked + .slider {
+    background-color: var(--brand-primary-dark);
+  }
 
-input:checked + .slider:before {
-  transform: translateX(26px) translateY(-50%);
-}
+  input:checked + .slider:before {
+    transform: translateX(26px) translateY(-50%);
+  }
 
-.slider.round {
-  border-radius: 34px;
-}
+  .slider.round {
+    border-radius: 34px;
+  }
 
-.slider.round:before {
-  border-radius: 50%;
-}
+  .slider.round:before {
+    border-radius: 50%;
+  }
 
-.theme-toggle-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-}
+  .theme-toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+  }
 
-.sun-icon, .moon-icon {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  color: var(--bg-light-1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  .sun-icon,
+  .moon-icon {
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+    color: var(--bg-light-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.sun-icon:hover, .moon-icon:hover {
-  transform: scale(1.1);
-}
+  .sun-icon:hover,
+  .moon-icon:hover {
+    transform: scale(1.1);
+  }
 
-/* Dark mode specific styles */
-body.dark .sun-icon {
-  opacity: 0.3;
-}
+  /* Dark mode specific styles */
+  body.dark .sun-icon {
+    opacity: 0.3;
+  }
 
-body:not(.dark) .moon-icon {
-  opacity: 0.3;
-}
+  body:not(.dark) .moon-icon {
+    opacity: 0.3;
+  }
 
-.mode-label {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: inherit;
-}
+  .mode-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: inherit;
+  }
 
-/* Update primary button styling to match home page Contact Me button - migrated to main-theme.css */
+  /* Update primary button styling to match home page Contact Me button - migrated to main-theme.css */
 
-/* Custom form input styling */
-.form-input-tall {
-  min-height: 50px;
-  height: 50px;
-  padding-top: 12px;
-  padding-bottom: 12px;
-  padding-left: 20px;
-  padding-right: 20px;
-  font-size: 16px;
-  font-family: var(--font-nokora), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  border-radius: 16px;
-  background-color: var(--bg-white);
-  color: var(--brand-primary-darkest);
-}
+  /* Custom form input styling */
+  .form-input-tall {
+    min-height: 50px;
+    height: 50px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 16px;
+    font-family:
+      var(--font-nokora),
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    border-radius: 16px;
+    background-color: var(--bg-white);
+    color: var(--brand-primary-darkest);
+  }
 
-/* Custom form textarea styling */
-.form-textarea {
-  min-height: 120px;
-  padding-top: 12px;
-  padding-bottom: 12px;
-  padding-left: 20px;
-  padding-right: 20px;
-  font-size: 16px;
-  font-family: var(--font-nokora), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  border-radius: 16px;
-  background-color: var(--bg-white);
-  color: var(--brand-primary-darkest);
-}
+  /* Custom form textarea styling */
+  .form-textarea {
+    min-height: 120px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 16px;
+    font-family:
+      var(--font-nokora),
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    border-radius: 16px;
+    background-color: var(--bg-white);
+    color: var(--brand-primary-darkest);
+  }
 
-/* Dark mode form input styling */
-.dark .form-input-tall {
-  background-color: var(--dark-bg-1);
-  color: var(--dark-text);
-}
+  /* Dark mode form input styling */
+  .dark .form-input-tall {
+    background-color: var(--dark-bg-1);
+    color: var(--dark-text);
+  }
 
-/* Dark mode form textarea styling */
-.dark .form-textarea {
-  background-color: var(--dark-bg-1);
-  color: var(--dark-text);
-}
+  /* Dark mode form textarea styling */
+  .dark .form-textarea {
+    background-color: var(--dark-bg-1);
+    color: var(--dark-text);
+  }
 
-/* Ensure primary button with w-full spans full width - migrated to main-theme.css */
-
+  /* Ensure primary button with w-full spans full width - migrated to main-theme.css */
 } /* end @layer base */

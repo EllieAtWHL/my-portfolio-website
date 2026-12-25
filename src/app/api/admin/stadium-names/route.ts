@@ -13,11 +13,11 @@ export async function GET() {
       .from('stadium_names')
       .select('*')
       .order('created_at', { ascending: false });
-    
+
     if (error) {
       return NextResponse.json(handleApiError(error, 'Failed to fetch stadium names'), { status: 400 });
     }
-    
+
     return NextResponse.json({ data });
   } catch (error) {
     return NextResponse.json(handleApiError(error, 'Internal server error'), { status: 500 });

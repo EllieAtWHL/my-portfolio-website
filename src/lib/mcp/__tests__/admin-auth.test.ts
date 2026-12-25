@@ -2,12 +2,7 @@
  * @jest-environment node
  */
 import { timingSafeEqual } from 'node:crypto';
-import {
-  extractBearerToken,
-  isAuthorizedAdminRequest,
-  tokensMatch,
-  unauthorizedResponse,
-} from '@/lib/mcp/admin-auth';
+import { extractBearerToken, isAuthorizedAdminRequest, tokensMatch, unauthorizedResponse } from '@/lib/mcp/admin-auth';
 
 // Wrap the real timingSafeEqual so the constant-time comparison can be asserted.
 jest.mock('node:crypto', () => {
@@ -15,7 +10,7 @@ jest.mock('node:crypto', () => {
   return { ...actual, timingSafeEqual: jest.fn(actual.timingSafeEqual) };
 });
 
-const TOKEN ='a-long-random-test-token-0123456789abcdef';
+const TOKEN = 'a-long-random-test-token-0123456789abcdef';
 
 function requestWith(authorization?: string): Request {
   const headers: Record<string, string> = {};

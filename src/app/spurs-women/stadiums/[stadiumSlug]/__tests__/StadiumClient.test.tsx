@@ -8,15 +8,21 @@ jest.mock('@/lib/data/stadiums', () => ({
 }));
 
 jest.mock('@/components/spurs-women/MatchCard', () => {
-  return function MockMatchCard() { return null; };
+  return function MockMatchCard() {
+    return null;
+  };
 });
 
 jest.mock('@/components/spurs-women/MatchFilterControls', () => {
-  return function MockMatchFilterControls() { return null; };
+  return function MockMatchFilterControls() {
+    return null;
+  };
 });
 
 jest.mock('@/components/spurs-women/InteractiveMap', () => {
-  return function MockInteractiveMap() { return null; };
+  return function MockInteractiveMap() {
+    return null;
+  };
 });
 
 import { getStadiumNames, getMatchesAtStadium } from '@/lib/data/stadiums';
@@ -53,9 +59,7 @@ describe('StadiumClient', () => {
     render(<StadiumClient stadium={stadium} stadiumSlug="brisbane-road" />);
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        "Couldn't load matches for this stadium. Please try again."
-      );
+      expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load matches for this stadium. Please try again.");
     });
 
     expect(screen.queryByText('No matches found at this stadium.')).not.toBeInTheDocument();
@@ -71,7 +75,7 @@ describe('StadiumClient', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('retries the fetch when the error state\'s retry button is clicked', async () => {
+  it("retries the fetch when the error state's retry button is clicked", async () => {
     mockGetMatchesAtStadium.mockRejectedValueOnce(new Error('network down')).mockResolvedValue([]);
 
     render(<StadiumClient stadium={stadium} stadiumSlug="brisbane-road" />);
@@ -92,7 +96,14 @@ describe('StadiumClient', () => {
     const stadiumWithHomeTeam: Stadium = {
       ...stadium,
       home_team_id: 2,
-      home_team: { id: 2, name: 'Leyton Orient', short_name: 'Orient', primary_color: null, secondary_color: null, is_tottenham: false },
+      home_team: {
+        id: 2,
+        name: 'Leyton Orient',
+        short_name: 'Orient',
+        primary_color: null,
+        secondary_color: null,
+        is_tottenham: false,
+      },
     };
 
     render(<StadiumClient stadium={stadiumWithHomeTeam} stadiumSlug="brisbane-road" />);

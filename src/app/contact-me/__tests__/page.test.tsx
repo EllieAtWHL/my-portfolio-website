@@ -135,9 +135,7 @@ describe('ContactMe reCAPTCHA consent gating (non-localhost)', () => {
 
     render(<ContactMe />);
 
-    expect(document.querySelector('input[name="retURL"]')).toHaveValue(
-      'https://ellieatwhl.co.uk/contact-me/thank-you'
-    );
+    expect(document.querySelector('input[name="retURL"]')).toHaveValue('https://ellieatwhl.co.uk/contact-me/thank-you');
   });
 
   it('renders the captcha widget and enables Send once spam protection is allowed', () => {

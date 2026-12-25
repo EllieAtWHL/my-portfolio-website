@@ -14,7 +14,7 @@ export const stadiumNameFields = z.object({
 
 function checkStadiumName(row: Row): string[] {
   if (typeof row.valid_to === 'string' && typeof row.valid_from === 'string' && row.valid_to < row.valid_from) {
-    throw new AdminServiceError('Valid To can\'t be before Valid From.');
+    throw new AdminServiceError("Valid To can't be before Valid From.");
   }
   return [];
 }

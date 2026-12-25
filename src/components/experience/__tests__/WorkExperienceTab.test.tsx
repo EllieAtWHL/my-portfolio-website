@@ -9,8 +9,12 @@ describe('WorkExperienceTab', () => {
     expect(screen.getByRole('heading', { name: 'Collinson Group' })).toBeInTheDocument();
     expect(screen.getByText(JOB_TITLE)).toBeInTheDocument();
     expect(screen.getByText(/Lead all Salesforce developers across multiple global squads/)).toBeInTheDocument();
-    expect(screen.getByText(/Architecture Round Table, Salesforce Round Table and Scrum of Scrums/)).toBeInTheDocument();
-    expect(screen.getByText(/Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Architecture Round Table, Salesforce Round Table and Scrum of Scrums/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Sales Cloud, Service Cloud, Agentforce, Data 360, Loyalty Management and Revenue Cloud/)
+    ).toBeInTheDocument();
   });
 
   // Matches LinkedIn, in the past tense now the role has ended.

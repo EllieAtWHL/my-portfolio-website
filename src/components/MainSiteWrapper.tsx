@@ -5,9 +5,5 @@ interface MainSiteWrapperProps {
 }
 
 export function MainSiteWrapper({ children }: MainSiteWrapperProps) {
-  return (
-    <div className="main-wrapper">
-      {children}
-    </div>
-  );
+  return <div className="main-wrapper">{children}</div>;
 }

@@ -31,7 +31,9 @@ describe('AwardsTab', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Salesforce Golden Hoodie' })).toBeInTheDocument();
-    expect(imageSrc(within(dialog).getByRole('img', { name: 'Salesforce Golden Hoodie' }))).toBe('/img/golden-hoodie.jpg');
+    expect(imageSrc(within(dialog).getByRole('img', { name: 'Salesforce Golden Hoodie' }))).toBe(
+      '/img/golden-hoodie.jpg'
+    );
     expect(within(dialog).getByText(/October 2026/)).toBeInTheDocument();
   });
 

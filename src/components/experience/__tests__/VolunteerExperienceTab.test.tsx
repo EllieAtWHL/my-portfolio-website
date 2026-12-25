@@ -6,9 +6,7 @@ describe('VolunteerExperienceTab', () => {
   it('lists the Green Party candidacies and treasurer role (WEB-269)', () => {
     render(<VolunteerExperienceTab />);
 
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'South West Essex Green Party' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'South West Essex Green Party' })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
         level: 4,
@@ -44,12 +42,16 @@ describe('VolunteerExperienceTab', () => {
     render(<VolunteerExperienceTab />);
 
     // Same facts as About Me's Advisory Board sentence.
-    expect(screen.getByText(/One of 28 community leaders worldwide on the inaugural board, representing the UK/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/One of 28 community leaders worldwide on the inaugural board, representing the UK/)
+    ).toBeInTheDocument();
     expect(screen.getByText('Member of the Content & Learning subcommittee')).toBeInTheDocument();
     expect(screen.getByText('Coaching first-time speakers through their first talk')).toBeInTheDocument();
     expect(screen.getByText(/Co-organise the annual Winter Megameet every December since 2024/)).toBeInTheDocument();
     expect(screen.getByText(/summer picnic in the park every August since 2025/)).toBeInTheDocument();
-    expect(screen.getByText(/exam design and blueprint for the Platform Developer I certification/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/exam design and blueprint for the Platform Developer I certification/)
+    ).toBeInTheDocument();
     expect(screen.getByText(/Inbound Integration Specialist Superbadge/)).toBeInTheDocument();
   });
 

@@ -58,7 +58,11 @@ describe('brandedQrSvg (WEB-306)', () => {
 
 describe('brandedQrPng (WEB-306)', () => {
   it('renders a 2048px PNG by default, or the size asked for', async () => {
-    expect(await sharp(await brandedQrPng(TALK_URL)).metadata()).toMatchObject({ format: 'png', width: 2048, height: 2048 });
+    expect(await sharp(await brandedQrPng(TALK_URL)).metadata()).toMatchObject({
+      format: 'png',
+      width: 2048,
+      height: 2048,
+    });
     expect(await sharp(await brandedQrPng(TALK_URL, { size: 512 })).metadata()).toMatchObject({ width: 512 });
   });
 });

@@ -15,17 +15,13 @@ declare global {
 }
 
 export const trackEvent = (eventName: string, properties?: Record<string, unknown>) => {
-  if (typeof window !== 'undefined' && 
-      window.FS && 
-      window.location.hostname !== 'localhost') {
+  if (typeof window !== 'undefined' && window.FS && window.location.hostname !== 'localhost') {
     window.FS.event(eventName, properties);
   }
 };
 
 export const setUserVars = (vars: Record<string, unknown>) => {
-  if (typeof window !== 'undefined' && 
-      window.FS && 
-      window.location.hostname !== 'localhost') {
+  if (typeof window !== 'undefined' && window.FS && window.location.hostname !== 'localhost') {
     window.FS.setUserVars(vars);
   }
 };
@@ -35,16 +31,20 @@ export const trackNavigation = (from: string, to: string, method: 'click' | 'dir
     from,
     to,
     method,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 };
 
-export const trackFormInteraction = (formName: string, action: 'start' | 'validation_error' | 'success' | 'abandon', field?: string) => {
+export const trackFormInteraction = (
+  formName: string,
+  action: 'start' | 'validation_error' | 'success' | 'abandon',
+  field?: string
+) => {
   trackEvent('Form Interaction', {
     formName,
     action,
     field,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 };
 
@@ -53,7 +53,7 @@ export const trackButtonClick = (buttonName: string, page: string, additionalPro
     buttonName,
     page,
     ...additionalProps,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 };
 
@@ -62,7 +62,7 @@ export const trackPageView = (page: string, title?: string) => {
     page,
     title,
     referrer: typeof document !== 'undefined' ? document.referrer : 'unknown',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 };
 
@@ -71,7 +71,7 @@ export const trackError = (error: Error | string, context?: string) => {
     message: error instanceof Error ? error.message : error,
     stack: error instanceof Error ? error.stack : undefined,
     context,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 };
 

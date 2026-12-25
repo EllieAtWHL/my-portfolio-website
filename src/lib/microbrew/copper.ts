@@ -71,9 +71,7 @@ export function isLegalSwap(copper: Copper, from: CopperSlot, to: CopperSlot): b
   if (moving === 'hops' || target === 'hops') return true;
 
   const movingUp = slotHeight(to) > slotHeight(from);
-  return movingUp
-    ? MALT_DARKNESS[target] > MALT_DARKNESS[moving]
-    : MALT_DARKNESS[target] < MALT_DARKNESS[moving];
+  return movingUp ? MALT_DARKNESS[target] > MALT_DARKNESS[moving] : MALT_DARKNESS[target] < MALT_DARKNESS[moving];
 }
 
 export function getLegalTargets(copper: Copper, from: CopperSlot): CopperSlot[] {
@@ -89,6 +87,6 @@ export function swapTokens(copper: Copper, a: CopperSlot, b: CopperSlot): Copper
       if (c === a.column && s === a.slot) return tokenB;
       if (c === b.column && s === b.slot) return tokenA;
       return token;
-    }),
+    })
   );
 }

@@ -63,7 +63,9 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
   return (
     <div className="mb-6 border border-gray-600 rounded-lg overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 bg-gray-800">
-        <h3 className="font-semibold text-white">{title} ({search ? filteredCount : records.length})</h3>
+        <h3 className="font-semibold text-white">
+          {title} ({search ? filteredCount : records.length})
+        </h3>
         {onNew && (
           <Button variant="spurs" size="sm" onClick={onNew}>
             New
@@ -107,18 +109,22 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
                   } transition-colors`}
                   onClick={() => onRecordClick?.(record)}
                   tabIndex={onRecordClick ? 0 : undefined}
-                  onKeyDown={onRecordClick ? (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      onRecordClick(record);
-                    }
-                  } : undefined}
+                  onKeyDown={
+                    onRecordClick
+                      ? (event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            onRecordClick(record);
+                          }
+                        }
+                      : undefined
+                  }
                 >
                   {columns.map((column) => (
                     <td key={column.id ?? String(column.key)} className="p-2 text-gray-300">
                       {column.render
                         ? column.render(record[column.key], record)
-                        : (record[column.key] as string | number | null) ?? '-'}
+                        : ((record[column.key] as string | number | null) ?? '-')}
                     </td>
                   ))}
                 </tr>

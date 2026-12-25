@@ -24,23 +24,19 @@ export default function London2012Sidebar({ showHeader = true }: London2012Sideb
 
   return (
     <div className="london-2012-sidebar">
-      {showHeader && (
-        <h3 className="heading-3 mb-2">My Olympic Journey</h3>
-      )}
-      <UpdateBanner
-        message="More stories coming soon."
-        type="info"
-        className="mb-6"
-      />
+      {showHeader && <h3 className="heading-3 mb-2">My Olympic Journey</h3>}
+      <UpdateBanner message="More stories coming soon." type="info" className="mb-6" />
       <h4 className="heading-4 mb-4">Posts</h4>
-      
+
       <ul className="space-y-2">
         {BLOGPOST_MAP.map((post) => (
           <li key={post.url}>
             {pathname === post.url ? (
-              <span className="active-page-text font-bold text-lg border-l-4 border-brand-dark dark:border-dark-accent pl-3 py-1 block">{post.title}</span>
+              <span className="active-page-text font-bold text-lg border-l-4 border-brand-dark dark:border-dark-accent pl-3 py-1 block">
+                {post.title}
+              </span>
             ) : (
-              <Link 
+              <Link
                 href={post.url}
                 className="text-brand-dark hover:text-brand-darker dark:text-dark-accent dark:hover:text-dark-accent-bright transition-colors"
               >

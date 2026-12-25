@@ -57,9 +57,7 @@ export function createChainableQuery(result: SupabaseResult) {
   return chain;
 }
 
-export function mockSupabaseFrom(
-  responsesByTable: Record<string, SupabaseResult | SupabaseResult[]>
-) {
+export function mockSupabaseFrom(responsesByTable: Record<string, SupabaseResult | SupabaseResult[]>) {
   const callCounts: Record<string, number> = {};
 
   return jest.fn((table: string) => {

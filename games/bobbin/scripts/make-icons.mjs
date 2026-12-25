@@ -8,17 +8,17 @@
 // because icons are static images and can't read CSS custom properties:
 // --brand-primary-dark/-light (background), --accent-brand (yarn), and the
 // game's spool wood (src/core/palette.ts SPOOL_WOOD).
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import sharp from "sharp";
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
-const BG_DARK = "#2d5a2d";
-const BG_LIGHT = "#4a7c4a";
-const YARN = "#86efac";
-const YARN_STRIPE = "#4fbf7a";
-const WOOD = "#C9A27A";
-const WOOD_SHADE = "#A9845E";
+const BG_DARK = '#2d5a2d';
+const BG_LIGHT = '#4a7c4a';
+const YARN = '#86efac';
+const YARN_STRIPE = '#4fbf7a';
+const WOOD = '#C9A27A';
+const WOOD_SHADE = '#A9845E';
 
 // `inset` is how much of the canvas the spool art may use: maskable icons
 // must keep their content inside the central safe zone (a circle of 80%).
@@ -30,7 +30,7 @@ function svg({ rounded, inset }) {
   const x = (v) => o + v * u;
   const stripes = [13, 18, 23, 28]
     .map((v) => `<line x1="${x(9)}" y1="${x(v - 1.5)}" x2="${x(31)}" y2="${x(v + 1.5)}"/>`)
-    .join("");
+    .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BG_DARK}"/><stop offset="1" stop-color="${BG_LIGHT}"/></linearGradient></defs>
   <rect width="${s}" height="${s}" rx="${rounded ? s * 0.22 : 0}" fill="url(#g)"/>
@@ -41,16 +41,16 @@ function svg({ rounded, inset }) {
 </svg>`;
 }
 
-const out = join(dirname(fileURLToPath(import.meta.url)), "../public");
-mkdirSync(join(out, "icons"), { recursive: true });
+const out = join(dirname(fileURLToPath(import.meta.url)), '../public');
+mkdirSync(join(out, 'icons'), { recursive: true });
 
 const any = svg({ rounded: true, inset: 0.72 });
 const maskable = svg({ rounded: false, inset: 0.56 });
-writeFileSync(join(out, "favicon.svg"), any);
-await sharp(Buffer.from(any)).resize(192).png().toFile(join(out, "icons/icon-192.png"));
-await sharp(Buffer.from(any)).resize(512).png().toFile(join(out, "icons/icon-512.png"));
-await sharp(Buffer.from(maskable)).resize(512).png().toFile(join(out, "icons/icon-maskable-512.png"));
+writeFileSync(join(out, 'favicon.svg'), any);
+await sharp(Buffer.from(any)).resize(192).png().toFile(join(out, 'icons/icon-192.png'));
+await sharp(Buffer.from(any)).resize(512).png().toFile(join(out, 'icons/icon-512.png'));
+await sharp(Buffer.from(maskable)).resize(512).png().toFile(join(out, 'icons/icon-maskable-512.png'));
 // iOS ignores the manifest's icons and doesn't round transparent corners, so
 // it gets the full-bleed version (it applies its own mask).
-await sharp(Buffer.from(maskable)).resize(180).png().toFile(join(out, "icons/apple-touch-icon.png"));
-console.log("Wrote Bobbin icons to", out);
+await sharp(Buffer.from(maskable)).resize(180).png().toFile(join(out, 'icons/apple-touch-icon.png'));
+console.log('Wrote Bobbin icons to', out);

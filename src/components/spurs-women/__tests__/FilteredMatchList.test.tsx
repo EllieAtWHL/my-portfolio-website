@@ -27,7 +27,9 @@ describe('FilteredMatchList', () => {
 
   it('renders a grid-item empty state with a working Clear Filters button when onClear is provided', () => {
     const onClear = jest.fn();
-    render(<FilteredMatchList matches={[]} emptyMessage="No matches found with the current filters." onClear={onClear} />);
+    render(
+      <FilteredMatchList matches={[]} emptyMessage="No matches found with the current filters." onClear={onClear} />
+    );
 
     expect(screen.getByText('No matches found with the current filters.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }));

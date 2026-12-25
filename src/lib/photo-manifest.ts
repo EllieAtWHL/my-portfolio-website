@@ -3,12 +3,12 @@ import { PhotoManifest } from '@/types/photo-manifest';
 export async function fetchPhotoManifest(): Promise<PhotoManifest> {
   try {
     const response = await fetch('/spurs-women/photo-gallery.manifest.json');
-    
+
     if (!response.ok) {
       console.warn('Photo manifest not found, falling back to empty manifest');
       return {};
     }
-    
+
     const manifest = await response.json();
     return manifest;
   } catch (error) {
@@ -19,8 +19,8 @@ export async function fetchPhotoManifest(): Promise<PhotoManifest> {
 
 export async function isPhotoManifestAvailable(): Promise<boolean> {
   try {
-    const response = await fetch('/spurs-women/photo-gallery.manifest.json', { 
-      method: 'HEAD' 
+    const response = await fetch('/spurs-women/photo-gallery.manifest.json', {
+      method: 'HEAD',
     });
     return response.ok;
   } catch {

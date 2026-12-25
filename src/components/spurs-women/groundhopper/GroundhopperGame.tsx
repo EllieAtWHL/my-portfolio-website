@@ -61,7 +61,7 @@ export default function GroundhopperGame({ stadiums }: GroundhopperGameProps) {
     );
   }
 
-  const scores = game.results.map(r => r.score);
+  const scores = game.results.map((r) => r.score);
   const maxScore = game.rounds.length * MAX_ROUND_SCORE;
   const shareUrl = `${window.location.origin}/spurs-women/groundhopper`;
 
@@ -111,14 +111,19 @@ export default function GroundhopperGame({ stadiums }: GroundhopperGameProps) {
                     <div>
                       {/* Only Spurs Women grounds have a stadium page - the rest would 404. */}
                       {stadium.spursWomen ? (
-                        <Link href={`/spurs-women/stadiums/${stadium.slug}`} className="spurs-text font-semibold underline-offset-2 hover:underline">
+                        <Link
+                          href={`/spurs-women/stadiums/${stadium.slug}`}
+                          className="spurs-text font-semibold underline-offset-2 hover:underline"
+                        >
                           {stadium.name}
                         </Link>
                       ) : (
                         <span className="spurs-text font-semibold">{stadium.name}</span>
                       )}
                       <SpursWomenBadge stadium={stadium} />
-                      {stadium.currentName && <p className="spurs-text text-xs opacity-75">Now {stadium.currentName}</p>}
+                      {stadium.currentName && (
+                        <p className="spurs-text text-xs opacity-75">Now {stadium.currentName}</p>
+                      )}
                       <p className="spurs-text text-xs opacity-75">{stadiumFacts(stadium).join(' · ')}</p>
                     </div>
                     <div className="text-right shrink-0">
@@ -196,7 +201,9 @@ export default function GroundhopperGame({ stadiums }: GroundhopperGameProps) {
         {game.phase === 'guessing' ? (
           <>
             <p className="spurs-text text-sm opacity-75" role="status">
-              {game.pendingGuess ? 'Pin dropped. Tap again to move it, or lock it in.' : 'Tap the map where you think it is.'}
+              {game.pendingGuess
+                ? 'Pin dropped. Tap again to move it, or lock it in.'
+                : 'Tap the map where you think it is.'}
             </p>
             <Button variant="spurs" fullWidth className="mt-2" disabled={!game.pendingGuess} onClick={game.submitGuess}>
               Lock in guess

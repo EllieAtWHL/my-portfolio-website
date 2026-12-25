@@ -8,11 +8,12 @@ const salesforceProjects = [
   {
     id: 'lightning-rollout',
     title: 'Lightning Rollout',
-    description: 'A 3-part guide to migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
+    description:
+      'A 3-part guide to migrating from Salesforce Classic to Lightning, from business buy-in to post-migration adoption.',
     image: '/salesforce/lightning-rollout/lightning.jpeg',
     imageAlt: 'Lightning strike',
     url: '/salesforce/lightning-rollout',
-    linkLabel: 'Read the series →'
+    linkLabel: 'Read the series →',
   },
   {
     id: 'fantasy-football-draft',
@@ -21,8 +22,8 @@ const salesforceProjects = [
     image: '/salesforce/fantasy-football-draft/GHLdataModel.png',
     imageAlt: 'Data model of the draft application',
     url: '/salesforce/fantasy-football-draft',
-    linkLabel: 'See how it works →'
-  }
+    linkLabel: 'See how it works →',
+  },
 ];
 
 export default function SalesforceContent() {

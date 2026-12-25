@@ -149,11 +149,26 @@ describe('coordinate and date helpers', () => {
   });
 
   it('reads town and UK country from an OpenStreetMap address', () => {
-    expect(placeFromAddress({ town: 'Kilmarnock', county: 'East Ayrshire', state: 'Scotland' })).toEqual({ city: 'Kilmarnock', country: 'Scotland' });
-    expect(placeFromAddress({ city: 'Wrexham', state: 'Cymru / Wales' })).toEqual({ city: 'Wrexham', country: 'Wales' });
-    expect(placeFromAddress({ city: 'Aberdeen City', state: 'Alba / Scotland' })).toEqual({ city: 'Aberdeen', country: 'Scotland' });
-    expect(placeFromAddress({ city: 'City of Edinburgh', state: 'Alba / Scotland' })).toEqual({ city: 'Edinburgh', country: 'Scotland' });
-    expect(placeFromAddress({ village: 'Somewhere', state: 'Île-de-France' })).toEqual({ city: 'Somewhere', country: null });
+    expect(placeFromAddress({ town: 'Kilmarnock', county: 'East Ayrshire', state: 'Scotland' })).toEqual({
+      city: 'Kilmarnock',
+      country: 'Scotland',
+    });
+    expect(placeFromAddress({ city: 'Wrexham', state: 'Cymru / Wales' })).toEqual({
+      city: 'Wrexham',
+      country: 'Wales',
+    });
+    expect(placeFromAddress({ city: 'Aberdeen City', state: 'Alba / Scotland' })).toEqual({
+      city: 'Aberdeen',
+      country: 'Scotland',
+    });
+    expect(placeFromAddress({ city: 'City of Edinburgh', state: 'Alba / Scotland' })).toEqual({
+      city: 'Edinburgh',
+      country: 'Scotland',
+    });
+    expect(placeFromAddress({ village: 'Somewhere', state: 'Île-de-France' })).toEqual({
+      city: 'Somewhere',
+      country: null,
+    });
     expect(placeFromAddress(undefined)).toEqual({ city: null, country: null });
   });
 
@@ -255,10 +270,15 @@ describe('planImport', () => {
 
   it('flags, rather than inserts, a ground next to a row linked to a different Wikidata item', () => {
     const existing = existingRow({ name: 'Villa Park', wikidata_qid: 'Q100', latitude: 52.509, longitude: -1.8848 });
-    const { inserts, skipped } = planImport([ground({ qid: 'Q200', name: 'Villa Park', latitude: 52.5091, longitude: -1.8849 })], [existing]);
+    const { inserts, skipped } = planImport(
+      [ground({ qid: 'Q200', name: 'Villa Park', latitude: 52.5091, longitude: -1.8849 })],
+      [existing]
+    );
 
     expect(inserts).toEqual([]);
-    expect(skipped[0].reason).toBe('within 500 m of "Villa Park", which is linked to a different Wikidata item (Q100) - check by hand');
+    expect(skipped[0].reason).toBe(
+      'within 500 m of "Villa Park", which is linked to a different Wikidata item (Q100) - check by hand'
+    );
   });
 
   it('skips grounds with no coordinates, bad coordinates or no Wikidata ID', () => {
@@ -289,6 +309,10 @@ describe('planImport', () => {
       [existingRow()]
     );
 
-    expect(inserts.map((i) => i.slug)).toEqual(['existing-ground-leeds', 'memorial-stadium', 'memorial-stadium-bristol']);
+    expect(inserts.map((i) => i.slug)).toEqual([
+      'existing-ground-leeds',
+      'memorial-stadium',
+      'memorial-stadium-bristol',
+    ]);
   });
 });

@@ -52,7 +52,8 @@ const ALLOWED_ATTRIBUTES: Record<string, string> = {
 // class (the caller sizes the icon).
 const IGNORED_ATTRIBUTES = new Set(['xmlns', 'class']);
 
-const TAG_PATTERN = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z][a-zA-Z0-9:-]*\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*)\s*(\/?)>/y;
+const TAG_PATTERN =
+  /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z][a-zA-Z0-9:-]*\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*)\s*(\/?)>/y;
 const ATTRIBUTE_PATTERN = /([a-zA-Z][a-zA-Z0-9:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const WHITESPACE_PATTERN = /\s+/y;
 

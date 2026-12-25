@@ -14,7 +14,9 @@ describe('ExternalLinkIcon', () => {
     const { container: defaultContainer } = render(<ExternalLinkIcon />);
     expect(defaultContainer.querySelector('svg')).toHaveClass('w-4', 'h-4', 'text-[var(--spurs-text-subtle-dark)]');
 
-    const { container: customContainer } = render(<ExternalLinkIcon className="w-4 h-4 text-[var(--spurs-text-subtle-dark)] ml-2 flex-shrink-0" />);
+    const { container: customContainer } = render(
+      <ExternalLinkIcon className="w-4 h-4 text-[var(--spurs-text-subtle-dark)] ml-2 flex-shrink-0" />
+    );
     expect(customContainer.querySelector('svg')).toHaveClass('ml-2', 'flex-shrink-0');
   });
 });

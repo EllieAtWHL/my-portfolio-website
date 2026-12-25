@@ -58,7 +58,7 @@ export function useMicrobrewGame() {
   /** Public: each player's recipe card backs (colour tiers), per player index. */
   const recipeBacks = useMemo<[BeerColour[], BeerColour[]] | null>(
     () => (game ? [getRecipeBacks(game.players[0]), getRecipeBacks(game.players[1])] : null),
-    [game],
+    [game]
   );
 
   return { game, recipeBacks, startGame, resetGame, returnRecipe, swapSetupHop, brewSwap, endBrew };
