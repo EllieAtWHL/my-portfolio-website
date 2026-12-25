@@ -44,15 +44,17 @@ describe('jobsToRun for a single changed file', () => {
     // Scripts
     ['scripts/validate-manifest.js', only('lint', 'typecheck', 'test')],
     ['scripts/lib/preview-build-filter.js', only('lint', 'typecheck', 'test')],
-    // Lint config
+    // Lint and format config, plus vercel.json, which only Prettier reads
     ['eslint.config.mjs', only('lint')],
+    ['.prettierrc.json', only('lint')],
+    ['.prettierignore', only('lint')],
+    ['vercel.json', only('lint')],
     ['.stylelintrc.json', only('lint')],
     ['stylelint-rules/no-unlayered-globals.mjs', only('lint')],
     ['stryker.conf.mjs', only('lint')],
     // Not read by CI
     ['supabase/migrations/20261222_add_column.sql', NONE],
     ['supabase/config.toml', NONE],
-    ['vercel.json', NONE],
     ['.claude/settings.json', NONE],
     ['skills-lock.json', NONE],
     // Today's exemptions
@@ -88,7 +90,7 @@ describe('jobsToRun for several files', () => {
   });
 
   it('runs nothing for a docs and migrations PR', () => {
-    expect(jobsToRun(['README.md', 'supabase/migrations/1.sql', 'vercel.json'])).toEqual(NONE);
+    expect(jobsToRun(['README.md', 'supabase/migrations/1.sql'])).toEqual(NONE);
   });
 
   it('runs everything when any file is site code', () => {

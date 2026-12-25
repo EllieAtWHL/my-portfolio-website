@@ -1,0 +1,22 @@
+# Prettier also skips everything in .gitignore (build output, coverage,
+# public/bobbin, qr-codes, ...). These are tracked files it shouldn't own.
+# Why each is excluded: reference/decisions/0018-prettier-for-code-formatting.md
+
+# Prose: hand-written, and several reference/ docs are mirrored to Confluence,
+# so a reformat would put every mirrored copy out of sync.
+*.md
+reference/
+
+# Generated
+package-lock.json
+skills-lock.json
+public/spurs-women/photo-gallery.manifest.json
+
+# Recorded API responses: keep them byte-for-byte as received.
+**/__tests__/fixtures/
+
+# Static and vendored assets served as-is (e.g. the original Regicide CSS).
+public/
+
+# Tool configuration managed outside this repo's conventions.
+.claude/

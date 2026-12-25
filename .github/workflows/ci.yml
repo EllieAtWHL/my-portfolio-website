@@ -49,6 +49,9 @@ jobs:
     - name: Run CSS lint
       run: npm run lint:css
 
+    - name: Check formatting
+      run: npm run format:check
+
   typecheck:
     needs: changes
     if: needs.changes.outputs.typecheck == 'true'
