@@ -41,8 +41,16 @@ export function Card({
   };
   
   const hoverClasses = (hover && clickable) ? 'hover:shadow-xl hover:-translate-y-1 hover-enabled' : 'no-hover';
-  const isInteractive = Boolean(clickable || onClick);
-  const interactiveClasses = isInteractive ? 'cursor-pointer card-focusable' : '';
+  // Only an onClick makes the card itself a button. `clickable` without one is
+  // visual only: the card sits inside a link, which is the single tab stop, and
+  // `card-link-target` draws that link's focus ring on the card (main-theme.css).
+  // Making it focusable too gave every link-wrapped card a second, dead tab stop (WEB-350).
+  const isInteractive = Boolean(onClick);
+  const interactiveClasses = isInteractive
+    ? 'cursor-pointer card-focusable'
+    : clickable
+      ? 'cursor-pointer card-link-target'
+      : '';
 
   const classes = [
     baseClasses,

@@ -68,6 +68,9 @@ export default function LightningRolloutContent() {
                 <span className="post-subtitle">{post.subtitle}</span>
               </div>
               
+              {/* The title link stretches over the whole card (see blog.css), the
+                  same pattern as the Salesforce project cards, so the card has one
+                  link and "Read Part N" below is text. */}
               <h2 className="post-title">
                 <a href={`/salesforce/lightning-rollout/${post.slug}`} className="post-link">
                   {post.title}
@@ -77,9 +80,9 @@ export default function LightningRolloutContent() {
               <p className="post-description">{post.description}</p>
               
               <div className="post-footer">
-                <a href={`/salesforce/lightning-rollout/${post.slug}`} className="read-more-link">
+                <span className="read-more-link">
                   Read Part {post.id.split('-')[1]} →
-                </a>
+                </span>
               </div>
             </div>
           </Card>

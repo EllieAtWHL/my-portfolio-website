@@ -45,6 +45,7 @@
 
 .blog-post-card {
   /* Card component handles the base styling, this is just for layout overrides */
+  position: relative; /* containing block for the stretched .post-link::after */
   overflow: hidden;
   transition: all 0.3s ease;
 }
@@ -94,7 +95,23 @@
   transition: color 0.3s ease;
 }
 
-.post-link:hover {
+/* Stretch the title link over the whole card, so the card is one link (same
+   pattern as .salesforce-project-link). globals.css gives every <a>
+   position: relative, which would trap the ::after inside the title, so this
+   link opts back out. */
+.post-link {
+  position: static;
+}
+
+.post-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.post-link:hover,
+.blog-post-card:hover .post-link,
+.blog-post-card:hover .read-more-link {
   color: var(--brand-primary-darker);
 }
 
@@ -118,9 +135,6 @@
   transition: color 0.3s ease;
 }
 
-.read-more-link:hover {
-  color: var(--brand-primary-darker);
-}
 
 .original-post-info {
   text-align: right;
@@ -393,7 +407,9 @@
   color: var(--dark-accent);
 }
 
-.dark .post-link:hover {
+.dark .post-link:hover,
+.dark .blog-post-card:hover .post-link,
+.dark .blog-post-card:hover .read-more-link {
   color: var(--dark-accent-bright);
 }
 
@@ -405,9 +421,6 @@
   color: var(--dark-accent);
 }
 
-.dark .read-more-link:hover {
-  color: var(--dark-accent-bright);
-}
 
 .dark .original-post-info small {
   color: var(--neutral-light-gray);

@@ -155,6 +155,22 @@ When they are:
 
 Users should never be surprised that a card is interactive.
 
+A card that goes to one place (an article, video, podcast, news story,
+match, team, player, season or stadium) is clickable across the whole card,
+not just its title or a "Read more" line, and is a single link: one tab stop.
+Any call to action inside it ("Read more", "Listen Now") is text, not a
+second link. There are two ways to build this, both one link:
+
+* Wrap the shared `Card` in the link and pass `clickable` without `onClick`
+  (the Spurs Women cards). `clickable` gives the hover lift and pointer;
+  only `onClick` makes the card itself a button.
+* Stretch the title link over the card with `::after` (the Salesforce
+  project and Lightning Rollout post cards).
+
+A card holding several unrelated links (player details, club history, match
+info) isn't a single-destination card and keeps its individual links. Why:
+decision [0017](../decisions/0017-single-destination-cards-are-one-link.md).
+
 ---
 
 # Buttons

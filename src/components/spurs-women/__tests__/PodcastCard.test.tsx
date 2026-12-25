@@ -32,4 +32,16 @@ describe('PodcastCard', () => {
     expect(screen.getByText('Episode title')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /listen now/i })).toHaveAttribute('href', 'https://example.com/episode');
   });
+
+  // WEB-350: the whole card is the link, not just "Listen Now".
+  it('makes the whole card a single link', () => {
+    render(<PodcastCard episode={episode('Hometown Glory')} />);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', 'https://example.com/episode');
+    expect(links[0]).toHaveAttribute('target', '_blank');
+    expect(links[0]).toContainElement(screen.getByText('About the episode'));
+    expect(links[0]).toContainElement(screen.getByText('Listen Now'));
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });

@@ -145,13 +145,21 @@
   outline-color: var(--dark-accent);
 }
 
-.card-focusable:focus-visible {
+/* A link-wrapped card (Card `clickable` with no onClick) shows its link's
+   focus ring on the rounded card rather than as the link's square outline. */
+.card-focusable:focus-visible,
+a:focus-visible .card-link-target {
   outline: 2px solid var(--brand-primary-dark);
   outline-offset: 2px;
 }
 
-.dark .card-focusable:focus-visible {
+.dark .card-focusable:focus-visible,
+.dark a:focus-visible .card-link-target {
   outline-color: var(--dark-accent);
+}
+
+a:focus-visible:has(.card-link-target) {
+  outline: none;
 }
 
 .button.primary {
