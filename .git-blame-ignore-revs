@@ -1,0 +1,9 @@
+# Commits that only reformat code, skipped by `git blame` so it shows the commit
+# that last changed a line's meaning. GitHub reads this file automatically; for
+# local blame, run once: git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Only list a commit once it's on main with the same SHA (this repo merges PRs
+# with merge commits, not squash, so a branch's SHAs survive).
+
+# WEB-351: Format the codebase with Prettier
+8dddaaa6919c42cfd8bce666a0e65522b0e3985e

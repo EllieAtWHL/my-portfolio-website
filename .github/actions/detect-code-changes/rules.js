@@ -44,7 +44,7 @@ const RULES = [
   {
     // Today's exemption list, unchanged from before WEB-341. The photo manifest is
     // still validated on every PR, unconditionally, by validate-manifest.yml.
-    name: 'docs, photo manifest, .gitignore',
+    name: 'docs, photo manifest, .gitignore, .git-blame-ignore-revs',
     patterns: [
       /\.md$/,
       /\.MD$/,
@@ -52,6 +52,8 @@ const RULES = [
       /^public\/spurs-women\/photo-gallery\.manifest\.json$/,
       // .gitignore can't affect files that are already tracked.
       /^\.gitignore$/,
+      // Only read by `git blame`.
+      /^\.git-blame-ignore-revs$/,
     ],
     jobs: [],
   },

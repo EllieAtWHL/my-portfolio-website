@@ -73,6 +73,7 @@ describe('jobsToRun for a single changed file', () => {
     ['reference/decisions/notes.txt', NONE],
     ['public/spurs-women/photo-gallery.manifest.json', NONE],
     ['.gitignore', NONE],
+    ['.git-blame-ignore-revs', NONE],
   ])('%s', (file, expected) => {
     expect(jobsToRun([file])).toEqual(expected);
   });
@@ -111,6 +112,7 @@ describe('jobsToRunForPush', () => {
     [['README.md', 'reference/x.md'], NONE],
     [['public/spurs-women/photo-gallery.manifest.json'], NONE],
     [['.gitignore'], NONE],
+    [['.git-blame-ignore-revs'], NONE],
     // Anything else runs everything, even where the PR rules would skip jobs.
     [['tests/home.spec.ts'], ALL],
     [['supabase/migrations/1.sql'], ALL],
