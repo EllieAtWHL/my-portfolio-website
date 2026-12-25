@@ -61,10 +61,13 @@ const isFiniteNumber = (value: unknown): value is number => typeof value === 'nu
 function isRoundResult(value: unknown): value is RoundResult {
   const r = value as RoundResult | null;
   return (
-    typeof r === 'object' && r !== null &&
+    typeof r === 'object' &&
+    r !== null &&
     typeof r.stadiumId === 'string' &&
-    isFiniteNumber(r.guess?.latitude) && isFiniteNumber(r.guess?.longitude) &&
-    isFiniteNumber(r.distanceKm) && isFiniteNumber(r.score) &&
+    isFiniteNumber(r.guess?.latitude) &&
+    isFiniteNumber(r.guess?.longitude) &&
+    isFiniteNumber(r.distanceKm) &&
+    isFiniteNumber(r.score) &&
     typeof r.hintUsed === 'boolean'
   );
 }
@@ -72,8 +75,10 @@ function isRoundResult(value: unknown): value is RoundResult {
 function readStreak(): StreakState {
   const saved = readJson<StreakState>(STREAK_KEY);
   if (
-    saved && (saved.lastPlayed === null || typeof saved.lastPlayed === 'string') &&
-    isFiniteNumber(saved.current) && isFiniteNumber(saved.best)
+    saved &&
+    (saved.lastPlayed === null || typeof saved.lastPlayed === 'string') &&
+    isFiniteNumber(saved.current) &&
+    isFiniteNumber(saved.best)
   ) {
     return saved;
   }
@@ -87,11 +92,13 @@ function loadInitialState(stadiums: GroundhopperStadium[]): InitialState {
   const dateKey = ukDateKey();
   const saved = readJson<SavedGame>(GAME_KEY);
   if (
-    saved?.dateKey === dateKey && Array.isArray(saved.stadiumIds) &&
-    Array.isArray(saved.results) && saved.results.every(isRoundResult)
+    saved?.dateKey === dateKey &&
+    Array.isArray(saved.stadiumIds) &&
+    Array.isArray(saved.results) &&
+    saved.results.every(isRoundResult)
   ) {
-    const byId = new Map(stadiums.map(s => [s.id, s]));
-    const rounds = saved.stadiumIds.map(id => byId.get(id));
+    const byId = new Map(stadiums.map((s) => [s.id, s]));
+    const rounds = saved.stadiumIds.map((id) => byId.get(id));
     if (rounds.length > 0 && rounds.every(Boolean) && saved.results.length <= rounds.length) {
       return {
         dateKey,
@@ -149,7 +156,7 @@ export function useGroundhopperGame(stadiums: GroundhopperStadium[]) {
       setHintUsed(true);
       writeJson(GAME_KEY, {
         dateKey,
-        stadiumIds: rounds.map(s => s.id),
+        stadiumIds: rounds.map((s) => s.id),
         results,
         hintForRound: results.length,
       } satisfies SavedGame);
@@ -171,7 +178,7 @@ export function useGroundhopperGame(stadiums: GroundhopperStadium[]) {
     const nextResults = [...results, result];
     setResults(nextResults);
     setRevealed(true);
-    writeJson(GAME_KEY, { dateKey, stadiumIds: rounds.map(s => s.id), results: nextResults } satisfies SavedGame);
+    writeJson(GAME_KEY, { dateKey, stadiumIds: rounds.map((s) => s.id), results: nextResults } satisfies SavedGame);
 
     if (nextResults.length === rounds.length) {
       const nextStreak = updateStreak(streak, dateKey);

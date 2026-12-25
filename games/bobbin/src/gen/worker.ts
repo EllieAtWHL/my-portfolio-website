@@ -1,6 +1,6 @@
 // Web Worker: builds puzzles off the main thread, so a slow phone never
 // freezes the page while a new puzzle generates ("Knitting...").
-import { generate } from "./generate.ts";
+import { generate } from './generate.ts';
 
 export interface GenerateRequest {
   code: string;

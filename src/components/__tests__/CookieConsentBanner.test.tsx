@@ -91,9 +91,7 @@ describe('CookieConsentBanner', () => {
     render(<CookieConsentBanner />);
     fireEvent.click(screen.getByRole('button', { name: 'Manage choices' }));
 
-    expect(screen.getByRole('checkbox', { name: 'Session recording' })).toHaveAccessibleDescription(
-      /FullStory/
-    );
+    expect(screen.getByRole('checkbox', { name: 'Session recording' })).toHaveAccessibleDescription(/FullStory/);
   });
 
   it('reopened with an existing choice, goes straight to the category list pre-filled with it', () => {
@@ -159,7 +157,7 @@ describe('CookieConsentBanner', () => {
     expect(document.documentElement.style.getPropertyValue('--cookie-banner-height')).toBe('');
   });
 
-    it('links to the privacy policy from the summary', () => {
+  it('links to the privacy policy from the summary', () => {
     mockConsent();
 
     render(<CookieConsentBanner />);
@@ -180,19 +178,16 @@ describe('CookieConsentBanner', () => {
     expect(screen.getByRole('button', { name: 'Manage choices' })).toHaveClass('secondary');
   });
 
-  it.each(['/spurs-women', '/spurs-women/matches'])(
-    'uses the spurs button styling under %s',
-    (pathname) => {
-      mockUsePathname.mockReturnValue(pathname);
-      mockConsent();
+  it.each(['/spurs-women', '/spurs-women/matches'])('uses the spurs button styling under %s', (pathname) => {
+    mockUsePathname.mockReturnValue(pathname);
+    mockConsent();
 
-      render(<CookieConsentBanner />);
+    render(<CookieConsentBanner />);
 
-      const region = screen.getByRole('region', { name: 'Cookie consent' });
-      expect(region).toHaveClass('spurs-wrapper');
-      for (const name of ['Accept all', 'Reject all', 'Manage choices']) {
-        expect(screen.getByRole('button', { name })).toHaveClass('spurs-button');
-      }
+    const region = screen.getByRole('region', { name: 'Cookie consent' });
+    expect(region).toHaveClass('spurs-wrapper');
+    for (const name of ['Accept all', 'Reject all', 'Manage choices']) {
+      expect(screen.getByRole('button', { name })).toHaveClass('spurs-button');
     }
-  );
+  });
 });

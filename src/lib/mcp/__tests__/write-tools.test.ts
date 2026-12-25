@@ -90,7 +90,12 @@ beforeEach(() => {
   mocked.findMediaIdsByUrl.mockResolvedValue([]);
   // ...and the player has no matching club spell.
   mocked.findPlayerHistoryIds.mockResolvedValue([]);
-  mocked.findMediaRow.mockResolvedValue({ id: MEDIA_ID, match_id: MATCH_ID, type: 'video-external', url: 'https://youtu.be/stored' });
+  mocked.findMediaRow.mockResolvedValue({
+    id: MEDIA_ID,
+    match_id: MATCH_ID,
+    type: 'video-external',
+    url: 'https://youtu.be/stored',
+  });
 });
 
 describe('tool registry', () => {
@@ -139,7 +144,10 @@ describe('tool registry', () => {
   });
 
   it('marks tools that can overwrite data as destructive', () => {
-    const destructive = writeTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).sort();
+    const destructive = writeTools
+      .filter((t) => t.annotations.destructiveHint)
+      .map((t) => t.name)
+      .sort();
     expect(destructive).toEqual([
       'add_player_stats',
       'set_match_score',
@@ -179,20 +187,34 @@ describe('create_match', () => {
 
     const payload = mocked.createMatch.mock.calls[0][0];
     for (const field of [
-      'spurs_score', 'opponent_score', 'spurs_score_aet', 'opponent_score_aet', 'spurs_score_pens',
-      'opponent_score_pens', 'attendance', 'home_possession', 'away_possession', 'home_total_shots',
-      'away_total_shots', 'home_shots_on_target', 'away_shots_on_target', 'home_corners', 'away_corners',
+      'spurs_score',
+      'opponent_score',
+      'spurs_score_aet',
+      'opponent_score_aet',
+      'spurs_score_pens',
+      'opponent_score_pens',
+      'attendance',
+      'home_possession',
+      'away_possession',
+      'home_total_shots',
+      'away_total_shots',
+      'home_shots_on_target',
+      'away_shots_on_target',
+      'home_corners',
+      'away_corners',
     ]) {
       expect(payload[field]).toBeNull();
     }
-    expect(payload).toEqual(expect.objectContaining({
-      season_id: SEASON_ID,
-      competition_id: COMPETITION_ID,
-      date: '2026-12-06',
-      stadium_id: STADIUM_ID,
-      kickoff_time: null,
-      attended: false,
-    }));
+    expect(payload).toEqual(
+      expect.objectContaining({
+        season_id: SEASON_ID,
+        competition_id: COMPETITION_ID,
+        date: '2026-12-06',
+        stadium_id: STADIUM_ID,
+        kickoff_time: null,
+        attended: false,
+      })
+    );
   });
 
   it('keeps a genuine 0 score', async () => {
@@ -205,25 +227,40 @@ describe('create_match', () => {
     await call('create_match', fixture);
     await call('create_match', { ...fixture, is_home_match: false });
 
-    expect(mocked.createMatch.mock.calls[0][0]).toEqual(expect.objectContaining({ home_team_id: SPURS_ID, away_team_id: ARSENAL_ID }));
-    expect(mocked.createMatch.mock.calls[1][0]).toEqual(expect.objectContaining({ home_team_id: ARSENAL_ID, away_team_id: SPURS_ID }));
+    expect(mocked.createMatch.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ home_team_id: SPURS_ID, away_team_id: ARSENAL_ID })
+    );
+    expect(mocked.createMatch.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ home_team_id: ARSENAL_ID, away_team_id: SPURS_ID })
+    );
   });
 
   it('passes the neutral-venue flag and the result through', async () => {
-    await call('create_match', { ...fixture, is_neutral_venue: true, spurs_score: 2, opponent_score: 1, kickoff_time: '12:30' });
-
-    expect(mocked.createMatch.mock.calls[0][0]).toEqual(expect.objectContaining({
+    await call('create_match', {
+      ...fixture,
       is_neutral_venue: true,
       spurs_score: 2,
       opponent_score: 1,
       kickoff_time: '12:30',
-    }));
+    });
+
+    expect(mocked.createMatch.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        is_neutral_venue: true,
+        spurs_score: 2,
+        opponent_score: 1,
+        kickoff_time: '12:30',
+      })
+    );
   });
 
   it('returns the saved row and any warnings from the service', async () => {
     mocked.createMatch.mockResolvedValue({ data: [{ id: MATCH_ID }], warnings: ['Penalties without extra time.'] });
 
-    expect(await call('create_match', fixture)).toEqual({ saved: { id: MATCH_ID }, warnings: ['Penalties without extra time.'] });
+    expect(await call('create_match', fixture)).toEqual({
+      saved: { id: MATCH_ID },
+      warnings: ['Penalties without extra time.'],
+    });
   });
 
   it('rejects a missing required field without calling the service', async () => {
@@ -291,13 +328,17 @@ describe('set_match_score', () => {
       opponent_score_pens: 3,
     });
 
-    expect(mocked.updateMatch.mock.calls[0][0]).toEqual(expect.objectContaining({ spurs_score_pens: 4, opponent_score_pens: 3 }));
+    expect(mocked.updateMatch.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ spurs_score_pens: 4, opponent_score_pens: 3 })
+    );
   });
 
   it('can clear a result by passing null', async () => {
     await call('set_match_score', { match_id: MATCH_ID, spurs_score: null, opponent_score: null });
 
-    expect(mocked.updateMatch.mock.calls[0][0]).toEqual(expect.objectContaining({ spurs_score: null, opponent_score: null }));
+    expect(mocked.updateMatch.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ spurs_score: null, opponent_score: null })
+    );
   });
 
   it('requires both 90-minute scores to be given explicitly', async () => {
@@ -308,20 +349,32 @@ describe('set_match_score', () => {
   });
 
   it('explains a broken score rule from the service, with nothing saved', async () => {
-    mocked.updateMatch.mockRejectedValue(new AdminServiceError('Extra time can only be entered if the 90-minute score was level.'));
+    mocked.updateMatch.mockRejectedValue(
+      new AdminServiceError('Extra time can only be entered if the 90-minute score was level.')
+    );
 
     const result: ToolOutput = await callWriteTool(tool('set_match_score'), {
-      match_id: MATCH_ID, spurs_score: 2, opponent_score: 1, spurs_score_aet: 3, opponent_score_aet: 1,
+      match_id: MATCH_ID,
+      spurs_score: 2,
+      opponent_score: 1,
+      spurs_score_aet: 3,
+      opponent_score_aet: 1,
     });
 
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toBe('Extra time can only be entered if the 90-minute score was level. Nothing was saved.');
+    expect(result.content[0].text).toBe(
+      'Extra time can only be entered if the 90-minute score was level. Nothing was saved.'
+    );
   });
 
   it('reports a missing match', async () => {
     mocked.updateMatch.mockRejectedValue(new AdminServiceError('Match not found', 404));
 
-    const result: ToolOutput = await callWriteTool(tool('set_match_score'), { match_id: MATCH_ID, spurs_score: 1, opponent_score: 0 });
+    const result: ToolOutput = await callWriteTool(tool('set_match_score'), {
+      match_id: MATCH_ID,
+      spurs_score: 1,
+      opponent_score: 0,
+    });
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toBe('Match not found. Nothing was saved.');
@@ -342,7 +395,13 @@ describe('player stats tools', () => {
   });
 
   it('add_player_stats keeps an explicit team and saves blank stats as null, not 0', async () => {
-    await call('add_player_stats', { player_id: PLAYER_ID, match_id: MATCH_ID, team_id: ARSENAL_ID, saves: null, player_rating: null });
+    await call('add_player_stats', {
+      player_id: PLAYER_ID,
+      match_id: MATCH_ID,
+      team_id: ARSENAL_ID,
+      saves: null,
+      player_rating: null,
+    });
 
     const payload = mocked.createPlayerStats.mock.calls[0][0];
     expect(payload.team_id).toBe(ARSENAL_ID);
@@ -367,7 +426,7 @@ describe('player stats tools', () => {
     expect(getAllTeams).not.toHaveBeenCalled();
   });
 
-  it('add_player_stats changes an existing row\'s team only when asked', async () => {
+  it("add_player_stats changes an existing row's team only when asked", async () => {
     mocked.findPlayerStatsId.mockResolvedValue(STATS_ID);
 
     await call('add_player_stats', { player_id: PLAYER_ID, match_id: MATCH_ID, team_id: ARSENAL_ID });
@@ -382,14 +441,17 @@ describe('player stats tools', () => {
   });
 
   it('passes a validation failure back to the model', async () => {
-    mocked.createPlayerStats.mockRejectedValue(new AdminServiceError('Minute off can\'t be before minute on.'));
+    mocked.createPlayerStats.mockRejectedValue(new AdminServiceError("Minute off can't be before minute on."));
 
     const result: ToolOutput = await callWriteTool(tool('add_player_stats'), {
-      player_id: PLAYER_ID, match_id: MATCH_ID, minute_on: 70, minute_off: 60,
+      player_id: PLAYER_ID,
+      match_id: MATCH_ID,
+      minute_on: 70,
+      minute_off: 60,
     });
 
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain('Minute off can\'t be before minute on.');
+    expect(result.content[0].text).toContain("Minute off can't be before minute on.");
   });
 });
 
@@ -397,11 +459,18 @@ describe('player, team and stadium name tools', () => {
   it('create_player passes the profile to the service', async () => {
     await call('create_player', { first_name: 'Matilda', last_name: 'Vinberg', position: 'Forward' });
 
-    expect(mocked.createPlayer).toHaveBeenCalledWith({ first_name: 'Matilda', last_name: 'Vinberg', position: 'Forward' });
+    expect(mocked.createPlayer).toHaveBeenCalledWith({
+      first_name: 'Matilda',
+      last_name: 'Vinberg',
+      position: 'Forward',
+    });
   });
 
   it('create_player rejects an unknown position', async () => {
-    const result: ToolOutput = await callWriteTool(tool('create_player'), { last_name: 'Vinberg', position: 'Striker' });
+    const result: ToolOutput = await callWriteTool(tool('create_player'), {
+      last_name: 'Vinberg',
+      position: 'Striker',
+    });
 
     expect(result.isError).toBe(true);
     expect(mocked.createPlayer).not.toHaveBeenCalled();
@@ -458,7 +527,13 @@ describe('player, team and stadium name tools', () => {
 
 describe('player history tools (WEB-337)', () => {
   it('add_player_history records a spell at another club', async () => {
-    const spell = { player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01', left_on: '2021-06-30', squad_number: 9 };
+    const spell = {
+      player_id: PLAYER_ID,
+      team_id: ARSENAL_ID,
+      joined_on: '2019-07-01',
+      left_on: '2021-06-30',
+      squad_number: 9,
+    };
     const output = await call('add_player_history', spell);
 
     expect(mocked.createPlayerHistory).toHaveBeenCalledWith(spell);
@@ -476,41 +551,57 @@ describe('player history tools (WEB-337)', () => {
     mocked.findPlayerHistoryIds.mockResolvedValue([HISTORY_ID]);
 
     const result: ToolOutput = await callWriteTool(tool('add_player_history'), {
-      player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01',
+      player_id: PLAYER_ID,
+      team_id: ARSENAL_ID,
+      joined_on: '2019-07-01',
     });
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain(`history id ${HISTORY_ID}`);
     expect(result.content[0].text).toContain('Nothing was saved.');
-    expect(mocked.findPlayerHistoryIds).toHaveBeenCalledWith({ player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01' });
+    expect(mocked.findPlayerHistoryIds).toHaveBeenCalledWith({
+      player_id: PLAYER_ID,
+      team_id: ARSENAL_ID,
+      joined_on: '2019-07-01',
+    });
     expect(mocked.createPlayerHistory).not.toHaveBeenCalled();
   });
 
   it('passes on the warning for a spell running past her retirement (WEB-165)', async () => {
     mocked.createPlayerHistory.mockResolvedValue({ data: [{ id: HISTORY_ID }], warnings: ['She has retired'] });
 
-    const output = await call('add_player_history', { player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2019-07-01' });
+    const output = await call('add_player_history', {
+      player_id: PLAYER_ID,
+      team_id: ARSENAL_ID,
+      joined_on: '2019-07-01',
+    });
 
     expect(output).toEqual({ saved: { id: HISTORY_ID }, warnings: ['She has retired'] });
   });
 
   it('add_player_history needs a join date, without calling the service', async () => {
-    const result: ToolOutput = await callWriteTool(tool('add_player_history'), { player_id: PLAYER_ID, team_id: ARSENAL_ID });
+    const result: ToolOutput = await callWriteTool(tool('add_player_history'), {
+      player_id: PLAYER_ID,
+      team_id: ARSENAL_ID,
+    });
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain('joined_on');
     expect(mocked.createPlayerHistory).not.toHaveBeenCalled();
   });
 
-  it('passes the service\'s validation failure back to the model, with nothing saved', async () => {
-    mocked.createPlayerHistory.mockRejectedValue(new AdminServiceError('Left On can\'t be before Joined On.'));
+  it("passes the service's validation failure back to the model, with nothing saved", async () => {
+    mocked.createPlayerHistory.mockRejectedValue(new AdminServiceError("Left On can't be before Joined On."));
 
     const result: ToolOutput = await callWriteTool(tool('add_player_history'), {
-      player_id: PLAYER_ID, team_id: ARSENAL_ID, joined_on: '2021-07-01', left_on: '2020-06-30',
+      player_id: PLAYER_ID,
+      team_id: ARSENAL_ID,
+      joined_on: '2021-07-01',
+      left_on: '2020-06-30',
     });
 
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toBe('Left On can\'t be before Joined On. Nothing was saved.');
+    expect(result.content[0].text).toBe("Left On can't be before Joined On. Nothing was saved.");
   });
 
   it('update_player_history changes only the fields given, by the row id', async () => {
@@ -522,7 +613,11 @@ describe('player history tools (WEB-337)', () => {
   it('update_player_history can reopen a spell or end a loan by passing null', async () => {
     await call('update_player_history', { history_id: HISTORY_ID, left_on: null, on_loan_from_team_id: null });
 
-    expect(mocked.updatePlayerHistory).toHaveBeenCalledWith({ id: HISTORY_ID, left_on: null, on_loan_from_team_id: null });
+    expect(mocked.updatePlayerHistory).toHaveBeenCalledWith({
+      id: HISTORY_ID,
+      left_on: null,
+      on_loan_from_team_id: null,
+    });
   });
 
   it('update_player_history never moves a spell to another player', async () => {
@@ -533,7 +628,12 @@ describe('player history tools (WEB-337)', () => {
 });
 
 describe('media tools', () => {
-  const link = { match_id: MATCH_ID, type: 'video-external', url: 'https://www.youtube.com/watch?v=abc123', title: 'Highlights' };
+  const link = {
+    match_id: MATCH_ID,
+    type: 'video-external',
+    url: 'https://www.youtube.com/watch?v=abc123',
+    title: 'Highlights',
+  };
 
   it('add_media links a new url to the match', async () => {
     const result = await call('add_media', link);

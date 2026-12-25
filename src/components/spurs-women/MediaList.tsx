@@ -15,32 +15,26 @@ export default function MediaList({ items, title, layout = 'full-width' }: Media
   // Social media posts on a platform we can embed render as embeds; anything
   // else (including a social media post on an unsupported host) falls back to
   // a plain link rather than silently rendering nothing.
-  const socialMediaItems = items.flatMap(item => {
+  const socialMediaItems = items.flatMap((item) => {
     const platform = item.type === 'social media' ? getSocialPlatform(item.url) : null;
     return platform ? [{ item, platform }] : [];
   });
   const embeddedIds = new Set(socialMediaItems.map(({ item }) => item.id));
-  const otherItems = items.filter(item => !embeddedIds.has(item.id));
+  const otherItems = items.filter((item) => !embeddedIds.has(item.id));
 
   // Determine grid classes based on layout
-  const socialMediaGridClasses = layout === 'two-column' 
-    ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-    : 'space-y-4';
+  const socialMediaGridClasses = layout === 'two-column' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4';
 
   return (
     <div>
       <h2 className="font-bold media-title">{title}</h2>
-      
+
       {socialMediaItems.length > 0 && (
         <div className="mb-4">
           <div className={socialMediaGridClasses}>
             {socialMediaItems.map(({ item, platform }) => (
               <div key={item.id} className={layout === 'two-column' ? '' : 'mb-4'}>
-                {platform === 'instagram' ? (
-                  <InstagramPost url={item.url} />
-                ) : (
-                  <BlueskyPost url={item.url} />
-                )}
+                {platform === 'instagram' ? <InstagramPost url={item.url} /> : <BlueskyPost url={item.url} />}
               </div>
             ))}
           </div>

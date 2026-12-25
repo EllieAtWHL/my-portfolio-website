@@ -1,25 +1,25 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/Button'
-import { authCallbackUrl } from '@/lib/supabase/auth-redirect'
+import { useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/Button';
+import { authCallbackUrl } from '@/lib/supabase/auth-redirect';
 
 interface LoginClientProps {
   /** Where to land after signing in, already checked by safeNextPath. */
-  next: string
+  next: string;
   /** An error to show on arrival, e.g. a failed OAuth callback. */
-  initialError?: string | null
+  initialError?: string | null;
 }
 
 export default function LoginClient({ next, initialError = null }: LoginClientProps) {
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(initialError)
-  const supabase = createClient()
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
+  const supabase = createClient();
 
   const handleGoogleLogin = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
 
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -27,23 +27,23 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
         options: {
           redirectTo: authCallbackUrl(window.location.origin, next),
         },
-      })
+      });
 
       if (error) {
-        setError(error.message)
+        setError(error.message);
       }
     } catch {
-      setError('An unexpected error occurred')
+      setError('An unexpected error occurred');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="flex-grow flex items-center justify-center p-4">
       <div className="spurs-accent-card rounded-lg p-8 max-w-md w-full">
         <h1 className="spurs-text font-bold mb-6 text-center">Admin Login</h1>
-        
+
         {error && (
           <div role="alert" className="mb-4 p-4 bg-red-600 text-white rounded">
             {error}
@@ -55,12 +55,7 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
         </p>
 
         <div className="flex justify-center">
-          <Button
-            variant="spurs"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            loading={loading}
-          >
+          <Button variant="spurs" onClick={handleGoogleLogin} disabled={loading} loading={loading}>
             <span className="flex items-center gap-2">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
@@ -90,5 +85,5 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
         </p>
       </div>
     </div>
-  )
+  );
 }

@@ -30,7 +30,9 @@ export function StadiumNameModal({
       submitLabel={editingStadiumNameId ? 'Update' : 'Create'}
     >
       <div>
-        <label htmlFor="stadium-name" className="block text-sm font-medium text-gray-300 mb-1">Name</label>
+        <label htmlFor="stadium-name" className="block text-sm font-medium text-gray-300 mb-1">
+          Name
+        </label>
         <input
           id="stadium-name"
           type="text"
@@ -40,7 +42,9 @@ export function StadiumNameModal({
         />
       </div>
       <div>
-        <label htmlFor="stadium-valid-from" className="block text-sm font-medium text-gray-300 mb-1">Valid From</label>
+        <label htmlFor="stadium-valid-from" className="block text-sm font-medium text-gray-300 mb-1">
+          Valid From
+        </label>
         <input
           id="stadium-valid-from"
           type="date"
@@ -51,7 +55,9 @@ export function StadiumNameModal({
         />
       </div>
       <div>
-        <label htmlFor="stadium-valid-to" className="block text-sm font-medium text-gray-300 mb-1">Valid To</label>
+        <label htmlFor="stadium-valid-to" className="block text-sm font-medium text-gray-300 mb-1">
+          Valid To
+        </label>
         <input
           id="stadium-valid-to"
           type="date"

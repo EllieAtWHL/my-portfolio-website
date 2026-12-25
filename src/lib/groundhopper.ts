@@ -53,10 +53,7 @@ const SCORE_DECAY_KM = 50;
 // Taps this close are treated as spot on.
 const PERFECT_RADIUS_KM = 1;
 
-export function toGroundhopperStadium(
-  stadium: Stadium,
-  currentName: string | null
-): GroundhopperStadium | null {
+export function toGroundhopperStadium(stadium: Stadium, currentName: string | null): GroundhopperStadium | null {
   const { latitude, longitude } = stadium;
   if (latitude === null || longitude === null || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
     return null;
@@ -88,8 +85,7 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   const dLat = toRad(b.latitude - a.latitude);
   const dLon = toRad(b.longitude - a.longitude);
   const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
@@ -109,7 +105,7 @@ export function ukDateKey(date: Date = new Date()): string {
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value ?? '';
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
@@ -173,11 +169,17 @@ export function dailyStadiums(
   }
   const pool = [...stadiums].sort((a, b) => a.id.localeCompare(b.id));
   const random = mulberry32(hashString(`groundhopper:${dateKey}`));
-  const [featured] = shuffle(pool.filter(s => s.spursWomen), random);
+  const [featured] = shuffle(
+    pool.filter((s) => s.spursWomen),
+    random
+  );
   if (!featured) {
     return shuffle(pool, random).slice(0, count);
   }
-  const others = shuffle(pool.filter(s => s.id !== featured.id), random).slice(0, Math.max(0, count - 1));
+  const others = shuffle(
+    pool.filter((s) => s.id !== featured.id),
+    random
+  ).slice(0, Math.max(0, count - 1));
   return shuffle([featured, ...others], random);
 }
 
@@ -208,9 +210,9 @@ export function formatDistance(km: number): string {
 export function shareText(dateKey: string, results: RoundResult[], url: string): string {
   const total = results.reduce((sum, r) => sum + r.score, 0);
   const max = results.length * MAX_ROUND_SCORE;
-  const rounds = results.map(r => `${r.score}${r.hintUsed ? '*' : ''}`).join(' · ');
+  const rounds = results.map((r) => `${r.score}${r.hintUsed ? '*' : ''}`).join(' · ');
   const lines = [`Groundhopper #${dayNumber(dateKey)} - ${total}/${max}`, rounds];
-  if (results.some(r => r.hintUsed)) {
+  if (results.some((r) => r.hintUsed)) {
     lines.push('* used a hint');
   }
   lines.push(url);

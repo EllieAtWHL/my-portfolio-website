@@ -17,7 +17,13 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { getMatchById, getPreviousMatches, getSeasonMatches, getUpcomingMatches } from '@/lib/data/matches';
-import { getAllPlayers, getPlayerById, getPlayerMatchHistory, getPlayerTotals, getTeamLineupsByMatch } from '@/lib/data/players';
+import {
+  getAllPlayers,
+  getPlayerById,
+  getPlayerMatchHistory,
+  getPlayerTotals,
+  getTeamLineupsByMatch,
+} from '@/lib/data/players';
 import { getAllSeasonStats, getSeasonById, getSeasonReview, getSeasonsWithMatchCounts } from '@/lib/data/seasons';
 import { getAllTeams, getMatchesForTeam, getTeamById } from '@/lib/data/teams';
 import { getAllStadiumNames, getAllStadiums, getMatchesAtStadium, getStadiumBySlug } from '@/lib/data/stadiums';
@@ -72,7 +78,12 @@ function defineTool<S extends z.ZodObject>(definition: {
 }
 
 const pagingShape = {
-  limit: z.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE)
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_PAGE_SIZE)
+    .default(DEFAULT_PAGE_SIZE)
     .describe(`Page size (max ${MAX_PAGE_SIZE}).`),
   offset: z.number().int().min(0).default(0).describe('Number of items to skip, for paging.'),
 };
@@ -91,7 +102,14 @@ export function paginate<T>(items: T[], { limit, offset }: { limit: number; offs
 // not accented ones - so the combining-mark strip below can't reach them.
 // Matters for this squad: Scandinavian names are common.
 const STANDALONE_LETTERS: Record<string, string> = {
-  'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ß': 'ss',
+  ø: 'o',
+  æ: 'ae',
+  œ: 'oe',
+  ł: 'l',
+  đ: 'd',
+  ð: 'd',
+  þ: 'th',
+  ß: 'ss',
 };
 
 // Case- and accent-insensitive, so "bjorn" finds "Bjørn", "zoe" finds "Zoë"
@@ -149,16 +167,37 @@ export function rankLeaderboard(
   totals: Array<{ player_id: string; appearances: number; value: number }>,
   playersById: Map<string, { first_name: string | null; last_name: string; position: string | null }>,
   limit: number
-): { ranking: Array<{ rank: number; player_id: string; name: string; position: string | null; value: number; appearances: number }>; tied_players_omitted: number } {
+): {
+  ranking: Array<{
+    rank: number;
+    player_id: string;
+    name: string;
+    position: string | null;
+    value: number;
+    appearances: number;
+  }>;
+  tied_players_omitted: number;
+} {
   const named = totals
     .filter((t) => t.value > 0)
     .map((t) => {
       const player = playersById.get(t.player_id);
-      return { ...t, name: player ? [player.first_name, player.last_name].filter(Boolean).join(' ') : 'Unknown player', position: player?.position ?? null };
+      return {
+        ...t,
+        name: player ? [player.first_name, player.last_name].filter(Boolean).join(' ') : 'Unknown player',
+        position: player?.position ?? null,
+      };
     })
     .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
 
-  const ranking: Array<{ rank: number; player_id: string; name: string; position: string | null; value: number; appearances: number }> = [];
+  const ranking: Array<{
+    rank: number;
+    player_id: string;
+    name: string;
+    position: string | null;
+    value: number;
+    appearances: number;
+  }> = [];
   let tiedPlayersOmitted = 0;
   let rank = 0;
   for (const [index, entry] of named.entries()) {
@@ -170,13 +209,22 @@ export function rankLeaderboard(
       tiedPlayersOmitted += 1;
       continue;
     }
-    ranking.push({ rank, player_id: entry.player_id, name: entry.name, position: entry.position, value: entry.value, appearances: entry.appearances });
+    ranking.push({
+      rank,
+      player_id: entry.player_id,
+      name: entry.name,
+      position: entry.position,
+      value: entry.value,
+      appearances: entry.appearances,
+    });
   }
   return { ranking, tied_players_omitted: tiedPlayersOmitted };
 }
 
 function notFound(what: string, id: string | number): never {
-  throw new ToolInputError(`No ${what} found with id/slug "${id}". Use the matching search or list tool to find a valid one.`);
+  throw new ToolInputError(
+    `No ${what} found with id/slug "${id}". Use the matching search or list tool to find a valid one.`
+  );
 }
 
 export const readTools: ReadTool[] = [
@@ -185,7 +233,13 @@ export const readTools: ReadTool[] = [
     title: 'Upcoming matches',
     description: 'Upcoming Tottenham Hotspur Women fixtures, soonest first.',
     inputSchema: z.object({
-      limit: z.number().int().min(1).max(MAX_RECENT_MATCHES).default(5).describe(`How many (max ${MAX_RECENT_MATCHES}).`),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_RECENT_MATCHES)
+        .default(5)
+        .describe(`How many (max ${MAX_RECENT_MATCHES}).`),
     }),
     handler: async ({ limit }) => (await getUpcomingMatches(limit)).map(summariseMatch),
   }),
@@ -193,9 +247,16 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'get_previous_matches',
     title: 'Recent results',
-    description: 'The most recent Tottenham Hotspur Women results, newest first. For older matches use get_season or get_matches_v_team.',
+    description:
+      'The most recent Tottenham Hotspur Women results, newest first. For older matches use get_season or get_matches_v_team.',
     inputSchema: z.object({
-      limit: z.number().int().min(1).max(MAX_RECENT_MATCHES).default(5).describe(`How many (max ${MAX_RECENT_MATCHES}).`),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_RECENT_MATCHES)
+        .default(5)
+        .describe(`How many (max ${MAX_RECENT_MATCHES}).`),
     }),
     handler: async ({ limit }) => (await getPreviousMatches(limit)).map(summariseMatch),
   }),
@@ -203,7 +264,8 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'get_match',
     title: 'Match details',
-    description: 'Full details of one match: score, venue, match stats, both line-ups with per-player stats (goals, assists, cards, minutes), and linked media (articles, videos, photos).',
+    description:
+      'Full details of one match: score, venue, match stats, both line-ups with per-player stats (goals, assists, cards, minutes), and linked media (articles, videos, photos).',
     inputSchema: z.object({
       match_id: recordId.describe('Match id, from any match list.'),
     }),
@@ -234,13 +296,15 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'list_seasons',
     title: 'List seasons',
-    description: 'Every season on record, with its id (needed by get_season and get_season_review) and number of matches.',
+    description:
+      'Every season on record, with its id (needed by get_season and get_season_review) and number of matches.',
     inputSchema: z.object({}),
-    handler: async () => (await getSeasonsWithMatchCounts()).map((season) => ({
-      id: season.id,
-      name: season.name,
-      match_count: season.match_count ?? null,
-    })),
+    handler: async () =>
+      (await getSeasonsWithMatchCounts()).map((season) => ({
+        id: season.id,
+        name: season.name,
+        match_count: season.match_count ?? null,
+      })),
   }),
 
   defineTool({
@@ -251,10 +315,7 @@ export const readTools: ReadTool[] = [
       season_id: recordId.describe('Season id, from list_seasons.'),
     }),
     handler: async ({ season_id }) => {
-      const [season, matches] = await Promise.all([
-        getSeasonById(season_id),
-        getSeasonMatches(season_id),
-      ]);
+      const [season, matches] = await Promise.all([getSeasonById(season_id), getSeasonMatches(season_id)]);
       if (!season) notFound('season', season_id);
       return {
         id: season.id,
@@ -278,28 +339,36 @@ export const readTools: ReadTool[] = [
       // A valid season without a review yet isn't a bad id - say so, so the
       // model doesn't go hunting for a "correct" season id.
       if (!review) throw new ToolInputError(`No review has been published for the ${season.name} season yet.`);
-      return { season_id: review.season_id, title: review.title, content: review.content, highlights: review.highlights ?? [] };
+      return {
+        season_id: review.season_id,
+        title: review.title,
+        content: review.content,
+        highlights: review.highlights ?? [],
+      };
     },
   }),
 
   defineTool({
     name: 'get_season_stats',
     title: 'Season-by-season stats',
-    description: 'League stats for every season side by side: win %, goals scored and conceded per game, average possession, shots and corners. Also the % of matches the site owner attended in person (not crowd figures - those are per match, as attendance).',
+    description:
+      'League stats for every season side by side: win %, goals scored and conceded per game, average possession, shots and corners. Also the % of matches the site owner attended in person (not crowd figures - those are per match, as attendance).',
     inputSchema: z.object({}),
     // Renamed rather than passed through: the site's attendancePercentage is
     // the share of matches the site owner went to, which a model would
     // otherwise read as how full the grounds were.
-    handler: async () => (await getAllSeasonStats()).map(({ attendancePercentage, ...stats }) => ({
-      ...stats,
-      percentageOfMatchesSiteOwnerAttended: attendancePercentage,
-    })),
+    handler: async () =>
+      (await getAllSeasonStats()).map(({ attendancePercentage, ...stats }) => ({
+        ...stats,
+        percentageOfMatchesSiteOwnerAttended: attendancePercentage,
+      })),
   }),
 
   defineTool({
     name: 'search_players',
     title: 'Search players',
-    description: 'Find players by name. Returns ids (needed by get_player and get_player_history) with career Tottenham appearances, goals and assists. To rank players (top scorers etc.) use get_leaderboard instead.',
+    description:
+      'Find players by name. Returns ids (needed by get_player and get_player_history) with career Tottenham appearances, goals and assists. To rank players (top scorers etc.) use get_leaderboard instead.',
     inputSchema: z.object({ query: searchQuery, ...pagingShape }),
     handler: async ({ query, limit, offset }) => {
       const players = (await getAllPlayers()).filter((player) =>
@@ -312,7 +381,8 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'get_player',
     title: 'Player profile',
-    description: "A player's profile: position, nationality, date of birth, squad number, current club (or retired_on if she has retired) and full club history.",
+    description:
+      "A player's profile: position, nationality, date of birth, squad number, current club (or retired_on if she has retired) and full club history.",
     inputSchema: z.object({
       player_id: recordId.describe('Player id, from search_players.'),
     }),
@@ -326,7 +396,8 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'get_player_history',
     title: 'Player match history',
-    description: "A player's match-by-match appearances (newest first) with their stats in each: started, minutes, goals, assists, cards, rating.",
+    description:
+      "A player's match-by-match appearances (newest first) with their stats in each: started, minutes, goals, assists, cards, rating.",
     inputSchema: z.object({
       player_id: recordId.describe('Player id, from search_players.'),
       ...pagingShape,
@@ -364,7 +435,9 @@ export const readTools: ReadTool[] = [
       'Covers only the seasons on record (see list_seasons), not the full club history.',
     inputSchema: z.object({
       stat: z.enum(LEADERBOARD_STATS).default('goals').describe('What to rank by.'),
-      season_id: recordId.optional().describe('Limit to one season (id from list_seasons). Omit for all seasons on record.'),
+      season_id: recordId
+        .optional()
+        .describe('Limit to one season (id from list_seasons). Omit for all seasons on record.'),
       limit: z.number().int().min(1).max(MAX_PAGE_SIZE).default(10).describe(`How many places (max ${MAX_PAGE_SIZE}).`),
     }),
     handler: async ({ stat, season_id, limit }) => {
@@ -397,7 +470,8 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'search_teams',
     title: 'Search teams',
-    description: "Find teams by name: opponents, Tottenham itself, and other clubs players have played for (those have no matches against Tottenham). Returns ids needed by get_team, get_matches_v_team and players' club history.",
+    description:
+      "Find teams by name: opponents, Tottenham itself, and other clubs players have played for (those have no matches against Tottenham). Returns ids needed by get_team, get_matches_v_team and players' club history.",
     inputSchema: z.object({ query: searchQuery, ...pagingShape }),
     handler: async ({ query, limit, offset }) => {
       const teams = (await getAllTeams()).filter((team) => matchesQuery(query, team.name, team.short_name));
@@ -408,15 +482,13 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'get_team',
     title: 'Team and head-to-head',
-    description: "A team and Tottenham's all-time head-to-head record against them (played, won, drawn, lost, goals). For Tottenham itself, returns Tottenham's overall all-time record instead. For the individual matches use get_matches_v_team.",
+    description:
+      "A team and Tottenham's all-time head-to-head record against them (played, won, drawn, lost, goals). For Tottenham itself, returns Tottenham's overall all-time record instead. For the individual matches use get_matches_v_team.",
     inputSchema: z.object({
       team_id: z.number().int().positive().describe('Team id, from search_teams.'),
     }),
     handler: async ({ team_id }) => {
-      const [team, matches] = await Promise.all([
-        getTeamById(String(team_id)),
-        getMatchesForTeam(String(team_id)),
-      ]);
+      const [team, matches] = await Promise.all([getTeamById(String(team_id)), getMatchesForTeam(String(team_id))]);
       if (!team) notFound('team', team_id);
       const record = summariseRecord(matches);
       // Tottenham's "matches involving this team" is every match, so a
@@ -445,16 +517,25 @@ export const readTools: ReadTool[] = [
   defineTool({
     name: 'search_stadiums',
     title: 'Search stadiums',
-    description: 'Find grounds Tottenham Hotspur Women have played at, by name (including sponsored and former names) or city. Returns slugs needed by get_stadium and get_matches_at_stadium.',
+    description:
+      'Find grounds Tottenham Hotspur Women have played at, by name (including sponsored and former names) or city. Returns slugs needed by get_stadium and get_matches_at_stadium.',
     inputSchema: z.object({ query: searchQuery, ...pagingShape }),
     handler: async ({ query, limit, offset }) => {
       // Matches report a ground by the name in use on the day (often a
       // sponsor's), which can differ from stadia.name, so search those too.
       const [stadiums, namesByStadium] = await Promise.all([getAllStadiums(), getAllStadiumNames()]);
       const found = stadiums
-        .map((stadium) => ({ stadium, otherNames: [...new Set((namesByStadium[stadium.id] ?? []).map((n) => n.name))].filter((n) => n !== stadium.name) }))
+        .map((stadium) => ({
+          stadium,
+          otherNames: [...new Set((namesByStadium[stadium.id] ?? []).map((n) => n.name))].filter(
+            (n) => n !== stadium.name
+          ),
+        }))
         .filter(({ stadium, otherNames }) => matchesQuery(query, stadium.name, stadium.city, ...otherNames));
-      return paginate(found.map(({ stadium, otherNames }) => ({ ...summariseStadium(stadium), other_names: otherNames })), { limit, offset });
+      return paginate(
+        found.map(({ stadium, otherNames }) => ({ ...summariseStadium(stadium), other_names: otherNames })),
+        { limit, offset }
+      );
     },
   }),
 
@@ -481,7 +562,10 @@ export const readTools: ReadTool[] = [
       ...pagingShape,
     }),
     handler: async ({ slug, limit, offset }) => {
-      const [stadium, matches] = await Promise.all([getStadiumBySlug(slug), getMatchesAtStadium(slug) as Promise<Match[]>]);
+      const [stadium, matches] = await Promise.all([
+        getStadiumBySlug(slug),
+        getMatchesAtStadium(slug) as Promise<Match[]>,
+      ]);
       if (!stadium) notFound('stadium', slug);
       return paginate(matches.map(summariseMatch), { limit, offset });
     },
@@ -494,13 +578,14 @@ export const readTools: ReadTool[] = [
     inputSchema: z.object({
       limit: z.number().int().min(1).max(MAX_NEWS_ITEMS).default(5).describe(`How many (max ${MAX_NEWS_ITEMS}).`),
     }),
-    handler: async ({ limit }) => (await getSpursWomenNews()).slice(0, limit).map((article) => ({
-      title: article.title,
-      link: article.link,
-      date: article.isoDate || article.pubDate,
-      source: article.source ?? null,
-      snippet: (article.contentSnippet ?? '').slice(0, NEWS_SNIPPET_LENGTH),
-    })),
+    handler: async ({ limit }) =>
+      (await getSpursWomenNews()).slice(0, limit).map((article) => ({
+        title: article.title,
+        link: article.link,
+        date: article.isoDate || article.pubDate,
+        source: article.source ?? null,
+        snippet: (article.contentSnippet ?? '').slice(0, NEWS_SNIPPET_LENGTH),
+      })),
   }),
 ];
 

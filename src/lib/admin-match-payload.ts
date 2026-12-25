@@ -77,7 +77,7 @@ export function buildMatchPayload(matchForm: MatchFormInput, spursTeam: { id: nu
     stadium_id: matchForm.stadium_id || '',
     attended: matchForm.attended || false,
     notes: matchForm.notes || '',
-    home_team_id: matchForm.is_home_match ? spursTeam.id : (matchForm.home_team_id || matchForm.away_team_id),
-    away_team_id: matchForm.is_home_match ? (matchForm.away_team_id || matchForm.home_team_id) : spursTeam.id,
+    home_team_id: matchForm.is_home_match ? spursTeam.id : matchForm.home_team_id || matchForm.away_team_id,
+    away_team_id: matchForm.is_home_match ? matchForm.away_team_id || matchForm.home_team_id : spursTeam.id,
   };
 }

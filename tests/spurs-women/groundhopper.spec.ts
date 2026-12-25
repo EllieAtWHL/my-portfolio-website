@@ -27,7 +27,10 @@ test.describe('Groundhopper', () => {
 
   test('is linked from the stadiums page and the main site games', async ({ page }) => {
     await page.goto('/spurs-women/stadiums');
-    await expect(page.getByRole('link', { name: 'Play Groundhopper' })).toHaveAttribute('href', '/spurs-women/groundhopper');
+    await expect(page.getByRole('link', { name: 'Play Groundhopper' })).toHaveAttribute(
+      'href',
+      '/spurs-women/groundhopper'
+    );
 
     await page.goto('/projects');
     await expect(page.locator('a[href="/spurs-women/groundhopper"]')).toHaveCount(1);

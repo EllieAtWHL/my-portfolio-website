@@ -59,16 +59,19 @@ export function usePlayerStatsModal({
     setNewPlayerStatsForm(emptyPlayerStatsForm);
   }, []);
 
-  const openNew = useCallback((context: 'match' | 'player') => {
-    setNewPlayerStatsForm({
-      ...emptyPlayerStatsForm,
-      match_id: context === 'match' ? editingMatchId! : '',
-      player_id: context === 'player' ? editingPlayerId! : '',
-    });
-    setPlayerStatsContext(context);
-    setPlayerStatsFormError(null);
-    setShowPlayerStatsModal(true);
-  }, [editingMatchId, editingPlayerId]);
+  const openNew = useCallback(
+    (context: 'match' | 'player') => {
+      setNewPlayerStatsForm({
+        ...emptyPlayerStatsForm,
+        match_id: context === 'match' ? editingMatchId! : '',
+        player_id: context === 'player' ? editingPlayerId! : '',
+      });
+      setPlayerStatsContext(context);
+      setPlayerStatsFormError(null);
+      setShowPlayerStatsModal(true);
+    },
+    [editingMatchId, editingPlayerId]
+  );
 
   const openEdit = useCallback((stat: PlayerStats, context: 'match' | 'player') => {
     setEditingPlayerStatsId(stat.id);
@@ -83,31 +86,34 @@ export function usePlayerStatsModal({
     if (playerStatsRes.data) {
       const allPlayerStats = playerStatsRes.data as PlayerStats[];
       if (playerStatsContext === 'match' && editingMatchId) {
-        setRelatedPlayerStats(allPlayerStats.filter(ps => ps.match_id === editingMatchId));
+        setRelatedPlayerStats(allPlayerStats.filter((ps) => ps.match_id === editingMatchId));
       } else if (playerStatsContext === 'player' && editingPlayerId) {
-        setRelatedPlayerStatsForPlayer(allPlayerStats.filter(ps => ps.player_id === editingPlayerId));
+        setRelatedPlayerStatsForPlayer(allPlayerStats.filter((ps) => ps.player_id === editingPlayerId));
       }
     }
   }, [playerStatsContext, editingMatchId, editingPlayerId, setRelatedPlayerStats, setRelatedPlayerStatsForPlayer]);
 
-  const handleDelete = useCallback(async (playerStatsId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('player-stats', 'DELETE', { id: playerStatsId });
-      showMessage('Player stats deleted successfully', 'success');
-
+  const handleDelete = useCallback(
+    async (playerStatsId: string) => {
+      setLoading(true);
       try {
-        await refreshRelatedStats();
+        await callAdminApi('player-stats', 'DELETE', { id: playerStatsId });
+        showMessage('Player stats deleted successfully', 'success');
+
+        try {
+          await refreshRelatedStats();
+        } catch (error) {
+          console.error('Error reloading player stats:', error);
+        }
       } catch (error) {
-        console.error('Error reloading player stats:', error);
+        console.error('Error deleting player stats:', error);
+        showMessage('Error deleting player stats', 'error');
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error deleting player stats:', error);
-      showMessage('Error deleting player stats', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, refreshRelatedStats]);
+    },
+    [setLoading, showMessage, refreshRelatedStats]
+  );
 
   const handleSubmit = useCallback(async () => {
     if (!newPlayerStatsForm.player_id || !newPlayerStatsForm.match_id) {
@@ -132,11 +138,16 @@ export function usePlayerStatsModal({
       } else {
         await callAdminApi('player-stats', 'POST', payload);
       }
-      showMessage(editingPlayerStatsId ? 'Player stats updated successfully' : 'Player stats created successfully', 'success');
+      showMessage(
+        editingPlayerStatsId ? 'Player stats updated successfully' : 'Player stats created successfully',
+        'success'
+      );
       closeModal();
       await refreshRelatedStats();
     } catch (error) {
-      setPlayerStatsFormError(describeAdminError(editingPlayerStatsId ? 'Error updating player stats' : 'Error creating player stats', error));
+      setPlayerStatsFormError(
+        describeAdminError(editingPlayerStatsId ? 'Error updating player stats' : 'Error creating player stats', error)
+      );
       console.error('Error saving player stats:', error);
     } finally {
       setLoading(false);

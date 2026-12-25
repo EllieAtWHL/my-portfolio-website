@@ -33,13 +33,7 @@ const StatCard = ({ title, children }: { title: string; children: React.ReactNod
   </Card>
 );
 
-export default function MatchStats({ 
-  possession, 
-  shots, 
-  corners,
-  homeTeamColor,
-  awayTeamColor
-}: MatchStatsProps) {
+export default function MatchStats({ possession, shots, corners, homeTeamColor, awayTeamColor }: MatchStatsProps) {
   // If no stats data, don't render
   if (!possession && !shots && !corners) {
     return null;
@@ -48,10 +42,9 @@ export default function MatchStats({
   return (
     <div className="mb-6">
       <h2 className="font-bold media-title mb-4">Match Statistics</h2>
-      
+
       {/* Mobile: Single column, Tablet+: Responsive grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        
         {/* Possession */}
         {possession && (
           <StatCard title="Possession">
@@ -62,22 +55,22 @@ export default function MatchStats({
                 <span className="text-2xl font-bold">{possession.away}%</span>
               </div>
               <div className="flex gap-1">
-                <div 
-                  className="rounded-full h-3 transition-colors" 
-                  style={{ 
+                <div
+                  className="rounded-full h-3 transition-colors"
+                  style={{
                     width: `${possession.home}%`,
-                    backgroundColor: getTeamColor(homeTeamColor)
-                  }} 
+                    backgroundColor: getTeamColor(homeTeamColor),
+                  }}
                 />
-                <div 
-                  className="rounded-full h-3 transition-colors" 
-                  style={{ 
+                <div
+                  className="rounded-full h-3 transition-colors"
+                  style={{
                     width: `${possession.away}%`,
-                    backgroundColor: getTeamColor(awayTeamColor)
-                  }} 
+                    backgroundColor: getTeamColor(awayTeamColor),
+                  }}
                 />
               </div>
-                          </div>
+            </div>
           </StatCard>
         )}
 
@@ -96,22 +89,22 @@ export default function MatchStats({
                 <span className="text-sm">{shots.away.onTarget}</span>
               </div>
               <div className="flex gap-1">
-                <div 
-                  className="rounded-full h-3 transition-colors" 
-                  style={{ 
+                <div
+                  className="rounded-full h-3 transition-colors"
+                  style={{
                     width: `${(shots.home.onTarget / Math.max(shots.home.onTarget, shots.away.onTarget)) * 100}%`,
-                    backgroundColor: getTeamColor(homeTeamColor)
-                  }} 
+                    backgroundColor: getTeamColor(homeTeamColor),
+                  }}
                 />
-                <div 
-                  className="rounded-full h-3 transition-colors" 
-                  style={{ 
+                <div
+                  className="rounded-full h-3 transition-colors"
+                  style={{
                     width: `${(shots.away.onTarget / Math.max(shots.home.onTarget, shots.away.onTarget)) * 100}%`,
-                    backgroundColor: getTeamColor(awayTeamColor)
-                  }} 
+                    backgroundColor: getTeamColor(awayTeamColor),
+                  }}
                 />
               </div>
-                          </div>
+            </div>
           </StatCard>
         )}
 
@@ -125,25 +118,24 @@ export default function MatchStats({
                 <span className="text-2xl font-bold">{corners.away}</span>
               </div>
               <div className="flex gap-1">
-                <div 
-                  className="rounded-full h-3 transition-colors" 
-                  style={{ 
+                <div
+                  className="rounded-full h-3 transition-colors"
+                  style={{
                     width: `${(corners.home / Math.max(corners.home, corners.away)) * 100}%`,
-                    backgroundColor: getTeamColor(homeTeamColor)
-                  }} 
+                    backgroundColor: getTeamColor(homeTeamColor),
+                  }}
                 />
-                <div 
-                  className="rounded-full h-3 transition-colors" 
-                  style={{ 
+                <div
+                  className="rounded-full h-3 transition-colors"
+                  style={{
                     width: `${(corners.away / Math.max(corners.home, corners.away)) * 100}%`,
-                    backgroundColor: getTeamColor(awayTeamColor)
-                  }} 
+                    backgroundColor: getTeamColor(awayTeamColor),
+                  }}
                 />
               </div>
-                          </div>
+            </div>
           </StatCard>
         )}
-
       </div>
     </div>
   );

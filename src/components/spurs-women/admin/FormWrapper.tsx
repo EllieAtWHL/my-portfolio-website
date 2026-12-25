@@ -35,40 +35,29 @@ export function FormWrapper({
         {isEditMode && editingId && (
           <div className="flex gap-2">
             {onDelete && (
-              <Button
-                variant="spurs"
-                size="sm"
-                onClick={onDelete}
-              >
+              <Button variant="spurs" size="sm" onClick={onDelete}>
                 Delete
               </Button>
             )}
             {onCancel && (
-              <Button
-                variant="spurs"
-                size="sm"
-                onClick={onCancel}
-              >
+              <Button variant="spurs" size="sm" onClick={onCancel}>
                 Cancel
               </Button>
             )}
           </div>
         )}
       </div>
-      
+
       <form onSubmit={onSubmit} className="space-y-6">
         {children}
-        <Button
-          type="submit"
-          variant="spurs"
-          disabled={loading}
-          loading={loading}
-          fullWidth
-        >
-          {loading 
-            ? (isEditMode ? 'Updating...' : 'Creating...') 
-            : (isEditMode ? (editSubmitButtonText || `Update ${title}`) : (submitButtonText || `Create ${title}`))
-          }
+        <Button type="submit" variant="spurs" disabled={loading} loading={loading} fullWidth>
+          {loading
+            ? isEditMode
+              ? 'Updating...'
+              : 'Creating...'
+            : isEditMode
+              ? editSubmitButtonText || `Update ${title}`
+              : submitButtonText || `Create ${title}`}
         </Button>
       </form>
     </div>

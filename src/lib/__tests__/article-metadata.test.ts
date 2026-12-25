@@ -27,10 +27,9 @@ describe('fetchFavicon', () => {
 
     expect(result).toBe('https://www.google.com/s2/favicons?domain=https://example.com&sz=32');
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://www.google.com/s2/favicons?domain=https://example.com&sz=32',
-      { method: 'HEAD' }
-    );
+    expect(fetchMock).toHaveBeenCalledWith('https://www.google.com/s2/favicons?domain=https://example.com&sz=32', {
+      method: 'HEAD',
+    });
   });
 
   it('falls through to the first fallback path that responds ok when Google is not ok', async () => {

@@ -1,9 +1,9 @@
 // Turning a picture into bobbins (generator v1).
 
-import type { Colour } from "../core/palette.ts";
-import { exposed, type Bobbin, type Grid } from "../core/rules.ts";
-import type { Rng } from "../core/rng.ts";
-import { COLUMNS, type DealMode } from "./difficulty.ts";
+import type { Colour } from '../core/palette.ts';
+import { exposed, type Bobbin, type Grid } from '../core/rules.ts';
+import type { Rng } from '../core/rng.ts';
+import { COLUMNS, type DealMode } from './difficulty.ts';
 
 /**
  * Peel the picture from the outside in: repeatedly take the colour with the
@@ -84,7 +84,7 @@ export function deal(rng: Rng, bobbins: Bobbin[], mode: DealMode): Bobbin[][] {
   bobbins.forEach((b, i) => {
     let k = i % COLUMNS;
     // `mode === "mixed" && rng() < 0.4` must short-circuit: "random" draws once, not twice.
-    if (mode === "random" || (mode === "mixed" && rng() < 0.4)) k = Math.floor(rng() * COLUMNS);
+    if (mode === 'random' || (mode === 'mixed' && rng() < 0.4)) k = Math.floor(rng() * COLUMNS);
     cols[k].push(b);
   });
   return cols;

@@ -43,7 +43,8 @@ export function Toast({ text, tone, duration, onDismiss }: ToastProps) {
       ? 'bg-red-600 dark:bg-red-700 border-red-700 dark:border-red-800 text-white'
       : 'bg-[var(--bg-light-1)] dark:bg-[var(--dark-bg-1)] border-[var(--brand-primary-dark)] dark:border-[var(--dark-accent)] text-[var(--brand-primary-dark)] dark:text-[var(--dark-accent)]';
 
-  const progressClasses = tone === 'error' ? 'bg-white/70' : 'bg-[var(--brand-primary-dark)] dark:bg-[var(--dark-accent)]';
+  const progressClasses =
+    tone === 'error' ? 'bg-white/70' : 'bg-[var(--brand-primary-dark)] dark:bg-[var(--dark-accent)]';
 
   return (
     <button

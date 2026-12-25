@@ -183,7 +183,16 @@ describe('MatchForm', () => {
     const onSubmit = jest.fn((e) => e.preventDefault());
     const onDelete = jest.fn();
     const onCancel = jest.fn();
-    render(<MatchForm {...baseProps} isEditMode editingMatchId="match-1" onSubmit={onSubmit} onDelete={onDelete} onCancel={onCancel} />);
+    render(
+      <MatchForm
+        {...baseProps}
+        isEditMode
+        editingMatchId="match-1"
+        onSubmit={onSubmit}
+        onDelete={onDelete}
+        onCancel={onCancel}
+      />
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /Update Match/i }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
@@ -203,21 +212,17 @@ describe('MatchForm', () => {
     const props = {
       ...baseProps,
       stadiums: grounds,
-      getCurrentStadiumName: (id: string) => grounds.find(g => g.id === id)!.name,
+      getCurrentStadiumName: (id: string) => grounds.find((g) => g.id === id)!.name,
     };
     const optionLabels = () =>
       Array.from((document.getElementById('stadium') as HTMLSelectElement).options)
         .slice(1)
-        .map(o => o.textContent);
+        .map((o) => o.textContent);
 
     it('lists Spurs Women grounds first and marks Groundhopper-only ones', () => {
       render(<MatchForm {...props} />);
 
-      expect(optionLabels()).toEqual([
-        'Brisbane Road',
-        'Tottenham Hotspur Stadium',
-        'Anfield - Groundhopper only',
-      ]);
+      expect(optionLabels()).toEqual(['Brisbane Road', 'Tottenham Hotspur Stadium', 'Anfield - Groundhopper only']);
     });
 
     it('filters the options as you type, keeping the selected stadium', () => {
@@ -258,7 +263,10 @@ describe('MatchForm', () => {
 
     it('shows a score error, with the Extra Time section closed', () => {
       render(
-        <MatchForm {...baseProps} matchForm={{ ...baseForm, spurs_score: 2, opponent_score: 1, spurs_score_aet: 3, opponent_score_aet: 1 }} />
+        <MatchForm
+          {...baseProps}
+          matchForm={{ ...baseForm, spurs_score: 2, opponent_score: 1, spurs_score_aet: 3, opponent_score_aet: 1 }}
+        />
       );
 
       expect(screen.getByText('Extra time is only possible when the 90-minute score is level.')).toBeInTheDocument();
@@ -266,7 +274,10 @@ describe('MatchForm', () => {
 
     it('shows the penalties-without-extra-time warning without disabling the save button', () => {
       render(
-        <MatchForm {...baseProps} matchForm={{ ...baseForm, spurs_score: 1, opponent_score: 1, spurs_score_pens: 4, opponent_score_pens: 3 }} />
+        <MatchForm
+          {...baseProps}
+          matchForm={{ ...baseForm, spurs_score: 1, opponent_score: 1, spurs_score_pens: 4, opponent_score_pens: 3 }}
+        />
       );
 
       expect(screen.getByText(/Did this match go to extra time\?/)).toBeInTheDocument();

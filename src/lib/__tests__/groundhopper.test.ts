@@ -124,14 +124,14 @@ describe('dailyStadiums', () => {
   it('is stable for a given day regardless of input order', () => {
     const a = dailyStadiums(pool, '2026-10-28');
     const b = dailyStadiums([...pool].reverse(), '2026-10-28');
-    expect(a.map(s => s.id)).toEqual(b.map(s => s.id));
+    expect(a.map((s) => s.id)).toEqual(b.map((s) => s.id));
     expect(a).toHaveLength(5);
-    expect(new Set(a.map(s => s.id)).size).toBe(5);
+    expect(new Set(a.map((s) => s.id)).size).toBe(5);
   });
 
   it('changes from one day to the next', () => {
-    const today = dailyStadiums(pool, '2026-10-28').map(s => s.id);
-    const tomorrow = dailyStadiums(pool, '2026-10-29').map(s => s.id);
+    const today = dailyStadiums(pool, '2026-10-28').map((s) => s.id);
+    const tomorrow = dailyStadiums(pool, '2026-10-29').map((s) => s.id);
     expect(tomorrow).not.toEqual(today);
   });
 
@@ -141,8 +141,8 @@ describe('dailyStadiums', () => {
     for (const day of days) {
       const set = dailyStadiums(pool, day);
       expect(set).toHaveLength(5);
-      expect(set.some(s => s.spursWomen)).toBe(true);
-      positions.add(set.findIndex(s => s.spursWomen));
+      expect(set.some((s) => s.spursWomen)).toBe(true);
+      positions.add(set.findIndex((s) => s.spursWomen));
     }
     // Not always round 1.
     expect(positions.size).toBeGreaterThan(1);
@@ -151,15 +151,15 @@ describe('dailyStadiums', () => {
   it('still includes the one Spurs Women ground when it is the only one', () => {
     const onlyOne = playable(12).map((s, i) => ({ ...s, spursWomen: i === 7 }));
     for (const day of ['2026-10-28', '2026-10-29', '2026-10-30']) {
-      expect(dailyStadiums(onlyOne, day).map(s => s.id)).toContain('stadium-07');
+      expect(dailyStadiums(onlyOne, day).map((s) => s.id)).toContain('stadium-07');
     }
   });
 
   it('falls back to the plain shuffle when there are no Spurs Women grounds', () => {
-    const none = playable(12).map(s => ({ ...s, spursWomen: false }));
+    const none = playable(12).map((s) => ({ ...s, spursWomen: false }));
     const set = dailyStadiums(none, '2026-10-28');
     expect(set).toHaveLength(5);
-    expect(new Set(set.map(s => s.id)).size).toBe(5);
+    expect(new Set(set.map((s) => s.id)).size).toBe(5);
   });
 
   it('uses every stadium available when there are fewer than five', () => {

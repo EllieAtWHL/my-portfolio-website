@@ -40,7 +40,10 @@ function parseArgs(argv) {
 
 function defaultName(url) {
   const last = new URL(url).pathname.split('/').filter(Boolean).pop();
-  const slug = (last ?? new URL(url).hostname).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const slug = (last ?? new URL(url).hostname)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
   return `ellieatwhl-qr-${slug || 'link'}`;
 }
 

@@ -17,7 +17,12 @@ export function PlayersTable({ players, onSelect }: PlayersTableProps) {
         {
           key: 'name',
           label: 'Name',
-          render: (player) => <>{player.first_name ? `${player.first_name} ` : ''}{player.last_name}</>,
+          render: (player) => (
+            <>
+              {player.first_name ? `${player.first_name} ` : ''}
+              {player.last_name}
+            </>
+          ),
         },
         { key: 'position', label: 'Position', render: (player) => player.position || '-' },
         { key: 'nationality', label: 'Nationality', render: (player) => player.nationality || '-' },

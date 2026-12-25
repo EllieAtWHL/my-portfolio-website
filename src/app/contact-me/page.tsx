@@ -152,7 +152,7 @@ export default function ContactMe() {
     // For localhost, simulate form submission and redirect immediately
     if (isLocalhost) {
       // Simulate a brief delay for UX
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       trackFormInteraction('contact', 'success');
       window.location.href = '/contact-me/thank-you';
       return;
@@ -170,13 +170,16 @@ export default function ContactMe() {
             <div className="max-w-2xl mx-auto text-center">
               <div className="mb-8">
                 <div className="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg className="w-10 h-10 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    className="w-10 h-10 text-green-600 dark:text-green-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h1 className="heading-1">
-                  Thank You!
-                </h1>
+                <h1 className="heading-1">Thank You!</h1>
                 <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
                   Your message has been successfully submitted.
                 </p>
@@ -194,11 +197,10 @@ export default function ContactMe() {
         <div className="scrollable">
           <div className="max-w-2xl mx-auto">
             <div className="text-center">
-              <h1 className="heading-1">
-                Get In Touch
-              </h1>
+              <h1 className="heading-1">Get In Touch</h1>
               <p className="text-lg form-label">
-                I&apos;d love to hear from you! Whether you have a question, want to collaborate, or just want to say hello.
+                I&apos;d love to hear from you! Whether you have a question, want to collaborate, or just want to say
+                hello.
               </p>
             </div>
 
@@ -208,29 +210,26 @@ export default function ContactMe() {
                   reached Salesforce. Tells anyone who wrote in then to resend.
                   Hides itself after MISSED_MESSAGES_NOTICE_UNTIL; WEB-243 removes it. */}
               {showMissedMessagesNotice && (
-              <div
-                // No accessible name of its own: its heading is read out anyway,
-                // and naming it after "Did you message me..." made it a second
-                // match for anything looking up the "Message" field by label.
-                className="outdated-banner"
-                role="note"
-              >
-                <div className="banner-content">
-                  <h2 className="banner-title">
-                    Did you message me between 5 August and 29 November 2026?
-                  </h2>
-                  <p className="banner-text">
-                    A technical problem stopped this form from delivering messages during that time,
-                    so I never received yours. Sorry about that! It&apos;s fixed now, so please send
-                    it again.
-                  </p>
+                <div
+                  // No accessible name of its own: its heading is read out anyway,
+                  // and naming it after "Did you message me..." made it a second
+                  // match for anything looking up the "Message" field by label.
+                  className="outdated-banner"
+                  role="note"
+                >
+                  <div className="banner-content">
+                    <h2 className="banner-title">Did you message me between 5 August and 29 November 2026?</h2>
+                    <p className="banner-text">
+                      A technical problem stopped this form from delivering messages during that time, so I never
+                      received yours. Sorry about that! It&apos;s fixed now, so please send it again.
+                    </p>
+                  </div>
                 </div>
-              </div>
               )}
 
-              <form 
+              <form
                 action={`https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=${SALESFORCE_ORG_ID}`}
-                method="POST" 
+                method="POST"
                 // fs-exclude on the whole form (FullStory excludes every descendant)
                 // means nothing typed here is ever recorded - including any field
                 // added later - even for a visitor who allowed session recording,
@@ -240,99 +239,96 @@ export default function ContactMe() {
                 onSubmit={handleSubmit}
               >
                 <Card variant="accent" padding="md">
-                  <input 
-                    type="hidden" 
-                    name='captcha_settings' 
-                    value={isLocalhost ? '' : JSON.stringify({ keyname: 'EllieAtWHL', fallback: 'true', orgId: SALESFORCE_ORG_ID, ts: '' })}
+                  <input
+                    type="hidden"
+                    name="captcha_settings"
+                    value={
+                      isLocalhost
+                        ? ''
+                        : JSON.stringify({ keyname: 'EllieAtWHL', fallback: 'true', orgId: SALESFORCE_ORG_ID, ts: '' })
+                    }
                   />
-                  <input 
-                    type="hidden" 
-                    name="oid" 
-                    value={SALESFORCE_ORG_ID}
-                  />
-                  <input 
-                    type="hidden" 
-                    name="retURL" 
+                  <input type="hidden" name="oid" value={SALESFORCE_ORG_ID} />
+                  <input
+                    type="hidden"
+                    name="retURL"
                     // Absolute, because Salesforce redirects here from its own domain.
                     value={`${origin ?? SITE_URL}/contact-me/thank-you`}
                   />
                   {/* Must be a Lead Source picklist value in the org. If the
                       picklist is restricted and the value is missing, Salesforce
                       drops the lead while the visitor still sees the thank-you page. */}
-                  <input
-                    type="hidden"
-                    name="lead_source"
-                    value={LEAD_SOURCE}
-                  />
-                  
+                  <input type="hidden" name="lead_source" value={LEAD_SOURCE} />
+
                   {/* NOTE: These fields are optional debugging elements. Please uncomment */}
                   {/* these lines if you wish to test in debug mode. */}
                   {/* <input type="hidden" name="debug" value="1" /> */}
                   {/* <input type="hidden" name="debugEmail" */}
                   {/* value="eleanormatthewman+salesforce@gmail.com" /> */}
-                  
+
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label htmlFor="first_name" className="block text-sm font-semibold form-label">
                         First Name
                       </label>
-                      <input 
-                        id="first_name" 
-                        maxLength={40} 
-                        name="first_name" 
-                        size={20} 
+                      <input
+                        id="first_name"
+                        maxLength={40}
+                        name="first_name"
+                        size={20}
                         type="text"
                         className="w-full border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 form-input-tall"
                         required
                       />
                     </div>
-                    
+
                     <div className="space-y-2">
                       <label htmlFor="last_name" className="block text-sm font-semibold form-label">
                         Last Name
                       </label>
-                      <input 
-                        id="last_name" 
-                        maxLength={80} 
-                        name="last_name" 
-                        size={20} 
+                      <input
+                        id="last_name"
+                        maxLength={80}
+                        name="last_name"
+                        size={20}
                         type="text"
                         className="w-full border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 form-input-tall"
                         required
                       />
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label htmlFor="email" className="block text-sm font-semibold form-label">
                       Email
                     </label>
-                    <input 
-                      id="email" 
-                      maxLength={80} 
-                      name="email" 
-                      size={20} 
+                    <input
+                      id="email"
+                      maxLength={80}
+                      name="email"
+                      size={20}
                       type="email"
                       className="w-full border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 form-input-tall"
                       required
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label htmlFor="description" className="block text-sm font-semibold form-label">
                       Message
                     </label>
-                    <textarea 
-                      id="description" 
-                      rows={6} 
+                    <textarea
+                      id="description"
+                      rows={6}
                       name="description"
                       className="w-full border border-gray-300 dark:border-gray-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 resize-none form-textarea"
                       required
                     />
                   </div>
 
-                  {needsRecaptcha && isConsentKnown && (
-                    allowsRecaptcha ? (
+                  {needsRecaptcha &&
+                    isConsentKnown &&
+                    (allowsRecaptcha ? (
                       <div className="flex flex-col items-center gap-2 p-8">
                         <div
                           className="g-recaptcha"
@@ -348,14 +344,15 @@ export default function ContactMe() {
                     ) : (
                       <div id="spam-protection-needed" className="text-sm text-center form-label p-4 space-y-3">
                         <p>
-                          {"This form uses Google reCAPTCHA to keep out spam, and can't send a message without it. reCAPTCHA sets a Google cookie, so it stays off until you allow \"Spam protection\"."}
+                          {
+                            'This form uses Google reCAPTCHA to keep out spam, and can\'t send a message without it. reCAPTCHA sets a Google cookie, so it stays off until you allow "Spam protection".'
+                          }
                         </p>
                         <Button type="button" variant="secondary" size="sm" onClick={allowSpamProtection}>
                           Allow spam protection
                         </Button>
                       </div>
-                    )
-                  )}
+                    ))}
 
                   <div className="pt-4">
                     <Button

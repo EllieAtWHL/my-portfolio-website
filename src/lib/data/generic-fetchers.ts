@@ -60,15 +60,8 @@ export async function fetchAllFromDB<T>(
  * no such record (`maybeSingle` gives no error for zero rows, unlike `single`), and throws if
  * the query fails, so a transient error can't pass for "not found" (WEB-254).
  */
-export async function fetchByIdFromDB<T>(
-  tableName: string,
-  id: string | number
-): Promise<T | null> {
-  const { data, error } = await supabase
-    .from(tableName)
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
+export async function fetchByIdFromDB<T>(tableName: string, id: string | number): Promise<T | null> {
+  const { data, error } = await supabase.from(tableName).select('*').eq('id', id).maybeSingle();
 
   if (error) {
     if (isMalformedIdError(error)) return null;
@@ -86,20 +79,13 @@ export async function fetchByIdFromDB<T>(
  * exceed URL length limits - and counting every match is no more rows than the matches
  * table itself, which this pages through anyway.
  */
-async function fetchColumnCounts(
-  matchTableName: string,
-  matchColumn: string
-): Promise<Map<string | number, number>> {
+async function fetchColumnCounts(matchTableName: string, matchColumn: string): Promise<Map<string | number, number>> {
   const counts = new Map<string | number, number>();
 
   // One row per match, so this grows with the matches table rather than the (much smaller)
   // entity table - paginated for the same reason as fetchAllFromDB.
   const { data, error } = await fetchAllPaginated((from, to) =>
-    supabase
-      .from(matchTableName)
-      .select(matchColumn)
-      .order('id', { ascending: true })
-      .range(from, to)
+    supabase.from(matchTableName).select(matchColumn).order('id', { ascending: true }).range(from, to)
   );
 
   // Throws rather than counting 0: a 0 count is meaningful (the Teams page

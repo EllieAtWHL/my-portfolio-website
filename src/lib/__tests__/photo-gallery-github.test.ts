@@ -45,8 +45,19 @@ describe('photo-gallery-github', () => {
   });
 
   describe('finalizeGalleryBatch', () => {
-    function mockGithubSequence({ headSha, treeSha, newTreeSha, newCommitSha }: { headSha: string; treeSha: string; newTreeSha: string; newCommitSha?: string }) {
-      const fetchMock = jest.fn()
+    function mockGithubSequence({
+      headSha,
+      treeSha,
+      newTreeSha,
+      newCommitSha,
+    }: {
+      headSha: string;
+      treeSha: string;
+      newTreeSha: string;
+      newCommitSha?: string;
+    }) {
+      const fetchMock = jest
+        .fn()
         .mockResolvedValueOnce(jsonResponse({ object: { sha: headSha } })) // GET ref
         .mockResolvedValueOnce(jsonResponse({ tree: { sha: treeSha } })) // GET commit
         .mockResolvedValueOnce(jsonResponse({ sha: newTreeSha })); // POST tree
@@ -86,7 +97,9 @@ describe('photo-gallery-github', () => {
         .mockResolvedValueOnce(jsonResponse({ sha: 'commit-2' })) // POST commit
         .mockResolvedValueOnce(jsonResponse({ message: 'conflict' }, false, 422, 'Unprocessable')); // PATCH ref fails
 
-      await expect(finalizeGalleryBatch([{ path: 'a/b.webp', sha: 'blob-1' }], 'Add 1 photo')).rejects.toThrow(/moved concurrently/);
+      await expect(finalizeGalleryBatch([{ path: 'a/b.webp', sha: 'blob-1' }], 'Add 1 photo')).rejects.toThrow(
+        /moved concurrently/
+      );
     });
   });
 });

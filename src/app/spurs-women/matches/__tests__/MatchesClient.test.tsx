@@ -6,11 +6,15 @@ jest.mock('@/lib/data/matches', () => ({
 }));
 
 jest.mock('@/components/spurs-women/MatchCard', () => {
-  return function MockMatchCard() { return null; };
+  return function MockMatchCard() {
+    return null;
+  };
 });
 
 jest.mock('@/components/spurs-women/MatchFilterControls', () => {
-  return function MockMatchFilterControls() { return null; };
+  return function MockMatchFilterControls() {
+    return null;
+  };
 });
 
 import { getMatchesWithFilter } from '@/lib/data/matches';
@@ -36,9 +40,7 @@ describe('MatchesClient', () => {
     render(<MatchesClient />);
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        "Couldn't load matches. Please try again."
-      );
+      expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load matches. Please try again.");
     });
 
     expect(screen.queryByText('No matches found with the current filters.')).not.toBeInTheDocument();
@@ -54,7 +56,7 @@ describe('MatchesClient', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('retries the fetch when the error state\'s retry button is clicked', async () => {
+  it("retries the fetch when the error state's retry button is clicked", async () => {
     mockGetMatchesWithFilter.mockRejectedValueOnce(new Error('network down')).mockResolvedValue([]);
 
     render(<MatchesClient />);

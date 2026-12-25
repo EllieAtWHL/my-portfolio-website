@@ -15,18 +15,21 @@ export const useFullStory = () => {
       buttonName,
       page,
       ...additionalProps,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   }, []);
 
-  const trackForm = useCallback((formName: string, action: 'start' | 'validation_error' | 'success' | 'abandon', field?: string) => {
-    trackEvent('Form Interaction', {
-      formName,
-      action,
-      field,
-      timestamp: new Date().toISOString()
-    });
-  }, []);
+  const trackForm = useCallback(
+    (formName: string, action: 'start' | 'validation_error' | 'success' | 'abandon', field?: string) => {
+      trackEvent('Form Interaction', {
+        formName,
+        action,
+        field,
+        timestamp: new Date().toISOString(),
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     if (isFullStoryAvailable()) {
@@ -41,6 +44,6 @@ export const useFullStory = () => {
     trackPage,
     trackClick,
     trackForm,
-    isAvailable: isFullStoryAvailable()
+    isAvailable: isFullStoryAvailable(),
   };
 };

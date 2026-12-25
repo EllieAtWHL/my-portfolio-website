@@ -88,7 +88,9 @@ export const SUIT_POWER_LABEL: Record<Suit, string> = {
 // not the SUITS order above (which only affects how the full deck is built,
 // so its order is irrelevant post-shuffle).
 const HAND_SORT_SUIT_ORDER: Record<Suit, number> = { spades: 0, hearts: 1, clubs: 2, diamonds: 3 };
-const HAND_SORT_RANK_ORDER: Record<Rank, number> = Object.fromEntries(RANKS.map((rank, index) => [rank, index])) as Record<Rank, number>;
+const HAND_SORT_RANK_ORDER: Record<Rank, number> = Object.fromEntries(
+  RANKS.map((rank, index) => [rank, index])
+) as Record<Rank, number>;
 
 export function compareHandCards(a: PlayingCard, b: PlayingCard): number {
   return (
@@ -406,10 +408,7 @@ export function useRegicideGame() {
         defenceRemaining: remainingDefence,
         hasDiscarded: remainingDefence > 0,
         phase: remainingDefence <= 0 ? 'attack' : 'defend',
-        message:
-          remainingDefence <= 0
-            ? null
-            : { text: `Current defence needed is ${remainingDefence}`, tone: 'info' },
+        message: remainingDefence <= 0 ? null : { text: `Current defence needed is ${remainingDefence}`, tone: 'info' },
       };
       next = checkForLoss(next);
 
@@ -439,9 +438,7 @@ export function useRegicideGame() {
 
     const royal = prev.royalCard;
     const chosenCards = prev.chosenCards;
-    const activeSuits = new Set(
-      chosenCards.filter((c) => c.suit !== royal.suit).map((c) => c.suit)
-    );
+    const activeSuits = new Set(chosenCards.filter((c) => c.suit !== royal.suit).map((c) => c.suit));
     const isBlocked = chosenCards.some((c) => c.suit === royal.suit);
 
     let tavernDeck = prev.tavernDeck;

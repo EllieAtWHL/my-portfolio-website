@@ -117,7 +117,9 @@ export async function finalizeGalleryBatch(
     // The branch moved between our GET and this PATCH (e.g. a concurrent
     // finalize, vanishingly unlikely for a single-admin tool, or a manual
     // push) - surface a clear, retryable error rather than a generic one.
-    throw new Error(`Failed to update ${branch} - it may have moved concurrently, safe to retry: ${(error as Error).message}`);
+    throw new Error(
+      `Failed to update ${branch} - it may have moved concurrently, safe to retry: ${(error as Error).message}`
+    );
   }
 
   return { skipped: false, commitSha: newCommit.sha as string };

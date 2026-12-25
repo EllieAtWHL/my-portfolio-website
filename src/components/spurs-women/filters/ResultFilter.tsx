@@ -11,11 +11,7 @@ export function ResultFilter({ value, onChange }: ResultFilterProps) {
       <label htmlFor="result-filter" className="block spurs-text text-xs font-medium mb-1">
         Result
       </label>
-      <SpursSelect
-        id="result-filter"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
+      <SpursSelect id="result-filter" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="all">All</option>
         <option value="won">Won</option>
         <option value="draw">Draw</option>

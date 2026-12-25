@@ -16,14 +16,16 @@
  *   file is checked by everything until someone adds it here.
  *
  * WHAT EACH JOB READS (why the rules say what they say)
- *   lint       ESLint over every JS/TS file (scripts/** and tests/** included), plus
- *              Stylelint over src/app/globals.css.
+ *   lint       ESLint over every JS/TS file (scripts/** and tests/** included),
+ *              Stylelint over src/app/globals.css, and Prettier's format check over
+ *              every file it formats (see .prettierignore; vercel.json included).
  *   typecheck  tsc over every .ts/.tsx outside games/ (tests/** and
  *              playwright.config.ts included), plus Bobbin via games/bobbin/tsconfig.json.
  *   test       Jest: everything except tests/ (testPathIgnorePatterns).
  *   build      npm run build: the site and Bobbin.
  *   e2e        Playwright: the running site, tests/** and playwright.config.ts.
- *   Nothing in CI reads supabase/** or vercel.json.
+ *   Nothing in CI reads supabase/**, and only the lint job's format check reads
+ *   vercel.json.
  *
  * TO CHANGE IT
  *   Add a pattern to the right rule (or a new rule in the right place), and a case
@@ -42,7 +44,7 @@ const RULES = [
   {
     // Today's exemption list, unchanged from before WEB-341. The photo manifest is
     // still validated on every PR, unconditionally, by validate-manifest.yml.
-    name: 'docs, photo manifest, .gitignore',
+    name: 'docs, photo manifest, .gitignore, .git-blame-ignore-revs',
     patterns: [
       /\.md$/,
       /\.MD$/,
@@ -50,6 +52,8 @@ const RULES = [
       /^public\/spurs-women\/photo-gallery\.manifest\.json$/,
       // .gitignore can't affect files that are already tracked.
       /^\.gitignore$/,
+      // Only read by `git blame`.
+      /^\.git-blame-ignore-revs$/,
     ],
     jobs: [],
   },
@@ -81,9 +85,13 @@ const RULES = [
     jobs: ['lint', 'typecheck', 'test'],
   },
   {
-    name: 'lint and mutation-test config',
+    // vercel.json is here, not under 'not read by CI', because Prettier checks it.
+    name: 'lint, format and mutation-test config',
     patterns: [
       /^eslint\.config\.mjs$/,
+      /^\.prettierrc\.json$/,
+      /^\.prettierignore$/,
+      /^vercel\.json$/,
       /^\.stylelintrc\.json$/,
       /^stylelint-rules\//,
       /^stryker\.conf\.mjs$/,
@@ -91,10 +99,10 @@ const RULES = [
     jobs: ['lint'],
   },
   {
-    // Nothing in CI reads these. Migrations have no CI check yet (WEB-342), and
-    // vercel.json is checked by the Vercel deployment itself.
+    // Nothing in CI reads these. Migrations have no CI check yet (WEB-342).
+    // .claude/ and skills-lock.json are in .prettierignore.
     name: 'not read by CI',
-    patterns: [/^supabase\//, /^vercel\.json$/, /^\.claude\//, /^skills-lock\.json$/],
+    patterns: [/^supabase\//, /^\.claude\//, /^skills-lock\.json$/],
     jobs: [],
   },
   {

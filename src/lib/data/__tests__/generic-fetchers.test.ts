@@ -33,11 +33,20 @@ describe('generic-fetchers', () => {
   describe('fetchAllFromDB', () => {
     it('returns the fetched rows on success', async () => {
       currentMockFrom = mockSupabaseFrom({
-        teams: { data: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }], error: null },
+        teams: {
+          data: [
+            { id: 1, name: 'A' },
+            { id: 2, name: 'B' },
+          ],
+          error: null,
+        },
       });
 
       const result = await fetchAllFromDB('teams');
-      expect(result).toEqual([{ id: 1, name: 'A' }, { id: 2, name: 'B' }]);
+      expect(result).toEqual([
+        { id: 1, name: 'A' },
+        { id: 2, name: 'B' },
+      ]);
     });
 
     it('defaults to ordering by "name" ascending when no order args given', async () => {
@@ -90,7 +99,7 @@ describe('generic-fetchers', () => {
       expect(currentMockFrom.mock.results[1].value.range).toHaveBeenCalledWith(1000, 1999);
     });
 
-    it('orders by id after the caller\'s column so ties have a stable order across pages', async () => {
+    it("orders by id after the caller's column so ties have a stable order across pages", async () => {
       currentMockFrom = mockSupabaseFrom({ teams: { data: [], error: null } });
 
       await fetchAllFromDB('teams');
@@ -150,7 +159,10 @@ describe('generic-fetchers', () => {
 
     it('returns null for an integer id too big for the column (22003)', async () => {
       currentMockFrom = mockSupabaseFrom({
-        teams: { data: null, error: { message: 'value "99999999999" is out of range for type integer', code: '22003' } },
+        teams: {
+          data: null,
+          error: { message: 'value "99999999999" is out of range for type integer', code: '22003' },
+        },
       });
 
       await expect(fetchByIdFromDB('teams', '99999999999')).resolves.toBeNull();
@@ -177,7 +189,10 @@ describe('generic-fetchers', () => {
     it('sums home and away counts across multiple entities using one batched query per column', async () => {
       currentMockFrom = mockSupabaseFrom({
         teams: {
-          data: [{ id: 1, name: 'Spurs' }, { id: 2, name: 'Arsenal' }],
+          data: [
+            { id: 1, name: 'Spurs' },
+            { id: 2, name: 'Arsenal' },
+          ],
           error: null,
         },
         matches: [
@@ -200,8 +215,20 @@ describe('generic-fetchers', () => {
     });
 
     it.each([
-      ['home', [{ data: null, error: { message: 'fail' } }, { data: [{ away_team_id: 1 }], error: null }]],
-      ['away', [{ data: [{ home_team_id: 1 }], error: null }, { data: null, error: { message: 'fail' } }]],
+      [
+        'home',
+        [
+          { data: null, error: { message: 'fail' } },
+          { data: [{ away_team_id: 1 }], error: null },
+        ],
+      ],
+      [
+        'away',
+        [
+          { data: [{ home_team_id: 1 }], error: null },
+          { data: null, error: { message: 'fail' } },
+        ],
+      ],
     ])('throws and logs when the %s-count query errors, rather than counting 0', async (_side, matches) => {
       currentMockFrom = mockSupabaseFrom({
         teams: { data: [{ id: 1, name: 'Spurs' }], error: null },
@@ -260,12 +287,7 @@ describe('generic-fetchers', () => {
         ],
       });
 
-      await fetchWithMatchCountFromDB(
-        'stadia',
-        'appearances',
-        'home_stadium_id',
-        'away_stadium_id'
-      );
+      await fetchWithMatchCountFromDB('stadia', 'appearances', 'home_stadium_id', 'away_stadium_id');
 
       // Call 0 = entities('stadia'); call 1 = home counts('appearances'); call 2 = away
       // counts('appearances') - deterministic order since Promise.all evaluates its array
@@ -291,7 +313,10 @@ describe('generic-fetchers', () => {
     it('attaches match counts for multiple entities using a single batched query', async () => {
       currentMockFrom = mockSupabaseFrom({
         stadia: {
-          data: [{ id: 1, name: 'Stadium A' }, { id: 2, name: 'Stadium B' }],
+          data: [
+            { id: 1, name: 'Stadium A' },
+            { id: 2, name: 'Stadium B' },
+          ],
           error: null,
         },
         matches: {

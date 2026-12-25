@@ -3,28 +3,28 @@
 // abbreviated labels (e.g. "Left Winger", "Backup GK") fall through to the
 // partial-match fallback in getPositionSortOrder below.
 const EXACT_POSITION_ORDER: Record<string, number> = {
-  'goalkeeper': 0,
-  'gk': 0,
+  goalkeeper: 0,
+  gk: 0,
   'goalkeeper (gk)': 0,
-  'defender': 1,
-  'def': 1,
+  defender: 1,
+  def: 1,
   'defender (def)': 1,
   'centre-back': 1,
   'full-back': 1,
   'wing-back': 1,
-  'midfielder': 2,
-  'mid': 2,
+  midfielder: 2,
+  mid: 2,
   'midfielder (mid)': 2,
   'central midfielder': 2,
   'defensive midfielder': 2,
   'attacking midfielder': 2,
   'wide midfielder': 2,
-  'forward': 3,
-  'fwd': 3,
+  forward: 3,
+  fwd: 3,
   'forward (fwd)': 3,
   'centre-forward': 3,
-  'winger': 3,
-  'striker': 3,
+  winger: 3,
+  striker: 3,
 };
 
 // Resolves a football position label to its on-pitch sort order (Goalkeeper

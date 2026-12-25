@@ -79,9 +79,7 @@ export default defineConfig({
     // Locally, the dev server is faster to start and picks up edits. /bobbin
     // is a static build in public/bobbin/ (gitignored), so build it before
     // starting the dev server or tests/bobbin.spec.ts would 404.
-    command: process.env.CI
-      ? 'npm run build && npm run start'
-      : 'npm run bobbin:build && npm run dev',
+    command: process.env.CI ? 'npm run build && npm run start' : 'npm run bobbin:build && npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     // The production build takes a few minutes; the default is 60 seconds.

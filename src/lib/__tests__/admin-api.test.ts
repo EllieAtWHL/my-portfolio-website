@@ -11,11 +11,11 @@ describe('Admin API Utils', () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
     jest.resetModules();
-    
+
     const adminApiModule = await import('../admin-api');
     handleApiError = adminApiModule.handleApiError;
     handleApiSuccess = adminApiModule.handleApiSuccess;
-    
+
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
   });
 
@@ -32,7 +32,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Test error',
-        code: 'UNKNOWN_ERROR'
+        code: 'UNKNOWN_ERROR',
       });
       expect(consoleErrorSpy).toHaveBeenCalledWith('Admin API error:', error);
     });
@@ -43,7 +43,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Test error',
-        code: 'TEST_ERROR'
+        code: 'TEST_ERROR',
       });
     });
 
@@ -53,7 +53,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Operation failed',
-        code: 'UNKNOWN_ERROR'
+        code: 'UNKNOWN_ERROR',
       });
     });
 
@@ -63,7 +63,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Test error',
-        code: 'UNKNOWN_ERROR'
+        code: 'UNKNOWN_ERROR',
       });
     });
 
@@ -73,7 +73,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Custom error message',
-        code: 'UNKNOWN_ERROR'
+        code: 'UNKNOWN_ERROR',
       });
     });
 
@@ -82,7 +82,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Operation failed',
-        code: 'UNKNOWN_ERROR'
+        code: 'UNKNOWN_ERROR',
       });
     });
 
@@ -91,7 +91,7 @@ describe('Admin API Utils', () => {
 
       expect(result).toEqual({
         error: 'Operation failed',
-        code: 'UNKNOWN_ERROR'
+        code: 'UNKNOWN_ERROR',
       });
     });
   });
@@ -104,7 +104,7 @@ describe('Admin API Utils', () => {
       expect(result).toEqual({
         data,
         message: 'Operation successful',
-        success: true
+        success: true,
       });
     });
 
@@ -115,7 +115,7 @@ describe('Admin API Utils', () => {
       expect(result).toEqual({
         data,
         message: 'Custom success message',
-        success: true
+        success: true,
       });
     });
 
@@ -125,7 +125,7 @@ describe('Admin API Utils', () => {
       expect(result).toEqual({
         data: null,
         message: 'Operation successful',
-        success: true
+        success: true,
       });
     });
 
@@ -136,7 +136,7 @@ describe('Admin API Utils', () => {
       expect(result).toEqual({
         data,
         message: 'Operation successful',
-        success: true
+        success: true,
       });
     });
   });

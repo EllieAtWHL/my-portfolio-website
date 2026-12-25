@@ -37,10 +37,7 @@ describe('SpursWomenError', () => {
   it('links back to the Spurs Women homepage', () => {
     render(<SpursWomenError error={error} reset={jest.fn()} />);
 
-    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute(
-      'href',
-      '/spurs-women'
-    );
+    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/spurs-women');
   });
 
   it('logs the error for local debugging', () => {

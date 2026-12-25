@@ -84,9 +84,9 @@ describe('Privacy policy page', () => {
   });
 
   it('keeps the spaces around inline links', () => {
-    // Written as plain "</strong> The...", spaces after inline elements went
-    // missing from the HTML the dev server sent (checked with curl during
-    // WEB-103; cause not pinned down), so the page uses explicit {' '} there.
+    // SWC drops the leading space of a JSX text run that follows an element and
+    // also holds an entity like &apos; (seen in WEB-103, pinned down in WEB-351),
+    // so the page keeps explicit {' '} there, under prettier-ignore.
     const { container } = render(<PrivacyPolicyPage />);
     const text = container.textContent ?? '';
 
@@ -98,9 +98,7 @@ describe('Privacy policy page', () => {
   it('opens third-party policy links in a new tab without leaking the opener', () => {
     render(<PrivacyPolicyPage />);
 
-    const external = screen
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('href')?.startsWith('https://'));
+    const external = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('https://'));
     expect(external.length).toBeGreaterThanOrEqual(8);
     external.forEach((link) => {
       expect(link).toHaveAttribute('target', '_blank');

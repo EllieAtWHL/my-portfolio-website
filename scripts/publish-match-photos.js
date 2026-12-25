@@ -109,7 +109,9 @@ async function resolveMatch(supabase, folderName, matchIdOverride) {
   }
   if (data.length > 1) {
     console.error(`Multiple matches found on ${isoDate} — pass one of these as --match-id=<uuid>:`);
-    data.forEach((m) => console.error(`  ${m.id}  ${m.home_team?.short_name} vs ${m.away_team?.short_name} (${m.competitions?.name})`));
+    data.forEach((m) =>
+      console.error(`  ${m.id}  ${m.home_team?.short_name} vs ${m.away_team?.short_name} (${m.competitions?.name})`)
+    );
     process.exit(1);
   }
   return data[0];
@@ -165,7 +167,9 @@ async function main() {
   const destFolderName = `${dateToken} ${competitionAbbrev} ${match.home_team?.short_name} vs ${match.away_team?.short_name}`;
   const folderKey = `${seasonForDate(isoDate)}/${destFolderName}`;
 
-  console.log(`Matched to: ${match.home_team?.short_name} vs ${match.away_team?.short_name} (${competitionName}, ${isoDate}) — match ${match.id}`);
+  console.log(
+    `Matched to: ${match.home_team?.short_name} vs ${match.away_team?.short_name} (${competitionName}, ${isoDate}) — match ${match.id}`
+  );
   console.log(`Destination folder: ${folderKey}`);
 
   const portfolioRoot = run('git', ['rev-parse', '--show-toplevel'], __dirname).trim();
@@ -235,7 +239,9 @@ async function main() {
     console.log(`Created media row ${inserted.id} -> ${folderKey}`);
   }
 
-  console.log("Done. The gallery repo's own GitHub Action will regenerate the manifest and open an auto-merging PR against this repo shortly.");
+  console.log(
+    "Done. The gallery repo's own GitHub Action will regenerate the manifest and open an auto-merging PR against this repo shortly."
+  );
 }
 
 main().catch((err) => {

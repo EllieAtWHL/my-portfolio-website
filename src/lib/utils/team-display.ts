@@ -9,10 +9,10 @@ interface TeamLike {
 // getTeamDisplayName or teamNameById below rather than re-writing the lookup.
 export function findTeamById<T extends { id: number }>(
   teams: readonly T[],
-  id: number | null | undefined,
+  id: number | null | undefined
 ): T | undefined {
   if (id == null) return undefined;
-  return teams.find(t => t.id === id);
+  return teams.find((t) => t.id === id);
 }
 
 // A team's full name by id, falling back to the id itself so a team missing from

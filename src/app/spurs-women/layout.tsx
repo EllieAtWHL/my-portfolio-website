@@ -1,20 +1,20 @@
-import type { Metadata, Viewport } from "next";
-import "../globals.css";
-import "../../styles/spurs-theme-layer.css";
-import SpursHeader from "../../components/spurs-women/SpursHeader";
-import SpursFooter from "../../components/spurs-women/SpursFooter";
-import { SpursWrapper } from "../../components/SpursWrapper";
-import { SkipLink } from "../../components/SkipLink";
+import type { Metadata, Viewport } from 'next';
+import '../globals.css';
+import '../../styles/spurs-theme-layer.css';
+import SpursHeader from '../../components/spurs-women/SpursHeader';
+import SpursFooter from '../../components/spurs-women/SpursFooter';
+import { SpursWrapper } from '../../components/SpursWrapper';
+import { SkipLink } from '../../components/SkipLink';
 
 export const metadata: Metadata = {
   // Own template so the root layout's "%s | Ellie Matthewman" doesn't get
   // appended to fan-site pages - their titles (via src/lib/metadata.ts)
   // already carry the section name.
   title: {
-    absolute: "Tottenham Hotspur Women",
-    template: "%s",
+    absolute: 'Tottenham Hotspur Women',
+    template: '%s',
   },
-  description: "Latest news, matches, and updates for Tottenham Hotspur Women FC",
+  description: 'Latest news, matches, and updates for Tottenham Hotspur Women FC',
   manifest: '/spurs-women/manifest.webmanifest',
   icons: {
     icon: '/spurs-women/icons/icon-512.png',
@@ -43,7 +43,7 @@ export default function SpursWomenLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (  
+  return (
     <>
       <SkipLink />
       <SpursHeader />

@@ -6,8 +6,8 @@
 // Purely visual: the send has already happened in the game state, and the
 // flight copy ignores pointer events, so it can't delay or swallow a tap.
 
-import type { BeltBobbin } from "../core/rules.ts";
-import { spoolSVG } from "./spool.ts";
+import type { BeltBobbin } from '../core/rules.ts';
+import { spoolSVG } from './spool.ts';
 
 export const FLIGHT_MS = 320;
 
@@ -57,10 +57,14 @@ export class FlightLayer {
 
   /** Launch from a tapped button's on-screen box. */
   launch(bobbin: BeltBobbin, from: DOMRect, now: number): void {
-    const start = { x: from.left + from.width / 2, y: from.top + from.height / 2, size: Math.min(from.width, from.height) };
-    const el = document.createElement("div");
-    el.className = "flight";
-    el.setAttribute("aria-hidden", "true");
+    const start = {
+      x: from.left + from.width / 2,
+      y: from.top + from.height / 2,
+      size: Math.min(from.width, from.height),
+    };
+    const el = document.createElement('div');
+    el.className = 'flight';
+    el.setAttribute('aria-hidden', 'true');
     el.innerHTML = spoolSVG(bobbin.c, bobbin.n, 40);
     this.host.appendChild(el);
     const flight = { bobbin, from: start, last: start, t0: now, el };

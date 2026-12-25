@@ -17,7 +17,7 @@ describe('GameStart', () => {
     expect(screen.getByText(/unofficial/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'One Free Elephant' })).toHaveAttribute(
       'href',
-      'https://www.onefreeelephant.co.uk/',
+      'https://www.onefreeelephant.co.uk/'
     );
     const buyLink = screen.getByRole('link', { name: /buy the physical game/i });
     expect(buyLink).toHaveAttribute('href', 'https://www.onefreeelephant.co.uk/Microbrew/');

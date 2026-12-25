@@ -33,7 +33,7 @@ export default function MatchNavigation({
   previousMatch,
   nextMatch,
   currentMatch,
-  headerSizeTier
+  headerSizeTier,
 }: MatchNavigationProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -63,19 +63,27 @@ export default function MatchNavigation({
 
   const homeScore = currentMatch.is_home_match ? (currentMatch.spurs_score ?? '') : (currentMatch.opponent_score ?? '');
   const awayScore = currentMatch.is_home_match ? (currentMatch.opponent_score ?? '') : (currentMatch.spurs_score ?? '');
-  const homeScoreAet = currentMatch.is_home_match ? (currentMatch.spurs_score_aet ?? null) : (currentMatch.opponent_score_aet ?? null);
-  const awayScoreAet = currentMatch.is_home_match ? (currentMatch.opponent_score_aet ?? null) : (currentMatch.spurs_score_aet ?? null);
-  const homeScorePens = currentMatch.is_home_match ? (currentMatch.spurs_score_pens ?? null) : (currentMatch.opponent_score_pens ?? null);
-  const awayScorePens = currentMatch.is_home_match ? (currentMatch.opponent_score_pens ?? null) : (currentMatch.spurs_score_pens ?? null);
-  
+  const homeScoreAet = currentMatch.is_home_match
+    ? (currentMatch.spurs_score_aet ?? null)
+    : (currentMatch.opponent_score_aet ?? null);
+  const awayScoreAet = currentMatch.is_home_match
+    ? (currentMatch.opponent_score_aet ?? null)
+    : (currentMatch.spurs_score_aet ?? null);
+  const homeScorePens = currentMatch.is_home_match
+    ? (currentMatch.spurs_score_pens ?? null)
+    : (currentMatch.opponent_score_pens ?? null);
+  const awayScorePens = currentMatch.is_home_match
+    ? (currentMatch.opponent_score_pens ?? null)
+    : (currentMatch.spurs_score_pens ?? null);
+
   // Determine if we need to show AET/PENS bracket scores
   const hasAetScores = homeScoreAet !== null && awayScoreAet !== null;
   const hasPensScores = homeScorePens !== null && awayScorePens !== null;
-  
+
   // Build the score display string with individual brackets
   let homeDisplay = homeScore;
   let awayDisplay = awayScore;
-  
+
   if (hasPensScores) {
     homeDisplay = `(${homeScorePens}) ${homeScore}`;
     awayDisplay = `${awayScore} (${awayScorePens})`;
@@ -83,11 +91,11 @@ export default function MatchNavigation({
     homeDisplay = `(${homeScoreAet}) ${homeScore}`;
     awayDisplay = `${awayScore} (${awayScoreAet})`;
   }
-  
+
   const scoreDisplay = `${homeDisplay} - ${awayDisplay}`;
-  
+
   // Determine the label to show under the score
-  const scoreLabel = hasPensScores ? 'PENS' : (hasAetScores ? 'AET' : null);
+  const scoreLabel = hasPensScores ? 'PENS' : hasAetScores ? 'AET' : null;
 
   const { desktop: desktopHeaderSizeClass, mobile: mobileHeaderSizeClass } = HEADER_SIZE_CLASSES[headerSizeTier];
 
@@ -104,7 +112,9 @@ export default function MatchNavigation({
         >
           <div className="flex items-center">
             <span className="mr-2">{renderNavIcon('previous', 'w-4 h-4')}</span>
-            {previousMatch ? `${getTeamDisplayName(previousMatch.home_team)} vs ${getTeamDisplayName(previousMatch.away_team)}` : 'No Previous Match'}
+            {previousMatch
+              ? `${getTeamDisplayName(previousMatch.home_team)} vs ${getTeamDisplayName(previousMatch.away_team)}`
+              : 'No Previous Match'}
           </div>
         </Button>
 
@@ -116,7 +126,9 @@ export default function MatchNavigation({
           className="text-sm !px-4 !py-3 w-11/12 justify-end"
         >
           <div className="flex items-center">
-            {nextMatch ? `${getTeamDisplayName(nextMatch.home_team)} vs ${getTeamDisplayName(nextMatch.away_team)}` : 'No Next Match'}
+            {nextMatch
+              ? `${getTeamDisplayName(nextMatch.home_team)} vs ${getTeamDisplayName(nextMatch.away_team)}`
+              : 'No Next Match'}
             <span className="ml-2">{renderNavIcon('next', 'w-4 h-4')}</span>
           </div>
         </Button>
@@ -134,24 +146,26 @@ export default function MatchNavigation({
         >
           <div className="flex items-center">
             <span className="mr-1">{renderNavIcon('previous', 'w-3 h-3')}</span>
-            {previousMatch ? `${getTeamDisplayName(previousMatch.home_team)} vs ${getTeamDisplayName(previousMatch.away_team)}` : 'No Previous Match'}
+            {previousMatch
+              ? `${getTeamDisplayName(previousMatch.home_team)} vs ${getTeamDisplayName(previousMatch.away_team)}`
+              : 'No Previous Match'}
           </div>
         </Button>
 
         {/* Match header (team names and score) in the middle */}
-        <h1 className={`spurs-text font-bold flex items-center gap-2 sm:gap-4 flex-wrap text-center ${desktopHeaderSizeClass}`}>
-          <TeamPill 
+        <h1
+          className={`spurs-text font-bold flex items-center gap-2 sm:gap-4 flex-wrap text-center ${desktopHeaderSizeClass}`}
+        >
+          <TeamPill
             teamName={currentMatch.home_team?.name || 'Unknown Team'}
             primaryColor={currentMatch.home_team?.primary_color}
             secondaryColor={currentMatch.home_team?.secondary_color}
           />
           <div className="flex flex-col items-center">
             <span className="text-[var(--spurs-text-subtle)]">{scoreDisplay}</span>
-            {scoreLabel && (
-              <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>
-            )}
+            {scoreLabel && <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>}
           </div>
-          <TeamPill 
+          <TeamPill
             teamName={currentMatch.away_team?.name || 'Unknown Team'}
             primaryColor={currentMatch.away_team?.primary_color}
             secondaryColor={currentMatch.away_team?.secondary_color}
@@ -167,7 +181,9 @@ export default function MatchNavigation({
           className="text-xs !px-2 !py-1 !text-xs"
         >
           <div className="flex items-center">
-            {nextMatch ? `${getTeamDisplayName(nextMatch.home_team)} vs ${getTeamDisplayName(nextMatch.away_team)}` : 'No Next Match'}
+            {nextMatch
+              ? `${getTeamDisplayName(nextMatch.home_team)} vs ${getTeamDisplayName(nextMatch.away_team)}`
+              : 'No Next Match'}
             <span className="ml-1">{renderNavIcon('next', 'w-3 h-3')}</span>
           </div>
         </Button>
@@ -175,19 +191,15 @@ export default function MatchNavigation({
 
       {/* Mobile match header - centered below buttons */}
       <div className="sm:hidden mb-4">
-        <h1 className={`spurs-text font-bold flex items-center justify-center gap-2 flex-wrap text-center ${mobileHeaderSizeClass}`}>
-          <span>
-            {currentMatch.home_team?.name}
-          </span>
+        <h1
+          className={`spurs-text font-bold flex items-center justify-center gap-2 flex-wrap text-center ${mobileHeaderSizeClass}`}
+        >
+          <span>{currentMatch.home_team?.name}</span>
           <div className="flex flex-col items-center">
             <span className="text-[var(--spurs-text-subtle)]">{scoreDisplay}</span>
-            {scoreLabel && (
-              <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>
-            )}
+            {scoreLabel && <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>}
           </div>
-          <span>
-            {currentMatch.away_team?.name}
-          </span>
+          <span>{currentMatch.away_team?.name}</span>
         </h1>
       </div>
     </>

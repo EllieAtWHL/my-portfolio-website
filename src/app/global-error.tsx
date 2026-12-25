@@ -10,13 +10,7 @@ import './globals.css';
 // catch that, since it renders *inside* the layout it's a sibling of. Kept
 // deliberately minimal (its own <html>/<body>, no ThemeProvider/
 // CookieConsentProvider) since those are part of the layout that just failed.
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Root layout error:', error);
     trackError(error, 'root/global-error-boundary');

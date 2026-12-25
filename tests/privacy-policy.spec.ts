@@ -7,10 +7,7 @@ test.describe('Privacy policy', () => {
   test('a first-time visitor can reach it from the cookie banner', async ({ page }) => {
     await page.goto('/');
 
-    await page
-      .getByRole('region', { name: 'Cookie consent' })
-      .getByRole('link', { name: 'privacy policy' })
-      .click();
+    await page.getByRole('region', { name: 'Cookie consent' }).getByRole('link', { name: 'privacy policy' }).click();
 
     await expect(page).toHaveURL('/privacy-policy');
     await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
@@ -21,10 +18,7 @@ test.describe('Privacy policy', () => {
     // (waiting for it - it opens after hydration); the stored choice then
     // keeps it closed on the second page.
     await page.goto('/about-me');
-    await page
-      .getByRole('region', { name: 'Cookie consent' })
-      .getByRole('button', { name: 'Reject all' })
-      .click();
+    await page.getByRole('region', { name: 'Cookie consent' }).getByRole('button', { name: 'Reject all' }).click();
 
     for (const start of ['/about-me', '/spurs-women']) {
       await page.goto(start);

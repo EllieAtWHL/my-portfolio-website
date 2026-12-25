@@ -4,10 +4,12 @@ import MainSitePage from '@/components/MainSitePage';
 export const metadata = {
   alternates: { canonical: '/salesforce' },
   title: 'Salesforce',
-  description: 'My Salesforce projects, guides and applications, from a Lightning migration series to a Fantasy Football draft app.',
+  description:
+    'My Salesforce projects, guides and applications, from a Lightning migration series to a Fantasy Football draft app.',
   openGraph: {
     title: 'Salesforce | Ellie Matthewman',
-    description: 'My Salesforce projects, guides and applications, from a Lightning migration series to a Fantasy Football draft app.',
+    description:
+      'My Salesforce projects, guides and applications, from a Lightning migration series to a Fantasy Football draft app.',
     url: '/salesforce',
     type: 'website',
     images: [
@@ -22,7 +24,8 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Salesforce | Ellie Matthewman',
-    description: 'My Salesforce projects, guides and applications, from a Lightning migration series to a Fantasy Football draft app.',
+    description:
+      'My Salesforce projects, guides and applications, from a Lightning migration series to a Fantasy Football draft app.',
     images: ['/img/salesforce.png'],
   },
 };

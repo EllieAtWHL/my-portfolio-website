@@ -143,7 +143,9 @@ describe('Talk page', () => {
     // Grouped resources go under a subheading; ungrouped ones come first, without one (WEB-310).
     const group = screen.getByRole('heading', { level: 3, name: 'Further reading' });
     expect(within(group.nextElementSibling as HTMLElement).getByRole('link', { name: 'Docs' })).toBeInTheDocument();
-    expect(within(group.previousElementSibling as HTMLElement).getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
+    expect(
+      within(group.previousElementSibling as HTMLElement).getByRole('link', { name: 'Demo repo' })
+    ).toBeInTheDocument();
 
     const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
@@ -165,7 +167,9 @@ describe('Talk page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Repeated' })).toBeInTheDocument();
     expect(screen.getByText(/^4 events/)).toHaveTextContent('4 events · June 2024 to March 2025');
 
-    const events = within(screen.getByRole('heading', { level: 2, name: 'Events' }).closest('.accent-card') as HTMLElement);
+    const events = within(
+      screen.getByRole('heading', { level: 2, name: 'Events' }).closest('.accent-card') as HTMLElement
+    );
     const rows = events.getAllByRole('listitem');
     expect(rows.map((row) => within(row).getByText(/Dreamin'|Calling|Group/).textContent)).toEqual([
       "Irish Dreamin'",
@@ -189,11 +193,12 @@ describe('Talk page', () => {
       ["London's Calling · July 2024", 'false'],
     ]);
     // Only the selected deck is embedded, so the page loads one Google Slides iframe rather than every deck.
-    const deck = () => screen.getAllByTitle(/^Slides from /).map((d) => [d.getAttribute('title'), d.getAttribute('src')]);
+    const deck = () =>
+      screen.getAllByTitle(/^Slides from /).map((d) => [d.getAttribute('title'), d.getAttribute('src')]);
     expect(deck()).toEqual([["Slides from French Touch Dreamin': Repeated", EMBED]]);
     expect(screen.getByRole('link', { name: 'Open the slides in a new tab' })).toHaveAttribute(
       'href',
-      'https://docs.google.com/presentation/d/e/2PACX-test/pub?start=false&loop=false&delayms=3000',
+      'https://docs.google.com/presentation/d/e/2PACX-test/pub?start=false&loop=false&delayms=3000'
     );
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[0].id);
 
@@ -202,15 +207,20 @@ describe('Talk page', () => {
     fireEvent.click(tabs[1]);
     expect(screen.getByText('Also used at London Developer Group, June 2024.')).toBeInTheDocument();
     expect(deck()).toEqual([
-      ["Slides from London's Calling: Repeated (Earlier Title)", 'https://docs.google.com/presentation/d/e/2PACX-older/pubembed'],
+      [
+        "Slides from London's Calling: Repeated (Earlier Title)",
+        'https://docs.google.com/presentation/d/e/2PACX-older/pubembed',
+      ],
     ]);
     expect(screen.getByRole('link', { name: 'Open the slides in a new tab' })).toHaveAttribute(
       'href',
-      'https://docs.google.com/presentation/d/e/2PACX-older/pub',
+      'https://docs.google.com/presentation/d/e/2PACX-older/pub'
     );
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[1].id);
     // Resources set on an older entry still show.
-    const resources = within(screen.getByRole('heading', { level: 2, name: 'Resources' }).closest('.accent-card') as HTMLElement);
+    const resources = within(
+      screen.getByRole('heading', { level: 2, name: 'Resources' }).closest('.accent-card') as HTMLElement
+    );
     expect(resources.getByRole('link', { name: 'Demo repo' })).toBeInTheDocument();
     // Ungrouped resources have no subheading.
     expect(resources.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
@@ -306,7 +316,7 @@ describe('Talk page', () => {
     const metadata = await generateMetadata(params('repeated'));
 
     expect(metadata.description).toBe(
-      'Slides and resources for "Repeated", Ellie Matthewman\'s talk at Irish Dreamin\', French Touch Dreamin\', London\'s Calling and London Developer Group.'
+      "Slides and resources for \"Repeated\", Ellie Matthewman's talk at Irish Dreamin', French Touch Dreamin', London's Calling and London Developer Group."
     );
   });
 });

@@ -9,10 +9,7 @@
  *   (case-insensitive); the rest still go through the keyword filter.
  * - `keywords`: only the keyword filter (`matchesKeywordFilter` in rss.ts) applies.
  */
-export type NewsIncludeRule =
-  | { type: 'all' }
-  | { type: 'categories'; categories: string[] }
-  | { type: 'keywords' };
+export type NewsIncludeRule = { type: 'all' } | { type: 'categories'; categories: string[] } | { type: 'keywords' };
 
 export interface NewsSource {
   url: string;
@@ -86,5 +83,5 @@ export const DEFAULT_SOURCE_BADGE = 'bg-gray-100 text-gray-800';
 
 /** Badge classes for a source display name, falling back to DEFAULT_SOURCE_BADGE. */
 export function getSourceBadgeClass(sourceName: string): string {
-  return spursSources.find(source => source.name === sourceName)?.badgeClass ?? DEFAULT_SOURCE_BADGE;
+  return spursSources.find((source) => source.name === sourceName)?.badgeClass ?? DEFAULT_SOURCE_BADGE;
 }

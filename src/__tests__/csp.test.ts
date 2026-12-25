@@ -15,8 +15,7 @@ const isLocalhostCondition = (conditions: HeaderRule['has']) =>
 async function siteWideRule(config: Config = nextConfig, localhost = false): Promise<HeaderRule> {
   const rules = await config.headers!();
   const rule = rules.find(
-    (r) =>
-      r.source === '/(.*)' && (localhost ? isLocalhostCondition(r.has) : isLocalhostCondition(r.missing))
+    (r) => r.source === '/(.*)' && (localhost ? isLocalhostCondition(r.has) : isLocalhostCondition(r.missing))
   );
   if (!rule) throw new Error(`No site-wide header rule for ${localhost ? 'localhost' : 'other hosts'}`);
   return rule;
@@ -100,9 +99,7 @@ describe('Content-Security-Policy', () => {
       const local = await siteWideRule(config, true);
       const strip = (rule: HeaderRule) =>
         rule.headers.map((h) =>
-          h.key === 'Content-Security-Policy'
-            ? { ...h, value: h.value.replace(/; upgrade-insecure-requests$/, '') }
-            : h
+          h.key === 'Content-Security-Policy' ? { ...h, value: h.value.replace(/; upgrade-insecure-requests$/, '') } : h
         );
 
       expect(strip(local)).toEqual(strip(other));

@@ -12,17 +12,8 @@ export default function RegicideGame() {
   // An overlay, not another gameState screen: opening the rules mid-game
   // must leave the play area (and its toasts/sort toggle) mounted underneath.
   const [showRules, setShowRules] = useState(false);
-  const {
-    initializeGame,
-    gameData,
-    isLoading,
-    startGame,
-    selectHandCard,
-    attack,
-    useJester,
-    undo,
-    canUndo,
-  } = useRegicideGame();
+  const { initializeGame, gameData, isLoading, startGame, selectHandCard, attack, useJester, undo, canUndo } =
+    useRegicideGame();
 
   useEffect(() => {
     // Initialize game when component mounts
@@ -70,9 +61,7 @@ export default function RegicideGame() {
         />
       )}
 
-      {gameState === 'stats' && (
-        <StatsScreen onClose={handleCloseStats} />
-      )}
+      {gameState === 'stats' && <StatsScreen onClose={handleCloseStats} />}
 
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
     </div>

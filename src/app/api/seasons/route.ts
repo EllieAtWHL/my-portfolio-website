@@ -4,16 +4,13 @@ import { getSeasonsWithMatchCounts } from '@/lib/data/seasons';
 export async function GET() {
   try {
     const seasons = await getSeasonsWithMatchCounts();
-    
-    return NextResponse.json({ 
+
+    return NextResponse.json({
       seasons,
-      count: seasons.length 
+      count: seasons.length,
     });
   } catch (error) {
     console.error('Error in seasons API route:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch seasons', seasons: [] },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch seasons', seasons: [] }, { status: 500 });
   }
 }

@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
 import HomeHero from '@/components/HomeHero';
-import {
-  SITE_DESCRIPTION,
-  SITE_IMAGE,
-  SITE_NAME,
-  SITE_TITLE,
-  buildHomeStructuredData,
-} from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_IMAGE, SITE_NAME, SITE_TITLE, buildHomeStructuredData } from '@/lib/site';
 
 export const metadata: Metadata = {
   // absolute: the root layout's template would otherwise turn this into
@@ -37,10 +31,7 @@ export default function Home() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: structuredData }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <HomeHero />
     </>
   );

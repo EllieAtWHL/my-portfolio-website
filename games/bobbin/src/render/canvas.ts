@@ -4,9 +4,9 @@
 // (styles.css), so they follow the site's design tokens and theme; the yarn
 // and spool colours are game art (core/palette.ts).
 
-import { PALETTE, SPOOL_NUMBER, SPOOL_NUMBER_OUTLINE, SPOOL_WOOD, shade } from "../core/palette.ts";
-import type { BeltBobbin } from "../core/rules.ts";
-import { POP_MS, THREAD_MS, type GameSession } from "../game/session.ts";
+import { PALETTE, SPOOL_NUMBER, SPOOL_NUMBER_OUTLINE, SPOOL_WOOD, shade } from '../core/palette.ts';
+import type { BeltBobbin } from '../core/rules.ts';
+import { POP_MS, THREAD_MS, type GameSession } from '../game/session.ts';
 
 export interface BoardColours {
   belt: string;
@@ -21,7 +21,7 @@ export interface BoardColours {
 
 // "" (unset) or garbage falls back; a real 0 (no shading) is kept.
 function numberOr(value: string, fallback: number): number {
-  const n = value === "" ? NaN : Number(value);
+  const n = value === '' ? NaN : Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
 
@@ -29,13 +29,13 @@ export function readBoardColours(root: HTMLElement = document.documentElement): 
   const css = getComputedStyle(root);
   const v = (name: string) => css.getPropertyValue(name).trim();
   return {
-    belt: v("--bobbin-belt"),
-    beltStitch: v("--bobbin-belt-stitch"),
-    dock: v("--bobbin-dock"),
-    outlineShade: numberOr(v("--bobbin-stitch-outline-shade"), -0.22),
-    panel: v("--bobbin-panel"),
-    empty: v("--bobbin-empty-stitch"),
-    font: v("--bobbin-font") || "sans-serif",
+    belt: v('--bobbin-belt'),
+    beltStitch: v('--bobbin-belt-stitch'),
+    dock: v('--bobbin-dock'),
+    outlineShade: numberOr(v('--bobbin-stitch-outline-shade'), -0.22),
+    panel: v('--bobbin-panel'),
+    empty: v('--bobbin-empty-stitch'),
+    font: v('--bobbin-font') || 'sans-serif',
   };
 }
 
@@ -62,7 +62,7 @@ export class BoardRenderer {
 
   constructor(canvas: HTMLCanvasElement, colours: BoardColours) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d")!;
+    this.ctx = canvas.getContext('2d')!;
     this.colours = colours;
   }
 
@@ -112,7 +112,7 @@ export class BoardRenderer {
     const s = session.state;
     this.lastSession = session;
     // Once lost, ticks stop: freeze bobbins where they are rather than replaying their last step.
-    const f = s.status === "lost" ? 1 : alpha;
+    const f = s.status === 'lost' ? 1 : alpha;
     this.lastAlpha = f;
     ctx.clearRect(0, 0, S, S);
 
@@ -130,11 +130,11 @@ export class BoardRenderer {
     };
     ctx.strokeStyle = colours.belt;
     ctx.lineWidth = beltW * 0.92;
-    ctx.lineJoin = "round";
+    ctx.lineJoin = 'round';
     track();
     ctx.save();
     ctx.setLineDash([beltW * 0.18, beltW * 0.22]);
-    if (s.belt.length > 0 && s.status === "play" && !this.reduceMotion) {
+    if (s.belt.length > 0 && s.status === 'play' && !this.reduceMotion) {
       this.dashOffset = -((tickClock / 110) * ((S - 4 * m) / (this.L / 4))) % (beltW * 0.4);
     }
     ctx.lineDashOffset = this.dashOffset;
@@ -158,7 +158,7 @@ export class BoardRenderer {
 
     // Effects
     for (const e of session.liveEffects(now)) {
-      if (e.type === "thread") {
+      if (e.type === 'thread') {
         const t = (now - e.t0) / THREAD_MS;
         const [sx, sy] = this.cellPoint(e.x, e.y);
         // A bobbin that emptied on this stitch has already left the belt:
@@ -168,7 +168,7 @@ export class BoardRenderer {
         const hy = sy + (ty - sy) * t;
         ctx.strokeStyle = e.colour;
         ctx.lineWidth = Math.max(2, this.cell * 0.14);
-        ctx.lineCap = "round";
+        ctx.lineCap = 'round';
         ctx.globalAlpha = 1 - t * 0.6;
         ctx.beginPath();
         ctx.moveTo(hx, hy);
@@ -264,8 +264,8 @@ export class BoardRenderer {
     };
     ctx.strokeStyle = colours.dock;
     ctx.lineWidth = Math.max(2, beltW * 0.08);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     // Out: pointing up the left side, just above the pad.
     const out = this.beltPoint(0);
     chevron(cx, (cy + out[1]) / 2 - beltW * 0.35, 0);
@@ -291,7 +291,10 @@ export class BoardRenderer {
   // dark panel so plum does.
   private stitch(x: number, y: number, s: number, colour: string, filled: boolean) {
     const { ctx } = this;
-    for (const [side, rot] of [[-1, -0.5], [1, 0.5]] as const) {
+    for (const [side, rot] of [
+      [-1, -0.5],
+      [1, 0.5],
+    ] as const) {
       ctx.save();
       ctx.translate(x + side * s * 0.19, y);
       ctx.rotate(rot * 0.9);
@@ -299,14 +302,14 @@ export class BoardRenderer {
       ctx.ellipse(0, 0, s * 0.16, s * 0.42, 0, 0, Math.PI * 2);
       ctx.fillStyle = colour;
       ctx.fill();
-      if (filled && colour.startsWith("#")) {
+      if (filled && colour.startsWith('#')) {
         ctx.strokeStyle = shade(colour, this.colours.outlineShade);
         ctx.lineWidth = Math.max(0.75, s * 0.03);
         ctx.stroke();
       }
       ctx.beginPath();
       ctx.ellipse(-s * 0.04, -s * 0.1, s * 0.06, s * 0.2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
       ctx.fill();
       ctx.restore();
     }
@@ -328,8 +331,8 @@ export class BoardRenderer {
       ctx.stroke();
     }
     ctx.font = `700 ${Math.round(r * 0.95)}px ${this.colours.font}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.lineWidth = r * 0.28;
     ctx.strokeStyle = SPOOL_NUMBER_OUTLINE;
     ctx.strokeText(String(n), x, y + r * 0.04);

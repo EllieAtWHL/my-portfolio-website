@@ -51,11 +51,10 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
       <div className="max-w-6xl mx-auto">
         <div className="mb-8 text-center">
           <h1 className="spurs-text font-bold">
-            {player.first_name && `${player.first_name} `}{player.last_name}
+            {player.first_name && `${player.first_name} `}
+            {player.last_name}
           </h1>
-          {player.squad_number && (
-            <p className="spurs-text text-xl opacity-75">#{player.squad_number}</p>
-          )}
+          {player.squad_number && <p className="spurs-text text-xl opacity-75">#{player.squad_number}</p>}
           {player.legacy_number != null && (
             <div className="flex justify-center mt-3">
               <LegacyNumberBadge number={player.legacy_number} size="lg" />
@@ -84,9 +83,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                     {player.first_name && player.first_name.charAt(0).toUpperCase()}
                     {player.last_name.charAt(0).toUpperCase()}
                   </span>
-                  {player.squad_number && (
-                    <span className="text-xl mt-2">#{player.squad_number}</span>
-                  )}
+                  {player.squad_number && <span className="text-xl mt-2">#{player.squad_number}</span>}
                 </div>
               )}
             </div>
@@ -149,17 +146,23 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                 >
                   <div>
                     {entry.team ? (
-                      <Link href={`/spurs-women/teams/${entry.team.id}`} className="spurs-text font-semibold hover:underline">
+                      <Link
+                        href={`/spurs-women/teams/${entry.team.id}`}
+                        className="spurs-text font-semibold hover:underline"
+                      >
                         {entry.team.name}
                       </Link>
                     ) : (
                       <span className="font-semibold">Unknown club</span>
                     )}
                     {entry.squad_number && <span className="opacity-75"> · #{entry.squad_number}</span>}
-                    {entry.on_loan_from_team && <span className="opacity-75"> · On loan from {entry.on_loan_from_team.name}</span>}
+                    {entry.on_loan_from_team && (
+                      <span className="opacity-75"> · On loan from {entry.on_loan_from_team.name}</span>
+                    )}
                   </div>
                   <div className="opacity-75 text-sm">
-                    {entry.joined_on ? formatDateConsistent(entry.joined_on) : 'Unknown'} – {entry.left_on ? formatDateConsistent(entry.left_on) : 'Present'}
+                    {entry.joined_on ? formatDateConsistent(entry.joined_on) : 'Unknown'} –{' '}
+                    {entry.left_on ? formatDateConsistent(entry.left_on) : 'Present'}
                   </div>
                 </li>
               ))}
@@ -229,7 +232,10 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                         const { match } = appearance;
                         const opponent = match.is_home_match ? match.away_team : match.home_team;
                         return (
-                          <tr key={match.id} className="border-b border-[var(--spurs-table-row-border)] dark:border-[var(--spurs-table-row-border-dark)] hover:bg-[var(--spurs-opacity-20)]">
+                          <tr
+                            key={match.id}
+                            className="border-b border-[var(--spurs-table-row-border)] dark:border-[var(--spurs-table-row-border-dark)] hover:bg-[var(--spurs-opacity-20)]"
+                          >
                             <td className="py-3 px-4 spurs-text opacity-75 whitespace-nowrap">
                               {formatDateForCard(match.date)}
                             </td>
@@ -242,9 +248,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                                 {opponent?.name || 'Unknown'} ({match.is_home_match ? 'H' : 'A'})
                               </Link>
                             </td>
-                            <td className="py-3 px-4 spurs-text opacity-75">
-                              {match.competitions?.name || '-'}
-                            </td>
+                            <td className="py-3 px-4 spurs-text opacity-75">{match.competitions?.name || '-'}</td>
                             <td className="py-3 px-4 text-center spurs-text">
                               {match.spurs_score ?? '-'} - {match.opponent_score ?? '-'}
                             </td>

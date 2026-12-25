@@ -68,7 +68,7 @@
 }
 
 .role-description li::before {
-  content: '▸';
+  content: "▸";
   position: absolute;
   left: 0;
   color: var(--brand-primary-dark);
@@ -228,7 +228,9 @@
 .image-gallery img {
   border-radius: 8px;
   box-shadow: 0 2px 10px var(--shadow-dark);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   cursor: pointer;
 }
 

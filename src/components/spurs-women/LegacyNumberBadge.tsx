@@ -16,7 +16,10 @@ const SHIELD_PATH = 'M12 1 L22 4.6 V13 C22 20.3 17.6 25.4 12 27.4 C6.4 25.4 2 20
 // how many digits its number has - see WEB-142 follow-up feedback that a
 // per-digit-count shrink made "sm" numbers too small to read, and that
 // variable-width badges weren't wanted either.
-const SIZES: Record<NonNullable<LegacyNumberBadgeProps['size']>, { width: number; height: number; fontSize: number }> = {
+const SIZES: Record<
+  NonNullable<LegacyNumberBadgeProps['size']>,
+  { width: number; height: number; fontSize: number }
+> = {
   sm: { width: 26, height: 30, fontSize: 10 },
   md: { width: 38, height: 44, fontSize: 15 },
   lg: { width: 61, height: 71, fontSize: 24 },

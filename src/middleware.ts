@@ -1,8 +1,8 @@
-import { updateSession } from '@/lib/supabase/middleware'
-import { type NextRequest } from 'next/server'
+import { updateSession } from '@/lib/supabase/middleware';
+import { type NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
-  return await updateSession(request)
+  return await updateSession(request);
 }
 
 export const config = {
@@ -11,4 +11,4 @@ export const config = {
   // Running it on every other route pays for a Supabase auth revalidation
   // call on page loads that never use the result - see WEB-176.
   matcher: ['/spurs-women/admin/:path*', '/api/admin/:path*', '/spurs-women/profile/:path*'],
-}
+};

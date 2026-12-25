@@ -1,4 +1,10 @@
-const { JOBS, RULES, ruleFor, jobsToRun, jobsToRunForPush } = require('../../.github/actions/detect-code-changes/rules');
+const {
+  JOBS,
+  RULES,
+  ruleFor,
+  jobsToRun,
+  jobsToRunForPush,
+} = require('../../.github/actions/detect-code-changes/rules');
 
 const NONE = { lint: false, typecheck: false, test: false, build: false, e2e: false };
 const ALL = { lint: true, typecheck: true, test: true, build: true, e2e: true };
@@ -44,15 +50,17 @@ describe('jobsToRun for a single changed file', () => {
     // Scripts
     ['scripts/validate-manifest.js', only('lint', 'typecheck', 'test')],
     ['scripts/lib/preview-build-filter.js', only('lint', 'typecheck', 'test')],
-    // Lint config
+    // Lint and format config, plus vercel.json, which only Prettier reads
     ['eslint.config.mjs', only('lint')],
+    ['.prettierrc.json', only('lint')],
+    ['.prettierignore', only('lint')],
+    ['vercel.json', only('lint')],
     ['.stylelintrc.json', only('lint')],
     ['stylelint-rules/no-unlayered-globals.mjs', only('lint')],
     ['stryker.conf.mjs', only('lint')],
     // Not read by CI
     ['supabase/migrations/20261222_add_column.sql', NONE],
     ['supabase/config.toml', NONE],
-    ['vercel.json', NONE],
     ['.claude/settings.json', NONE],
     ['skills-lock.json', NONE],
     // Today's exemptions
@@ -65,6 +73,7 @@ describe('jobsToRun for a single changed file', () => {
     ['reference/decisions/notes.txt', NONE],
     ['public/spurs-women/photo-gallery.manifest.json', NONE],
     ['.gitignore', NONE],
+    ['.git-blame-ignore-revs', NONE],
   ])('%s', (file, expected) => {
     expect(jobsToRun([file])).toEqual(expected);
   });
@@ -76,19 +85,17 @@ describe('unclassified paths', () => {
     (file) => {
       expect(ruleFor(file).name).toMatch(/unclassified/);
       expect(jobsToRun([file])).toEqual(ALL);
-    },
+    }
   );
 });
 
 describe('jobsToRun for several files', () => {
   it('runs the union of every file’s jobs', () => {
-    expect(jobsToRun(['tests/home.spec.ts', 'jest.config.js'])).toEqual(
-      only('lint', 'typecheck', 'test', 'e2e'),
-    );
+    expect(jobsToRun(['tests/home.spec.ts', 'jest.config.js'])).toEqual(only('lint', 'typecheck', 'test', 'e2e'));
   });
 
   it('runs nothing for a docs and migrations PR', () => {
-    expect(jobsToRun(['README.md', 'supabase/migrations/1.sql', 'vercel.json'])).toEqual(NONE);
+    expect(jobsToRun(['README.md', 'supabase/migrations/1.sql'])).toEqual(NONE);
   });
 
   it('runs everything when any file is site code', () => {
@@ -105,6 +112,7 @@ describe('jobsToRunForPush', () => {
     [['README.md', 'reference/x.md'], NONE],
     [['public/spurs-women/photo-gallery.manifest.json'], NONE],
     [['.gitignore'], NONE],
+    [['.git-blame-ignore-revs'], NONE],
     // Anything else runs everything, even where the PR rules would skip jobs.
     [['tests/home.spec.ts'], ALL],
     [['supabase/migrations/1.sql'], ALL],

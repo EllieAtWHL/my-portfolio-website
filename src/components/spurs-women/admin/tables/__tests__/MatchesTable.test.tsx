@@ -2,9 +2,23 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MatchesTable } from '../MatchesTable';
 import type { Match, Team, Competition } from '@/types/spurs-women-admin';
 
-const spurs: Team = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', is_tottenham: true, primary_color: null, secondary_color: null };
-const arsenal: Team = { id: 2, name: 'Arsenal', short_name: 'ARS', is_tottenham: false, primary_color: null, secondary_color: null };
-const competition: Competition = { id: 'comp-1', name: 'Women\'s Super League', type: 'league', nickname: 'WSL' };
+const spurs: Team = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  is_tottenham: true,
+  primary_color: null,
+  secondary_color: null,
+};
+const arsenal: Team = {
+  id: 2,
+  name: 'Arsenal',
+  short_name: 'ARS',
+  is_tottenham: false,
+  primary_color: null,
+  secondary_color: null,
+};
+const competition: Competition = { id: 'comp-1', name: "Women's Super League", type: 'league', nickname: 'WSL' };
 
 const match: Match = {
   id: 'match-1',
@@ -38,7 +52,9 @@ const match: Match = {
 
 describe('MatchesTable', () => {
   it('renders a row per match with resolved team/competition names', () => {
-    render(<MatchesTable matches={[match]} teams={[spurs, arsenal]} competitions={[competition]} onSelect={() => {}} />);
+    render(
+      <MatchesTable matches={[match]} teams={[spurs, arsenal]} competitions={[competition]} onSelect={() => {}} />
+    );
 
     expect(screen.getByText('2026-03-01')).toBeInTheDocument();
     expect(screen.getByText('Spurs vs ARS')).toBeInTheDocument();
@@ -55,7 +71,9 @@ describe('MatchesTable', () => {
 
   it('calls onSelect with the clicked match when a row is clicked', () => {
     const onSelect = jest.fn();
-    render(<MatchesTable matches={[match]} teams={[spurs, arsenal]} competitions={[competition]} onSelect={onSelect} />);
+    render(
+      <MatchesTable matches={[match]} teams={[spurs, arsenal]} competitions={[competition]} onSelect={onSelect} />
+    );
 
     fireEvent.click(screen.getByText('2026-03-01'));
 

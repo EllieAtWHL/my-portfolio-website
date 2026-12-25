@@ -75,12 +75,10 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
             tabIndex={-1}
           >
             <div className="flex justify-between items-center p-4 border-b border-gray-600">
-              <span id={titleId} className="text-lg font-medium spurs-text">Select a Color</span>
-              <Button
-                variant="spurs"
-                size="sm"
-                onClick={() => setIsOpen(false)}
-              >
+              <span id={titleId} className="text-lg font-medium spurs-text">
+                Select a Color
+              </span>
+              <Button variant="spurs" size="sm" onClick={() => setIsOpen(false)}>
                 ✕
               </Button>
             </div>
@@ -124,10 +122,7 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
               >
                 Clear Selection
               </Button>
-              <Button
-                variant="spurs"
-                onClick={() => setIsOpen(false)}
-              >
+              <Button variant="spurs" onClick={() => setIsOpen(false)}>
                 Cancel
               </Button>
             </div>

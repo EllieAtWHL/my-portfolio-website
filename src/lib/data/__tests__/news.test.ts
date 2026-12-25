@@ -121,7 +121,9 @@ describe('news data layer', () => {
       const episodes = await getPodcasts();
 
       const insideN17 = episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!;
-      expect(insideN17.title).toBe("Kirsty Hanson goal boosts Spurs' Champions League hopes | Inside N17: Spurs Women Episode 2");
+      expect(insideN17.title).toBe(
+        "Kirsty Hanson goal boosts Spurs' Champions League hopes | Inside N17: Spurs Women Episode 2"
+      );
       expect(insideN17.description).toBe(
         "Host, Jacob Bernstein, is joined by Charlotte Davey and Tom Arch to discuss Spurs' 1-0 win against Charlton. Thanks & enjoy."
       );
@@ -132,7 +134,8 @@ describe('news data layer', () => {
     });
 
     it('decodes numeric, hex and named entities in titles, and leaves unknown ones alone', async () => {
-      const item = '<item><title>Spurs &#x2019;n&#8217; City &amp; &bogus; &#99999999;</title><description>d</description><link>https://example.com/ep</link></item>';
+      const item =
+        '<item><title>Spurs &#x2019;n&#8217; City &amp; &bogus; &#99999999;</title><description>d</description><link>https://example.com/ep</link></item>';
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
 
@@ -143,7 +146,8 @@ describe('news data layer', () => {
     });
 
     it('decodes entity-encoded markup outside CDATA before stripping it', async () => {
-      const item = '<item><title>T</title><description>&lt;p&gt;New &lt;b&gt;episode&lt;/b&gt;&lt;/p&gt;</description><link>https://example.com/ep</link></item>';
+      const item =
+        '<item><title>T</title><description>&lt;p&gt;New &lt;b&gt;episode&lt;/b&gt;&lt;/p&gt;</description><link>https://example.com/ep</link></item>';
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
 
@@ -166,7 +170,8 @@ describe('news data layer', () => {
     });
 
     it('ignores a non-http(s) <link>, using the enclosure or else the show page', async () => {
-      const withEnclosure = '<item><title>T</title><description>d</description><link>javascript:alert(1)</link><enclosure url="https://media.example.com/ep.mp3" length="1" type="audio/mpeg"/></item>';
+      const withEnclosure =
+        '<item><title>T</title><description>d</description><link>javascript:alert(1)</link><enclosure url="https://media.example.com/ep.mp3" length="1" type="audio/mpeg"/></item>';
       const withNothing = '<item><title>T</title><description>d</description><link>/relative/path</link></item>';
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (global as any).fetch = jest.fn((url: string) =>
@@ -177,7 +182,9 @@ describe('news data layer', () => {
       const episodes = await getPodcasts();
 
       expect(episodes.find((e) => e.podcastName === 'Hometown Glory')!.url).toBe('https://media.example.com/ep.mp3');
-      expect(episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!.url).toBe('https://open.spotify.com/show/6V51QBSG0kwoL6pTmEsCiJ');
+      expect(episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!.url).toBe(
+        'https://open.spotify.com/show/6V51QBSG0kwoL6pTmEsCiJ'
+      );
     });
 
     it('returns episodes in PODCAST_FEEDS order', async () => {
@@ -202,7 +209,7 @@ describe('news data layer', () => {
       const podcastsCall = createCachedFunction.mock.calls.find(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (call: any[]) => call[1].tags.includes('podcasts')
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ) as any[];
       expect(podcastsCall[1].keyParts).toEqual(expect.arrayContaining(PODCAST_FEEDS.map((feed) => feed.rssUrl)));
     });
@@ -247,7 +254,7 @@ describe('news data layer', () => {
         const hg = episodes.find((e) => e.podcastName === 'Hometown Glory')!;
         expect(hg.title).toBe('Current Episode');
         expect(hg.url).toBe('https://open.spotify.com/show/7meFK8F2RWHACIHjoRqso9');
-        expect(hg.description).toContain('Tottenham men\'s and women\'s teams');
+        expect(hg.description).toContain("Tottenham men's and women's teams");
 
         const insideN17 = episodes.find((e) => e.podcastName === 'Inside N17: Spurs Women')!;
         expect(insideN17.title).toBe('Current Episode');
@@ -315,7 +322,8 @@ describe('news data layer', () => {
     });
 
     it('reports "Unknown Duration" and "Unknown Date" when those tags are missing', async () => {
-      const item = '<item><title>No Meta</title><description>desc</description><link>https://example.com/ep</link></item>';
+      const item =
+        '<item><title>No Meta</title><description>desc</description><link>https://example.com/ep</link></item>';
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (global as any).fetch = jest.fn(() => Promise.resolve(makeRssResponse(true, xmlWith(item))));
 
@@ -329,7 +337,9 @@ describe('news data layer', () => {
 
   describe('getSpursWomenNews / getSpursWomenVideos (cached wrappers)', () => {
     it('getSpursWomenNews returns the articles from the RSS layer', async () => {
-      const articles = [{ title: 'A', link: 'l', pubDate: 'p', content: 'c', contentSnippet: 'cs', guid: 'g', isoDate: 'i' }];
+      const articles = [
+        { title: 'A', link: 'l', pubDate: 'p', content: 'c', contentSnippet: 'cs', guid: 'g', isoDate: 'i' },
+      ];
       jest.doMock('@/lib/rss', () => ({
         fetchSpursWomenNews: jest.fn(async () => articles),
         fetchSpursWomenVideos: jest.fn(async () => []),
@@ -343,7 +353,9 @@ describe('news data layer', () => {
 
     it('getSpursWomenNews rejects when the RSS layer keeps failing', async () => {
       jest.doMock('@/lib/rss', () => ({
-        fetchSpursWomenNews: jest.fn(async () => { throw new Error('rss down'); }),
+        fetchSpursWomenNews: jest.fn(async () => {
+          throw new Error('rss down');
+        }),
         fetchSpursWomenVideos: jest.fn(async () => []),
       }));
 

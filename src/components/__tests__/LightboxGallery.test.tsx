@@ -9,17 +9,13 @@ const photos: PhotoMedia[] = [
 
 describe('LightboxGallery', () => {
   it('renders nothing when closed', () => {
-    const { container } = render(
-      <LightboxGallery photos={photos} isOpen={false} onClose={jest.fn()} />
-    );
+    const { container } = render(<LightboxGallery photos={photos} isOpen={false} onClose={jest.fn()} />);
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it('shows a pulsing placeholder, not a spinner, before the image loads', () => {
-    const { container } = render(
-      <LightboxGallery photos={photos} isOpen={true} onClose={jest.fn()} />
-    );
+    const { container } = render(<LightboxGallery photos={photos} isOpen={true} onClose={jest.fn()} />);
 
     expect(container.querySelector('.animate-spin')).not.toBeInTheDocument();
     expect(screen.getByRole('status', { name: /loading image/i })).toHaveClass('animate-pulse');

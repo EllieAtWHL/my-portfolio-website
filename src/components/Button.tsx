@@ -12,21 +12,24 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ 
-    className, 
-    variant = 'primary', 
-    size = 'md', 
-    loading = false, 
-    icon, 
-    iconPosition = 'left',
-    fullWidth = false,
-    asChild = false,
-    children, 
-    disabled,
-    ...props 
-  }, ref) => {
+  (
+    {
+      className,
+      variant = 'primary',
+      size = 'md',
+      loading = false,
+      icon,
+      iconPosition = 'left',
+      fullWidth = false,
+      asChild = false,
+      children,
+      disabled,
+      ...props
+    },
+    ref
+  ) => {
     const baseClasses = 'button transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
-    
+
     const variantClasses = {
       primary: 'button primary',
       secondary: 'button secondary',
@@ -39,20 +42,21 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // background-image, so bg-transparent (background-color only) doesn't
       // clear it - bg-none does. shadow-none drops .button's green glow.
       // Without all three it renders as a filled button instead of "text-only".
-      ghost: 'bg-none bg-transparent dark:bg-transparent shadow-none text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800',
-      spurs: 'spurs-button'
+      ghost:
+        'bg-none bg-transparent dark:bg-transparent shadow-none text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800',
+      spurs: 'spurs-button',
     };
-    
+
     const sizeClasses = {
       xs: '!px-1.5 !py-1 text-sm',
       sm: '!px-3 !py-1.5 text-sm',
       md: '!px-4 !py-2 text-base',
-      lg: '!px-6 !py-3 text-lg'
+      lg: '!px-6 !py-3 text-lg',
     };
-    
+
     const widthClasses = fullWidth ? 'w-full' : '';
     const disabledClasses = disabled || loading ? 'opacity-50 cursor-not-allowed' : '';
-    
+
     const buttonClasses = cn(
       baseClasses,
       variantClasses[variant],
@@ -64,11 +68,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const renderIcon = () => {
       if (!icon) return null;
-      return (
-        <span className={cn('flex-shrink-0', iconPosition === 'left' ? 'mr-2' : 'ml-2')}>
-          {icon}
-        </span>
-      );
+      return <span className={cn('flex-shrink-0', iconPosition === 'left' ? 'mr-2' : 'ml-2')}>{icon}</span>;
     };
 
     const renderContent = () => {
@@ -101,12 +101,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      <button
-        className={buttonClasses}
-        ref={ref}
-        disabled={disabled || loading}
-        {...props}
-      >
+      <button className={buttonClasses} ref={ref} disabled={disabled || loading} {...props}>
         {renderContent()}
       </button>
     );

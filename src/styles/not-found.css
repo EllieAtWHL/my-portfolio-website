@@ -77,19 +77,17 @@
   left: 12px;
   right: 12px;
   bottom: 0;
-  background: 
+  background:
     linear-gradient(var(--white-opacity-30) 1px, transparent 1px),
-    linear-gradient(90deg, var(--white-opacity-30) 1px, transparent 1px),
-    var(--brand-opacity-10);
+    linear-gradient(90deg, var(--white-opacity-30) 1px, transparent 1px), var(--brand-opacity-10);
   background-size: 8px 8px;
   border-radius: 0 0 4px 4px;
 }
 
 .dark .net {
-  background: 
+  background:
     linear-gradient(var(--white-opacity-20) 1px, transparent 1px),
-    linear-gradient(90deg, var(--white-opacity-20) 1px, transparent 1px),
-    var(--spurs-opacity-15);
+    linear-gradient(90deg, var(--white-opacity-20) 1px, transparent 1px), var(--spurs-opacity-15);
   background-size: 8px 8px;
 }
 
@@ -174,7 +172,7 @@
 }
 
 .target::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -186,7 +184,7 @@
 }
 
 .target::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -280,7 +278,8 @@
 }
 
 @keyframes bounce-ball {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -401,17 +400,16 @@
     width: 200px;
     height: 133px;
   }
-  
+
   .not-found-title {
     font-size: clamp(3rem, 12vw, 5rem);
   }
-  
+
   .not-found-subtitle {
     font-size: clamp(1.2rem, 3vw, 1.5rem);
   }
-  
+
   .not-found-message {
     font-size: 1rem;
   }
 }
-

@@ -23,7 +23,9 @@ describe('PodcastCard', () => {
 
   it('shows the Inside N17: Spurs Women logo', () => {
     render(<PodcastCard episode={episode('Inside N17: Spurs Women')} />);
-    expect(imageSrc(screen.getByAltText('Inside N17: Spurs Women logo'))).toBe('/spurs-women/InsideN17SpursWomenLogo.jpg');
+    expect(imageSrc(screen.getByAltText('Inside N17: Spurs Women logo'))).toBe(
+      '/spurs-women/InsideN17SpursWomenLogo.jpg'
+    );
   });
 
   it('renders without a logo when the podcast has none configured', () => {

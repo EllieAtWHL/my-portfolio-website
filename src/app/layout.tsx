@@ -1,21 +1,21 @@
-import type { Metadata, Viewport } from "next";
-import { Nokora } from "next/font/google";
-import "./globals.css";
-import ThemeProvider from "../components/ThemeProvider";
-import Script from "next/script";
-import { OfflineBanner } from "../components/OfflineBanner";
-import { ServiceWorkerRegistration } from "../components/ServiceWorkerRegistration";
-import CookieConsentProvider from "../components/CookieConsentProvider";
-import { CookieConsentBanner } from "../components/CookieConsentBanner";
-import { FullStoryLoader } from "../components/FullStoryLoader";
-import { ConsentGatedVercelScripts } from "../components/ConsentGatedVercelScripts";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import type { Metadata, Viewport } from 'next';
+import { Nokora } from 'next/font/google';
+import './globals.css';
+import ThemeProvider from '../components/ThemeProvider';
+import Script from 'next/script';
+import { OfflineBanner } from '../components/OfflineBanner';
+import { ServiceWorkerRegistration } from '../components/ServiceWorkerRegistration';
+import CookieConsentProvider from '../components/CookieConsentProvider';
+import { CookieConsentBanner } from '../components/CookieConsentBanner';
+import { FullStoryLoader } from '../components/FullStoryLoader';
+import { ConsentGatedVercelScripts } from '../components/ConsentGatedVercelScripts';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 const nokora = Nokora({
-  subsets: ["khmer", "latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-nokora",
-  display: "swap",
+  subsets: ['khmer', 'latin'],
+  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-nokora',
+  display: 'swap',
 });
 
 // Name-first titles/description so the site ranks for "Ellie Matthewman"
@@ -48,16 +48,9 @@ export const viewport: Viewport = {
   themeColor: '#2d5a2d',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-theme-loading
-      className={nokora.variable}
-    >
+    <html lang="en" suppressHydrationWarning data-theme-loading className={nokora.variable}>
       <head>
         <Script src="/theme-script.js" strategy="beforeInteractive" />
       </head>

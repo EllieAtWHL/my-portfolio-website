@@ -18,92 +18,92 @@ const slides: SlideData[] = [
     alt: 'In the dressing room for the Opening Ceremony',
     caption: 'In the dressing room for the Opening Ceremony',
     width: 2048,
-    height: 1536
+    height: 1536,
   },
   {
     src: '/london-2012/ocPreShow.jpg',
     alt: 'Outside the stadium prior to the Opening Ceremony',
     caption: 'Outside the stadium prior to the Opening Ceremony',
     width: 960,
-    height: 720
+    height: 720,
   },
   {
     src: '/london-2012/torDrummer.jpg',
     alt: 'Drumming on the Tor during the 2nd Technical Rehearsal',
     caption: 'Drumming on the Tor during the 2nd Technical Rehearsal',
     width: 960,
-    height: 540
+    height: 540,
   },
   {
     src: '/london-2012/underRings.jpg',
     alt: 'We "made" the Olympic Rings!',
     caption: 'We "made" the Olympic Rings!',
     width: 1436,
-    height: 902
+    height: 902,
   },
   {
     src: '/london-2012/torDrummers.jpg',
     alt: 'The Tor Drummers',
     caption: 'The Tor Drummers',
     width: 594,
-    height: 395
+    height: 395,
   },
   {
     src: '/london-2012/sideRings.jpg',
     alt: 'The rings forming during the 2nd Technical Rehearsal',
     caption: 'The rings forming during the 2nd Technical Rehearsal',
     width: 960,
-    height: 540
+    height: 540,
   },
   {
     src: '/london-2012/parade1.jpg',
     alt: 'The "sheepdog" drummers in their pen',
     caption: 'The "sheepdog" drummers in their pen',
     width: 2048,
-    height: 1362
+    height: 1362,
   },
   {
     src: '/london-2012/parade2.jpg',
     alt: 'Following Team GB',
     caption: 'Following Team GB',
     width: 960,
-    height: 639
+    height: 639,
   },
   {
     src: '/london-2012/ccDressingRoom.jpg',
     alt: 'In the dressing room for the Closing Ceremony',
     caption: 'In the dressing room for the Closing Ceremony',
     width: 720,
-    height: 960
+    height: 960,
   },
   {
     src: '/london-2012/ccDressSign.jpg',
     alt: 'Waiting backstage at the rehearsal the morning of the Closing Ceremony',
     caption: 'Waiting backstage at the rehearsal the morning of the Closing Ceremony',
     width: 720,
-    height: 960
+    height: 960,
   },
   {
     src: '/london-2012/DannyKristian.jpg',
     alt: 'With Olympic bronze medalists Danny Purvis and Kristian Thomas',
     caption: 'With Olympic bronze medalists Danny Purvis and Kristian Thomas',
     width: 960,
-    height: 720
+    height: 720,
   },
   {
     src: '/london-2012/Louis.jpg',
     alt: 'With Olympic bronze medalist Louis Smith',
     caption: 'With Olympic bronze medalist Louis Smith',
     width: 720,
-    height: 960
+    height: 960,
   },
   {
     src: '/london-2012/ccShowOver.jpg',
     alt: 'The End of the Closing Ceremony',
     caption: 'The End of the Closing Ceremony',
     width: 960,
-    height: 720
-  }
+    height: 720,
+  },
 ];
 
 export default function London2012Gallery() {
@@ -159,9 +159,10 @@ export default function London2012Gallery() {
             const photoRatio = slide.width / slide.height;
             const availableRatio = containerSize.width / containerSize.height || photoRatio;
             const isMeasured = containerSize.width > 0 && containerSize.height > 0;
-            const [boxWidth, boxHeight] = availableRatio > photoRatio
-              ? [containerSize.height * photoRatio, containerSize.height]
-              : [containerSize.width, containerSize.width / photoRatio];
+            const [boxWidth, boxHeight] =
+              availableRatio > photoRatio
+                ? [containerSize.height * photoRatio, containerSize.height]
+                : [containerSize.width, containerSize.width / photoRatio];
 
             return (
               <div
@@ -188,7 +189,9 @@ export default function London2012Gallery() {
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
                   />
                   <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-4">
-                    <div className="text-sm mb-1">{index + 1} / {slides.length}</div>
+                    <div className="text-sm mb-1">
+                      {index + 1} / {slides.length}
+                    </div>
                     <div className="text-base">{slide.caption}</div>
                   </div>
                 </div>

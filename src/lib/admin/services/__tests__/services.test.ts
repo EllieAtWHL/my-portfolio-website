@@ -39,7 +39,8 @@ function from(table: string) {
     },
     order: () => builder,
     maybeSingle: answer,
-    then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) => answer().then(resolve, reject),
+    then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+      answer().then(resolve, reject),
   };
   return builder;
 }
@@ -117,10 +118,23 @@ describe('match service', () => {
     });
 
     it('stores blank text, select and score inputs as null, never "" or 0', async () => {
-      await services.createMatch({ ...validMatch, notes: '  ', kickoff_time: '', stadium_id: '', spurs_score: null, opponent_score: null });
+      await services.createMatch({
+        ...validMatch,
+        notes: '  ',
+        kickoff_time: '',
+        stadium_id: '',
+        spurs_score: null,
+        opponent_score: null,
+      });
 
       expect(writes()[0].values).toEqual(
-        expect.objectContaining({ notes: null, kickoff_time: null, stadium_id: null, spurs_score: null, opponent_score: null })
+        expect.objectContaining({
+          notes: null,
+          kickoff_time: null,
+          stadium_id: null,
+          spurs_score: null,
+          opponent_score: null,
+        })
       );
     });
 
@@ -156,10 +170,18 @@ describe('match service', () => {
 
     it.each([
       ['a half-entered extra-time score', { spurs_score_aet: 2 }, 'Enter both extra-time scores, or neither.'],
-      ['extra time after a decisive 90 minutes', { spurs_score: 2, spurs_score_aet: 3, opponent_score_aet: 1 }, 'Extra time is only possible'],
-      ['penalties after a decisive extra time', { spurs_score_aet: 2, opponent_score_aet: 1, spurs_score_pens: 4, opponent_score_pens: 3 }, 'Penalties are only possible'],
-      ['a level shootout', { spurs_score_pens: 4, opponent_score_pens: 4 }, 'can\'t end level'],
-      ['extra-time goals going down', { spurs_score_aet: 0, opponent_score_aet: 0 }, 'can\'t be lower'],
+      [
+        'extra time after a decisive 90 minutes',
+        { spurs_score: 2, spurs_score_aet: 3, opponent_score_aet: 1 },
+        'Extra time is only possible',
+      ],
+      [
+        'penalties after a decisive extra time',
+        { spurs_score_aet: 2, opponent_score_aet: 1, spurs_score_pens: 4, opponent_score_pens: 3 },
+        'Penalties are only possible',
+      ],
+      ['a level shootout', { spurs_score_pens: 4, opponent_score_pens: 4 }, "can't end level"],
+      ['extra-time goals going down', { spurs_score_aet: 0, opponent_score_aet: 0 }, "can't be lower"],
     ])('enforces the match score rules: rejects %s', async (_label, change, message) => {
       await expectServiceError(services.createMatch({ ...validMatch, ...change }), 400, message);
       expect(writes()).toEqual([]);
@@ -173,7 +195,8 @@ describe('match service', () => {
     });
 
     it('maps a database constraint violation to a 400', async () => {
-      respond = (q) => (q.op === 'insert' ? { data: null, error: { message: 'violates foreign key', code: '23503' } } : {});
+      respond = (q) =>
+        q.op === 'insert' ? { data: null, error: { message: 'violates foreign key', code: '23503' } } : {};
       await expectServiceError(services.createMatch(validMatch), 400, 'violates foreign key');
       expect(invalidation.invalidateMatchCache).not.toHaveBeenCalled();
     });
@@ -285,7 +308,9 @@ describe('stadium service', () => {
     };
 
     await services.updateStadium({ id: UUID_A, spurs_women: false });
-    expect(writes()).toEqual([expect.objectContaining({ table: 'stadia', op: 'update', values: { spurs_women: false } })]);
+    expect(writes()).toEqual([
+      expect.objectContaining({ table: 'stadia', op: 'update', values: { spurs_women: false } }),
+    ]);
     expect(invalidation.invalidateStadiumCache).toHaveBeenCalled();
   });
 });
@@ -298,7 +323,9 @@ describe('stadium name service', () => {
         : { data: [{ id: UUID_A }] };
 
     await services.updateStadiumName({ id: UUID_A, name: 'New' });
-    expect(writes()).toEqual([expect.objectContaining({ table: 'stadium_names', op: 'update', values: { name: 'New' } })]);
+    expect(writes()).toEqual([
+      expect.objectContaining({ table: 'stadium_names', op: 'update', values: { name: 'New' } }),
+    ]);
     expect(invalidation.invalidateStadiumNamesCache).toHaveBeenCalled();
   });
 
@@ -307,7 +334,7 @@ describe('stadium name service', () => {
     await expectServiceError(
       services.createStadiumName({ stadium_id: UUID_B, name: 'X', valid_from: '2020-01-01', valid_to: '2019-01-01' }),
       400,
-      'Valid To can\'t be before Valid From.'
+      "Valid To can't be before Valid From."
     );
   });
 });
@@ -315,10 +342,19 @@ describe('stadium name service', () => {
 describe('player service', () => {
   it('stores blanks as null and validates position and image URL', async () => {
     await services.createPlayer({ first_name: '', last_name: 'Grant', position: '', profile_image_url: '' });
-    expect(writes()[0].values).toEqual({ first_name: null, last_name: 'Grant', position: null, profile_image_url: null });
+    expect(writes()[0].values).toEqual({
+      first_name: null,
+      last_name: 'Grant',
+      position: null,
+      profile_image_url: null,
+    });
 
     await expectServiceError(services.createPlayer({ last_name: 'Grant', position: 'Winger' }), 400, /position/);
-    await expectServiceError(services.createPlayer({ last_name: 'Grant', profile_image_url: 'javascript:alert(1)' }), 400, /profile_image_url/);
+    await expectServiceError(
+      services.createPlayer({ last_name: 'Grant', profile_image_url: 'javascript:alert(1)' }),
+      400,
+      /profile_image_url/
+    );
     await expectServiceError(services.createPlayer({ last_name: '   ' }), 400, 'last_name: is required');
   });
 
@@ -330,14 +366,18 @@ describe('player service', () => {
       await services.createPlayer({ last_name: 'Grant', retired_on: '' });
       expect(writes().map((q) => (q.values as Record<string, unknown>).retired_on)).toEqual(['2025-05-31', null]);
 
-      await expectServiceError(services.createPlayer({ last_name: 'Grant', retired_on: '31/05/2025' }), 400, /retired_on/);
+      await expectServiceError(
+        services.createPlayer({ last_name: 'Grant', retired_on: '31/05/2025' }),
+        400,
+        /retired_on/
+      );
     });
 
     it('rejects a retirement date before her date of birth', async () => {
       await expectServiceError(
         services.createPlayer({ last_name: 'Grant', date_of_birth: '1995-03-01', retired_on: '1990-01-01' }),
         400,
-        'Retired On can\'t be before Date of Birth.'
+        "Retired On can't be before Date of Birth."
       );
     });
 
@@ -350,8 +390,13 @@ describe('player service', () => {
       const result = await services.updatePlayer({ id: UUID_A, retired_on: '2025-05-31' });
       expect(result.warnings).toEqual([services.RETIRED_WITH_CURRENT_CLUB_WARNING]);
       const openSpells = queries.find((q) => q.table === 'player_history');
-      expect(openSpells?.filters).toEqual([['player_id', UUID_A], ['or', 'left_on.is.null,left_on.gt.2025-05-31']]);
-      expect(writes()).toEqual([expect.objectContaining({ table: 'players', op: 'update', values: { retired_on: '2025-05-31' } })]);
+      expect(openSpells?.filters).toEqual([
+        ['player_id', UUID_A],
+        ['or', 'left_on.is.null,left_on.gt.2025-05-31'],
+      ]);
+      expect(writes()).toEqual([
+        expect.objectContaining({ table: 'players', op: 'update', values: { retired_on: '2025-05-31' } }),
+      ]);
     });
 
     it('saves without a warning once every spell ends on or before her retirement date', async () => {
@@ -382,7 +427,7 @@ describe('team service', () => {
     await expectServiceError(services.deleteTeam({ id: UUID_A }), 400, /id/);
   });
 
-  it('trims the names, so a stray space can\'t get stored (WEB-339)', async () => {
+  it("trims the names, so a stray space can't get stored (WEB-339)", async () => {
     respond = (q) => (q.op === 'select' ? { data: { id: 12 } } : { data: [{ id: 12 }] });
     await services.updateTeam({ id: 12, name: 'Brighton & Hove Albion ', short_name: ' Brighton' });
     expect(writes()[0].values).toEqual({ name: 'Brighton & Hove Albion', short_name: 'Brighton' });
@@ -422,9 +467,19 @@ describe('media service', () => {
     it('looks the link up by match and trimmed url', async () => {
       respond = () => ({ data: [{ id: UUID_A }, { id: UUID_B }], error: null });
 
-      expect(await services.findMediaIdsByUrl({ match_id: MATCH_ID, url: '  https://www.bbc.co.uk/sport ' })).toEqual([UUID_A, UUID_B]);
+      expect(await services.findMediaIdsByUrl({ match_id: MATCH_ID, url: '  https://www.bbc.co.uk/sport ' })).toEqual([
+        UUID_A,
+        UUID_B,
+      ]);
       expect(queries).toEqual([
-        expect.objectContaining({ table: 'media', op: 'select', filters: [['match_id', MATCH_ID], ['url', 'https://www.bbc.co.uk/sport']] }),
+        expect.objectContaining({
+          table: 'media',
+          op: 'select',
+          filters: [
+            ['match_id', MATCH_ID],
+            ['url', 'https://www.bbc.co.uk/sport'],
+          ],
+        }),
       ]);
     });
 
@@ -484,7 +539,7 @@ describe('player history service', () => {
       expect(result.warnings).toEqual([services.SPELL_AFTER_RETIREMENT_WARNING]);
     });
 
-    it('does not warn for a spell that ended by her retirement, or a player who hasn\'t retired', async () => {
+    it("does not warn for a spell that ended by her retirement, or a player who hasn't retired", async () => {
       respond = retired;
       expect((await services.createPlayerHistory({ ...stint, left_on: '2025-05-31' })).warnings).toEqual([]);
 
@@ -497,10 +552,16 @@ describe('player history service', () => {
     it('finds her spells at a club from a date', async () => {
       respond = () => ({ data: [{ id: UUID_B }] });
       expect(await services.findPlayerHistoryIds(stint)).toEqual([UUID_B]);
-      expect(queries[0]).toEqual(expect.objectContaining({
-        table: 'player_history',
-        filters: [['player_id', UUID_A], ['team_id', 1], ['joined_on', '2024-07-01']],
-      }));
+      expect(queries[0]).toEqual(
+        expect.objectContaining({
+          table: 'player_history',
+          filters: [
+            ['player_id', UUID_A],
+            ['team_id', 1],
+            ['joined_on', '2024-07-01'],
+          ],
+        })
+      );
     });
 
     it('rejects a bad date before querying', async () => {
@@ -516,7 +577,11 @@ describe('player stats service', () => {
   it('creates with an upsert on player and match', async () => {
     await services.createPlayerStats(stats);
     expect(writes()).toEqual([
-      expect.objectContaining({ table: 'player_stats', op: 'upsert', options: { onConflict: 'player_id, match_id', ignoreDuplicates: false } }),
+      expect.objectContaining({
+        table: 'player_stats',
+        op: 'upsert',
+        options: { onConflict: 'player_id, match_id', ignoreDuplicates: false },
+      }),
     ]);
     expect(invalidation.invalidatePlayerStatsCache).toHaveBeenCalled();
   });
@@ -539,7 +604,14 @@ describe('player stats service', () => {
 
       expect(await services.findPlayerStatsId({ player_id: UUID_A, match_id: MATCH_ID })).toBe(UUID_B);
       expect(queries).toEqual([
-        expect.objectContaining({ table: 'player_stats', op: 'select', filters: [['player_id', UUID_A], ['match_id', MATCH_ID]] }),
+        expect.objectContaining({
+          table: 'player_stats',
+          op: 'select',
+          filters: [
+            ['player_id', UUID_A],
+            ['match_id', MATCH_ID],
+          ],
+        }),
       ]);
     });
 
@@ -555,7 +627,9 @@ describe('player stats service', () => {
     it('surfaces a database error rather than reporting no row', async () => {
       respond = () => ({ data: null, error: { message: 'connection reset' } });
 
-      await expect(services.findPlayerStatsId({ player_id: UUID_A, match_id: MATCH_ID })).rejects.toThrow('connection reset');
+      await expect(services.findPlayerStatsId({ player_id: UUID_A, match_id: MATCH_ID })).rejects.toThrow(
+        'connection reset'
+      );
     });
   });
 });

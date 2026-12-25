@@ -59,10 +59,12 @@ const SPURS_WOMEN_ONLY = { spurs_women: true };
 async function fetchStadiumBySlugFromDB(slug: string): Promise<Stadium | null> {
   const { data, error } = await supabase
     .from('stadia')
-    .select(`
+    .select(
+      `
       *,
       home_team:home_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham)
-    `)
+    `
+    )
     .eq('slug', slug)
     .eq('spurs_women', true)
     .maybeSingle();
@@ -170,12 +172,14 @@ async function fetchMatchesAtStadiumFromDB(stadiumSlug: string): Promise<any[]> 
   const { data, error } = await fetchAllPaginated((from, to) =>
     supabase
       .from('matches_with_stadium')
-      .select(`
+      .select(
+        `
         *,
         home_team:home_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         competitions:competition_id(name, icon_svg)
-      `)
+      `
+      )
       .eq('stadium_slug', stadiumSlug)
       .order('date', { ascending: false })
       .order('id', { ascending: true })
@@ -193,77 +197,53 @@ async function fetchMatchesAtStadiumFromDB(stadiumSlug: string): Promise<any[]> 
 }
 
 // Cached functions for stadium data
-export const getStadiumBySlug = createCachedFunction(
-  fetchStadiumBySlugFromDB,
-  {
-    keyParts: ['stadium', 'by-slug'],
-    tags: [CACHE_TAGS.STADIUMS],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getStadiumBySlug = createCachedFunction(fetchStadiumBySlugFromDB, {
+  keyParts: ['stadium', 'by-slug'],
+  tags: [CACHE_TAGS.STADIUMS],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getStadiumsForTeam = createCachedFunction(
-  fetchStadiumsForTeamFromDB,
-  {
-    keyParts: ['stadiums', 'for-team'],
-    tags: [CACHE_TAGS.STADIUMS],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getStadiumsForTeam = createCachedFunction(fetchStadiumsForTeamFromDB, {
+  keyParts: ['stadiums', 'for-team'],
+  tags: [CACHE_TAGS.STADIUMS],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getAllStadiums = createCachedFunction(
-  fetchAllStadiumsFromDB,
-  {
-    keyParts: ['stadiums', 'all'],
-    tags: [CACHE_TAGS.STADIUMS],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getAllStadiums = createCachedFunction(fetchAllStadiumsFromDB, {
+  keyParts: ['stadiums', 'all'],
+  tags: [CACHE_TAGS.STADIUMS],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getGroundhopperStadiums = createCachedFunction(
-  fetchGroundhopperStadiumsFromDB,
-  {
-    keyParts: ['stadiums', 'groundhopper'],
-    tags: [CACHE_TAGS.STADIUMS],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getGroundhopperStadiums = createCachedFunction(fetchGroundhopperStadiumsFromDB, {
+  keyParts: ['stadiums', 'groundhopper'],
+  tags: [CACHE_TAGS.STADIUMS],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getStadiumsWithMatchCounts = createCachedFunction(
-  fetchStadiumsWithMatchCountsFromDB,
-  {
-    keyParts: ['stadiums', 'with-counts'],
-    tags: [CACHE_TAGS.STADIUMS],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getStadiumsWithMatchCounts = createCachedFunction(fetchStadiumsWithMatchCountsFromDB, {
+  keyParts: ['stadiums', 'with-counts'],
+  tags: [CACHE_TAGS.STADIUMS],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getStadiumNames = createCachedFunction(
-  fetchStadiumNamesFromDB,
-  {
-    keyParts: ['stadium-names', 'by-stadium-id'],
-    tags: [CACHE_TAGS.STADIUM_NAMES],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getStadiumNames = createCachedFunction(fetchStadiumNamesFromDB, {
+  keyParts: ['stadium-names', 'by-stadium-id'],
+  tags: [CACHE_TAGS.STADIUM_NAMES],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getAllStadiumNames = createCachedFunction(
-  fetchAllStadiumNamesFromDB,
-  {
-    keyParts: ['stadium-names', 'all'],
-    tags: [CACHE_TAGS.STADIUM_NAMES],
-    revalidate: CACHE_TTL.STADIUM_DATA,
-  }
-);
+export const getAllStadiumNames = createCachedFunction(fetchAllStadiumNamesFromDB, {
+  keyParts: ['stadium-names', 'all'],
+  tags: [CACHE_TAGS.STADIUM_NAMES],
+  revalidate: CACHE_TTL.STADIUM_DATA,
+});
 
-export const getMatchesAtStadium = createCachedFunction(
-  fetchMatchesAtStadiumFromDB,
-  {
-    keyParts: ['matches', 'at-stadium'],
-    tags: [CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getMatchesAtStadium = createCachedFunction(fetchMatchesAtStadiumFromDB, {
+  keyParts: ['matches', 'at-stadium'],
+  tags: [CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});
 
 // A plain object rather than a Map, since unstable_cache stores results as JSON.
 // Keeps each stadium's names in the order given, which getCurrentStadiumName
@@ -284,7 +264,7 @@ export function getCurrentStadiumName(stadiumNames: StadiumName[], date?: Date):
   const targetDate = date || new Date();
 
   // Find a name that's valid for the target date
-  const validName = stadiumNames.find(name => {
+  const validName = stadiumNames.find((name) => {
     const validFrom = name.valid_from ? new Date(name.valid_from) : null;
     const validTo = name.valid_to ? new Date(name.valid_to) : null;
 

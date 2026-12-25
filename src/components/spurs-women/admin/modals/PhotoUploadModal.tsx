@@ -23,13 +23,20 @@ function formatKb(bytes: number | undefined): string {
 
 function statusLabel(item: PhotoQueueItem): string {
   switch (item.status) {
-    case 'reading': return 'Reading from device...';
-    case 'queued': return 'Queued';
-    case 'compressing': return 'Compressing...';
-    case 'uploading': return 'Uploading...';
-    case 'done': return 'Uploaded';
-    case 'error': return `Failed: ${item.error}`;
-    default: return '';
+    case 'reading':
+      return 'Reading from device...';
+    case 'queued':
+      return 'Queued';
+    case 'compressing':
+      return 'Compressing...';
+    case 'uploading':
+      return 'Uploading...';
+    case 'done':
+      return 'Uploaded';
+    case 'error':
+      return `Failed: ${item.error}`;
+    default:
+      return '';
   }
 }
 
@@ -52,8 +59,7 @@ export function PhotoUploadModal({
   const doneCount = photoQueue.filter((item) => item.status === 'done').length;
   const errorCount = photoQueue.filter((item) => item.status === 'error').length;
   const isBusy =
-    photoQueue.some((item) => IN_PROGRESS_STATUSES.includes(item.status)) ||
-    finalizeStatus === 'publishing';
+    photoQueue.some((item) => IN_PROGRESS_STATUSES.includes(item.status)) || finalizeStatus === 'publishing';
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -65,19 +71,20 @@ export function PhotoUploadModal({
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <h3 id={titleId} className="text-xl font-bold text-white mb-4">Upload Photos</h3>
+        <h3 id={titleId} className="text-xl font-bold text-white mb-4">
+          Upload Photos
+        </h3>
 
         <p className="text-sm text-gray-300 mb-4">
-          Pick photos from this device. Each is compressed and uploaded one at a time, so a
-          dropped connection only affects the photo in progress - failed photos can be retried
-          individually without re-uploading the rest.
+          Pick photos from this device. Each is compressed and uploaded one at a time, so a dropped connection only
+          affects the photo in progress - failed photos can be retried individually without re-uploading the rest.
         </p>
 
         {showBrowserWarning && (
           <p role="note" className="text-sm mb-4 p-3 rounded bg-amber-950 text-amber-200">
-            This browser can&apos;t use the memory-saving photo processing, so a large batch on a
-            phone may fail partway through. Upload around 5 photos at a time, or switch to Chrome
-            (or another Chromium browser such as Edge) for bigger albums.
+            This browser can&apos;t use the memory-saving photo processing, so a large batch on a phone may fail partway
+            through. Upload around 5 photos at a time, or switch to Chrome (or another Chromium browser such as Edge)
+            for bigger albums.
           </p>
         )}
 
@@ -105,13 +112,19 @@ export function PhotoUploadModal({
             </p>
             <ul className="space-y-2 mb-4">
               {photoQueue.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-2 text-sm bg-gray-900 rounded px-3 py-2">
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 text-sm bg-gray-900 rounded px-3 py-2"
+                >
                   <div className="min-w-0">
                     <div className="text-white truncate">{item.name}</div>
                     <div className={item.status === 'error' ? 'text-red-400' : 'text-gray-400'}>
                       {statusLabel(item)}
                       {item.status === 'done' && item.optimisedSizeBytes !== undefined && (
-                        <> ({formatKb(item.originalSizeBytes)} → {formatKb(item.optimisedSizeBytes)})</>
+                        <>
+                          {' '}
+                          ({formatKb(item.originalSizeBytes)} → {formatKb(item.optimisedSizeBytes)})
+                        </>
                       )}
                     </div>
                   </div>

@@ -94,7 +94,15 @@ describe('StadiumForm', () => {
   it('calls onDelete and onCancel', () => {
     const onDelete = jest.fn();
     const onCancel = jest.fn();
-    render(<StadiumForm {...baseProps} isStadiumEditMode editingStadiumId="stadium-1" onDelete={onDelete} onCancel={onCancel} />);
+    render(
+      <StadiumForm
+        {...baseProps}
+        isStadiumEditMode
+        editingStadiumId="stadium-1"
+        onDelete={onDelete}
+        onCancel={onCancel}
+      />
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

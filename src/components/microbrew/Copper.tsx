@@ -90,7 +90,12 @@ function HexToken({ token, selected, target }: { token: CopperToken; selected: b
         />
       )}
       {selected && (
-        <polygon points={HEX_POINTS} strokeWidth={4} className="fill-transparent stroke-sky-500" transform="scale(1.12) translate(-2.6 -2.2)" />
+        <polygon
+          points={HEX_POINTS}
+          strokeWidth={4}
+          className="fill-transparent stroke-sky-500"
+          transform="scale(1.12) translate(-2.6 -2.2)"
+        />
       )}
       {target && (
         <polygon
@@ -131,7 +136,7 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
   const lines = slots.flatMap((from) =>
     getNeighbours(copper, from)
       .filter((to) => to.column > from.column)
-      .map((to) => ({ from: centre(from), to: centre(to), key: `${from.column}-${from.slot}-${to.column}-${to.slot}` })),
+      .map((to) => ({ from: centre(from), to: centre(to), key: `${from.column}-${from.slot}-${to.column}-${to.slot}` }))
   );
 
   return (
@@ -181,7 +186,7 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
               // While a token is picked, mute everything it can't swap with so the targets stand out
               // (muted tokens may still be clickable, e.g. to change the pick). A filter, not
               // opacity: translucent tokens would let the lines show through.
-              selectedSlot && !selected && !target && 'saturate-[.15] brightness-110 dark:brightness-75',
+              selectedSlot && !selected && !target && 'saturate-[.15] brightness-110 dark:brightness-75'
             )}
             style={position}
           >

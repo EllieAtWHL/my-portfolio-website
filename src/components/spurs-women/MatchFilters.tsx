@@ -45,23 +45,25 @@ function MatchFiltersInner() {
 
 export default function MatchFilters() {
   return (
-    <Suspense fallback={
-      <Card variant="spursAccent" padding="md" className="mb-6" hover={false}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="spurs-text text-lg font-semibold">Match Filters</h2>
-          <div className="flex items-center gap-4">
-            <label htmlFor="match-filter-loading" className="spurs-text text-sm font-medium">
-              Filter:
-            </label>
-            <SpursSelect id="match-filter-loading" value="all" disabled>
-              <option value="all">All Matches</option>
-              <option value="upcoming">Upcoming Only</option>
-              <option value="previous">Previous Only</option>
-            </SpursSelect>
+    <Suspense
+      fallback={
+        <Card variant="spursAccent" padding="md" className="mb-6" hover={false}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="spurs-text text-lg font-semibold">Match Filters</h2>
+            <div className="flex items-center gap-4">
+              <label htmlFor="match-filter-loading" className="spurs-text text-sm font-medium">
+                Filter:
+              </label>
+              <SpursSelect id="match-filter-loading" value="all" disabled>
+                <option value="all">All Matches</option>
+                <option value="upcoming">Upcoming Only</option>
+                <option value="previous">Previous Only</option>
+              </SpursSelect>
+            </div>
           </div>
-        </div>
-      </Card>
-    }>
+        </Card>
+      }
+    >
       <MatchFiltersInner />
     </Suspense>
   );

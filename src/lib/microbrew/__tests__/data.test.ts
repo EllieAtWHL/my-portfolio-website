@@ -45,8 +45,7 @@ describe('Microbrew static data', () => {
   });
 
   it('uses the printed-card payouts where the prototype was wrong', () => {
-    const payoutsFor = (malt: string) =>
-      RECIPES.filter((r) => r.malts.every((m) => m === malt)).map((r) => r.payouts);
+    const payoutsFor = (malt: string) => RECIPES.filter((r) => r.malts.every((m) => m === malt)).map((r) => r.payouts);
 
     for (const payouts of payoutsFor('orange')) {
       expect(payouts).toEqual({ perfect: 6, smooth: 5, rough: 3, muddled: 2 });

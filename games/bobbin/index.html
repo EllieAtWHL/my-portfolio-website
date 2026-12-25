@@ -20,9 +20,12 @@
       // applied before first paint - see src/theme.ts.
       (function () {
         var stored = null;
-        try { stored = localStorage.getItem("theme"); } catch (e) {}
-        var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.classList.add(dark ? "dark" : "light");
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark =
+          stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
       })();
     </script>
   </head>
@@ -31,8 +34,17 @@
       <nav class="topbar" aria-label="Site">
         <a class="site-link" href="/projects">&larr; EllieAtWHL</a>
         <button type="button" class="icon-button" id="themeBtn" aria-label="Switch to dark mode">
-          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+            <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path
+                d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+              />
+            </g>
+          </svg>
         </button>
       </nav>
 
@@ -63,9 +75,19 @@
 
       <main>
         <div class="stage">
-          <canvas id="board" role="img" aria-label="Knitted picture with a conveyor belt around it. Bobbins start and finish at the bottom-left corner and travel clockwise."></canvas>
+          <canvas
+            id="board"
+            role="img"
+            aria-label="Knitted picture with a conveyor belt around it. Bobbins start and finish at the bottom-left corner and travel clockwise."
+          ></canvas>
           <div class="overlay" id="overlay" hidden>
-            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText">
+            <div
+              class="dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="overlayTitle"
+              aria-describedby="overlayText"
+            >
               <h2 id="overlayTitle"></h2>
               <p id="overlayText"></p>
               <button type="button" class="btn btn-primary" id="overlayBtn"></button>
@@ -74,8 +96,8 @@
         </div>
 
         <p class="hint" id="hint">
-          Tap a bobbin to send it round the belt from the start pad in the bottom-left corner. It picks up
-          the outermost stitches of its own colour. Leftover yarn waits on the rack.
+          Tap a bobbin to send it round the belt from the start pad in the bottom-left corner. It picks up the outermost
+          stitches of its own colour. Leftover yarn waits on the rack.
         </p>
 
         <section class="panel" aria-labelledby="rackLabel">
@@ -91,7 +113,14 @@
         <form class="panel code-form" id="codeForm" novalidate>
           <label for="codeInput">Play a code</label>
           <div class="code-row">
-            <input id="codeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="M-4K7P" aria-describedby="codeMsg" />
+            <input
+              id="codeInput"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="M-4K7P"
+              aria-describedby="codeMsg"
+            />
             <button type="submit" class="btn btn-secondary">Play</button>
           </div>
           <p id="codeMsg" role="status"></p>

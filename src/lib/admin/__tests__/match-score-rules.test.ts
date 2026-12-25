@@ -49,7 +49,9 @@ describe('checkMatchScores', () => {
     });
 
     it('errors when there is no 90-minute score', () => {
-      expect(checkMatchScores(score(null, [1, 1])).errors).toEqual(['An extra-time score needs a 90-minute score too.']);
+      expect(checkMatchScores(score(null, [1, 1])).errors).toEqual([
+        'An extra-time score needs a 90-minute score too.',
+      ]);
     });
 
     it.each([
@@ -57,7 +59,7 @@ describe('checkMatchScores', () => {
       ['the opponent', score([2, 2], [3, 1])],
     ])('errors when %s goals go down in extra time', (_side, scores) => {
       expect(checkMatchScores(scores).errors).toEqual([
-        'The extra-time score includes the 90-minute goals, so it can\'t be lower than the 90-minute score.',
+        "The extra-time score includes the 90-minute goals, so it can't be lower than the 90-minute score.",
       ]);
     });
   });
@@ -83,7 +85,7 @@ describe('checkMatchScores', () => {
     });
 
     it('errors on a level shootout', () => {
-      expect(checkMatchScores(score([1, 1], [1, 1], [4, 4])).errors).toEqual(['A penalty shootout can\'t end level.']);
+      expect(checkMatchScores(score([1, 1], [1, 1], [4, 4])).errors).toEqual(["A penalty shootout can't end level."]);
     });
 
     it('warns, without erroring, on penalties with no extra-time score', () => {

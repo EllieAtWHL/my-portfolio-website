@@ -3,7 +3,7 @@
 // core tick (core/rules.ts) - nothing here may change what a move does, only
 // how it's shown. Pure and DOM-free, so it's unit tested directly.
 
-import { PALETTE } from "../core/palette.ts";
+import { PALETTE } from '../core/palette.ts';
 import {
   canSend,
   createPlayState,
@@ -14,20 +14,20 @@ import {
   type BeltBobbin,
   type PlayState,
   type TickEvent,
-} from "../core/rules.ts";
-import type { Puzzle } from "../gen/generate.ts";
+} from '../core/rules.ts';
+import type { Puzzle } from '../gen/generate.ts';
 
 /** What the player sees: `finishing` is play with input locked (auto-finish). */
-export type Phase = "play" | "finishing" | "won" | "lost";
+export type Phase = 'play' | 'finishing' | 'won' | 'lost';
 
 export const THREAD_MS = 280;
 export const POP_MS = 360;
 
 export type Effect =
   // A thread flying from a collected stitch (cell x, y) to its bobbin.
-  | { type: "thread"; x: number; y: number; bobbin: BeltBobbin; colour: string; t0: number }
+  | { type: 'thread'; x: number; y: number; bobbin: BeltBobbin; colour: string; t0: number }
   // A ring where a bobbin emptied (belt position i).
-  | { type: "pop"; i: number; colour: string; t0: number };
+  | { type: 'pop'; i: number; colour: string; t0: number };
 
 export class GameSession {
   readonly puzzle: Puzzle;
@@ -41,8 +41,8 @@ export class GameSession {
 
   get phase(): Phase {
     const s = this.state;
-    if (s.status !== "play") return s.status;
-    return isAutoFinishing(s) ? "finishing" : "play";
+    if (s.status !== 'play') return s.status;
+    return isAutoFinishing(s) ? 'finishing' : 'play';
   }
 
   /** Whether a tap on a bobbin would do anything right now. */
@@ -67,10 +67,10 @@ export class GameSession {
   tick(now: number): TickEvent[] {
     const events = step(this.state);
     for (const e of events) {
-      if (e.type === "collect") {
-        this.effects.push({ type: "thread", x: e.x, y: e.y, bobbin: e.bobbin, colour: PALETTE[e.bobbin.c], t0: now });
-      } else if (e.type === "empty") {
-        this.effects.push({ type: "pop", i: e.bobbin.i, colour: PALETTE[e.bobbin.c], t0: now });
+      if (e.type === 'collect') {
+        this.effects.push({ type: 'thread', x: e.x, y: e.y, bobbin: e.bobbin, colour: PALETTE[e.bobbin.c], t0: now });
+      } else if (e.type === 'empty') {
+        this.effects.push({ type: 'pop', i: e.bobbin.i, colour: PALETTE[e.bobbin.c], t0: now });
       }
     }
     return events;
@@ -78,7 +78,7 @@ export class GameSession {
 
   /** Drops finished effects; returns the ones still animating. */
   liveEffects(now: number): Effect[] {
-    this.effects = this.effects.filter((e) => now - e.t0 < (e.type === "pop" ? POP_MS : THREAD_MS));
+    this.effects = this.effects.filter((e) => now - e.t0 < (e.type === 'pop' ? POP_MS : THREAD_MS));
     return this.effects;
   }
 }

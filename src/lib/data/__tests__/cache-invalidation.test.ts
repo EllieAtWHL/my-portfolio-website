@@ -82,7 +82,10 @@ describe('cache-invalidation', () => {
     it('invalidates TEAMS plus the tags whose reads embed team names and colours', () => {
       invalidateTeamCache();
       expect(mockRevalidateCacheTags).toHaveBeenCalledWith([
-        CACHE_TAGS.TEAMS, CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS, CACHE_TAGS.STADIUMS,
+        CACHE_TAGS.TEAMS,
+        CACHE_TAGS.MATCHES,
+        CACHE_TAGS.PLAYERS,
+        CACHE_TAGS.STADIUMS,
       ]);
     });
   });
@@ -160,7 +163,10 @@ describe('cache-invalidation', () => {
     it('dispatches "team" to invalidateTeamCache', () => {
       invalidateCacheByEntityType('team');
       expect(mockRevalidateCacheTags).toHaveBeenCalledWith([
-        CACHE_TAGS.TEAMS, CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS, CACHE_TAGS.STADIUMS,
+        CACHE_TAGS.TEAMS,
+        CACHE_TAGS.MATCHES,
+        CACHE_TAGS.PLAYERS,
+        CACHE_TAGS.STADIUMS,
       ]);
     });
 

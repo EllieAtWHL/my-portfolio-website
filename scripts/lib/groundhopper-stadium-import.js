@@ -80,9 +80,7 @@ function parseStadiumTable(wikitext) {
     // The first !-row is the header; later ones are data rows whose first
     // cell is a row header ("!scope=row|[[Aberdeen F.C.|Aberdeen]]").
     if (!header && lines[0].startsWith('!')) {
-      header = joined
-        .split(/!!|\n!/)
-        .map((cell) => cellValue(cell.replace(/^!/, '')).toLowerCase());
+      header = joined.split(/!!|\n!/).map((cell) => cellValue(cell.replace(/^!/, '')).toLowerCase());
       continue;
     }
     if (!header) continue;
@@ -91,11 +89,17 @@ function parseStadiumTable(wikitext) {
     const stadiumIndex = header.findIndex((h) => /stadium|ground|venue/.test(h));
     // Word boundaries: "capacity" contains "city".
     const locationIndex = header.findIndex((h) => /\b(?:location|city|town)\b/.test(h));
-    const teamIndex = Math.max(0, header.findIndex((h) => /team|club/.test(h)));
+    const teamIndex = Math.max(
+      0,
+      header.findIndex((h) => /team|club/.test(h))
+    );
     if (stadiumIndex === -1) continue;
     const club = cellText(cells[teamIndex] || '');
     if (cells.length !== header.length) {
-      problems.push({ club, reason: `row has ${cells.length} cells but the header has ${header.length} (rowspan/colspan?)` });
+      problems.push({
+        club,
+        reason: `row has ${cells.length} cells but the header has ${header.length} (rowspan/colspan?)`,
+      });
       continue;
     }
 
@@ -134,7 +138,8 @@ function distanceKm(a, b) {
   const toRad = (deg) => (deg * Math.PI) / 180;
   const dLat = toRad(b.latitude - a.latitude);
   const dLon = toRad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
@@ -239,7 +244,8 @@ function matchExisting(grounds, existing) {
   grounds.forEach((ground, index) => {
     if (matches.has(index)) return;
     const near = linked.find(
-      (row) => row.wikidata_qid !== ground.qid &&
+      (row) =>
+        row.wikidata_qid !== ground.qid &&
         distanceKm(ground, { latitude: Number(row.latitude), longitude: Number(row.longitude) }) <= MATCH_RADIUS_KM
     );
     if (near) conflicts.set(index, near);

@@ -14,10 +14,7 @@ describe('YouTubeEmbed', () => {
 
     render(<YouTubeEmbed videoId="abc123" />);
 
-    expect(screen.getByTitle('YouTube video player')).toHaveAttribute(
-      'src',
-      'https://www.youtube.com/embed/abc123'
-    );
+    expect(screen.getByTitle('YouTube video player')).toHaveAttribute('src', 'https://www.youtube.com/embed/abc123');
   });
 
   it('derives the fallback watch link from the same video ID until then', () => {

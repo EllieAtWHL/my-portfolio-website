@@ -11,16 +11,16 @@ function monitorCacheLogs() {
 
   const npm = spawn('npm', ['run', 'dev'], {
     stdio: 'pipe',
-    shell: true
+    shell: true,
   });
 
   npm.stdout.on('data', (data) => {
     const lines = data.toString().split('\n');
-    
-    lines.forEach(line => {
+
+    lines.forEach((line) => {
       if (line.includes('Cache')) {
         const timestamp = new Date().toLocaleTimeString();
-        
+
         // Color code different cache events
         if (line.includes('Cache HIT')) {
           console.log(`\x1b[32m[${timestamp}] ${line}\x1b[0m`); // Green

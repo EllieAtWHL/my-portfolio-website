@@ -26,7 +26,10 @@ test.describe('Bobbin', () => {
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.locator('#code')).toHaveText('E-4K7P');
 
-    await page.getByRole('button', { name: /^Send .+ bobbin with \d+$/ }).first().click();
+    await page
+      .getByRole('button', { name: /^Send .+ bobbin with \d+$/ })
+      .first()
+      .click();
 
     await expect(page.locator('#beltStatus')).toHaveText(/Belt [1-4] of 4/);
   });
@@ -38,7 +41,12 @@ test.describe('Bobbin', () => {
 
     const manifest = await (await request.get(href!)).json();
     // The scope must end in a slash and contain start_url - see next.config.ts.
-    expect(manifest).toMatchObject({ id: '/bobbin/', start_url: '/bobbin/play', scope: '/bobbin/', display: 'standalone' });
+    expect(manifest).toMatchObject({
+      id: '/bobbin/',
+      start_url: '/bobbin/play',
+      scope: '/bobbin/',
+      display: 'standalone',
+    });
     for (const icon of manifest.icons) {
       expect((await request.get(icon.src)).status()).toBe(200);
     }
@@ -49,7 +57,11 @@ test.describe('Bobbin', () => {
     expect(sw.headers()['service-worker-allowed']).toBe('/bobbin');
   });
 
-  test('is controlled by a /bobbin/-scoped worker and works offline once loaded', async ({ page, context, browserName }) => {
+  test('is controlled by a /bobbin/-scoped worker and works offline once loaded', async ({
+    page,
+    context,
+    browserName,
+  }) => {
     // Playwright only exposes service workers reliably in Chromium.
     test.skip(browserName !== 'chromium', 'Service worker offline check runs in Chromium');
 

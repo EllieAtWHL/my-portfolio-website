@@ -8,9 +8,10 @@ const dbDownError = new PostgrestError({ message: 'db down', details: '', hint: 
 
 describe('fetchAllPaginated', () => {
   it('returns all rows from a single page under the page size', async () => {
-    const fetchPage = jest.fn<(from: number, to: number) => Promise<Page<number>>>(
-      async () => ({ data: [1, 2, 3], error: null })
-    );
+    const fetchPage = jest.fn<(from: number, to: number) => Promise<Page<number>>>(async () => ({
+      data: [1, 2, 3],
+      error: null,
+    }));
 
     const result = await fetchAllPaginated(fetchPage, 1000);
 
@@ -39,9 +40,10 @@ describe('fetchAllPaginated', () => {
   });
 
   it('stops immediately and returns an empty array when the first page is empty', async () => {
-    const fetchPage = jest.fn<(from: number, to: number) => Promise<Page<number>>>(
-      async () => ({ data: [], error: null })
-    );
+    const fetchPage = jest.fn<(from: number, to: number) => Promise<Page<number>>>(async () => ({
+      data: [],
+      error: null,
+    }));
 
     const result = await fetchAllPaginated(fetchPage, 1000);
 
@@ -50,9 +52,10 @@ describe('fetchAllPaginated', () => {
   });
 
   it('treats a null page (Supabase error shape) the same as an empty one and stops', async () => {
-    const fetchPage = jest.fn<(from: number, to: number) => Promise<Page<number>>>(
-      async () => ({ data: null, error: null })
-    );
+    const fetchPage = jest.fn<(from: number, to: number) => Promise<Page<number>>>(async () => ({
+      data: null,
+      error: null,
+    }));
 
     const result = await fetchAllPaginated(fetchPage, 1000);
 

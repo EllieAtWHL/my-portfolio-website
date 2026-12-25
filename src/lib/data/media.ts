@@ -41,36 +41,27 @@ async function fetchMediaByMatchFromDB(matchId: string): Promise<Media[]> {
 }
 
 // Cached function for media
-export const getMediaByMatch = createCachedFunction(
-  fetchMediaByMatchFromDB,
-  {
-    keyParts: ['media', 'match'],
-    tags: [CACHE_TAGS.MEDIA],
-    revalidate: CACHE_TTL.MEDIA, // 6 hours for media
-  }
-);
+export const getMediaByMatch = createCachedFunction(fetchMediaByMatchFromDB, {
+  keyParts: ['media', 'match'],
+  tags: [CACHE_TAGS.MEDIA],
+  revalidate: CACHE_TTL.MEDIA, // 6 hours for media
+});
 
 // Helper functions to filter media by type
 export function getPhotosByMatch(matchId: string): Promise<PhotoMedia[]> {
-  return getMediaByMatch(matchId).then(media => 
+  return getMediaByMatch(matchId).then((media) =>
     media.filter((m): m is PhotoMedia => m.type === 'photo' || m.type === 'photo album')
   );
 }
 
 export function getArticlesByMatch(matchId: string): Promise<Media[]> {
-  return getMediaByMatch(matchId).then(media => 
-    media.filter(m => m.type === 'article')
-  );
+  return getMediaByMatch(matchId).then((media) => media.filter((m) => m.type === 'article'));
 }
 
 export function getSocialMediaByMatch(matchId: string): Promise<Media[]> {
-  return getMediaByMatch(matchId).then(media => 
-    media.filter(m => m.type === 'social media')
-  );
+  return getMediaByMatch(matchId).then((media) => media.filter((m) => m.type === 'social media'));
 }
 
 export function getVideosByMatch(matchId: string): Promise<Media[]> {
-  return getMediaByMatch(matchId).then(media => 
-    media.filter(m => m.type === 'video-external')
-  );
+  return getMediaByMatch(matchId).then((media) => media.filter((m) => m.type === 'video-external'));
 }

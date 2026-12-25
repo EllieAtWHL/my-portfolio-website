@@ -31,12 +31,16 @@ export function MatchesTable({ matches, teams, competitions, onSelect }: Matches
         {
           key: 'competition',
           label: 'Competition',
-          render: (match) => competitions.find(c => c.id === match.competition_id)?.nickname,
+          render: (match) => competitions.find((c) => c.id === match.competition_id)?.nickname,
         },
         {
           key: 'score',
           label: 'Score',
-          render: (match) => <>{match.spurs_score ?? '-'} - {match.opponent_score ?? '-'}</>,
+          render: (match) => (
+            <>
+              {match.spurs_score ?? '-'} - {match.opponent_score ?? '-'}
+            </>
+          ),
         },
         { key: 'venue', label: 'Venue', render: (match) => match.stadium_display_name },
       ]}

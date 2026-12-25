@@ -32,9 +32,20 @@ const EXPECTED_EMPTY_FORM: Partial<PlayerStats> = {
 // POST is an upsert, so a hidden default would overwrite a stored value, and
 // on a new row it would claim 0 shots / 0 minutes (WEB-263).
 const HIDDEN_FIELDS = [
-  'minutes_played', 'clean_sheet', 'saves', 'shots', 'shots_on_target', 'passes_completed',
-  'passes_attempted', 'tackles', 'interceptions', 'clearances', 'fouls_committed', 'fouls_won',
-  'offsides', 'player_of_the_match',
+  'minutes_played',
+  'clean_sheet',
+  'saves',
+  'shots',
+  'shots_on_target',
+  'passes_completed',
+  'passes_attempted',
+  'tackles',
+  'interceptions',
+  'clearances',
+  'fouls_committed',
+  'fouls_won',
+  'offsides',
+  'player_of_the_match',
 ] as const;
 
 const stat: PlayerStats = {
@@ -206,10 +217,34 @@ describe('usePlayerStatsModal', () => {
     // Full truth table over (started, minute_on !== null) pins down the AND/OR/negation
     // logic for both derived fields at once.
     it.each([
-      { started: false, minute_on: null, expectedSub: false, expectedUnused: true, label: 'did not start, never came on -> unused substitute' },
-      { started: false, minute_on: 45, expectedSub: true, expectedUnused: false, label: 'did not start, came on -> substitute' },
-      { started: true, minute_on: null, expectedSub: false, expectedUnused: false, label: 'started, no minute_on -> neither' },
-      { started: true, minute_on: 45, expectedSub: false, expectedUnused: false, label: 'started, has a minute_on -> neither (started takes precedence)' },
+      {
+        started: false,
+        minute_on: null,
+        expectedSub: false,
+        expectedUnused: true,
+        label: 'did not start, never came on -> unused substitute',
+      },
+      {
+        started: false,
+        minute_on: 45,
+        expectedSub: true,
+        expectedUnused: false,
+        label: 'did not start, came on -> substitute',
+      },
+      {
+        started: true,
+        minute_on: null,
+        expectedSub: false,
+        expectedUnused: false,
+        label: 'started, no minute_on -> neither',
+      },
+      {
+        started: true,
+        minute_on: 45,
+        expectedSub: false,
+        expectedUnused: false,
+        label: 'started, has a minute_on -> neither (started takes precedence)',
+      },
     ])('$label', async ({ started, minute_on, expectedSub, expectedUnused }) => {
       mockCallAdminApi.mockResolvedValueOnce({ data: { id: 'new-id' } }).mockResolvedValueOnce({ data: [] });
       const { result } = setup();

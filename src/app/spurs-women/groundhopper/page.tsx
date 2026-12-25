@@ -1,5 +1,10 @@
 import { Metadata } from 'next';
-import { getGroundhopperStadiums, getAllStadiumNames, getCurrentStadiumName, type StadiumName } from '@/lib/data/stadiums';
+import {
+  getGroundhopperStadiums,
+  getAllStadiumNames,
+  getCurrentStadiumName,
+  type StadiumName,
+} from '@/lib/data/stadiums';
 import { toGroundhopperStadium, type GroundhopperStadium } from '@/lib/groundhopper';
 import { generatePageMetadata } from '@/lib/metadata';
 import GroundhopperLoader from '@/components/spurs-women/groundhopper/GroundhopperLoader';
@@ -23,7 +28,7 @@ export default async function GroundhopperPage() {
       getAllStadiumNames().catch((): Record<string, StadiumName[]> => ({})),
     ]);
     stadiums = allStadiums
-      .map(stadium => toGroundhopperStadium(stadium, getCurrentStadiumName(namesByStadium[stadium.id] ?? [])))
+      .map((stadium) => toGroundhopperStadium(stadium, getCurrentStadiumName(namesByStadium[stadium.id] ?? [])))
       .filter((s): s is GroundhopperStadium => s !== null);
   } catch (error) {
     console.error('Error fetching stadiums for Groundhopper:', error);
@@ -33,7 +38,8 @@ export default async function GroundhopperPage() {
     <main id="main-content" className="p-4 sm:p-8 pb-footer-clearance">
       <h1 className="spurs-text font-bold mb-2 text-center">Groundhopper</h1>
       <p className="spurs-text text-center text-sm opacity-75 mb-6">
-        Five grounds a day, one of them a Spurs Women ground. Find each one on the map - the closer you tap, the more you score.
+        Five grounds a day, one of them a Spurs Women ground. Find each one on the map - the closer you tap, the more
+        you score.
       </p>
       <GroundhopperLoader stadiums={stadiums} />
     </main>

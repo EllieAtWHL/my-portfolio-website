@@ -16,12 +16,7 @@ export default function PodcastCard({ episode }: PodcastCardProps) {
   // The whole card is the link (one tab stop), like ArticleCard and VideoCard,
   // so "Listen Now" is text rather than the only clickable part.
   return (
-    <a
-      href={episode.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block spurs-text h-full"
-    >
+    <a href={episode.url} target="_blank" rel="noopener noreferrer" className="block spurs-text h-full">
       <Card variant="spursAccent" padding="md" clickable={true} className="h-full">
         <div className="flex items-start space-x-4 mb-3">
           {logoSrc && (
@@ -34,24 +29,18 @@ export default function PodcastCard({ episode }: PodcastCardProps) {
             />
           )}
           <div className="flex-1">
-            <h3 className="font-semibold spurs-text">
-              {episode.episodeNumber}
-            </h3>
-            <h4 className="text-xl font-medium spurs-text mb-2">
-              {episode.title}
-            </h4>
+            <h3 className="font-semibold spurs-text">{episode.episodeNumber}</h3>
+            <h4 className="text-xl font-medium spurs-text mb-2">{episode.title}</h4>
           </div>
         </div>
-        
-        <p className="spurs-text text-sm mb-4 line-clamp-3">
-          {episode.description}
-        </p>
-        
+
+        <p className="spurs-text text-sm mb-4 line-clamp-3">{episode.description}</p>
+
         <div className="flex items-center justify-between text-xs spurs-text mb-4">
           <span>{episode.duration}</span>
           <span>{episode.publishDate}</span>
         </div>
-        
+
         <span className="spurs-text inline-flex items-center justify-center w-full text-sm font-medium">
           Listen Now
           <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

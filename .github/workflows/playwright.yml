@@ -1,21 +1,21 @@
 name: Playwright Tests
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
 jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
       e2e: ${{ steps.filter.outputs.e2e }}
     steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-    - name: Work out which jobs this change can affect
-      id: filter
-      uses: ./.github/actions/detect-code-changes
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Work out which jobs this change can affect
+        id: filter
+        uses: ./.github/actions/detect-code-changes
 
   playwright:
     needs: changes
@@ -27,29 +27,29 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
-    - uses: actions/checkout@v4
-      if: needs.changes.outputs.e2e == 'true'
-    - uses: actions/setup-node@v4
-      if: needs.changes.outputs.e2e == 'true'
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      if: needs.changes.outputs.e2e == 'true'
-      run: npm ci
-    - name: Install Playwright Browser (${{ matrix.browser }})
-      if: needs.changes.outputs.e2e == 'true'
-      run: npx playwright install --with-deps ${{ matrix.browser }}
-    - name: Run Playwright tests
-      if: needs.changes.outputs.e2e == 'true'
-      env:
-        NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-      run: npx playwright test --project=${{ matrix.browser }}
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() && needs.changes.outputs.e2e == 'true' }}
-      with:
-        name: playwright-report-${{ matrix.browser }}
-        path: playwright-report/
-        retention-days: 30
+      - uses: actions/checkout@v4
+        if: needs.changes.outputs.e2e == 'true'
+      - uses: actions/setup-node@v4
+        if: needs.changes.outputs.e2e == 'true'
+        with:
+          node-version: lts/*
+      - name: Install dependencies
+        if: needs.changes.outputs.e2e == 'true'
+        run: npm ci
+      - name: Install Playwright Browser (${{ matrix.browser }})
+        if: needs.changes.outputs.e2e == 'true'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run Playwright tests
+        if: needs.changes.outputs.e2e == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: npx playwright test --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && needs.changes.outputs.e2e == 'true' }}
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 30

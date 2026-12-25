@@ -12,7 +12,13 @@ import {
   type CurrentClub,
   type TottenhamSpell,
 } from './player-history';
-import { aggregatePlayerStats, fetchPlayerStatsAggregateForTeam, type PlayerStatRow, type PlayerStatsAggregate, type PlayerWithStats as TeamPlayerWithStats } from './teams';
+import {
+  aggregatePlayerStats,
+  fetchPlayerStatsAggregateForTeam,
+  type PlayerStatRow,
+  type PlayerStatsAggregate,
+  type PlayerWithStats as TeamPlayerWithStats,
+} from './teams';
 
 export interface PlayerHistoryEntry {
   /** The player_history row id, for update_player_history in the admin MCP (WEB-337). */
@@ -96,11 +102,12 @@ export interface TeamLineup {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getSquadNumberFromHistory(player: any, referenceDate: Date = new Date()): number | null {
   // Find the correct player_history record for this team
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const relevantHistory = player?.player_history?.find((history: any) =>
-    history.team_id === TOTTENHAM_TEAM_ID &&
-    (!history.joined_on || new Date(history.joined_on) <= referenceDate) &&
-    (!history.left_on || new Date(history.left_on) > referenceDate)
+  const relevantHistory = player?.player_history?.find(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (history: any) =>
+      history.team_id === TOTTENHAM_TEAM_ID &&
+      (!history.joined_on || new Date(history.joined_on) <= referenceDate) &&
+      (!history.left_on || new Date(history.left_on) > referenceDate)
   );
 
   // `|| null` (rather than `??`) means a genuine squad_number of 0 would also
@@ -120,33 +127,37 @@ function getSquadNumberFromHistory(player: any, referenceDate: Date = new Date()
 function getHistoryFromRecord(player: any): PlayerHistoryEntry[] {
   const history = player?.player_history ?? [];
 
-  return [...history]
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .sort((a: any, b: any) => {
-      const aOngoing = !a.left_on;
-      const bOngoing = !b.left_on;
-      if (aOngoing !== bOngoing) return aOngoing ? -1 : 1;
-      return compareByJoinedOnDesc(a, b);
-    })
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .map((entry: any) => ({
-      id: entry.id,
-      team: toTeamRef(entry.team),
-      joined_on: entry.joined_on ?? null,
-      left_on: entry.left_on ?? null,
-      squad_number: entry.squad_number ?? null,
-      on_loan_from_team: toTeamRef(entry.on_loan_from_team),
-    }));
+  return (
+    [...history]
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .sort((a: any, b: any) => {
+        const aOngoing = !a.left_on;
+        const bOngoing = !b.left_on;
+        if (aOngoing !== bOngoing) return aOngoing ? -1 : 1;
+        return compareByJoinedOnDesc(a, b);
+      })
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((entry: any) => ({
+        id: entry.id,
+        team: toTeamRef(entry.team),
+        joined_on: entry.joined_on ?? null,
+        left_on: entry.left_on ?? null,
+        squad_number: entry.squad_number ?? null,
+        on_loan_from_team: toTeamRef(entry.on_loan_from_team),
+      }))
+  );
 }
 
 async function fetchPlayersByMatchFromDB(matchId: string): Promise<PlayerWithStats[]> {
   const { data, error } = await supabase
     .from('player_stats')
-    .select(`
+    .select(
+      `
       *,
       player:players(*, player_history:player_history(*)),
       match:matches(date)
-    `)
+    `
+    )
     .eq('match_id', matchId)
     .order('started', { ascending: false })
     .order('minute_on', { ascending: true });
@@ -190,27 +201,26 @@ async function fetchPlayersByMatchFromDB(matchId: string): Promise<PlayerWithSta
       player_rating: stat.player_rating,
       player_of_the_match: stat.player_of_the_match,
       created_at: stat.created_at,
-    }
+    },
   }));
 }
 
-export const getPlayersByMatch = createCachedFunction(
-  fetchPlayersByMatchFromDB,
-  {
-    keyParts: ['players-by-match'],
-    tags: [CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS],
-    ttl: 'PLAYER_STATS'
-  }
-);
+export const getPlayersByMatch = createCachedFunction(fetchPlayersByMatchFromDB, {
+  keyParts: ['players-by-match'],
+  tags: [CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS],
+  ttl: 'PLAYER_STATS',
+});
 
 async function fetchTeamLineupsByMatchFromDB(matchId: string): Promise<TeamLineup[]> {
   const { data, error } = await supabase
     .from('player_stats')
-    .select(`
+    .select(
+      `
       *,
       player:players(*, player_history:player_history(*)),
       match:matches(date)
-    `)
+    `
+    )
     .eq('match_id', matchId)
     .order('team_id')
     .order('started', { ascending: false })
@@ -304,20 +314,17 @@ async function fetchTeamLineupsByMatchFromDB(matchId: string): Promise<TeamLineu
           player_rating: statRecord.player_rating,
           player_of_the_match: statRecord.player_of_the_match,
           created_at: statRecord.created_at,
-        }
+        },
       };
-    })
+    }),
   }));
 }
 
-export const getTeamLineupsByMatch = createCachedFunction(
-  fetchTeamLineupsByMatchFromDB,
-  {
-    keyParts: ['team-lineups-by-match'],
-    tags: [CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS],
-    ttl: 'PLAYER_STATS'
-  }
-);
+export const getTeamLineupsByMatch = createCachedFunction(fetchTeamLineupsByMatchFromDB, {
+  keyParts: ['team-lineups-by-match'],
+  tags: [CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS],
+  ttl: 'PLAYER_STATS',
+});
 
 async function fetchPlayerByIdFromDB(playerId: string): Promise<Player | null> {
   const { data, error } = await supabase
@@ -344,14 +351,11 @@ async function fetchPlayerByIdFromDB(playerId: string): Promise<Player | null> {
   };
 }
 
-export const getPlayerById = createCachedFunction(
-  fetchPlayerByIdFromDB,
-  {
-    keyParts: ['player-by-id'],
-    tags: [CACHE_TAGS.PLAYERS],
-    ttl: 'PLAYER_DATA'
-  }
-);
+export const getPlayerById = createCachedFunction(fetchPlayerByIdFromDB, {
+  keyParts: ['player-by-id'],
+  tags: [CACHE_TAGS.PLAYERS],
+  ttl: 'PLAYER_DATA',
+});
 
 export interface PlayerMatchAppearance {
   match: Match;
@@ -370,7 +374,8 @@ export interface PlayerMatchAppearance {
 async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMatchAppearance[]> {
   const { data, error } = await supabase
     .from('player_stats')
-    .select(`
+    .select(
+      `
       started,
       was_substitute,
       was_unused_substitute,
@@ -387,7 +392,8 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
         away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         competitions:competition_id(name, icon_svg)
       )
-    `)
+    `
+    )
     .eq('player_id', playerId);
 
   if (error) {
@@ -416,14 +422,11 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
     .sort((a, b) => new Date(b.match.date).getTime() - new Date(a.match.date).getTime());
 }
 
-export const getPlayerMatchHistory = createCachedFunction(
-  fetchPlayerMatchHistoryFromDB,
-  {
-    keyParts: ['player-match-history'],
-    tags: [CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS],
-    ttl: 'PLAYER_STATS'
-  }
-);
+export const getPlayerMatchHistory = createCachedFunction(fetchPlayerMatchHistoryFromDB, {
+  keyParts: ['player-match-history'],
+  tags: [CACHE_TAGS.MATCHES, CACHE_TAGS.PLAYERS],
+  ttl: 'PLAYER_STATS',
+});
 
 // Every player in the players table, not just those with Tottenham history -
 // this is a general squad/roster reference, so a player added without ever
@@ -470,14 +473,11 @@ async function fetchAllPlayersFromDB(): Promise<TeamPlayerWithStats[]> {
   }));
 }
 
-export const getAllPlayers = createCachedFunction(
-  fetchAllPlayersFromDB,
-  {
-    keyParts: ['players', 'all'],
-    tags: [CACHE_TAGS.PLAYERS, CACHE_TAGS.TEAMS],
-    ttl: 'PLAYER_DATA'
-  }
-);
+export const getAllPlayers = createCachedFunction(fetchAllPlayersFromDB, {
+  keyParts: ['players', 'all'],
+  tags: [CACHE_TAGS.PLAYERS, CACHE_TAGS.TEAMS],
+  ttl: 'PLAYER_DATA',
+});
 
 export interface PlayerTotals extends PlayerStatsAggregate {
   player_id: string;
@@ -498,7 +498,9 @@ async function fetchPlayerTotalsFromDB(seasonId?: string): Promise<PlayerTotals[
   const { data, error } = await fetchAllPaginated<PlayerStatRow>((from, to) => {
     let query = supabase
       .from('player_stats')
-      .select('id, player_id, goals, assists, yellow_cards, red_cards, was_unused_substitute, match:matches!inner(season_id)')
+      .select(
+        'id, player_id, goals, assists, yellow_cards, red_cards, was_unused_substitute, match:matches!inner(season_id)'
+      )
       .eq('team_id', TOTTENHAM_TEAM_ID);
     if (seasonId) {
       query = query.eq('match.season_id', seasonId);
@@ -513,12 +515,9 @@ async function fetchPlayerTotalsFromDB(seasonId?: string): Promise<PlayerTotals[
   return [...aggregatePlayerStats(data)].map(([player_id, totals]) => ({ player_id, ...totals }));
 }
 
-export const getPlayerTotals = createCachedFunction(
-  fetchPlayerTotalsFromDB,
-  {
-    keyParts: ['players', 'totals'],
-    // A player_stats write invalidates PLAYERS + MATCHES (invalidatePlayerStatsCache).
-    tags: [CACHE_TAGS.PLAYERS, CACHE_TAGS.MATCHES],
-    ttl: 'PLAYER_STATS'
-  }
-);
+export const getPlayerTotals = createCachedFunction(fetchPlayerTotalsFromDB, {
+  keyParts: ['players', 'totals'],
+  // A player_stats write invalidates PLAYERS + MATCHES (invalidatePlayerStatsCache).
+  tags: [CACHE_TAGS.PLAYERS, CACHE_TAGS.MATCHES],
+  ttl: 'PLAYER_STATS',
+});

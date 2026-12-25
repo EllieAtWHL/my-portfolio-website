@@ -22,20 +22,21 @@ const awards: Award[] = [
     description: 'Recognising contributions to the Developer and Women in Technology communities',
     date: 'October 2026',
     image: '/img/golden-hoodie.jpg',
-    thumbnail: '/img/golden-hoodie-thumb.jpg'
+    thumbnail: '/img/golden-hoodie-thumb.jpg',
   },
   {
     name: 'National Apprenticeship Awards 2023',
     description: 'London Region Highly Commended Advanced Apprentice of the Year',
     date: 'October 2023',
     image: '/img/Highly Commended.jpg',
-    additionalInfo: 'This prestigious award recognises apprentices who have demonstrated exceptional commitment to their professional development and made significant contributions to their workplace. My award particularly highlighted my work towards increasing representation of women in tech. The selection process included a nomination from my apprentice mentor and a detailed application.'
+    additionalInfo:
+      'This prestigious award recognises apprentices who have demonstrated exceptional commitment to their professional development and made significant contributions to their workplace. My award particularly highlighted my work towards increasing representation of women in tech. The selection process included a nomination from my apprentice mentor and a detailed application.',
   },
   {
     name: 'All-Star Trailhead Ranger',
     description: 'Achieved highest Trailhead rank through continuous learning',
     date: 'Ongoing',
-    image: '/img/trailhead-ranger-badge.png'
+    image: '/img/trailhead-ranger-badge.png',
   },
 ];
 

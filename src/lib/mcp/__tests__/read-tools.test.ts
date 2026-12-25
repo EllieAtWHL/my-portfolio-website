@@ -40,7 +40,17 @@ import * as teams from '@/lib/data/teams';
 import * as stadiums from '@/lib/data/stadiums';
 import * as media from '@/lib/data/media';
 import * as news from '@/lib/data/news';
-import { MAX_PAGE_SIZE, ToolInputError, callReadTool, normalise, paginate, rankLeaderboard, readTools, registerReadTools, summariseRecord } from '../read-tools';
+import {
+  MAX_PAGE_SIZE,
+  ToolInputError,
+  callReadTool,
+  normalise,
+  paginate,
+  rankLeaderboard,
+  readTools,
+  registerReadTools,
+  summariseRecord,
+} from '../read-tools';
 
 // Tool results are loosely-typed JSON for the model; the assertions below are
 // what pin their shape down.
@@ -52,8 +62,22 @@ const PLAYER_ID = '1e377cb1-24a9-4e10-b11f-fe986fabd051';
 const SEASON_ID = 'b94b8778-6dbc-4cc3-b6fc-dc78f9b31eac';
 const COMPETITION_ID = '6f1c1e0e-2f43-4c55-9f43-5b1f3b8e2a10';
 
-const spurs = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', primary_color: '#fff', secondary_color: '#000', is_tottenham: true };
-const arsenal = { id: 4, name: 'Arsenal', short_name: 'Arsenal', primary_color: '#f00', secondary_color: '#fff', is_tottenham: false };
+const spurs = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  primary_color: '#fff',
+  secondary_color: '#000',
+  is_tottenham: true,
+};
+const arsenal = {
+  id: 4,
+  name: 'Arsenal',
+  short_name: 'Arsenal',
+  primary_color: '#f00',
+  secondary_color: '#fff',
+  is_tottenham: false,
+};
 
 function buildMatch(overrides: Partial<Match> = {}): Match {
   return {
@@ -101,7 +125,16 @@ const player = {
   legacy_number: 162,
   retired_on: null,
   current_club: { id: 1, name: 'Tottenham Hotspur', onLoanFrom: null },
-  history: [{ id: 'history-row-1', team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2024-01-02', left_on: null, squad_number: 13, on_loan_from_team: null }],
+  history: [
+    {
+      id: 'history-row-1',
+      team: { id: 1, name: 'Tottenham Hotspur' },
+      joined_on: '2024-01-02',
+      left_on: null,
+      squad_number: 13,
+      on_loan_from_team: null,
+    },
+  ],
   created_at: '',
   updated_at: '',
 };
@@ -140,7 +173,9 @@ describe('tool registry', () => {
   it('wires the registered callback to the tool', async () => {
     const registerTool = jest.fn();
     registerReadTools({ registerTool } as never);
-    (seasons.getSeasonsWithMatchCounts as jest.Mock).mockResolvedValue([{ id: SEASON_ID, name: '2025/2026', match_count: 32 }]);
+    (seasons.getSeasonsWithMatchCounts as jest.Mock).mockResolvedValue([
+      { id: SEASON_ID, name: '2025/2026', match_count: 32 },
+    ]);
 
     const [, , callback] = registerTool.mock.calls.find(([name]) => name === 'list_seasons')!;
     const result = await callback({});
@@ -151,9 +186,27 @@ describe('tool registry', () => {
 
 describe('paginate', () => {
   it('slices and reports whether more pages remain', () => {
-    expect(paginate([1, 2, 3, 4, 5], { limit: 2, offset: 0 })).toEqual({ total: 5, offset: 0, limit: 2, has_more: true, items: [1, 2] });
-    expect(paginate([1, 2, 3, 4, 5], { limit: 2, offset: 4 })).toEqual({ total: 5, offset: 4, limit: 2, has_more: false, items: [5] });
-    expect(paginate([1, 2], { limit: 5, offset: 10 })).toEqual({ total: 2, offset: 10, limit: 5, has_more: false, items: [] });
+    expect(paginate([1, 2, 3, 4, 5], { limit: 2, offset: 0 })).toEqual({
+      total: 5,
+      offset: 0,
+      limit: 2,
+      has_more: true,
+      items: [1, 2],
+    });
+    expect(paginate([1, 2, 3, 4, 5], { limit: 2, offset: 4 })).toEqual({
+      total: 5,
+      offset: 4,
+      limit: 2,
+      has_more: false,
+      items: [5],
+    });
+    expect(paginate([1, 2], { limit: 5, offset: 10 })).toEqual({
+      total: 2,
+      offset: 10,
+      limit: 5,
+      has_more: false,
+      items: [],
+    });
   });
 });
 
@@ -173,12 +226,19 @@ describe('summariseRecord', () => {
 
 describe('match tools', () => {
   it('get_upcoming_matches passes the limit through and summarises each match', async () => {
-    (matches.getUpcomingMatches as jest.Mock).mockResolvedValue([buildMatch({ spurs_score: null, opponent_score: null })]);
+    (matches.getUpcomingMatches as jest.Mock).mockResolvedValue([
+      buildMatch({ spurs_score: null, opponent_score: null }),
+    ]);
 
     const result = (await tool('get_upcoming_matches').run({ limit: 3 })) as Array<Record<string, unknown>>;
 
     expect(matches.getUpcomingMatches).toHaveBeenCalledWith(3);
-    expect(result[0]).toMatchObject({ opponent: 'Arsenal', venue: 'home', competition: 'Womens Super League', result: null });
+    expect(result[0]).toMatchObject({
+      opponent: 'Arsenal',
+      venue: 'home',
+      competition: 'Womens Super League',
+      result: null,
+    });
     // Presentation-only fields are dropped.
     expect(JSON.stringify(result)).not.toContain('icon_svg');
     expect(JSON.stringify(result)).not.toContain('primary_color');
@@ -194,12 +254,48 @@ describe('match tools', () => {
   });
 
   it('get_match combines the match, both line-ups and media', async () => {
-    (matches.getMatchById as jest.Mock).mockResolvedValue(buildMatch({ home_team: arsenal, away_team: spurs, is_home_match: false }));
+    (matches.getMatchById as jest.Mock).mockResolvedValue(
+      buildMatch({ home_team: arsenal, away_team: spurs, is_home_match: false })
+    );
     (players.getTeamLineupsByMatch as jest.Mock).mockResolvedValue([
-      { team_id: 1, players: [{ ...player, player_stats: { id: 'stats-1', started: true, captain: true, was_unused_substitute: false, minute_on: null, minute_off: 80, minutes_played: 80, goals: 1, assists: 0, yellow_cards: 0, red_cards: 0, player_of_the_match: true } }] },
+      {
+        team_id: 1,
+        players: [
+          {
+            ...player,
+            player_stats: {
+              id: 'stats-1',
+              started: true,
+              captain: true,
+              was_unused_substitute: false,
+              minute_on: null,
+              minute_off: 80,
+              minutes_played: 80,
+              goals: 1,
+              assists: 0,
+              yellow_cards: 0,
+              red_cards: 0,
+              player_of_the_match: true,
+            },
+          },
+        ],
+      },
     ]);
     (media.getMediaByMatch as jest.Mock).mockResolvedValue([
-      { id: 1, match_id: 1, type: 'article', title: 'Report', url: 'https://example.com', thumbnail_url: null, description: null, source: 'She Kicks', date: '2026-11-22', sort_order: 0, created_at: '', caption: null },
+      {
+        id: 1,
+        match_id: 1,
+        type: 'article',
+        title: 'Report',
+        url: 'https://example.com',
+        thumbnail_url: null,
+        description: null,
+        source: 'She Kicks',
+        date: '2026-11-22',
+        sort_order: 0,
+        created_at: '',
+        caption: null,
+      },
     ]);
 
     const result = (await tool('get_match').run({ match_id: MATCH_ID })) as ToolOutput;
@@ -208,10 +304,23 @@ describe('match tools', () => {
     // The raw ids the admin write tools (WEB-251) need.
     expect(result).toMatchObject({ competition_id: COMPETITION_ID, stadium_id: 'stadium-1' });
     expect(result.lineups).toEqual([
-      { team: 'Tottenham Hotspur', players: [expect.objectContaining({ name: 'Matilda Vinberg', player_stats_id: 'stats-1', goals: 1, captain: true, player_of_the_match: true })] },
+      {
+        team: 'Tottenham Hotspur',
+        players: [
+          expect.objectContaining({
+            name: 'Matilda Vinberg',
+            player_stats_id: 'stats-1',
+            goals: 1,
+            captain: true,
+            player_of_the_match: true,
+          }),
+        ],
+      },
     ]);
     // id is what the admin update_media tool (WEB-324) takes.
-    expect(result.media).toEqual([{ id: 1, type: 'article', title: 'Report', url: 'https://example.com', caption: null, sort_order: 0 }]);
+    expect(result.media).toEqual([
+      { id: 1, type: 'article', title: 'Report', url: 'https://example.com', caption: null, sort_order: 0 },
+    ]);
   });
 
   it('get_match explains a missing match instead of failing', async () => {
@@ -231,7 +340,10 @@ describe('match tools', () => {
 describe('season tools', () => {
   it('get_season returns the record and matches', async () => {
     (seasons.getSeasonById as jest.Mock).mockResolvedValue({ id: SEASON_ID, name: '2025/2026' });
-    (matches.getSeasonMatches as jest.Mock).mockResolvedValue([buildMatch(), buildMatch({ spurs_score: 0, opponent_score: 1 })]);
+    (matches.getSeasonMatches as jest.Mock).mockResolvedValue([
+      buildMatch(),
+      buildMatch({ spurs_score: 0, opponent_score: 1 }),
+    ]);
 
     const result = (await tool('get_season').run({ season_id: SEASON_ID })) as ToolOutput;
 
@@ -251,10 +363,17 @@ describe('season tools', () => {
 
   it('get_season_review returns the review', async () => {
     (seasons.getSeasonById as jest.Mock).mockResolvedValue({ id: SEASON_ID, name: '2025/2026' });
-    (seasons.getSeasonReview as jest.Mock).mockResolvedValue({ season_id: SEASON_ID, title: 'Season Review', content: 'What a season!' });
+    (seasons.getSeasonReview as jest.Mock).mockResolvedValue({
+      season_id: SEASON_ID,
+      title: 'Season Review',
+      content: 'What a season!',
+    });
 
     await expect(tool('get_season_review').run({ season_id: SEASON_ID })).resolves.toEqual({
-      season_id: SEASON_ID, title: 'Season Review', content: 'What a season!', highlights: [],
+      season_id: SEASON_ID,
+      title: 'Season Review',
+      content: 'What a season!',
+      highlights: [],
     });
   });
 
@@ -268,7 +387,9 @@ describe('season tools', () => {
   });
 
   it('get_season_stats renames the owner-attendance figure so it cannot pass for crowd size', async () => {
-    (seasons.getAllSeasonStats as jest.Mock).mockResolvedValue([{ seasonId: SEASON_ID, winPercentage: 50, attendancePercentage: 85 }]);
+    (seasons.getAllSeasonStats as jest.Mock).mockResolvedValue([
+      { seasonId: SEASON_ID, winPercentage: 50, attendancePercentage: 85 },
+    ]);
 
     await expect(tool('get_season_stats').run({})).resolves.toEqual([
       { seasonId: SEASON_ID, winPercentage: 50, percentageOfMatchesSiteOwnerAttended: 85 },
@@ -279,8 +400,28 @@ describe('season tools', () => {
 describe('player tools', () => {
   const squad = [
     { ...player, appearances: 89, goals: 6, assists: 9, yellow_cards: 0, red_cards: 0 },
-    { ...player, id: 'p2', first_name: 'Bethany', last_name: 'England', appearances: 50, goals: 30, assists: 5, yellow_cards: 0, red_cards: 0 },
-    { ...player, id: 'p3', first_name: 'Eveliina', last_name: 'Summanen', appearances: 70, goals: 4, assists: 6, yellow_cards: 0, red_cards: 0 },
+    {
+      ...player,
+      id: 'p2',
+      first_name: 'Bethany',
+      last_name: 'England',
+      appearances: 50,
+      goals: 30,
+      assists: 5,
+      yellow_cards: 0,
+      red_cards: 0,
+    },
+    {
+      ...player,
+      id: 'p3',
+      first_name: 'Eveliina',
+      last_name: 'Summanen',
+      appearances: 70,
+      goals: 4,
+      assists: 6,
+      yellow_cards: 0,
+      red_cards: 0,
+    },
   ];
 
   it('search_players matches first, last or full name, case-insensitively', async () => {
@@ -320,26 +461,34 @@ describe('player tools', () => {
       name: 'Matilda Vinberg',
       current_club: 'Tottenham Hotspur',
       // history_id and the team ids are what update_player_history needs (WEB-337).
-      club_history: [{
-        history_id: 'history-row-1',
-        team: 'Tottenham Hotspur',
-        team_id: 1,
-        joined_on: '2024-01-02',
-        left_on: null,
-        squad_number: 13,
-        on_loan_from: null,
-        on_loan_from_team_id: null,
-      }],
+      club_history: [
+        {
+          history_id: 'history-row-1',
+          team: 'Tottenham Hotspur',
+          team_id: 1,
+          joined_on: '2024-01-02',
+          left_on: null,
+          squad_number: 13,
+          on_loan_from: null,
+          on_loan_from_team_id: null,
+        },
+      ],
     });
   });
 
   it('get_player reports retired_on for a retired player with no current club, and null otherwise (WEB-165)', async () => {
     (players.getPlayerById as jest.Mock).mockResolvedValue({ ...player, current_club: null, retired_on: '2025-05-31' });
-    await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({ current_club: null, retired_on: '2025-05-31' });
+    await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({
+      current_club: null,
+      retired_on: '2025-05-31',
+    });
 
     // A current club wins over a retirement date, the same as on the site.
     (players.getPlayerById as jest.Mock).mockResolvedValue({ ...player, retired_on: '2025-05-31' });
-    await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({ current_club: 'Tottenham Hotspur', retired_on: null });
+    await expect(tool('get_player').run({ player_id: PLAYER_ID })).resolves.toMatchObject({
+      current_club: 'Tottenham Hotspur',
+      retired_on: null,
+    });
   });
 
   it('get_player reports an unknown player', async () => {
@@ -349,7 +498,19 @@ describe('player tools', () => {
   });
 
   it('get_player_history pages through appearances', async () => {
-    const appearance = { match: buildMatch(), started: true, was_substitute: false, was_unused_substitute: false, minutes_played: 90, goals: 1, assists: 0, yellow_cards: 0, red_cards: 0, player_rating: null, player_of_the_match: false };
+    const appearance = {
+      match: buildMatch(),
+      started: true,
+      was_substitute: false,
+      was_unused_substitute: false,
+      minutes_played: 90,
+      goals: 1,
+      assists: 0,
+      yellow_cards: 0,
+      red_cards: 0,
+      player_rating: null,
+      player_of_the_match: false,
+    };
     (players.getPlayerById as jest.Mock).mockResolvedValue(player);
     (players.getPlayerMatchHistory as jest.Mock).mockResolvedValue([appearance, appearance, appearance]);
 
@@ -357,7 +518,11 @@ describe('player tools', () => {
 
     expect(result).toMatchObject({ total: 3, has_more: true });
     expect(result.items).toHaveLength(2);
-    expect(result.items[0]).toMatchObject({ goals: 1, minutes_played: 90, match: { opponent: 'Arsenal', result: 'W', attended_by_site_owner: true } });
+    expect(result.items[0]).toMatchObject({
+      goals: 1,
+      minutes_played: 90,
+      match: { opponent: 'Arsenal', result: 'W', attended_by_site_owner: true },
+    });
   });
 
   it('get_player_history reports an unknown player rather than "no appearances"', async () => {
@@ -400,11 +565,13 @@ describe('get_leaderboard', () => {
     expect(seasons.getSeasonById).not.toHaveBeenCalled();
     expect(result.stat).toBe('goals');
     expect(result.scope).toBe('All seasons on record');
-    expect(result.ranking.map((r: { name: string; rank: number; value: number }) => [r.rank, r.name, r.value])).toEqual([
-      [1, 'Bethany England', 41],
-      [2, 'Olivia Holdt', 20],
-      [3, 'Martha Thomas', 17],
-    ]);
+    expect(result.ranking.map((r: { name: string; rank: number; value: number }) => [r.rank, r.name, r.value])).toEqual(
+      [
+        [1, 'Bethany England', 41],
+        [2, 'Olivia Holdt', 20],
+        [3, 'Martha Thomas', 17],
+      ]
+    );
     // Players on zero are left out rather than padding the table.
     expect(result.ranking.find((r: { name: string }) => r.name === 'Becky Spencer')).toBeUndefined();
     expect(result.tied_players_omitted).toBeUndefined();
@@ -489,7 +656,12 @@ describe('rankLeaderboard', () => {
       10
     );
 
-    expect(ranking.map((r) => [r.rank, r.name])).toEqual([[1, 'Amy A'], [2, 'Bea B'], [2, 'Cat C'], [4, 'Dee D']]);
+    expect(ranking.map((r) => [r.rank, r.name])).toEqual([
+      [1, 'Amy A'],
+      [2, 'Bea B'],
+      [2, 'Cat C'],
+      [4, 'Dee D'],
+    ]);
   });
 
   it('keeps the whole tie at the cut-off rather than dropping part of it', () => {
@@ -519,11 +691,18 @@ describe('rankLeaderboard', () => {
       2
     );
 
-    expect(ranking.map((r) => [r.rank, r.name])).toEqual([[1, 'Amy A'], [2, 'Bea B']]);
+    expect(ranking.map((r) => [r.rank, r.name])).toEqual([
+      [1, 'Amy A'],
+      [2, 'Bea B'],
+    ]);
   });
 
   it('caps a huge tie at MAX_PAGE_SIZE rows and reports how many were left off', () => {
-    const totals = Array.from({ length: MAX_PAGE_SIZE + 30 }, (_, i) => ({ player_id: `p${i}`, appearances: 1, value: 1 }));
+    const totals = Array.from({ length: MAX_PAGE_SIZE + 30 }, (_, i) => ({
+      player_id: `p${i}`,
+      appearances: 1,
+      value: 1,
+    }));
 
     const { ranking, tied_players_omitted } = rankLeaderboard(totals, new Map(), 1);
 
@@ -533,7 +712,9 @@ describe('rankLeaderboard', () => {
   });
 
   it('labels a player missing from the players table instead of dropping their total', () => {
-    expect(rankLeaderboard([{ player_id: 'zzz', appearances: 1, value: 2 }], byId, 5).ranking[0].name).toBe('Unknown player');
+    expect(rankLeaderboard([{ player_id: 'zzz', appearances: 1, value: 2 }], byId, 5).ranking[0].name).toBe(
+      'Unknown player'
+    );
   });
 });
 
@@ -547,7 +728,10 @@ describe('team and stadium tools', () => {
 
   it('get_team returns the head-to-head record', async () => {
     (teams.getTeamById as jest.Mock).mockResolvedValue(arsenal);
-    (teams.getMatchesForTeam as jest.Mock).mockResolvedValue([buildMatch(), buildMatch({ spurs_score: 0, opponent_score: 3 })]);
+    (teams.getMatchesForTeam as jest.Mock).mockResolvedValue([
+      buildMatch(),
+      buildMatch({ spurs_score: 0, opponent_score: 3 }),
+    ]);
 
     const result = (await tool('get_team').run({ team_id: 4 })) as ToolOutput;
 
@@ -589,9 +773,21 @@ describe('team and stadium tools', () => {
   });
 
   const ground = {
-    id: 's1', name: 'Brisbane Road', slug: 'brisbane-road', city: 'London', country: 'England', capacity: 9271,
-    opened_date: null, address_line_1: null, postcode: null, latitude: null, longitude: null, home_team_id: 1,
-    spurs_women: true, wikidata_qid: null, home_team: spurs,
+    id: 's1',
+    name: 'Brisbane Road',
+    slug: 'brisbane-road',
+    city: 'London',
+    country: 'England',
+    capacity: 9271,
+    opened_date: null,
+    address_line_1: null,
+    postcode: null,
+    latitude: null,
+    longitude: null,
+    home_team_id: 1,
+    spurs_women: true,
+    wikidata_qid: null,
+    home_team: spurs,
   };
 
   it('search_stadiums matches name or city and leaves out the unjoined home team', async () => {
@@ -599,7 +795,17 @@ describe('team and stadium tools', () => {
     (stadiums.getAllStadiumNames as jest.Mock).mockResolvedValue({});
 
     const result = (await tool('search_stadiums').run({ query: 'london' })) as ToolOutput;
-    expect(result.items).toEqual([{ id: 's1', slug: 'brisbane-road', name: 'Brisbane Road', city: 'London', country: 'England', capacity: 9271, other_names: [] }]);
+    expect(result.items).toEqual([
+      {
+        id: 's1',
+        slug: 'brisbane-road',
+        name: 'Brisbane Road',
+        city: 'London',
+        country: 'England',
+        capacity: 9271,
+        other_names: [],
+      },
+    ]);
   });
 
   it('search_stadiums finds a ground by the sponsored name matches report it under', async () => {
@@ -613,7 +819,9 @@ describe('team and stadium tools', () => {
 
     const result = (await tool('search_stadiums').run({ query: 'betwright' })) as ToolOutput;
 
-    expect(result.items).toEqual([expect.objectContaining({ slug: 'brisbane-road', other_names: ['The BetWright Stadium'] })]);
+    expect(result.items).toEqual([
+      expect.objectContaining({ slug: 'brisbane-road', other_names: ['The BetWright Stadium'] }),
+    ]);
   });
 
   it('get_stadium returns the ground and the record there', async () => {
@@ -652,8 +860,25 @@ describe('team and stadium tools', () => {
 describe('get_news', () => {
   it('returns trimmed headlines up to the limit', async () => {
     (news.getSpursWomenNews as jest.Mock).mockResolvedValue([
-      { title: 'A', link: 'https://a', pubDate: 'x', isoDate: '2026-11-22T00:00:00Z', content: '', contentSnippet: 'y'.repeat(1000), guid: 'a', source: 'She Kicks' },
-      { title: 'B', link: 'https://b', pubDate: 'Sun, 22 Nov 2026', isoDate: '', content: '', contentSnippet: '', guid: 'b' },
+      {
+        title: 'A',
+        link: 'https://a',
+        pubDate: 'x',
+        isoDate: '2026-11-22T00:00:00Z',
+        content: '',
+        contentSnippet: 'y'.repeat(1000),
+        guid: 'a',
+        source: 'She Kicks',
+      },
+      {
+        title: 'B',
+        link: 'https://b',
+        pubDate: 'Sun, 22 Nov 2026',
+        isoDate: '',
+        content: '',
+        contentSnippet: '',
+        guid: 'b',
+      },
     ]);
 
     const result = (await tool('get_news').run({ limit: 2 })) as ToolOutput[];

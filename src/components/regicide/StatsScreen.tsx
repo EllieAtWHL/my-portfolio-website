@@ -40,7 +40,9 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
       <UniversalCard className="max-w-2xl w-full max-h-[90vh] overflow-y-auto dark:!bg-dark-bg-1">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-dark-accent/20">
-          <h2 id={titleId} className="text-3xl font-bold">Game Statistics</h2>
+          <h2 id={titleId} className="text-3xl font-bold">
+            Game Statistics
+          </h2>
           <button
             onClick={onClose}
             className="p-2 bg-gray-100 dark:bg-dark-bg-2 text-gray-700 dark:text-dark-text rounded-xl hover:bg-gray-200 dark:hover:bg-dark-bg-1 transition-colors duration-200"
@@ -62,7 +64,7 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
                 <span className="text-2xl font-bold">{stats.gamesStarted}</span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
-                <div 
+                <div
                   className="bg-green-600 dark:bg-green-400 h-2 rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(stats.gamesStarted * 10, 100)}%` }}
                 />
@@ -76,9 +78,14 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
                 <span className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.gamesWon}</span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
-                <div 
+                <div
                   className="bg-green-600 dark:bg-green-400 h-2 rounded-full transition-all duration-500"
-                  style={{ '--progress-width': `${stats.gamesStarted > 0 ? (stats.gamesWon / stats.gamesStarted) * 100 : 0}%`, width: 'var(--progress-width)' } as React.CSSProperties}
+                  style={
+                    {
+                      '--progress-width': `${stats.gamesStarted > 0 ? (stats.gamesWon / stats.gamesStarted) * 100 : 0}%`,
+                      width: 'var(--progress-width)',
+                    } as React.CSSProperties
+                  }
                 />
               </div>
             </UniversalCard>
@@ -90,7 +97,7 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
                 <span className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.gamesLost}</span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
-                <div 
+                <div
                   className="bg-red-600 dark:bg-red-400 h-2 rounded-full transition-all duration-500"
                   style={{ width: `${stats.gamesStarted > 0 ? (stats.gamesLost / stats.gamesStarted) * 100 : 0}%` }}
                 />
@@ -104,7 +111,7 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
                 <span className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{winRate}%</span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
-                <div 
+                <div
                   className="bg-yellow-600 dark:bg-yellow-400 h-2 rounded-full transition-all duration-500"
                   style={{ '--progress-width': `${winRate}%`, width: 'var(--progress-width)' } as React.CSSProperties}
                 />

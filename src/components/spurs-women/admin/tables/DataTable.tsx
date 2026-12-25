@@ -21,7 +21,9 @@ export function DataTable<T>({ columns, records, getRowKey, onRowClick, emptyMes
         <thead>
           <tr className="border-b border-gray-600">
             {columns.map((column) => (
-              <th key={column.key} className="text-left p-2 spurs-text">{column.label}</th>
+              <th key={column.key} className="text-left p-2 spurs-text">
+                {column.label}
+              </th>
             ))}
           </tr>
         </thead>
@@ -47,7 +49,9 @@ export function DataTable<T>({ columns, records, getRowKey, onRowClick, emptyMes
                 }}
               >
                 {columns.map((column) => (
-                  <td key={column.key} className="p-2 spurs-text">{column.render(record)}</td>
+                  <td key={column.key} className="p-2 spurs-text">
+                    {column.render(record)}
+                  </td>
                 ))}
               </tr>
             ))

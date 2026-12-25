@@ -1,21 +1,21 @@
-import { createServerClient } from '@supabase/ssr'
-import { NextResponse, type NextRequest } from 'next/server'
-import { rateLimitResponse } from '@/lib/rate-limit'
-import { loginPathWithNext } from '@/lib/supabase/auth-redirect'
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
+import { rateLimitResponse } from '@/lib/rate-limit';
+import { loginPathWithNext } from '@/lib/supabase/auth-redirect';
 
 // Sends a signed-out visitor to the login page, remembering the page they
 // asked for so the sign-in flow can bring them back to it (WEB-322). Built
 // fresh rather than from nextUrl.clone(), which would carry the original query
 // string onto the login page as well as into `next`.
 function redirectToLogin(request: NextRequest) {
-  const { pathname, search } = request.nextUrl
-  return NextResponse.redirect(new URL(loginPathWithNext(`${pathname}${search}`), request.nextUrl.origin))
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(new URL(loginPathWithNext(`${pathname}${search}`), request.nextUrl.origin));
 }
 
 export async function updateSession(request: NextRequest) {
   const supabaseResponse = NextResponse.next({
     request,
-  })
+  });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,17 +23,17 @@ export async function updateSession(request: NextRequest) {
     {
       cookies: {
         getAll() {
-          return request.cookies.getAll()
+          return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value, options }) => {
-            request.cookies.set(name, value)
-            supabaseResponse.cookies.set(name, value, options)
-          })
+            request.cookies.set(name, value);
+            supabaseResponse.cookies.set(name, value, options);
+          });
         },
       },
     }
-  )
+  );
 
   // IMPORTANT: Avoid writing any logic between createServerClient and
   // supabase.auth.getUser(). A simple mistake could make it very hard to debug
@@ -41,20 +41,20 @@ export async function updateSession(request: NextRequest) {
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   // Protect admin routes
   if (request.nextUrl.pathname.startsWith('/spurs-women/admin')) {
     if (!user) {
-      return redirectToLogin(request)
+      return redirectToLogin(request);
     }
 
     // Check if user is authorized admin
-    const adminEmail = process.env.ADMIN_EMAIL
+    const adminEmail = process.env.ADMIN_EMAIL;
     if (!adminEmail || user.email !== adminEmail) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/spurs-women/unauthorised'
-      return NextResponse.redirect(url)
+      const url = request.nextUrl.clone();
+      url.pathname = '/spurs-women/unauthorised';
+      return NextResponse.redirect(url);
     }
   }
 
@@ -64,12 +64,12 @@ export async function updateSession(request: NextRequest) {
   // (see WEB-70 security audit).
   if (request.nextUrl.pathname.startsWith('/api/admin')) {
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const adminEmail = process.env.ADMIN_EMAIL
+    const adminEmail = process.env.ADMIN_EMAIL;
     if (!adminEmail || user.email !== adminEmail) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     // CSRF guard: these routes authenticate via cookies, which browsers attach
@@ -78,9 +78,9 @@ export async function updateSession(request: NextRequest) {
     // requiring it to match our own origin blocks cross-site form/fetch forgery
     // without needing a separate CSRF token.
     if (!['GET', 'HEAD'].includes(request.method)) {
-      const origin = request.headers.get('origin')
+      const origin = request.headers.get('origin');
       if (!origin || origin !== request.nextUrl.origin) {
-        return NextResponse.json({ error: 'Forbidden: cross-origin request rejected' }, { status: 403 })
+        return NextResponse.json({ error: 'Forbidden: cross-origin request rejected' }, { status: 403 });
       }
     }
 
@@ -91,16 +91,16 @@ export async function updateSession(request: NextRequest) {
       routeKey: 'api-admin',
       limit: 120,
       windowSeconds: 60,
-    })
+    });
     if (rateLimited) {
-      return rateLimited
+      return rateLimited;
     }
   }
 
   // Protect profile routes (requires authentication but not admin)
   if (request.nextUrl.pathname.startsWith('/spurs-women/profile')) {
     if (!user) {
-      return redirectToLogin(request)
+      return redirectToLogin(request);
     }
   }
 
@@ -115,5 +115,5 @@ export async function updateSession(request: NextRequest) {
   // 4. Finally: return myNewResponse
   // Otherwise, the user session will not be updated correctly!
 
-  return supabaseResponse
+  return supabaseResponse;
 }

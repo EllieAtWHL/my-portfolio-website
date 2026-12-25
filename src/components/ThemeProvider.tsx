@@ -28,7 +28,7 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
     function getSystemPreference() {
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
-    
+
     function getStoredTheme() {
       try {
         return localStorage.getItem('theme');
@@ -36,33 +36,33 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
         return null;
       }
     }
-    
+
     function applyTheme() {
       const stored = getStoredTheme();
       const systemPreference = getSystemPreference();
       const isDark = stored === 'dark' || (!stored && systemPreference);
       setIsDarkMode(isDark);
     }
-    
+
     // Apply theme to state (DOM is already handled by external script)
     applyTheme();
-    
+
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     mediaQuery.addEventListener('change', applyTheme);
-    
+
     return () => mediaQuery.removeEventListener('change', applyTheme);
   }, []);
 
   const toggleDarkMode = () => {
     const newMode = !isDarkMode;
     setIsDarkMode(newMode);
-    
+
     try {
       localStorage.setItem('theme', newMode ? 'dark' : 'light');
     } catch {
       // Ignore localStorage errors
     }
-    
+
     if (newMode) {
       document.documentElement.classList.add('dark');
       document.documentElement.classList.remove('light');
@@ -72,9 +72,5 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
     }
   };
 
-  return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleDarkMode }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ isDarkMode, toggleDarkMode }}>{children}</ThemeContext.Provider>;
 }

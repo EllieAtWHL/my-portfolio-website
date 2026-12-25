@@ -3,10 +3,10 @@
 // same reasoning as the main site's ServiceWorkerRegistration) and offers a
 // small "Update ready" prompt when a newer version has downloaded.
 
-export const SW_URL = "/bobbin/sw.js";
-export const SW_SCOPE = "/bobbin/";
+export const SW_URL = '/bobbin/sw.js';
+export const SW_SCOPE = '/bobbin/';
 /** Scope used before the Android fix (no trailing slash); unregistered on sight. */
-const LEGACY_SCOPE_PATH = "/bobbin";
+const LEGACY_SCOPE_PATH = '/bobbin';
 
 export interface UpdatePrompt {
   show: (apply: () => void) => void;
@@ -15,7 +15,7 @@ export interface UpdatePrompt {
 export function registerServiceWorker(
   prompt: UpdatePrompt,
   sw: ServiceWorkerContainer | undefined = navigator.serviceWorker,
-  reload: () => void = () => location.reload(),
+  reload: () => void = () => location.reload()
 ): void {
   if (!sw) return;
   // Reload onto the new version when one *replaces* the worker controlling
@@ -28,7 +28,7 @@ export function registerServiceWorker(
   // updated in the same visit still reloads.
   let controlled = !!sw.controller;
   let reloaded = false;
-  sw.addEventListener("controllerchange", () => {
+  sw.addEventListener('controllerchange', () => {
     const replacing = controlled;
     controlled = true;
     if (!replacing || reloaded) return;
@@ -45,20 +45,20 @@ export function registerServiceWorker(
 
   sw.register(SW_URL, { scope: SW_SCOPE })
     .then((reg) => {
-      const offer = (worker: ServiceWorker) => prompt.show(() => worker.postMessage("SKIP_WAITING"));
+      const offer = (worker: ServiceWorker) => prompt.show(() => worker.postMessage('SKIP_WAITING'));
       const watch = (incoming: ServiceWorker) =>
-        incoming.addEventListener("statechange", () => {
+        incoming.addEventListener('statechange', () => {
           // Only an *update* if a worker already controls the page; the very
           // first install just quietly makes the game available offline.
-          if (incoming.state === "installed" && sw.controller) offer(incoming);
+          if (incoming.state === 'installed' && sw.controller) offer(incoming);
         });
       // Downloaded on an earlier visit and still waiting...
       if (reg.waiting && sw.controller) offer(reg.waiting);
       // ...or already downloading before this listener could be attached.
       if (reg.installing) watch(reg.installing);
-      reg.addEventListener("updatefound", () => {
+      reg.addEventListener('updatefound', () => {
         if (reg.installing) watch(reg.installing);
       });
     })
-    .catch((error) => console.error("Bobbin service worker registration failed:", error));
+    .catch((error) => console.error('Bobbin service worker registration failed:', error));
 }

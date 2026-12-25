@@ -44,7 +44,9 @@ export function PlayerHistoryModal({
       submitLabel={editingPlayerHistoryId ? 'Update' : 'Create'}
     >
       <div>
-        <label htmlFor="player-history-team" className="block text-sm font-medium text-gray-300 mb-1">Team</label>
+        <label htmlFor="player-history-team" className="block text-sm font-medium text-gray-300 mb-1">
+          Team
+        </label>
         <select
           id="player-history-team"
           value={form.team_id}
@@ -56,11 +58,15 @@ export function PlayerHistoryModal({
         </select>
       </div>
       <div>
-        <label htmlFor="player-history-loan-from" className="block text-sm font-medium text-gray-300 mb-1">Loan From</label>
+        <label htmlFor="player-history-loan-from" className="block text-sm font-medium text-gray-300 mb-1">
+          Loan From
+        </label>
         <select
           id="player-history-loan-from"
           value={form.on_loan_from_team_id ?? ''}
-          onChange={(e) => onChange({ ...form, on_loan_from_team_id: e.target.value ? parseInt(e.target.value) : null })}
+          onChange={(e) =>
+            onChange({ ...form, on_loan_from_team_id: e.target.value ? parseInt(e.target.value) : null })
+          }
           className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
         >
           <option value="">Not a loan</option>
@@ -68,7 +74,9 @@ export function PlayerHistoryModal({
         </select>
       </div>
       <div>
-        <label htmlFor="player-history-joined-on" className="block text-sm font-medium text-gray-300 mb-1">Joined On</label>
+        <label htmlFor="player-history-joined-on" className="block text-sm font-medium text-gray-300 mb-1">
+          Joined On
+        </label>
         <input
           id="player-history-joined-on"
           type="date"
@@ -79,7 +87,9 @@ export function PlayerHistoryModal({
         />
       </div>
       <div>
-        <label htmlFor="player-history-left-on" className="block text-sm font-medium text-gray-300 mb-1">Left On</label>
+        <label htmlFor="player-history-left-on" className="block text-sm font-medium text-gray-300 mb-1">
+          Left On
+        </label>
         <input
           id="player-history-left-on"
           type="date"
@@ -89,7 +99,9 @@ export function PlayerHistoryModal({
         />
       </div>
       <div>
-        <label htmlFor="player-history-squad-number" className="block text-sm font-medium text-gray-300 mb-1">Squad Number</label>
+        <label htmlFor="player-history-squad-number" className="block text-sm font-medium text-gray-300 mb-1">
+          Squad Number
+        </label>
         <input
           id="player-history-squad-number"
           type="number"

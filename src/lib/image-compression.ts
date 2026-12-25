@@ -166,7 +166,10 @@ export async function compressImageForUpload(file: File): Promise<CompressionRes
     return { file: new File([blob], file.name, { type: 'image/jpeg' }), compressed: true };
   } catch (error) {
     const mainThreadReason = (error as Error).message || 'unknown error';
-    return fallBackToOriginal(file, workerReason ? `worker: ${workerReason}; main thread: ${mainThreadReason}` : mainThreadReason);
+    return fallBackToOriginal(
+      file,
+      workerReason ? `worker: ${workerReason}; main thread: ${mainThreadReason}` : mainThreadReason
+    );
   }
 }
 
@@ -174,7 +177,7 @@ function fallBackToOriginal(file: File, reason: string): CompressionResult {
   if (file.size > MAX_SAFE_UPLOAD_BYTES) {
     throw new ImageTooLargeError(
       `Couldn't compress "${file.name}" (${reason}), and its original size ` +
-      `(${Math.round(file.size / 1024)}KB) is too large to upload as-is.`
+        `(${Math.round(file.size / 1024)}KB) is too large to upload as-is.`
     );
   }
   // Small enough to upload uncompressed without hitting Vercel's body-size

@@ -46,7 +46,9 @@
   box-shadow: 0 2px 16px var(--shadow-dark);
   color: var(--brand-primary-darkest);
   text-decoration: none;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 /* Beats the global a / a:hover rules in globals.css, which would otherwise

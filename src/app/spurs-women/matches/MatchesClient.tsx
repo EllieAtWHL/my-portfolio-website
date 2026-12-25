@@ -16,12 +16,12 @@ import { getMatchesWithFilter, Match } from '@/lib/data/matches';
 const HEADING = 'All Tottenham Hotspur Women Matches';
 
 export default function MatchesClient() {
-  const { data: allMatches, loading, hasError, retry } = useRetryableAsync<Match[]>(
-    () => getMatchesWithFilter('all'),
-    [],
-    [],
-    'Error loading matches:'
-  );
+  const {
+    data: allMatches,
+    loading,
+    hasError,
+    retry,
+  } = useRetryableAsync<Match[]>(() => getMatchesWithFilter('all'), [], [], 'Error loading matches:');
   const { filteredMatches, onFilteredMatchesChange, resetFilters } = useFilteredMatches(allMatches);
 
   return (
@@ -37,10 +37,7 @@ export default function MatchesClient() {
         <h1 className="spurs-text font-bold mb-4 text-center">{HEADING}</h1>
 
         {/* Comprehensive filter controls */}
-        <MatchFilterControls
-          matches={allMatches}
-          onFilteredMatchesChange={onFilteredMatchesChange}
-        />
+        <MatchFilterControls matches={allMatches} onFilteredMatchesChange={onFilteredMatchesChange} />
       </div>
 
       {/* Matches list */}
@@ -53,9 +50,7 @@ export default function MatchesClient() {
       {/* Back to seasons link */}
       <div className="mt-12 text-center">
         <Link href="/spurs-women/seasons">
-          <Button variant="spurs">
-            Back to Seasons
-          </Button>
+          <Button variant="spurs">Back to Seasons</Button>
         </Link>
       </div>
     </AsyncPageShell>

@@ -10,7 +10,14 @@ type MatchInfoProps = {
   kickoff_time?: string | null;
 };
 
-export default function MatchInfo({ stadium_display_name, stadium_slug, attendance, notes, date, kickoff_time }: MatchInfoProps) {
+export default function MatchInfo({
+  stadium_display_name,
+  stadium_slug,
+  attendance,
+  notes,
+  date,
+  kickoff_time,
+}: MatchInfoProps) {
   if (!stadium_display_name && !attendance && !notes && !date) return null;
 
   const formatKickoffDateTime = (date: string, time: string | null) => {
@@ -19,12 +26,12 @@ export default function MatchInfo({ stadium_display_name, stadium_slug, attendan
       const [hours, minutes] = time.split(':');
       dateObj.setHours(parseInt(hours), parseInt(minutes));
     }
-    return dateObj.toLocaleString([], { 
+    return dateObj.toLocaleString([], {
       weekday: 'short',
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-      ...(time && { hour: 'numeric', minute: '2-digit', hour12: true })
+      ...(time && { hour: 'numeric', minute: '2-digit', hour12: true }),
     });
   };
 
@@ -60,7 +67,11 @@ export default function MatchInfo({ stadium_display_name, stadium_slug, attendan
             )}
           </p>
         )}
-        {attendance && <p className="mb-2"><strong>Attendance:</strong> {attendance.toLocaleString()}</p>}
+        {attendance && (
+          <p className="mb-2">
+            <strong>Attendance:</strong> {attendance.toLocaleString()}
+          </p>
+        )}
         {notes && (
           <div>
             <strong>Notes:</strong>

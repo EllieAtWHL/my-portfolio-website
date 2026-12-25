@@ -3,9 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Talk pages', () => {
   test('a talk on the speaking page links to its own page', async ({ page }) => {
     await page.goto('/speaking');
-    await page
-      .getByRole('link', { name: 'Deploy Today, Release Tomorrow: Feature Flags in Salesforce' })
-      .click();
+    await page.getByRole('link', { name: 'Deploy Today, Release Tomorrow: Feature Flags in Salesforce' }).click();
 
     await expect(page).toHaveURL(/\/speaking\/feature-flags$/);
     await expect(page).toHaveTitle('Deploy Today, Release Tomorrow: Feature Flags in Salesforce | Ellie Matthewman');
@@ -40,13 +38,19 @@ test.describe('Talk pages', () => {
       'href',
       `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://ellieatwhl.co.uk/speaking/feature-flags')}`
     );
-    await expect(page.getByRole('link', { name: 'Bluesky' })).toHaveAttribute('href', /^https:\/\/bsky\.app\/intent\/compose\?text=/);
+    await expect(page.getByRole('link', { name: 'Bluesky' })).toHaveAttribute(
+      'href',
+      /^https:\/\/bsky\.app\/intent\/compose\?text=/
+    );
 
     await page.getByText('QR code', { exact: true }).click();
     const qr = page.getByAltText('QR code linking to https://ellieatwhl.co.uk/speaking/feature-flags');
     await expect(qr).toBeVisible();
     await expect.poll(() => qr.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(page.getByRole('link', { name: 'PNG' })).toHaveAttribute('download', 'ellieatwhl-qr-feature-flags.png');
+    await expect(page.getByRole('link', { name: 'PNG' })).toHaveAttribute(
+      'download',
+      'ellieatwhl-qr-feature-flags.png'
+    );
   });
 
   test('serves the QR code as SVG and PNG (WEB-306)', async ({ request }) => {
@@ -64,10 +68,7 @@ test.describe('Talk pages', () => {
 
   test('breadcrumbs lead back to Speaking & Media (WEB-306)', async ({ page }) => {
     await page.goto('/speaking/feature-flags');
-    await page
-      .getByRole('navigation', { name: 'Breadcrumb' })
-      .getByRole('link', { name: 'Speaking & Media' })
-      .click();
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Speaking & Media' }).click();
     await expect(page).toHaveURL(/\/speaking$/);
   });
 
@@ -89,9 +90,16 @@ test.describe('Talk pages', () => {
     await expect(current).toHaveText('Deploy Today, Release Tomorrow: Feature Flags in Salesforce');
     expect(await current.evaluate((el) => el.closest('li')!.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
     // The trail fits on one line.
-    const rows = await breadcrumbs.locator('li').evaluateAll((items) =>
-      new Set(items.filter((li) => li.getBoundingClientRect().width > 1).map((li) => Math.round(li.getBoundingClientRect().top))).size
-    );
+    const rows = await breadcrumbs
+      .locator('li')
+      .evaluateAll(
+        (items) =>
+          new Set(
+            items
+              .filter((li) => li.getBoundingClientRect().width > 1)
+              .map((li) => Math.round(li.getBoundingClientRect().top))
+          ).size
+      );
     expect(rows).toBe(1);
   });
 

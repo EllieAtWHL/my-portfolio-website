@@ -95,7 +95,9 @@ describe('PlayerForm', () => {
   it('calls onDelete and onCancel', () => {
     const onDelete = jest.fn();
     const onCancel = jest.fn();
-    render(<PlayerForm {...baseProps} isPlayerEditMode editingPlayerId="player-1" onDelete={onDelete} onCancel={onCancel} />);
+    render(
+      <PlayerForm {...baseProps} isPlayerEditMode editingPlayerId="player-1" onDelete={onDelete} onCancel={onCancel} />
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

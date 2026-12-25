@@ -159,9 +159,7 @@ describe('players data layer', () => {
       const statRow = makeStatRow({
         match: { date: '2024-03-01' },
         player: makePlayer({
-          player_history: [
-            { team_id: 1, squad_number: 9, joined_on: '2022-01-01', left_on: '2025-06-30' },
-          ],
+          player_history: [{ team_id: 1, squad_number: 9, joined_on: '2022-01-01', left_on: '2025-06-30' }],
         }),
       });
       const mockFrom = mockSupabaseFrom({
@@ -180,9 +178,7 @@ describe('players data layer', () => {
       const statRow = makeStatRow({
         match: { date: '2021-01-01' },
         player: makePlayer({
-          player_history: [
-            { team_id: 1, squad_number: 9, joined_on: '2022-01-01', left_on: null },
-          ],
+          player_history: [{ team_id: 1, squad_number: 9, joined_on: '2022-01-01', left_on: null }],
         }),
       });
       const mockFrom = mockSupabaseFrom({
@@ -296,9 +292,7 @@ describe('players data layer', () => {
       const row = makeStatRow({
         match: { date: '2024-03-01' },
         player: makePlayer({
-          player_history: [
-            { team_id: 1, squad_number: 9, joined_on: '2022-01-01', left_on: '2025-06-30' },
-          ],
+          player_history: [{ team_id: 1, squad_number: 9, joined_on: '2022-01-01', left_on: '2025-06-30' }],
         }),
       });
       const mockFrom = mockSupabaseFrom({
@@ -385,8 +379,20 @@ describe('players data layer', () => {
       const player = makePlayer({
         id: 'player-42',
         player_history: [
-          { team_id: 1, joined_on: '2022-01-01', left_on: null, team: { id: 1, name: 'Tottenham Hotspur' }, on_loan_from_team: null },
-          { team_id: 20, joined_on: '2026-01-04', left_on: null, team: { id: 20, name: 'Reading' }, on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' } },
+          {
+            team_id: 1,
+            joined_on: '2022-01-01',
+            left_on: null,
+            team: { id: 1, name: 'Tottenham Hotspur' },
+            on_loan_from_team: null,
+          },
+          {
+            team_id: 20,
+            joined_on: '2026-01-04',
+            left_on: null,
+            team: { id: 20, name: 'Reading' },
+            on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' },
+          },
         ],
       });
       const mockFrom = mockSupabaseFrom({
@@ -413,8 +419,20 @@ describe('players data layer', () => {
       const player = makePlayer({
         id: 'player-42',
         player_history: [
-          { team_id: 20, joined_on: '2024-01-04', left_on: null, team: { id: 20, name: 'Reading' }, on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' } },
-          { team_id: 1, joined_on: '2025-07-01', left_on: null, team: { id: 1, name: 'Tottenham Hotspur' }, on_loan_from_team: null },
+          {
+            team_id: 20,
+            joined_on: '2024-01-04',
+            left_on: null,
+            team: { id: 20, name: 'Reading' },
+            on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' },
+          },
+          {
+            team_id: 1,
+            joined_on: '2025-07-01',
+            left_on: null,
+            team: { id: 1, name: 'Tottenham Hotspur' },
+            on_loan_from_team: null,
+          },
         ],
       });
       const mockFrom = mockSupabaseFrom({
@@ -442,8 +460,22 @@ describe('players data layer', () => {
       const player = makePlayer({
         id: 'player-42',
         player_history: [
-          { team_id: 1, joined_on: '2026-01-04', left_on: null, created_at: '2026-01-04T09:00:00.000Z', team: { id: 1, name: 'Tottenham Hotspur' }, on_loan_from_team: null },
-          { team_id: 20, joined_on: '2026-01-04', left_on: null, created_at: '2026-01-04T10:30:00.000Z', team: { id: 20, name: 'Reading' }, on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' } },
+          {
+            team_id: 1,
+            joined_on: '2026-01-04',
+            left_on: null,
+            created_at: '2026-01-04T09:00:00.000Z',
+            team: { id: 1, name: 'Tottenham Hotspur' },
+            on_loan_from_team: null,
+          },
+          {
+            team_id: 20,
+            joined_on: '2026-01-04',
+            left_on: null,
+            created_at: '2026-01-04T10:30:00.000Z',
+            team: { id: 20, name: 'Reading' },
+            on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' },
+          },
         ],
       });
       const mockFrom = mockSupabaseFrom({
@@ -465,9 +497,7 @@ describe('players data layer', () => {
       jest.resetModules();
       const player = makePlayer({
         id: 'player-42',
-        player_history: [
-          { team_id: 1, left_on: '2023-01-04', team: { id: 1, name: 'Tottenham Hotspur' } },
-        ],
+        player_history: [{ team_id: 1, left_on: '2023-01-04', team: { id: 1, name: 'Tottenham Hotspur' } }],
       });
       const mockFrom = mockSupabaseFrom({
         players: { data: player, error: null },
@@ -485,9 +515,30 @@ describe('players data layer', () => {
       const player = makePlayer({
         id: 'player-42',
         player_history: [
-          { team_id: 1, joined_on: '2018-08-01', left_on: '2020-06-30', squad_number: 22, on_loan_from_team: null, team: { id: 1, name: 'Tottenham Hotspur' } },
-          { team_id: 5, joined_on: '2020-07-01', left_on: '2023-01-04', squad_number: 10, on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' }, team: { id: 5, name: 'Chelsea' } },
-          { team_id: 1, joined_on: '2023-01-05', left_on: null, squad_number: 7, on_loan_from_team: null, team: { id: 1, name: 'Tottenham Hotspur' } },
+          {
+            team_id: 1,
+            joined_on: '2018-08-01',
+            left_on: '2020-06-30',
+            squad_number: 22,
+            on_loan_from_team: null,
+            team: { id: 1, name: 'Tottenham Hotspur' },
+          },
+          {
+            team_id: 5,
+            joined_on: '2020-07-01',
+            left_on: '2023-01-04',
+            squad_number: 10,
+            on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' },
+            team: { id: 5, name: 'Chelsea' },
+          },
+          {
+            team_id: 1,
+            joined_on: '2023-01-05',
+            left_on: null,
+            squad_number: 7,
+            on_loan_from_team: null,
+            team: { id: 1, name: 'Tottenham Hotspur' },
+          },
         ],
       });
       const mockFrom = mockSupabaseFrom({
@@ -499,9 +550,27 @@ describe('players data layer', () => {
       const result = await getPlayerById('player-42');
 
       expect(result?.history).toEqual([
-        { team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2023-01-05', left_on: null, squad_number: 7, on_loan_from_team: null },
-        { team: { id: 5, name: 'Chelsea' }, joined_on: '2020-07-01', left_on: '2023-01-04', squad_number: 10, on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' } },
-        { team: { id: 1, name: 'Tottenham Hotspur' }, joined_on: '2018-08-01', left_on: '2020-06-30', squad_number: 22, on_loan_from_team: null },
+        {
+          team: { id: 1, name: 'Tottenham Hotspur' },
+          joined_on: '2023-01-05',
+          left_on: null,
+          squad_number: 7,
+          on_loan_from_team: null,
+        },
+        {
+          team: { id: 5, name: 'Chelsea' },
+          joined_on: '2020-07-01',
+          left_on: '2023-01-04',
+          squad_number: 10,
+          on_loan_from_team: { id: 1, name: 'Tottenham Hotspur' },
+        },
+        {
+          team: { id: 1, name: 'Tottenham Hotspur' },
+          joined_on: '2018-08-01',
+          left_on: '2020-06-30',
+          squad_number: 22,
+          on_loan_from_team: null,
+        },
       ]);
     });
 
@@ -513,8 +582,24 @@ describe('players data layer', () => {
       const player = makePlayer({
         id: 'player-42',
         player_history: [
-          { team_id: 5, joined_on: '2020-07-01', left_on: '2023-01-04', squad_number: 10, created_at: '2020-07-01T09:00:00.000Z', on_loan_from_team: null, team: { id: 5, name: 'Chelsea' } },
-          { team_id: 8, joined_on: '2020-07-01', left_on: '2023-01-04', squad_number: 4, created_at: '2020-07-01T10:30:00.000Z', on_loan_from_team: null, team: { id: 8, name: 'Leicester City' } },
+          {
+            team_id: 5,
+            joined_on: '2020-07-01',
+            left_on: '2023-01-04',
+            squad_number: 10,
+            created_at: '2020-07-01T09:00:00.000Z',
+            on_loan_from_team: null,
+            team: { id: 5, name: 'Chelsea' },
+          },
+          {
+            team_id: 8,
+            joined_on: '2020-07-01',
+            left_on: '2023-01-04',
+            squad_number: 4,
+            created_at: '2020-07-01T10:30:00.000Z',
+            on_loan_from_team: null,
+            team: { id: 8, name: 'Leicester City' },
+          },
         ],
       });
       const mockFrom = mockSupabaseFrom({
@@ -526,8 +611,20 @@ describe('players data layer', () => {
       const result = await getPlayerById('player-42');
 
       expect(result?.history).toEqual([
-        { team: { id: 8, name: 'Leicester City' }, joined_on: '2020-07-01', left_on: '2023-01-04', squad_number: 4, on_loan_from_team: null },
-        { team: { id: 5, name: 'Chelsea' }, joined_on: '2020-07-01', left_on: '2023-01-04', squad_number: 10, on_loan_from_team: null },
+        {
+          team: { id: 8, name: 'Leicester City' },
+          joined_on: '2020-07-01',
+          left_on: '2023-01-04',
+          squad_number: 4,
+          on_loan_from_team: null,
+        },
+        {
+          team: { id: 5, name: 'Chelsea' },
+          joined_on: '2020-07-01',
+          left_on: '2023-01-04',
+          squad_number: 10,
+          on_loan_from_team: null,
+        },
       ]);
     });
 
@@ -587,13 +684,29 @@ describe('players data layer', () => {
       jest.resetModules();
       const rows = [
         {
-          started: true, was_substitute: false, was_unused_substitute: false, minutes_played: 90, goals: 1, assists: 0, yellow_cards: 0, red_cards: 0,
-          player_rating: 7.5, player_of_the_match: false,
+          started: true,
+          was_substitute: false,
+          was_unused_substitute: false,
+          minutes_played: 90,
+          goals: 1,
+          assists: 0,
+          yellow_cards: 0,
+          red_cards: 0,
+          player_rating: 7.5,
+          player_of_the_match: false,
           match: { id: 'm1', date: '2026-01-01' },
         },
         {
-          started: true, was_substitute: false, was_unused_substitute: false, minutes_played: 90, goals: 2, assists: 1, yellow_cards: 1, red_cards: 0,
-          player_rating: 8.2, player_of_the_match: true,
+          started: true,
+          was_substitute: false,
+          was_unused_substitute: false,
+          minutes_played: 90,
+          goals: 2,
+          assists: 1,
+          yellow_cards: 1,
+          red_cards: 0,
+          player_rating: 8.2,
+          player_of_the_match: true,
           match: { id: 'm2', date: '2026-03-01' },
         },
       ];
@@ -624,8 +737,32 @@ describe('players data layer', () => {
     it('drops rows with no matching match record', async () => {
       jest.resetModules();
       const rows = [
-        { started: true, was_substitute: false, was_unused_substitute: false, minutes_played: 90, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0, player_rating: null, player_of_the_match: false, match: null },
-        { started: true, was_substitute: false, was_unused_substitute: false, minutes_played: 90, goals: 1, assists: 0, yellow_cards: 0, red_cards: 0, player_rating: null, player_of_the_match: false, match: { id: 'm1', date: '2026-01-01' } },
+        {
+          started: true,
+          was_substitute: false,
+          was_unused_substitute: false,
+          minutes_played: 90,
+          goals: 0,
+          assists: 0,
+          yellow_cards: 0,
+          red_cards: 0,
+          player_rating: null,
+          player_of_the_match: false,
+          match: null,
+        },
+        {
+          started: true,
+          was_substitute: false,
+          was_unused_substitute: false,
+          minutes_played: 90,
+          goals: 1,
+          assists: 0,
+          yellow_cards: 0,
+          red_cards: 0,
+          player_rating: null,
+          player_of_the_match: false,
+          match: { id: 'm1', date: '2026-01-01' },
+        },
       ];
       const mockFrom = mockSupabaseFrom({
         player_stats: { data: rows, error: null },
@@ -659,15 +796,19 @@ describe('players data layer', () => {
       const spursPlayer = makePlayer({
         id: 'player-1',
         last_name: 'England',
-        player_history: [
-          { team_id: 1, squad_number: 9, left_on: null, team: { id: 1, name: 'Tottenham Hotspur' } },
-        ],
+        player_history: [{ team_id: 1, squad_number: 9, left_on: null, team: { id: 1, name: 'Tottenham Hotspur' } }],
       });
       const formerSpursPlayer = makePlayer({
         id: 'player-2',
         last_name: 'Retired',
         player_history: [
-          { team_id: 1, squad_number: 21, joined_on: '2020-01-01', left_on: '2023-06-30', team: { id: 1, name: 'Tottenham Hotspur' } },
+          {
+            team_id: 1,
+            squad_number: 21,
+            joined_on: '2020-01-01',
+            left_on: '2023-06-30',
+            team: { id: 1, name: 'Tottenham Hotspur' },
+          },
         ],
       });
       const neverSpursPlayer = makePlayer({
@@ -679,10 +820,11 @@ describe('players data layer', () => {
         players: { data: [spursPlayer, formerSpursPlayer, neverSpursPlayer], error: null },
       });
       jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const fetchPlayerStatsAggregateForTeam = jest.fn(async (_teamId: string) => new Map([
-        ['player-1', { appearances: 10, goals: 2, assists: 1, yellow_cards: 0, red_cards: 0 }],
-      ]));
+      const fetchPlayerStatsAggregateForTeam = jest.fn(
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        async (_teamId: string) =>
+          new Map([['player-1', { appearances: 10, goals: 2, assists: 1, yellow_cards: 0, red_cards: 0 }]])
+      );
       jest.doMock('@/lib/data/teams', () => ({ fetchPlayerStatsAggregateForTeam }));
 
       const { getAllPlayers } = await import('@/lib/data/players');
@@ -764,9 +906,33 @@ describe('players data layer', () => {
       const mockFrom = mockSupabaseFrom({
         player_stats: {
           data: [
-            { id: 's1', player_id: 'player-1', goals: 2, assists: 0, yellow_cards: 1, red_cards: 0, was_unused_substitute: false },
-            { id: 's2', player_id: 'player-1', goals: 1, assists: 1, yellow_cards: 0, red_cards: 0, was_unused_substitute: false },
-            { id: 's3', player_id: 'player-2', goals: null, assists: null, yellow_cards: null, red_cards: null, was_unused_substitute: true },
+            {
+              id: 's1',
+              player_id: 'player-1',
+              goals: 2,
+              assists: 0,
+              yellow_cards: 1,
+              red_cards: 0,
+              was_unused_substitute: false,
+            },
+            {
+              id: 's2',
+              player_id: 'player-1',
+              goals: 1,
+              assists: 1,
+              yellow_cards: 0,
+              red_cards: 0,
+              was_unused_substitute: false,
+            },
+            {
+              id: 's3',
+              player_id: 'player-2',
+              goals: null,
+              assists: null,
+              yellow_cards: null,
+              red_cards: null,
+              was_unused_substitute: true,
+            },
           ],
           error: null,
         },

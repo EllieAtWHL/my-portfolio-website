@@ -18,9 +18,7 @@ test.describe('Contact Me page', () => {
 
     // Browser-native validation should keep us on the same page.
     await expect(page).toHaveURL('/contact-me');
-    const isValid = await page.getByLabel('First Name').evaluate(
-      (el: HTMLInputElement) => el.checkValidity()
-    );
+    const isValid = await page.getByLabel('First Name').evaluate((el: HTMLInputElement) => el.checkValidity());
     expect(isValid).toBe(false);
   });
 

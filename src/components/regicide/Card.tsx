@@ -19,49 +19,77 @@ interface PipPosition {
 // Positions are (row, col) in a 3-column x 8-row grid, where each pip spans
 // 2 rows - matching the classic pip layout used on real playing cards.
 const PIP_LAYOUTS: Record<number, PipPosition[]> = {
-  2: [{ row: 1, col: 2 }, { row: 7, col: 2, rotate: true }],
-  3: [{ row: 1, col: 2 }, { row: 4, col: 2 }, { row: 7, col: 2, rotate: true }],
+  2: [
+    { row: 1, col: 2 },
+    { row: 7, col: 2, rotate: true },
+  ],
+  3: [
+    { row: 1, col: 2 },
+    { row: 4, col: 2 },
+    { row: 7, col: 2, rotate: true },
+  ],
   4: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
   5: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
     { row: 4, col: 2 },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
   6: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
-    { row: 4, col: 1 }, { row: 4, col: 3 },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
+    { row: 4, col: 1 },
+    { row: 4, col: 3 },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
   7: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
     { row: 2, col: 2 },
-    { row: 4, col: 1 }, { row: 4, col: 3 },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 4, col: 1 },
+    { row: 4, col: 3 },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
   8: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
     { row: 2, col: 2 },
-    { row: 4, col: 1 }, { row: 4, col: 3 },
+    { row: 4, col: 1 },
+    { row: 4, col: 3 },
     { row: 6, col: 2, rotate: true },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
   9: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
-    { row: 3, col: 1 }, { row: 3, col: 3 },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
+    { row: 3, col: 1 },
+    { row: 3, col: 3 },
     { row: 4, col: 2 },
-    { row: 5, col: 1, rotate: true }, { row: 5, col: 3, rotate: true },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 5, col: 1, rotate: true },
+    { row: 5, col: 3, rotate: true },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
   10: [
-    { row: 1, col: 1 }, { row: 1, col: 3 },
+    { row: 1, col: 1 },
+    { row: 1, col: 3 },
     { row: 2, col: 2 },
-    { row: 3, col: 1 }, { row: 3, col: 3 },
-    { row: 5, col: 1, rotate: true }, { row: 5, col: 3, rotate: true },
+    { row: 3, col: 1 },
+    { row: 3, col: 3 },
+    { row: 5, col: 1, rotate: true },
+    { row: 5, col: 3, rotate: true },
     { row: 6, col: 2, rotate: true },
-    { row: 7, col: 1, rotate: true }, { row: 7, col: 3, rotate: true },
+    { row: 7, col: 1, rotate: true },
+    { row: 7, col: 3, rotate: true },
   ],
 };
 
@@ -123,9 +151,8 @@ export function Card({ suit, rank, onClick, isSelected = false, className = '', 
   const suitLabel = suit.charAt(0).toUpperCase() + suit.slice(1);
   const pips = PIP_LAYOUTS[Number(rank)];
   const royalValue = ROYAL_VALUE[rank];
-  const faceIconSrc = FACE_ICON_SRC[rank as 'J' | 'Q' | 'K']?.[
-    suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black'
-  ];
+  const faceIconSrc =
+    FACE_ICON_SRC[rank as 'J' | 'Q' | 'K']?.[suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black'];
 
   return (
     <div
@@ -148,27 +175,38 @@ export function Card({ suit, rank, onClick, isSelected = false, className = '', 
       <div className="absolute inset-0 opacity-5" aria-hidden="true">
         <div
           className="w-full h-full bg-repeat"
-          style={{
-            '--pattern-image': `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M0 0h20v20H0z'/%3E%3C/g%3E%3C/svg%3E")`,
-            backgroundImage: 'var(--pattern-image)',
-            backgroundSize: '20px 20px'
-          } as React.CSSProperties}
+          style={
+            {
+              '--pattern-image': `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M0 0h20v20H0z'/%3E%3C/g%3E%3C/svg%3E")`,
+              backgroundImage: 'var(--pattern-image)',
+              backgroundSize: '20px 20px',
+            } as React.CSSProperties
+          }
         />
       </div>
 
       {/* Corner rank + suit, top-left and mirrored bottom-right */}
-      <div className={`absolute top-0.5 left-0.5 flex flex-col items-center text-base font-bold leading-none ${suitColor}`} aria-hidden="true">
+      <div
+        className={`absolute top-0.5 left-0.5 flex flex-col items-center text-base font-bold leading-none ${suitColor}`}
+        aria-hidden="true"
+      >
         <span>{rank}</span>
         <SuitIcon suit={suit} className="w-3 h-3 -mt-px" />
       </div>
-      <div className={`absolute bottom-0.5 right-0.5 flex flex-col items-center text-base font-bold leading-none rotate-180 ${suitColor}`} aria-hidden="true">
+      <div
+        className={`absolute bottom-0.5 right-0.5 flex flex-col items-center text-base font-bold leading-none rotate-180 ${suitColor}`}
+        aria-hidden="true"
+      >
         <span>{rank}</span>
         <SuitIcon suit={suit} className="w-3 h-3 -mt-px" />
       </div>
 
       {/* Card Face */}
       {pips ? (
-        <div className="grid grid-cols-3 grid-rows-[repeat(8,minmax(0,1fr))] w-full h-full px-4 py-4" aria-hidden="true">
+        <div
+          className="grid grid-cols-3 grid-rows-[repeat(8,minmax(0,1fr))] w-full h-full px-4 py-4"
+          aria-hidden="true"
+        >
           {pips.map((pip, index) => (
             <span
               key={index}

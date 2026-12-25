@@ -13,12 +13,12 @@ export default function Header() {
 
   // Navigation items for main site
   const navItems = [
-    { href: "/spurs-women", label: "Home" },
-    { href: "/spurs-women/seasons", label: "Seasons" },
-    { href: "/spurs-women/matches", label: "Matches" },
-    { href: "/spurs-women/teams", label: "Teams" },
-    { href: "/spurs-women/players", label: "Players" },
-    { href: "/spurs-women/stadiums", label: "Stadiums" }
+    { href: '/spurs-women', label: 'Home' },
+    { href: '/spurs-women/seasons', label: 'Seasons' },
+    { href: '/spurs-women/matches', label: 'Matches' },
+    { href: '/spurs-women/teams', label: 'Teams' },
+    { href: '/spurs-women/players', label: 'Players' },
+    { href: '/spurs-women/stadiums', label: 'Stadiums' },
   ];
 
   const handleLinkClick = () => {
@@ -29,17 +29,10 @@ export default function Header() {
     <header className="spurs navbar">
       <div className="brand-title">
         <Link href="/">
-          <Image
-            src="/logo.png"
-            alt={"EllieAtWHL"}
-            width={50}
-            height={35}
-            className="logo"
-            priority
-          />
+          <Image src="/logo.png" alt={'EllieAtWHL'} width={50} height={35} className="logo" priority />
         </Link>
       </div>
-      
+
       <div
         className="toggle-button"
         onClick={toggleMenu}

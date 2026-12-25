@@ -15,8 +15,8 @@ const workExperience = [
       'Drive development standards, CI/CD maturity, secure coding practices and technical governance across the Salesforce Centre of Excellence',
       'Partner with Functional Consultants, Delivery Managers, Solution Architects and the Platform Manager to shape solutions, refine stories and unblock technical challenges',
       'Contribute to governance forums including the Architecture Round Table, Salesforce Round Table and Scrum of Scrums',
-      'Troubleshoot complex cross-cloud issues and guide squads towards scalable patterns and reusable components'
-    ]
+      'Troubleshoot complex cross-cloud issues and guide squads towards scalable patterns and reusable components',
+    ],
   },
   {
     id: 'lendinvest',
@@ -29,8 +29,8 @@ const workExperience = [
       'Improved cycle time by introducing tools to make the team more efficient, including an optimised CI/CD process and a robust new logging framework',
       'Championed diversity, equality and inclusion as a member of the DE&I committee, speaking on panels and webinars',
       'Collaborated closely with Product, Salesforce, Backend and Data teams to validate and shape the Product Roadmap, setting clear and realistic expectations',
-      'Fostered a culture of growth by supporting upskilling and encouraging hands-on use of new skills'
-    ]
+      'Fostered a culture of growth by supporting upskilling and encouraging hands-on use of new skills',
+    ],
   },
   {
     id: 'smoove',
@@ -46,8 +46,8 @@ const workExperience = [
       'Mentored junior team members transitioning to Salesforce',
       'Coordinated with Release Manager for consistent Production delivery',
       'Collaborated with Product team to validate and influence Product Roadmap',
-      'Utilised Clayton to ensure code meets best practices and security standards'
-    ]
+      'Utilised Clayton to ensure code meets best practices and security standards',
+    ],
   },
   {
     id: 'gld',
@@ -63,8 +63,8 @@ const workExperience = [
       'Enriched Salesforce data via multiple API integrations',
       'Implemented automated Lead Rejection process using Platform Events',
       'Designed and built new application for Business Manager agent logging',
-      'Delivered training on Lightning transition and Reporting'
-    ]
+      'Delivered training on Lightning transition and Reporting',
+    ],
   },
   {
     id: 'economist',
@@ -78,8 +78,8 @@ const workExperience = [
       'Reduced data loss risk by moving to criteria-based sharing',
       'Decreased case resolution time by migrating to Lightning Service Console',
       'Reduced API calls from 8 to 1 for new orders via custom Rest API',
-      'Developed weekly label run functionality using schedule and batch Apex'
-    ]
+      'Developed weekly label run functionality using schedule and batch Apex',
+    ],
   },
   {
     id: 'fca',
@@ -90,9 +90,9 @@ const workExperience = [
     description: [
       'Revolutionised small firm supervision through Online Regulatory Review',
       'Developed and delivered training to improve user effectiveness and data quality',
-      'Improved caseworker productivity with new functionality using processes/flows'
-    ]
-  }
+      'Improved caseworker productivity with new functionality using processes/flows',
+    ],
+  },
 ];
 
 export function WorkExperienceTab() {
@@ -101,13 +101,7 @@ export function WorkExperienceTab() {
       {workExperience.map((job) => (
         <Card key={job.id} variant="accent" padding="md">
           <div className="card-header">
-            <Image
-              src={job.logo}
-              alt={job.company}
-              width={60}
-              height={60}
-              className="company-logo"
-            />
+            <Image src={job.logo} alt={job.company} width={60} height={60} className="company-logo" />
             <div className="company-info">
               <h3 className="company-name">{job.company}</h3>
             </div>

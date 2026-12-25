@@ -9,7 +9,10 @@ describe('SalesforceContent', () => {
 
   it('links each project to its page under /salesforce', () => {
     render(<SalesforceContent />);
-    expect(screen.getByRole('link', { name: 'Lightning Rollout' })).toHaveAttribute('href', '/salesforce/lightning-rollout');
+    expect(screen.getByRole('link', { name: 'Lightning Rollout' })).toHaveAttribute(
+      'href',
+      '/salesforce/lightning-rollout'
+    );
     expect(screen.getByRole('link', { name: 'Fantasy Football Draft Application' })).toHaveAttribute(
       'href',
       '/salesforce/fantasy-football-draft'

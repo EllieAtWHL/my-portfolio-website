@@ -17,7 +17,15 @@ interface SearchInputProps {
 // own the surrounding wrapper div/margin or any result-count caption below
 // it, since those vary per caller (e.g. the players index shows one, the
 // admin panels don't) - only the label/input markup was ever identical.
-export default function SearchInput({ id, label, srOnlyLabel = false, placeholder, value, onChange, onKeyDown }: SearchInputProps) {
+export default function SearchInput({
+  id,
+  label,
+  srOnlyLabel = false,
+  placeholder,
+  value,
+  onChange,
+  onKeyDown,
+}: SearchInputProps) {
   return (
     <>
       <label htmlFor={id} className={srOnlyLabel ? 'sr-only' : 'block spurs-text text-xs font-medium mb-1'}>

@@ -22,9 +22,7 @@ export function CollapsibleFormSection({ title, isOpen, onToggle, controlsId, ch
         aria-controls={controlsId}
       >
         <span className="font-medium text-white">{title}</span>
-        <span className="text-gray-400 transform transition-transform">
-          {isOpen ? '▼' : '▶'}
-        </span>
+        <span className="text-gray-400 transform transition-transform">{isOpen ? '▼' : '▶'}</span>
       </button>
 
       {isOpen && (

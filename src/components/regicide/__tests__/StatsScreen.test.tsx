@@ -10,7 +10,15 @@ describe('StatsScreen', () => {
   it('shows saved totals, win rate and per-medal wins', () => {
     localStorage.setItem(
       'regicide-stats',
-      JSON.stringify({ ...DEFAULT_STATS, gamesStarted: 4, gamesWon: 3, gamesLost: 1, goldWins: 1, silverWins: 0, bronzeWins: 2 })
+      JSON.stringify({
+        ...DEFAULT_STATS,
+        gamesStarted: 4,
+        gamesWon: 3,
+        gamesLost: 1,
+        goldWins: 1,
+        silverWins: 0,
+        bronzeWins: 2,
+      })
     );
     render(<StatsScreen onClose={jest.fn()} />);
 

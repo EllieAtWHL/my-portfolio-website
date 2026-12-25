@@ -81,8 +81,12 @@ function ProjectCard({ project, eager }: { project: Project; eager: boolean }) {
           <span className="project-tag">{project.tag}</span>
           {comingSoon && <span className="project-tag coming-soon-tag">Coming soon</span>}
         </div>
-        <h3 id={titleId} className="project-card-title">{project.title}</h3>
-        <p id={descriptionId} className="project-card-description">{project.description}</p>
+        <h3 id={titleId} className="project-card-title">
+          {project.title}
+        </h3>
+        <p id={descriptionId} className="project-card-description">
+          {project.description}
+        </p>
       </div>
     </>
   );
@@ -115,7 +119,13 @@ export default function ProjectsContent() {
         <div className="page-subtitle">From Salesforce development to creative coding adventures</div>
       </div>
 
-      <TabNavigation tabs={PROJECT_TABS} activeTab={activeTab} onSelect={selectTab} idPrefix="projects" label="Project types" />
+      <TabNavigation
+        tabs={PROJECT_TABS}
+        activeTab={activeTab}
+        onSelect={selectTab}
+        idPrefix="projects"
+        label="Project types"
+      />
 
       {/* Every panel is rendered and the inactive ones hidden, so all the
           project links are in the server HTML for crawlers, not just the

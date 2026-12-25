@@ -4,8 +4,8 @@ import { PODCAST_FEEDS, describePodcastFeeds, getPodcastLogoSrc } from '../podca
 
 describe('PODCAST_FEEDS', () => {
   it('gives every feed a unique name and RSS URL', () => {
-    expect(new Set(PODCAST_FEEDS.map(feed => feed.name)).size).toBe(PODCAST_FEEDS.length);
-    expect(new Set(PODCAST_FEEDS.map(feed => feed.rssUrl)).size).toBe(PODCAST_FEEDS.length);
+    expect(new Set(PODCAST_FEEDS.map((feed) => feed.name)).size).toBe(PODCAST_FEEDS.length);
+    expect(new Set(PODCAST_FEEDS.map((feed) => feed.rssUrl)).size).toBe(PODCAST_FEEDS.length);
   });
 
   it('gives every feed a show link, fallback description and tagline', () => {
@@ -17,13 +17,13 @@ describe('PODCAST_FEEDS', () => {
   });
 
   it('only sets an Acast show slug on Acast feeds', () => {
-    for (const feed of PODCAST_FEEDS.filter(feed => feed.acastShowSlug)) {
+    for (const feed of PODCAST_FEEDS.filter((feed) => feed.acastShowSlug)) {
       expect(feed.rssUrl).toContain('acast.com');
     }
   });
 
   it('points every logo at a file that exists under public/', () => {
-    for (const feed of PODCAST_FEEDS.filter(feed => feed.logoSrc)) {
+    for (const feed of PODCAST_FEEDS.filter((feed) => feed.logoSrc)) {
       expect(fs.existsSync(path.join(process.cwd(), 'public', feed.logoSrc!))).toBe(true);
     }
   });
@@ -41,7 +41,7 @@ describe('describePodcastFeeds', () => {
   it('lists every configured podcast with its tagline', () => {
     expect(describePodcastFeeds()).toBe(
       'N17 Women (dedicated Spurs Women podcast), Hometown Glory (Spurs culture) and ' +
-      'Inside N17: Spurs Women (stats, data and performances, from Inside N17)'
+        'Inside N17: Spurs Women (stats, data and performances, from Inside N17)'
     );
   });
 

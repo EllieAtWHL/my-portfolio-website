@@ -1,18 +1,18 @@
 // Entry point: wires the session, clock, renderer and DOM together.
-import "@fontsource/nokora/latin-400.css";
-import "@fontsource/nokora/latin-600.css";
-import "@fontsource/nokora/latin-700.css";
-import "./styles.css";
+import '@fontsource/nokora/latin-400.css';
+import '@fontsource/nokora/latin-600.css';
+import '@fontsource/nokora/latin-700.css';
+import './styles.css';
 
-import { INVALID_CODE_MESSAGE, parseCode, randomCode } from "./core/codes.ts";
-import type { Difficulty } from "./gen/difficulty.ts";
-import { PuzzleSource } from "./gen/client.ts";
-import type { Puzzle } from "./gen/generate.ts";
-import { FixedClock } from "./game/clock.ts";
-import { GameSession } from "./game/session.ts";
-import type { BeltBobbin } from "./core/rules.ts";
-import { BoardRenderer, readBoardColours } from "./render/canvas.ts";
-import { FlightLayer } from "./render/flight.ts";
+import { INVALID_CODE_MESSAGE, parseCode, randomCode } from './core/codes.ts';
+import type { Difficulty } from './gen/difficulty.ts';
+import { PuzzleSource } from './gen/client.ts';
+import type { Puzzle } from './gen/generate.ts';
+import { FixedClock } from './game/clock.ts';
+import { GameSession } from './game/session.ts';
+import type { BeltBobbin } from './core/rules.ts';
+import { BoardRenderer, readBoardColours } from './render/canvas.ts';
+import { FlightLayer } from './render/flight.ts';
 import {
   LOST_OVERLAY,
   beltStatusText,
@@ -21,42 +21,40 @@ import {
   renderSupply,
   showOverlay,
   wonOverlay,
-} from "./render/ui.ts";
-import { currentTheme, toggleTheme, watchSystemTheme, type Theme } from "./theme.ts";
-import { registerServiceWorker } from "./pwa.ts";
+} from './render/ui.ts';
+import { currentTheme, toggleTheme, watchSystemTheme, type Theme } from './theme.ts';
+import { registerServiceWorker } from './pwa.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const els = {
-  title: $("title"),
-  levelName: $("levelName"),
-  code: $("code"),
-  copyBtn: $<HTMLButtonElement>("copyBtn"),
-  restartBtn: $<HTMLButtonElement>("restartBtn"),
-  newBtn: $<HTMLButtonElement>("newBtn"),
-  themeBtn: $<HTMLButtonElement>("themeBtn"),
-  board: $<HTMLCanvasElement>("board"),
-  overlay: $("overlay"),
-  hint: $("hint"),
-  rack: $("rack"),
-  beltStatus: $("beltStatus"),
-  supply: $("supply"),
-  codeForm: $<HTMLFormElement>("codeForm"),
-  codeInput: $<HTMLInputElement>("codeInput"),
-  codeMsg: $("codeMsg"),
+  title: $('title'),
+  levelName: $('levelName'),
+  code: $('code'),
+  copyBtn: $<HTMLButtonElement>('copyBtn'),
+  restartBtn: $<HTMLButtonElement>('restartBtn'),
+  newBtn: $<HTMLButtonElement>('newBtn'),
+  themeBtn: $<HTMLButtonElement>('themeBtn'),
+  board: $<HTMLCanvasElement>('board'),
+  overlay: $('overlay'),
+  hint: $('hint'),
+  rack: $('rack'),
+  beltStatus: $('beltStatus'),
+  supply: $('supply'),
+  codeForm: $<HTMLFormElement>('codeForm'),
+  codeInput: $<HTMLInputElement>('codeInput'),
+  codeMsg: $('codeMsg'),
 };
 
-const puzzles = new PuzzleSource(
-  () => new Worker(new URL("./gen/worker.ts", import.meta.url), { type: "module" }),
-);
+const puzzles = new PuzzleSource(() => new Worker(new URL('./gen/worker.ts', import.meta.url), { type: 'module' }));
 const clock = new FixedClock();
 const renderer = new BoardRenderer(els.board, readBoardColours());
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 renderer.reduceMotion = reduceMotion.matches;
-reduceMotion.addEventListener("change", () => (renderer.reduceMotion = reduceMotion.matches));
+reduceMotion.addEventListener('change', () => (renderer.reduceMotion = reduceMotion.matches));
 
 let session: GameSession | null = null;
-let currentCode = "";
+let currentCode = '';
 let started = false; // first bobbin sent this visit: hides the hint
 let uiDirty = true;
 let loadToken = 0;
@@ -67,9 +65,19 @@ const SENT_FLASH_MS = 400;
 
 const handlers = {
   onSendColumn: (k: number, btn: HTMLButtonElement) =>
-    send(session?.state.cols[k]?.[0], btn, () => els.supply.children[k] as HTMLElement, () => session!.sendColumn(k)),
+    send(
+      session?.state.cols[k]?.[0],
+      btn,
+      () => els.supply.children[k] as HTMLElement,
+      () => session!.sendColumn(k)
+    ),
   onSendRack: (k: number, btn: HTMLButtonElement) =>
-    send(session?.state.rack[k], btn, () => els.rack.closest<HTMLElement>(".panel"), () => session!.sendRack(k)),
+    send(
+      session?.state.rack[k],
+      btn,
+      () => els.rack.closest<HTMLElement>('.panel'),
+      () => session!.sendRack(k)
+    ),
 };
 
 // The send itself is instant; what follows is only feedback that it happened
@@ -79,12 +87,12 @@ function send(
   bobbin: BeltBobbin | undefined,
   btn: HTMLButtonElement,
   flashTarget: () => HTMLElement | null,
-  action: () => boolean,
+  action: () => boolean
 ) {
   if (!session || !bobbin) return;
   // Measure the spool graphic, not the button: rack slots are bigger than
   // the spool inside them.
-  const from = (btn.querySelector("svg") ?? btn).getBoundingClientRect();
+  const from = (btn.querySelector('svg') ?? btn).getBoundingClientRect();
   if (!action()) return;
   const now = performance.now();
   // Re-render now (not next frame) so the queue animation, or the flash,
@@ -95,8 +103,8 @@ function send(
     renderer.dockGlowUntil = now + SENT_FLASH_MS;
     const source = flashTarget();
     if (source) {
-      source.classList.add("sent");
-      setTimeout(() => source.classList.remove("sent"), SENT_FLASH_MS);
+      source.classList.add('sent');
+      setTimeout(() => source.classList.remove('sent'), SENT_FLASH_MS);
     }
   } else {
     flights.launch(bobbin, from, now);
@@ -116,13 +124,13 @@ async function load(code: string) {
   // Only the title changes while generating; the code, difficulty and
   // currentCode switch over when the puzzle actually starts, so a failed
   // load leaves the screen matching the game still being played.
-  els.title.textContent = "Knitting\u2026";
+  els.title.textContent = 'Knitting\u2026';
   let puzzle: Puzzle;
   try {
     puzzle = await puzzles.get(p.code);
   } catch {
     if (token !== loadToken) return;
-    els.title.textContent = "Bobbin";
+    els.title.textContent = 'Bobbin';
     els.codeMsg.textContent = "Couldn't build that puzzle. Try another code.";
     return;
   }
@@ -135,8 +143,8 @@ function start(puzzle: Puzzle) {
   session = new GameSession(puzzle);
   currentCode = puzzle.code;
   setDifficultyButtons(parseCode(puzzle.code)!.difficulty);
-  els.codeMsg.textContent = "";
-  els.title.textContent = "Bobbin";
+  els.codeMsg.textContent = '';
+  els.title.textContent = 'Bobbin';
   els.levelName.textContent = `${puzzle.cfg.label} puzzle`;
   els.code.textContent = puzzle.code;
   els.hint.hidden = started;
@@ -146,13 +154,13 @@ function start(puzzle: Puzzle) {
 }
 
 function newPuzzle(d?: Difficulty) {
-  const difficulty = d ?? (parseCode(currentCode)?.difficulty || "E");
+  const difficulty = d ?? (parseCode(currentCode)?.difficulty || 'E');
   void load(randomCode(difficulty));
 }
 
 function setDifficultyButtons(d: Difficulty) {
-  document.querySelectorAll<HTMLButtonElement>("[data-difficulty]").forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.difficulty === d));
+  document.querySelectorAll<HTMLButtonElement>('[data-difficulty]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.difficulty === d));
   });
 }
 
@@ -171,12 +179,12 @@ function frame(now: number) {
   if (session) {
     const { ticks, alpha } = clock.frame(now);
     for (const t of ticks) {
-      if (session.state.status !== "play") break;
+      if (session.state.status !== 'play') break;
       const events = session.tick(t);
       if (events.length) uiDirty = true;
       for (const e of events) {
-        if (e.type === "lost") onLost();
-        if (e.type === "won") onWon();
+        if (e.type === 'lost') onLost();
+        if (e.type === 'won') onWon();
       }
     }
     try {
@@ -210,45 +218,45 @@ function restart() {
 
 // ---------- controls ----------
 
-els.restartBtn.addEventListener("click", restart);
-els.newBtn.addEventListener("click", () => newPuzzle());
-document.querySelectorAll<HTMLButtonElement>("[data-difficulty]").forEach((b) => {
-  b.addEventListener("click", () => newPuzzle(b.dataset.difficulty as Difficulty));
+els.restartBtn.addEventListener('click', restart);
+els.newBtn.addEventListener('click', () => newPuzzle());
+document.querySelectorAll<HTMLButtonElement>('[data-difficulty]').forEach((b) => {
+  b.addEventListener('click', () => newPuzzle(b.dataset.difficulty as Difficulty));
 });
 
-els.copyBtn.addEventListener("click", async () => {
-  const code = session?.puzzle.code ?? "";
+els.copyBtn.addEventListener('click', async () => {
+  const code = session?.puzzle.code ?? '';
   try {
     await navigator.clipboard.writeText(code);
-    els.copyBtn.textContent = "Copied";
+    els.copyBtn.textContent = 'Copied';
   } catch {
     els.copyBtn.textContent = code;
   }
-  setTimeout(() => (els.copyBtn.textContent = "Copy"), 1500);
+  setTimeout(() => (els.copyBtn.textContent = 'Copy'), 1500);
 });
 
-els.codeForm.addEventListener("submit", (e) => {
+els.codeForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const p = parseCode(els.codeInput.value);
   if (!p) {
     els.codeMsg.textContent = INVALID_CODE_MESSAGE;
     return;
   }
-  els.codeMsg.textContent = "";
-  els.codeInput.value = "";
+  els.codeMsg.textContent = '';
+  els.codeInput.value = '';
   void load(p.code);
 });
 
 function onThemeChange(theme: Theme) {
-  els.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  els.themeBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   renderer.colours = readBoardColours();
 }
-els.themeBtn.addEventListener("click", () => onThemeChange(toggleTheme()));
+els.themeBtn.addEventListener('click', () => onThemeChange(toggleTheme()));
 watchSystemTheme(onThemeChange);
 onThemeChange(currentTheme());
 
-window.addEventListener("resize", () => session && renderer.layout(session.state.W, session.state.H));
-document.addEventListener("visibilitychange", () => clock.reset(performance.now()));
+window.addEventListener('resize', () => session && renderer.layout(session.state.W, session.state.H));
+document.addEventListener('visibilitychange', () => clock.reset(performance.now()));
 // Canvas text needs Nokora loaded before the first spool numbers are drawn.
 void document.fonts?.ready.then(() => (renderer.colours = readBoardColours()));
 
@@ -256,15 +264,15 @@ void document.fonts?.ready.then(() => (renderer.colours = readBoardColours()));
 // Registered after load so the precache download doesn't compete with the
 // first page load. An update reload resumes the same puzzle code (from the
 // start - the banner says so) rather than dealing a new random one.
-const RESUME_KEY = "bobbin-resume-code";
+const RESUME_KEY = 'bobbin-resume-code';
 if (import.meta.env.PROD) {
-  const banner = $("updateBanner");
-  window.addEventListener("load", () =>
+  const banner = $('updateBanner');
+  window.addEventListener('load', () =>
     registerServiceWorker(
       {
         show: (apply) => {
           banner.hidden = false;
-          $<HTMLButtonElement>("updateBtn").onclick = apply;
+          $<HTMLButtonElement>('updateBtn').onclick = apply;
         },
       },
       navigator.serviceWorker,
@@ -275,8 +283,8 @@ if (import.meta.env.PROD) {
           // Storage blocked: the reload just deals a new puzzle.
         }
         location.reload();
-      },
-    ),
+      }
+    )
   );
 }
 
@@ -292,5 +300,5 @@ function resumeCode(): string | null {
 
 const resume = resumeCode();
 if (resume) void load(resume);
-else newPuzzle("E");
+else newPuzzle('E');
 requestAnimationFrame(frame);

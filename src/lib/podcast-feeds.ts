@@ -30,7 +30,7 @@ export const PODCAST_FEEDS: PodcastFeed[] = [
     latestEpisodeUrl: 'https://shows.acast.com/n17women',
     acastShowSlug: 'n17women',
     fallbackDescription:
-      'We are a fan-produced podcast about all things Tottenham Hotspur Women. Since 2022, we\'ve been talking about the mighty Spurs Women, from the transfer window to pre-season to cup games and everything in between.',
+      "We are a fan-produced podcast about all things Tottenham Hotspur Women. Since 2022, we've been talking about the mighty Spurs Women, from the transfer window to pre-season to cup games and everything in between.",
     tagline: 'dedicated Spurs Women podcast',
     logoSrc: '/spurs-women/N17WomenLogo.jpg',
   },
@@ -40,7 +40,7 @@ export const PODCAST_FEEDS: PodcastFeed[] = [
     latestEpisodeUrl: 'https://open.spotify.com/show/7meFK8F2RWHACIHjoRqso9',
     acastShowSlug: 'hometown-glory-a-spurs-x-culture-podcast',
     fallbackDescription:
-      'HG is committed to covering both Tottenham men\'s and women\'s teams, tapping into the full Spurs fan experience. Women\'s team coverage is helpfully time-stamped.',
+      "HG is committed to covering both Tottenham men's and women's teams, tapping into the full Spurs fan experience. Women's team coverage is helpfully time-stamped.",
     tagline: 'Spurs culture',
     logoSrc: '/spurs-women/HometownGloryLogo.jpeg',
   },
@@ -48,8 +48,7 @@ export const PODCAST_FEEDS: PodcastFeed[] = [
     name: 'Inside N17: Spurs Women',
     rssUrl: 'https://anchor.fm/s/11a91ba34/podcast/rss',
     latestEpisodeUrl: 'https://open.spotify.com/show/6V51QBSG0kwoL6pTmEsCiJ',
-    fallbackDescription:
-      'Inside N17\'s podcast focusing on the stats, data and performances behind Spurs Women.',
+    fallbackDescription: "Inside N17's podcast focusing on the stats, data and performances behind Spurs Women.",
     tagline: 'stats, data and performances, from Inside N17',
     logoSrc: '/spurs-women/InsideN17SpursWomenLogo.jpg',
   },
@@ -57,12 +56,12 @@ export const PODCAST_FEEDS: PodcastFeed[] = [
 
 /** Logo for a podcast name, or undefined if it has none. */
 export function getPodcastLogoSrc(podcastName: string): string | undefined {
-  return PODCAST_FEEDS.find(feed => feed.name === podcastName)?.logoSrc;
+  return PODCAST_FEEDS.find((feed) => feed.name === podcastName)?.logoSrc;
 }
 
 /** "A (x), B (y) and C (z)" for the home page's podcasts intro. */
 export function describePodcastFeeds(feeds: PodcastFeed[] = PODCAST_FEEDS): string {
-  const parts = feeds.map(feed => `${feed.name} (${feed.tagline})`);
+  const parts = feeds.map((feed) => `${feed.name} (${feed.tagline})`);
   if (parts.length <= 1) return parts.join('');
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }

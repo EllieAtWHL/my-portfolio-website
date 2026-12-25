@@ -243,10 +243,7 @@ describe('CookieConsentProvider', () => {
       'consent stored under the pre-Speed-Insights version (WEB-64)',
       JSON.stringify({ status: 'accepted', version: 1 }),
     ],
-    [
-      'consent stored before Instagram embeds were gated (WEB-147)',
-      JSON.stringify({ status: 'accepted', version: 2 }),
-    ],
+    ['consent stored before Instagram embeds were gated (WEB-147)', JSON.stringify({ status: 'accepted', version: 2 })],
     [
       'the single accept/reject choice from before per-category consent (WEB-104)',
       JSON.stringify({ status: 'accepted', version: 3 }),
@@ -273,9 +270,7 @@ describe('CookieConsentProvider', () => {
   it('throws when useCookieConsent is used outside the provider', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(() => render(<TestConsumer />)).toThrow(
-      'useCookieConsent must be used within a CookieConsentProvider'
-    );
+    expect(() => render(<TestConsumer />)).toThrow('useCookieConsent must be used within a CookieConsentProvider');
 
     spy.mockRestore();
   });

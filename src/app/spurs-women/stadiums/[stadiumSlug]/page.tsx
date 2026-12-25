@@ -13,7 +13,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { stadiumSlug } = await params;
   const stadium = await getStadiumBySlug(stadiumSlug);
-  
+
   if (!stadium) {
     return generatePageMetadata(
       'Stadium Not Found - Tottenham Hotspur Women',

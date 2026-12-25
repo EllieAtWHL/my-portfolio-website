@@ -53,12 +53,14 @@ function computeMatchRecord(matches: Match[]) {
 }
 
 export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientProps) {
-  const { data, loading: isLoading, hasError, retry: retryFetchData } = useRetryableAsync<TeamPageData>(
+  const {
+    data,
+    loading: isLoading,
+    hasError,
+    retry: retryFetchData,
+  } = useRetryableAsync<TeamPageData>(
     async () => {
-      const [matches, players] = await Promise.all([
-        getMatchesForTeam(teamId),
-        getPlayersForTeam(teamId),
-      ]);
+      const [matches, players] = await Promise.all([getMatchesForTeam(teamId), getPlayersForTeam(teamId)]);
       return { matches: matches || [], players: players || { current: [], former: [] } };
     },
     INITIAL_DATA,
@@ -91,9 +93,15 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
             <Card variant="spursAccent" padding="md" hover={false}>
               <ul className="space-y-3">
                 {rankedStadiums.map(({ stadium, matchCount }) => (
-                  <li key={stadium.id} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-3 gap-y-1">
+                  <li
+                    key={stadium.id}
+                    className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-3 gap-y-1"
+                  >
                     <span className="flex flex-wrap items-baseline gap-x-2">
-                      <Link href={`/spurs-women/stadiums/${stadium.slug}`} className="spurs-text font-medium hover:underline">
+                      <Link
+                        href={`/spurs-women/stadiums/${stadium.slug}`}
+                        className="spurs-text font-medium hover:underline"
+                      >
                         {stadium.name}
                       </Link>
                       {stadium.city && stadium.country && (
@@ -130,41 +138,45 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
               </div>
             </Card>
           </div>
-        ) : (players.current.length > 0 || players.former.length > 0) && (
-          <div className="mb-8">
-            <h2 className="spurs-text font-bold mb-4">Players</h2>
-            <Card variant="spursAccent" padding="md" hover={false}>
-              {/* Tabs */}
-              <div className="flex gap-4 mb-4">
-                {([
-                  { key: 'current', label: 'Current', count: players.current.length },
-                  { key: 'former', label: 'Former', count: players.former.length },
-                ] as const).map((tab) => (
-                  <SpursTabButton
-                    key={tab.key}
-                    isActive={activeTab === tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    disabled={tab.count === 0}
-                  >
-                    {tab.label} ({tab.count})
-                  </SpursTabButton>
-                ))}
-              </div>
+        ) : (
+          (players.current.length > 0 || players.former.length > 0) && (
+            <div className="mb-8">
+              <h2 className="spurs-text font-bold mb-4">Players</h2>
+              <Card variant="spursAccent" padding="md" hover={false}>
+                {/* Tabs */}
+                <div className="flex gap-4 mb-4">
+                  {(
+                    [
+                      { key: 'current', label: 'Current', count: players.current.length },
+                      { key: 'former', label: 'Former', count: players.former.length },
+                    ] as const
+                  ).map((tab) => (
+                    <SpursTabButton
+                      key={tab.key}
+                      isActive={activeTab === tab.key}
+                      onClick={() => setActiveTab(tab.key)}
+                      disabled={tab.count === 0}
+                    >
+                      {tab.label} ({tab.count})
+                    </SpursTabButton>
+                  ))}
+                </div>
 
-              {/* Tab Content. Another club's roster swaps the stats (which only
+                {/* Tab Content. Another club's roster swaps the stats (which only
                   count matches against Spurs) for her Tottenham spell(s) and,
                   on the Former tab, where she plays now (WEB-344). Keyed by tab
                   there so a sort on Current Club doesn't carry over to the
                   Current tab, which hides that column. */}
-              <PlayerTable
-                key={team.is_tottenham ? undefined : activeTab}
-                players={activeTab === 'current' ? players.current : players.former}
-                showStats={team.is_tottenham}
-                showSpursSpell={!team.is_tottenham}
-                showCurrentClub={!team.is_tottenham && activeTab === 'former'}
-              />
-            </Card>
-          </div>
+                <PlayerTable
+                  key={team.is_tottenham ? undefined : activeTab}
+                  players={activeTab === 'current' ? players.current : players.former}
+                  showStats={team.is_tottenham}
+                  showSpursSpell={!team.is_tottenham}
+                  showCurrentClub={!team.is_tottenham && activeTab === 'former'}
+                />
+              </Card>
+            </div>
+          )
         )}
 
         <div className="grid gap-8">
@@ -201,7 +213,8 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
                         </span>
                       ) : (
                         <span>
-                          Tottenham wins: {record.wins} &middot; Draws: {record.draws} &middot; {team.name} wins: {record.losses}
+                          Tottenham wins: {record.wins} &middot; Draws: {record.draws} &middot; {team.name} wins:{' '}
+                          {record.losses}
                         </span>
                       )}
                     </p>

@@ -9,7 +9,14 @@ jest.mock('@/lib/api-client', () => ({
 
 const mockCallAdminApi = callAdminApi as jest.Mock;
 
-const spurs: Team = { id: 1, name: 'Tottenham Hotspur', short_name: 'Spurs', is_tottenham: true, primary_color: '#132257', secondary_color: null };
+const spurs: Team = {
+  id: 1,
+  name: 'Tottenham Hotspur',
+  short_name: 'Spurs',
+  is_tottenham: true,
+  primary_color: '#132257',
+  secondary_color: null,
+};
 
 const EMPTY_TEAM_FORM = {
   name: '',
@@ -147,7 +154,14 @@ describe('useTeamsAdmin', () => {
 
   describe('search filtering', () => {
     it('matches on short_name even when name is missing, case-insensitively', () => {
-      const noName = { id: 3, name: undefined, short_name: 'ARS', is_tottenham: false, primary_color: null, secondary_color: null } as unknown as Team;
+      const noName = {
+        id: 3,
+        name: undefined,
+        short_name: 'ARS',
+        is_tottenham: false,
+        primary_color: null,
+        secondary_color: null,
+      } as unknown as Team;
       const { result } = setup([spurs, noName]);
 
       act(() => result.current.setSearch('ars'));
@@ -157,7 +171,14 @@ describe('useTeamsAdmin', () => {
     });
 
     it('matches on name even when short_name is missing', () => {
-      const noShortName = { id: 4, name: 'Chelsea', short_name: undefined, is_tottenham: false, primary_color: null, secondary_color: null } as unknown as Team;
+      const noShortName = {
+        id: 4,
+        name: 'Chelsea',
+        short_name: undefined,
+        is_tottenham: false,
+        primary_color: null,
+        secondary_color: null,
+      } as unknown as Team;
       const { result } = setup([spurs, noShortName]);
 
       act(() => result.current.setSearch('chelsea'));
@@ -167,7 +188,14 @@ describe('useTeamsAdmin', () => {
     });
 
     it('filters and paginates the passed-in teams list', () => {
-      const arsenal: Team = { id: 2, name: 'Arsenal', short_name: 'ARS', is_tottenham: false, primary_color: null, secondary_color: null };
+      const arsenal: Team = {
+        id: 2,
+        name: 'Arsenal',
+        short_name: 'ARS',
+        is_tottenham: false,
+        primary_color: null,
+        secondary_color: null,
+      };
       const { result } = setup([spurs, arsenal]);
 
       act(() => result.current.setSearch('arsenal'));
@@ -250,10 +278,14 @@ describe('useTeamsAdmin', () => {
         await result.current.handleTeamSubmit(preventDefault);
       });
 
-      expect(global.fetch).toHaveBeenNthCalledWith(1, '/api/admin/teams', expect.objectContaining({
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      }));
+      expect(global.fetch).toHaveBeenNthCalledWith(
+        1,
+        '/api/admin/teams',
+        expect.objectContaining({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
       expect(showMessage).toHaveBeenCalledWith('Team created successfully', 'success');
       expect(setTeams).toHaveBeenCalledWith([spurs]);
       expect(setLoading).toHaveBeenNthCalledWith(1, true);
@@ -329,7 +361,11 @@ describe('useTeamsAdmin', () => {
     });
 
     it('falls back to null/false when the form fields are undefined', async () => {
-      const body = await submitAndGetBody({ primary_color: undefined, secondary_color: undefined, is_tottenham: undefined });
+      const body = await submitAndGetBody({
+        primary_color: undefined,
+        secondary_color: undefined,
+        is_tottenham: undefined,
+      });
 
       expect(body.primary_color).toBeNull();
       expect(body.secondary_color).toBeNull();

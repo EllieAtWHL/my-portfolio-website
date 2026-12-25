@@ -17,10 +17,10 @@ function mediaToYouTubeVideo(media: Media, metadata?: YouTubeVideoMetadata): You
       videoId: metadata.videoId,
       thumbnail: metadata.thumbnail,
       description: media.description || '',
-      channel: metadata.channelName
+      channel: metadata.channelName,
     };
   }
-  
+
   // Fallback to basic extraction without API call
   const videoId = extractVideoId(media.url) || 'unknown';
 
@@ -37,9 +37,10 @@ function mediaToYouTubeVideo(media: Media, metadata?: YouTubeVideoMetadata): You
     link: media.url,
     pubDate: media.created_at || new Date().toISOString(),
     videoId,
-    thumbnail: media.thumbnail_url || (videoId !== 'unknown' ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : ''),
+    thumbnail:
+      media.thumbnail_url || (videoId !== 'unknown' ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : ''),
     description: media.description || '',
-    channel: media.source || undefined
+    channel: media.source || undefined,
   };
 }
 
@@ -96,13 +97,7 @@ export default function VideoGrid({ videos }: VideoGridProps) {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {videos.map((video) => {
           const metadata = videoMetadata.get(video.url);
-          return (
-            <VideoCard 
-              key={video.id} 
-              video={mediaToYouTubeVideo(video, metadata)} 
-              showDate={false}
-            />
-          );
+          return <VideoCard key={video.id} video={mediaToYouTubeVideo(video, metadata)} showDate={false} />;
         })}
       </div>
     </div>

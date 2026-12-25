@@ -12,7 +12,7 @@ interface SeasonDetailPageProps {
 export async function generateMetadata({ params }: SeasonDetailPageProps) {
   const seasonId = (await params).seasonId;
   const season = await getSeasonDetails(seasonId);
-  
+
   return generatePageMetadata(
     season ? `${season.name} - Tottenham Hotspur Women` : 'Season Details - Tottenham Hotspur Women',
     season ? `View matches and statistics for ${season.name}` : 'Season details for Tottenham Hotspur Women'
@@ -30,18 +30,12 @@ export default async function SeasonDetailPage({ params }: SeasonDetailPageProps
   const [season, matches, seasonReview] = await Promise.all([
     getSeasonDetails(seasonId),
     getMatchesBySeason(seasonId),
-    getSeasonReviewDetails(seasonId)
+    getSeasonReviewDetails(seasonId),
   ]);
 
   if (!season) {
     notFound();
   }
 
-  return (
-    <SeasonFilterClient 
-      matches={matches} 
-      seasonName={season.name} 
-      seasonReview={seasonReview}
-    />
-  );
+  return <SeasonFilterClient matches={matches} seasonName={season.name} seasonReview={seasonReview} />;
 }

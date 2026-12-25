@@ -23,6 +23,8 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
+So `git blame` skips the one-off Prettier reformat, run once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
 Create a `.env.local` with at least the required variables under [Environment variables](#environment-variables). Without the Supabase ones, the Spurs Women pages can't load data.
 
 `/bobbin` returns a 404 under `npm run dev` until you've run `npm run bobbin:build` once. Bobbin is a separate Vite app in `games/bobbin/`, built into the gitignored `public/bobbin/`. `npm run build` and the Playwright web server both build it automatically.
@@ -36,6 +38,7 @@ Create a `.env.local` with at least the required variables under [Environment va
 | `npm run build` | Production build (builds Bobbin first) |
 | `npm run lint` | ESLint |
 | `npm run lint:css` | Stylelint rule keeping `globals.css` inside cascade layers |
+| `npm run format` / `format:check` | Format the code with Prettier, or check it's formatted (CI runs the check) |
 | `npm run typecheck` | `tsc` for the app and for Bobbin |
 | `npm test` | Jest, once |
 | `npm run test:coverage` | Jest with the coverage floors CI enforces |

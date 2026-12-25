@@ -40,7 +40,14 @@ interface UseStadiumsAdminArgs {
 // the (much larger) set imported only for Groundhopper doesn't bury them.
 export type StadiumScope = 'spurs-women' | 'game-only' | 'all';
 
-export function useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadiums, setStadiumNames, setLoading, showMessage }: UseStadiumsAdminArgs) {
+export function useStadiumsAdmin({
+  recentStadiums,
+  setStadiums,
+  setRecentStadiums,
+  setStadiumNames,
+  setLoading,
+  showMessage,
+}: UseStadiumsAdminArgs) {
   const stadiumFilterFn = useCallback((stadium: Stadium, search: string) => {
     const searchTerm = search.toLowerCase();
     return (
@@ -52,17 +59,21 @@ export function useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadium
   }, []);
   const [stadiumScope, setStadiumScopeState] = useState<StadiumScope>('spurs-women');
   const scopedStadiums = useMemo(
-    () => recentStadiums.filter(stadium =>
-      stadiumScope === 'all' || (stadiumScope === 'spurs-women') === (stadium.spurs_women !== false)
-    ),
+    () =>
+      recentStadiums.filter(
+        (stadium) => stadiumScope === 'all' || (stadiumScope === 'spurs-women') === (stadium.spurs_women !== false)
+      ),
     [recentStadiums, stadiumScope]
   );
   const search = useSearchPagination(scopedStadiums, stadiumFilterFn, STADIUMS_PER_PAGE);
   const { setCurrentPage } = search;
-  const setStadiumScope = useCallback((scope: StadiumScope) => {
-    setStadiumScopeState(scope);
-    setCurrentPage(1);
-  }, [setCurrentPage]);
+  const setStadiumScope = useCallback(
+    (scope: StadiumScope) => {
+      setStadiumScopeState(scope);
+      setCurrentPage(1);
+    },
+    [setCurrentPage]
+  );
 
   const [isStadiumEditMode, setIsStadiumEditMode] = useState(false);
   const [editingStadiumId, setEditingStadiumId] = useState<string | null>(null);
@@ -95,7 +106,7 @@ export function useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadium
       const stadiumNamesRes = await callAdminApi('stadium-names', 'GET');
       if (stadiumNamesRes.data) {
         const allStadiumNames = stadiumNamesRes.data as StadiumName[];
-        setRelatedStadiumNames(allStadiumNames.filter(sn => sn.stadium_id === stadium.id));
+        setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === stadium.id));
       }
     } catch (error) {
       console.error('Error fetching related records:', error);
@@ -116,91 +127,110 @@ export function useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadium
     });
   }, []);
 
-  const handleDeleteStadium = useCallback(async (stadiumId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('stadia', 'DELETE', { id: stadiumId });
-      showMessage('Stadium deleted successfully', 'success');
-
+  const handleDeleteStadium = useCallback(
+    async (stadiumId: string) => {
+      setLoading(true);
       try {
-        const stadiumsResponse = await callAdminApi('stadia', 'GET');
-        if (stadiumsResponse.data) {
-          setStadiums(stadiumsResponse.data as Stadium[]);
-          setRecentStadiums(stadiumsResponse.data as Stadium[]);
-        }
-      } catch (error) {
-        console.error('Error reloading stadiums:', error);
-      }
-    } catch (error) {
-      console.error('Error deleting stadium:', error);
-      showMessage('Error deleting stadium', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, setStadiums, setRecentStadiums]);
+        await callAdminApi('stadia', 'DELETE', { id: stadiumId });
+        showMessage('Stadium deleted successfully', 'success');
 
-  const handleStadiumSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    let serverError: string | null = null;
-    try {
-      const payload = {
-        name: stadiumForm.name,
-        slug: stadiumForm.slug,
-        city: stadiumForm.city,
-        country: stadiumForm.country,
-        capacity: stadiumForm.capacity,
-        opened_date: stadiumForm.opened_date,
-        address_line_1: stadiumForm.address_line_1,
-        postcode: stadiumForm.postcode,
-        latitude: stadiumForm.latitude,
-        longitude: stadiumForm.longitude,
-        home_team_id: stadiumForm.home_team_id,
-        spurs_women: stadiumForm.spurs_women !== false,
-      };
-
-      if (isStadiumEditMode && editingStadiumId) {
-        const response = await fetch('/api/admin/stadia', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: editingStadiumId, ...payload }),
-        });
-        if (!response.ok) {
-          // e.g. the stadia route refusing to untick "Spurs Women ground" on a
-          // ground that has matches - worth showing, not just "Error updating".
-          try {
-            serverError = (await response.json())?.error ?? null;
-          } catch {
-            // No JSON body - fall back to the generic message.
+        try {
+          const stadiumsResponse = await callAdminApi('stadia', 'GET');
+          if (stadiumsResponse.data) {
+            setStadiums(stadiumsResponse.data as Stadium[]);
+            setRecentStadiums(stadiumsResponse.data as Stadium[]);
           }
-          throw new Error('Failed to update stadium');
-        }
-        showMessage('Stadium updated successfully', 'success');
-      } else {
-        await createEntityAndReload('stadia', payload, 'stadia', setStadiums);
-        showMessage('Stadium created successfully', 'success');
-      }
-
-      try {
-        const stadiumsRes = await callAdminApi('stadia', 'GET');
-        if (stadiumsRes.data) {
-          setStadiums(stadiumsRes.data as Stadium[]);
-          setRecentStadiums(stadiumsRes.data as Stadium[]);
+        } catch (error) {
+          console.error('Error reloading stadiums:', error);
         }
       } catch (error) {
-        console.error('Error reloading stadiums:', error);
+        console.error('Error deleting stadium:', error);
+        showMessage('Error deleting stadium', 'error');
+      } finally {
+        setLoading(false);
       }
+    },
+    [setLoading, showMessage, setStadiums, setRecentStadiums]
+  );
 
-      handleCancelEditStadium();
-    } catch (error) {
-      // A create goes through callAdminApi, which throws with the server's
-      // reason (e.g. a validation error), so it's in error.message.
-      showMessage(serverError ?? (isStadiumEditMode ? 'Error updating stadium' : describeAdminError('Error creating stadium', error)), 'error');
-      console.error('Error saving stadium:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [stadiumForm, isStadiumEditMode, editingStadiumId, setLoading, showMessage, setStadiums, setRecentStadiums, handleCancelEditStadium]);
+  const handleStadiumSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setLoading(true);
+      let serverError: string | null = null;
+      try {
+        const payload = {
+          name: stadiumForm.name,
+          slug: stadiumForm.slug,
+          city: stadiumForm.city,
+          country: stadiumForm.country,
+          capacity: stadiumForm.capacity,
+          opened_date: stadiumForm.opened_date,
+          address_line_1: stadiumForm.address_line_1,
+          postcode: stadiumForm.postcode,
+          latitude: stadiumForm.latitude,
+          longitude: stadiumForm.longitude,
+          home_team_id: stadiumForm.home_team_id,
+          spurs_women: stadiumForm.spurs_women !== false,
+        };
+
+        if (isStadiumEditMode && editingStadiumId) {
+          const response = await fetch('/api/admin/stadia', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: editingStadiumId, ...payload }),
+          });
+          if (!response.ok) {
+            // e.g. the stadia route refusing to untick "Spurs Women ground" on a
+            // ground that has matches - worth showing, not just "Error updating".
+            try {
+              serverError = (await response.json())?.error ?? null;
+            } catch {
+              // No JSON body - fall back to the generic message.
+            }
+            throw new Error('Failed to update stadium');
+          }
+          showMessage('Stadium updated successfully', 'success');
+        } else {
+          await createEntityAndReload('stadia', payload, 'stadia', setStadiums);
+          showMessage('Stadium created successfully', 'success');
+        }
+
+        try {
+          const stadiumsRes = await callAdminApi('stadia', 'GET');
+          if (stadiumsRes.data) {
+            setStadiums(stadiumsRes.data as Stadium[]);
+            setRecentStadiums(stadiumsRes.data as Stadium[]);
+          }
+        } catch (error) {
+          console.error('Error reloading stadiums:', error);
+        }
+
+        handleCancelEditStadium();
+      } catch (error) {
+        // A create goes through callAdminApi, which throws with the server's
+        // reason (e.g. a validation error), so it's in error.message.
+        showMessage(
+          serverError ??
+            (isStadiumEditMode ? 'Error updating stadium' : describeAdminError('Error creating stadium', error)),
+          'error'
+        );
+        console.error('Error saving stadium:', error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      stadiumForm,
+      isStadiumEditMode,
+      editingStadiumId,
+      setLoading,
+      showMessage,
+      setStadiums,
+      setRecentStadiums,
+      handleCancelEditStadium,
+    ]
+  );
 
   const closeStadiumNameModal = useCallback(() => {
     setShowStadiumNameModal(false);
@@ -228,29 +258,32 @@ export function useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadium
     setShowStadiumNameModal(true);
   }, []);
 
-  const handleDeleteStadiumName = useCallback(async (stadiumNameId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('stadium-names', 'DELETE', { id: stadiumNameId });
-      showMessage('Stadium name deleted successfully', 'success');
-
+  const handleDeleteStadiumName = useCallback(
+    async (stadiumNameId: string) => {
+      setLoading(true);
       try {
-        const stadiumNamesResponse = await callAdminApi('stadium-names', 'GET');
-        if (stadiumNamesResponse.data) {
-          const allStadiumNames = stadiumNamesResponse.data as StadiumName[];
-          setStadiumNames(allStadiumNames);
-          setRelatedStadiumNames(allStadiumNames.filter(sn => sn.stadium_id === editingStadiumId));
+        await callAdminApi('stadium-names', 'DELETE', { id: stadiumNameId });
+        showMessage('Stadium name deleted successfully', 'success');
+
+        try {
+          const stadiumNamesResponse = await callAdminApi('stadium-names', 'GET');
+          if (stadiumNamesResponse.data) {
+            const allStadiumNames = stadiumNamesResponse.data as StadiumName[];
+            setStadiumNames(allStadiumNames);
+            setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === editingStadiumId));
+          }
+        } catch (error) {
+          console.error('Error reloading stadium names:', error);
         }
       } catch (error) {
-        console.error('Error reloading stadium names:', error);
+        console.error('Error deleting stadium name:', error);
+        showMessage('Error deleting stadium name', 'error');
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error deleting stadium name:', error);
-      showMessage('Error deleting stadium name', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, setStadiumNames, editingStadiumId]);
+    },
+    [setLoading, showMessage, setStadiumNames, editingStadiumId]
+  );
 
   const handleStadiumNameSubmit = useCallback(async () => {
     if (!stadiumNameForm.valid_from) {
@@ -269,15 +302,20 @@ export function useStadiumsAdmin({ recentStadiums, setStadiums, setRecentStadium
       } else {
         await callAdminApi('stadium-names', 'POST', payload);
       }
-      showMessage(editingStadiumNameId ? 'Stadium name updated successfully' : 'Stadium name created successfully', 'success');
+      showMessage(
+        editingStadiumNameId ? 'Stadium name updated successfully' : 'Stadium name created successfully',
+        'success'
+      );
       closeStadiumNameModal();
       const stadiumNamesRes = await callAdminApi('stadium-names', 'GET');
       if (stadiumNamesRes.data) {
         const allStadiumNames = stadiumNamesRes.data as StadiumName[];
-        setRelatedStadiumNames(allStadiumNames.filter(sn => sn.stadium_id === editingStadiumId));
+        setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === editingStadiumId));
       }
     } catch (error) {
-      setStadiumNameFormError(describeAdminError(editingStadiumNameId ? 'Error updating stadium name' : 'Error creating stadium name', error));
+      setStadiumNameFormError(
+        describeAdminError(editingStadiumNameId ? 'Error updating stadium name' : 'Error creating stadium name', error)
+      );
       console.error('Error saving stadium name:', error);
     } finally {
       setLoading(false);

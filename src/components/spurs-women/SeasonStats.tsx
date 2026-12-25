@@ -7,13 +7,13 @@ import { Match } from '@/lib/data/matches';
 import { getFinalScore, getMatchResult, MatchResult } from '@/lib/utils/match-result';
 
 function countResults(matches: Match[], result: MatchResult) {
-  return matches.filter(match => getMatchResult(match) === result).length;
+  return matches.filter((match) => getMatchResult(match) === result).length;
 }
 
 // Average crowd over matches with a recorded attendance; null when there are none,
 // so the UI can show a dash instead of a misleading 0.
 function averageAttendance(matches: Match[]): number | null {
-  const recorded = matches.filter(match => match.attendance !== null && match.attendance > 0);
+  const recorded = matches.filter((match) => match.attendance !== null && match.attendance > 0);
   if (recorded.length === 0) return null;
   const total = recorded.reduce((sum, match) => sum + (match.attendance ?? 0), 0);
   return Math.round(total / recorded.length);
@@ -35,7 +35,11 @@ const NEGATIVE = 'text-[var(--spurs-result-loss)] dark:text-[var(--spurs-result-
 
 // One label/value line. tabular-nums keeps the digits the same width, so the
 // values line up down each column.
-function StatRow({ label, value, valueClassName = '' }: {
+function StatRow({
+  label,
+  value,
+  valueClassName = '',
+}: {
   label: string;
   value: string | number;
   valueClassName?: string;
@@ -94,19 +98,20 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     // Filter matches by competition type
     // "Scored" uses the same null check as getMatchResult, so every counted
     // match has a result and Wins + Draws + Losses always equals Total Matches.
-    const leagueMatches = matches.filter(match => {
+    const leagueMatches = matches.filter((match) => {
       const hasScore = getFinalScore(match) !== null;
       const isWSL = match.competitions?.name?.toLowerCase().includes('super league');
       return hasScore && isWSL;
     });
 
-    const cupMatches = matches.filter(match =>
-      getFinalScore(match) !== null &&
-      match.competitions?.name &&
-      !match.competitions.name.toLowerCase().includes('super league') &&
-      !match.competitions.name.toLowerCase().includes('friendly')
+    const cupMatches = matches.filter(
+      (match) =>
+        getFinalScore(match) !== null &&
+        match.competitions?.name &&
+        !match.competitions.name.toLowerCase().includes('super league') &&
+        !match.competitions.name.toLowerCase().includes('friendly')
     );
-    
+
     // For main stats, use only league matches (WSL)
     const completedMatches = leagueMatches;
 
@@ -120,29 +125,25 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     const goalsScored = sumGoals(completedMatches, 'spurs');
     const goalsConceded = sumGoals(completedMatches, 'opponent');
 
-    const cleanSheets = completedMatches.filter(match =>
-      getFinalScore(match)?.opponent === 0
-    ).length;
+    const cleanSheets = completedMatches.filter((match) => getFinalScore(match)?.opponent === 0).length;
 
-    const failedToScore = completedMatches.filter(match =>
-      getFinalScore(match)?.spurs === 0
-    ).length;
+    const failedToScore = completedMatches.filter((match) => getFinalScore(match)?.spurs === 0).length;
 
     // Attendance includes all competitive matches (league + cup)
     const allCompetitiveMatches = [...leagueMatches, ...cupMatches];
-    const attendedMatches = allCompetitiveMatches.filter(match => match.attended).length;
+    const attendedMatches = allCompetitiveMatches.filter((match) => match.attended).length;
     const averageCrowd = averageAttendance(allCompetitiveMatches);
     // Neutral grounds (e.g. a cup final) count towards the overall average but are
     // neither home nor away (as in the MCP tools' home/away/neutral `venue`, lib/mcp/format.ts).
     const averageHomeAttendance = averageAttendance(
-      allCompetitiveMatches.filter(match => !match.is_neutral_venue && match.is_home_match)
+      allCompetitiveMatches.filter((match) => !match.is_neutral_venue && match.is_home_match)
     );
     const averageAwayAttendance = averageAttendance(
-      allCompetitiveMatches.filter(match => !match.is_neutral_venue && !match.is_home_match)
+      allCompetitiveMatches.filter((match) => !match.is_neutral_venue && !match.is_home_match)
     );
 
     const winPercentage = totalMatches > 0 ? (wins / totalMatches) * 100 : 0;
-    const pointsPerGame = totalMatches > 0 ? ((wins * 3 + draws) / totalMatches) : 0;
+    const pointsPerGame = totalMatches > 0 ? (wins * 3 + draws) / totalMatches : 0;
     const goalDifference = goalsScored - goalsConceded;
 
     // Calculate cup stats
@@ -153,8 +154,8 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     const cupGoalsConceded = sumGoals(cupMatches, 'opponent');
 
     // Calculate match stats (league only)
-    const matchesWithStats = leagueMatches.filter(match => 
-      match.home_possession !== null || match.away_possession !== null
+    const matchesWithStats = leagueMatches.filter(
+      (match) => match.home_possession !== null || match.away_possession !== null
     );
 
     const possessionSum = matchesWithStats.reduce((sum, match) => {
@@ -190,10 +191,14 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     }, 0);
 
     // The opponent's side of the same columns: Spurs' figures are the home ones at home.
-    const shotsFacedSum = matchesWithStats.reduce((sum, match) =>
-      sum + ((match.is_home_match ? match.away_total_shots : match.home_total_shots) || 0), 0);
-    const cornersConcededSum = matchesWithStats.reduce((sum, match) =>
-      sum + ((match.is_home_match ? match.away_corners : match.home_corners) || 0), 0);
+    const shotsFacedSum = matchesWithStats.reduce(
+      (sum, match) => sum + ((match.is_home_match ? match.away_total_shots : match.home_total_shots) || 0),
+      0
+    );
+    const cornersConcededSum = matchesWithStats.reduce(
+      (sum, match) => sum + ((match.is_home_match ? match.away_corners : match.home_corners) || 0),
+      0
+    );
 
     const averagePossession = matchesWithStats.length > 0 ? possessionSum / matchesWithStats.length : 0;
     const averageTotalShots = matchesWithStats.length > 0 ? totalShotsSum / matchesWithStats.length : 0;
@@ -230,7 +235,7 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       averageShotsOnTarget,
       averageCorners,
       averageShotsFaced,
-      averageCornersConceded
+      averageCornersConceded,
     };
   };
 
@@ -240,9 +245,7 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
     if (stats.totalMatches === 0) {
       return (
         <Card variant="spursAccent" padding="lg" clickable={false}>
-          <p className="spurs-text">
-            No completed matches available for statistics calculation.
-          </p>
+          <p className="spurs-text">No completed matches available for statistics calculation.</p>
         </Card>
       );
     }
@@ -298,11 +301,17 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
             <div className="space-y-2">
               <StatRow
                 label="Games I Attended"
-                value={stats.allCompetitiveMatches > 0 ? `${stats.attendedMatches}/${stats.allCompetitiveMatches}` : '0/0'}
+                value={
+                  stats.allCompetitiveMatches > 0 ? `${stats.attendedMatches}/${stats.allCompetitiveMatches}` : '0/0'
+                }
               />
               <StatRow
                 label="My Attendance %"
-                value={stats.allCompetitiveMatches > 0 ? `${((stats.attendedMatches / stats.allCompetitiveMatches) * 100).toFixed(1)}%` : '0.0%'}
+                value={
+                  stats.allCompetitiveMatches > 0
+                    ? `${((stats.attendedMatches / stats.allCompetitiveMatches) * 100).toFixed(1)}%`
+                    : '0.0%'
+                }
               />
             </div>
 

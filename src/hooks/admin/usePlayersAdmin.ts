@@ -82,12 +82,12 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
 
       if (playerStatsRes.data) {
         const allPlayerStats = playerStatsRes.data as PlayerStats[];
-        setRelatedPlayerStatsForPlayer(allPlayerStats.filter(ps => ps.player_id === player.id));
+        setRelatedPlayerStatsForPlayer(allPlayerStats.filter((ps) => ps.player_id === player.id));
       }
 
       if (playerHistoryRes.data) {
         const allPlayerHistory = playerHistoryRes.data as PlayerHistory[];
-        setRelatedPlayerHistory(allPlayerHistory.filter(ph => ph.player_id === player.id));
+        setRelatedPlayerHistory(allPlayerHistory.filter((ph) => ph.player_id === player.id));
       }
     } catch (error) {
       console.error('Error fetching related records:', error);
@@ -106,111 +106,131 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     });
   }, []);
 
-  const handleDeletePlayer = useCallback(async (playerId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('players', 'DELETE', { id: playerId });
-      showMessage('Player deleted successfully', 'success');
-
+  const handleDeletePlayer = useCallback(
+    async (playerId: string) => {
+      setLoading(true);
       try {
-        const playersResponse = await callAdminApi('players', 'GET');
-        if (playersResponse.data) setPlayers(playersResponse.data as Player[]);
-      } catch (error) {
-        console.error('Error reloading players:', error);
-      }
-    } catch (error) {
-      console.error('Error deleting player:', error);
-      showMessage('Error deleting player', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, setPlayers]);
+        await callAdminApi('players', 'DELETE', { id: playerId });
+        showMessage('Player deleted successfully', 'success');
 
-  const handlePlayerSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const payload = {
-        first_name: playerForm.first_name || null,
-        last_name: playerForm.last_name,
-        date_of_birth: playerForm.date_of_birth || null,
-        nationality: playerForm.nationality || null,
-        position: playerForm.position || null,
-        height_cm: playerForm.height_cm || null,
-        weight_kg: playerForm.weight_kg || null,
-        profile_image_url: playerForm.profile_image_url || null,
-        legacy_number: playerForm.legacy_number || null,
-        retired_on: playerForm.retired_on || null,
-      };
-
-      let response;
-      if (isPlayerEditMode && editingPlayerId) {
-        response = await fetch('/api/admin/players', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: editingPlayerId, ...payload }),
-        });
-      } else {
-        response = await fetch('/api/admin/players', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || `Failed to ${isPlayerEditMode ? 'update' : 'create'} player`);
-      }
-
-      // Non-blocking server warnings (e.g. retired with a club spell still
-      // open) are repeated in the success message, as the matches tab does.
-      const saved = isPlayerEditMode ? 'Player updated successfully' : 'Player created successfully';
-      const warnings: string[] = Array.isArray(result.warnings) ? result.warnings : [];
-      showMessage(warnings.length > 0 ? `${saved}. ${warnings.join(' ')}` : saved, 'success');
-
-      handleCancelEditPlayer();
-
-      try {
-        const playersResponse = await fetch('/api/admin/players');
-        const playersResult = await playersResponse.json();
-        if (playersResult.data) setPlayers(playersResult.data as Player[]);
-      } catch (error) {
-        console.error('Error reloading players:', error);
-      }
-    } catch (error) {
-      console.error(`Error ${isPlayerEditMode ? 'updating' : 'creating'} player:`, error);
-
-      let errorMessage = isPlayerEditMode ? 'Error updating player' : 'Error creating player';
-      if (error && typeof error === 'object') {
-        if ('message' in error) {
-          errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${error.message}`;
-        } else if ('code' in error) {
-          errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${error.code}`;
-        } else {
-          errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${JSON.stringify(error)}`;
+        try {
+          const playersResponse = await callAdminApi('players', 'GET');
+          if (playersResponse.data) setPlayers(playersResponse.data as Player[]);
+        } catch (error) {
+          console.error('Error reloading players:', error);
         }
-      } else if (typeof error === 'string') {
-        errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${error}`;
+      } catch (error) {
+        console.error('Error deleting player:', error);
+        showMessage('Error deleting player', 'error');
+      } finally {
+        setLoading(false);
       }
+    },
+    [setLoading, showMessage, setPlayers]
+  );
 
-      showMessage(errorMessage, 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [playerForm, isPlayerEditMode, editingPlayerId, setLoading, showMessage, handleCancelEditPlayer, setPlayers]);
+  const handlePlayerSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setLoading(true);
+
+      try {
+        const payload = {
+          first_name: playerForm.first_name || null,
+          last_name: playerForm.last_name,
+          date_of_birth: playerForm.date_of_birth || null,
+          nationality: playerForm.nationality || null,
+          position: playerForm.position || null,
+          height_cm: playerForm.height_cm || null,
+          weight_kg: playerForm.weight_kg || null,
+          profile_image_url: playerForm.profile_image_url || null,
+          legacy_number: playerForm.legacy_number || null,
+          retired_on: playerForm.retired_on || null,
+        };
+
+        let response;
+        if (isPlayerEditMode && editingPlayerId) {
+          response = await fetch('/api/admin/players', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: editingPlayerId, ...payload }),
+          });
+        } else {
+          response = await fetch('/api/admin/players', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || `Failed to ${isPlayerEditMode ? 'update' : 'create'} player`);
+        }
+
+        // Non-blocking server warnings (e.g. retired with a club spell still
+        // open) are repeated in the success message, as the matches tab does.
+        const saved = isPlayerEditMode ? 'Player updated successfully' : 'Player created successfully';
+        const warnings: string[] = Array.isArray(result.warnings) ? result.warnings : [];
+        showMessage(warnings.length > 0 ? `${saved}. ${warnings.join(' ')}` : saved, 'success');
+
+        handleCancelEditPlayer();
+
+        try {
+          const playersResponse = await fetch('/api/admin/players');
+          const playersResult = await playersResponse.json();
+          if (playersResult.data) setPlayers(playersResult.data as Player[]);
+        } catch (error) {
+          console.error('Error reloading players:', error);
+        }
+      } catch (error) {
+        console.error(`Error ${isPlayerEditMode ? 'updating' : 'creating'} player:`, error);
+
+        let errorMessage = isPlayerEditMode ? 'Error updating player' : 'Error creating player';
+        if (error && typeof error === 'object') {
+          if ('message' in error) {
+            errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${error.message}`;
+          } else if ('code' in error) {
+            errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${error.code}`;
+          } else {
+            errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${JSON.stringify(error)}`;
+          }
+        } else if (typeof error === 'string') {
+          errorMessage = `${isPlayerEditMode ? 'Error updating player' : 'Error creating player'}: ${error}`;
+        }
+
+        showMessage(errorMessage, 'error');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [playerForm, isPlayerEditMode, editingPlayerId, setLoading, showMessage, handleCancelEditPlayer, setPlayers]
+  );
 
   const closePlayerHistoryModal = useCallback(() => {
     setShowPlayerHistoryModal(false);
     setEditingPlayerHistoryId(null);
     setPlayerHistoryFormError(null);
-    setPlayerHistoryForm({ player_id: '', team_id: 1, joined_on: '', left_on: '', squad_number: null, on_loan_from_team_id: null });
+    setPlayerHistoryForm({
+      player_id: '',
+      team_id: 1,
+      joined_on: '',
+      left_on: '',
+      squad_number: null,
+      on_loan_from_team_id: null,
+    });
   }, []);
 
   const openNewPlayerHistory = useCallback(() => {
-    setPlayerHistoryForm({ player_id: editingPlayerId!, team_id: 1, joined_on: '', left_on: '', squad_number: null, on_loan_from_team_id: null });
+    setPlayerHistoryForm({
+      player_id: editingPlayerId!,
+      team_id: 1,
+      joined_on: '',
+      left_on: '',
+      squad_number: null,
+      on_loan_from_team_id: null,
+    });
     setEditingPlayerHistoryId(null);
     setPlayerHistoryFormError(null);
     setShowPlayerHistoryModal(true);
@@ -230,28 +250,31 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setShowPlayerHistoryModal(true);
   }, []);
 
-  const handleDeletePlayerHistory = useCallback(async (playerHistoryId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('player-history', 'DELETE', { id: playerHistoryId });
-      showMessage('Player history deleted successfully', 'success');
-
+  const handleDeletePlayerHistory = useCallback(
+    async (playerHistoryId: string) => {
+      setLoading(true);
       try {
-        const playerHistoryResponse = await callAdminApi('player-history', 'GET');
-        if (playerHistoryResponse.data) {
-          const allPlayerHistory = playerHistoryResponse.data as PlayerHistory[];
-          setRelatedPlayerHistory(allPlayerHistory.filter(ph => ph.player_id === editingPlayerId));
+        await callAdminApi('player-history', 'DELETE', { id: playerHistoryId });
+        showMessage('Player history deleted successfully', 'success');
+
+        try {
+          const playerHistoryResponse = await callAdminApi('player-history', 'GET');
+          if (playerHistoryResponse.data) {
+            const allPlayerHistory = playerHistoryResponse.data as PlayerHistory[];
+            setRelatedPlayerHistory(allPlayerHistory.filter((ph) => ph.player_id === editingPlayerId));
+          }
+        } catch (error) {
+          console.error('Error reloading player history:', error);
         }
       } catch (error) {
-        console.error('Error reloading player history:', error);
+        console.error('Error deleting player history:', error);
+        showMessage('Error deleting player history', 'error');
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error deleting player history:', error);
-      showMessage('Error deleting player history', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, editingPlayerId]);
+    },
+    [setLoading, showMessage, editingPlayerId]
+  );
 
   const handlePlayerHistorySubmit = useCallback(async () => {
     if (!playerHistoryForm.joined_on) {
@@ -273,15 +296,23 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
       } else {
         await callAdminApi('player-history', 'POST', payload);
       }
-      showMessage(editingPlayerHistoryId ? 'Player history updated successfully' : 'Player history created successfully', 'success');
+      showMessage(
+        editingPlayerHistoryId ? 'Player history updated successfully' : 'Player history created successfully',
+        'success'
+      );
       closePlayerHistoryModal();
       const playerHistoryRes = await callAdminApi('player-history', 'GET');
       if (playerHistoryRes.data) {
         const allPlayerHistory = playerHistoryRes.data as PlayerHistory[];
-        setRelatedPlayerHistory(allPlayerHistory.filter(ph => ph.player_id === editingPlayerId));
+        setRelatedPlayerHistory(allPlayerHistory.filter((ph) => ph.player_id === editingPlayerId));
       }
     } catch (error) {
-      setPlayerHistoryFormError(describeAdminError(editingPlayerHistoryId ? 'Error updating player history' : 'Error creating player history', error));
+      setPlayerHistoryFormError(
+        describeAdminError(
+          editingPlayerHistoryId ? 'Error updating player history' : 'Error creating player history',
+          error
+        )
+      );
       console.error('Error saving player history:', error);
     } finally {
       setLoading(false);

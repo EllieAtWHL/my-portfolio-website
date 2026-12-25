@@ -115,7 +115,7 @@ export function MatchForm({
   const scoreCheck = checkMatchScores(matchForm);
   const stadiumDate = matchForm.date || new Date().toISOString().split('T')[0];
   const stadiumOptions = stadiums
-    .map(stadium => {
+    .map((stadium) => {
       const currentName = getCurrentStadiumName(stadium.id, stadiumDate);
       const isSpursWomen = stadium.spurs_women !== false;
       return {
@@ -124,10 +124,11 @@ export function MatchForm({
         label: `${currentName}${stadium.city && currentName !== stadium.name ? ` (${stadium.city})` : ''}${isSpursWomen ? '' : ' - Groundhopper only'}`,
       };
     })
-    .filter(option =>
-      !stadiumFilter ||
-      option.value === matchForm.stadium_id ||
-      option.label.toLowerCase().includes(stadiumFilter.trim().toLowerCase())
+    .filter(
+      (option) =>
+        !stadiumFilter ||
+        option.value === matchForm.stadium_id ||
+        option.label.toLowerCase().includes(stadiumFilter.trim().toLowerCase())
     )
     .sort((a, b) => Number(b.isSpursWomen) - Number(a.isSpursWomen) || a.label.localeCompare(b.label));
 
@@ -141,169 +142,193 @@ export function MatchForm({
       onDelete={onDelete}
       onCancel={onCancel}
     >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Season" required htmlFor="season">
-            <SelectInput
-              id="season"
-              value={matchForm.season_id || ''}
-              onChange={(value) => setMatchForm({ ...matchForm, season_id: value as string })}
-              options={seasons.map(season => ({ value: season.id, label: season.name }))}
-              required
-              placeholder="Select season"
-            />
-          </FormField>
-
-          <FormField label="Competition" required htmlFor="competition">
-            <SelectInput
-              id="competition"
-              value={matchForm.competition_id || ''}
-              onChange={(value) => setMatchForm({ ...matchForm, competition_id: value as string })}
-              options={competitions.map(competition => ({ value: competition.id, label: `${competition.name} (${competition.nickname})` }))}
-              required
-              placeholder="Select competition"
-            />
-          </FormField>
-
-          <FormField label="Date" required htmlFor="date">
-            <TextInput
-              id="date"
-              type="date"
-              value={matchForm.date || ''}
-              onChange={(value) => setMatchForm({ ...matchForm, date: value })}
-              required
-            />
-          </FormField>
-
-          <FormField label="Kickoff Time" htmlFor="kickoff-time">
-            <TextInput
-              id="kickoff-time"
-              type="time"
-              value={matchForm.kickoff_time || ''}
-              onChange={(value) => setMatchForm({ ...matchForm, kickoff_time: value })}
-            />
-          </FormField>
-
-          <FormField label="Match Type" required>
-            <RadioGroup
-              name="match-type"
-              value={matchForm.is_home_match === true ? 'true' : (matchForm.is_home_match === false ? 'false' : null)}
-              onChange={(value) => setMatchForm({ ...matchForm, is_home_match: value === 'true' })}
-              options={[{ value: 'true', label: 'Home Match' }, { value: 'false', label: 'Away Match' }]}
-            />
-          </FormField>
-
-          <FormField label={`Opponent ${matchForm.is_home_match ? 'Away' : 'Home'} Team`} required htmlFor="opponent-team">
-            <SelectInput
-              id="opponent-team"
-              value={matchForm.is_home_match ? (matchForm.away_team_id?.toString() || '') : (matchForm.home_team_id?.toString() || '')}
-              onChange={(value) => setMatchForm({ ...matchForm, [matchForm.is_home_match ? 'away_team_id' : 'home_team_id']: parseInt(value) })}
-              options={teams.filter(team => !team.is_tottenham).map(team => ({ value: team.id, label: team.name }))}
-              required
-              placeholder="Select opponent"
-            />
-          </FormField>
-
-          <FormField label="Stadium" required htmlFor="stadium">
-            <div className="mb-2">
-              <SearchInput
-                id="stadium-filter"
-                label="Filter stadiums"
-                srOnlyLabel
-                placeholder="Type to filter stadiums..."
-                value={stadiumFilter}
-                onChange={setStadiumFilter}
-                // Enter in a text input submits the surrounding match form - not
-                // what anyone typing a filter means.
-                onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-              />
-            </div>
-            <SelectInput
-              id="stadium"
-              value={matchForm.stadium_id || ''}
-              onChange={(value) => setMatchForm({ ...matchForm, stadium_id: value as string })}
-              options={stadiumOptions}
-              required
-              placeholder={stadiumFilter && stadiumOptions.length === 0 ? 'No stadiums match' : 'Select stadium'}
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Spurs Score" htmlFor="spurs-score">
-              <NumberInput
-                id="spurs-score"
-                value={matchForm.spurs_score ?? null}
-                onChange={(value) => setMatchForm({ ...matchForm, spurs_score: value })}
-                min={0}
-              />
-            </FormField>
-            <FormField label="Opponent Score" htmlFor="opponent-score">
-              <NumberInput
-                id="opponent-score"
-                value={matchForm.opponent_score ?? null}
-                onChange={(value) => setMatchForm({ ...matchForm, opponent_score: value })}
-                min={0}
-              />
-            </FormField>
-          </div>
-
-          <CheckboxInput
-            id="attended"
-            checked={matchForm.attended === true}
-            onChange={(checked) => setMatchForm({ ...matchForm, attended: checked })}
-            label="I attended this match"
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <FormField label="Season" required htmlFor="season">
+          <SelectInput
+            id="season"
+            value={matchForm.season_id || ''}
+            onChange={(value) => setMatchForm({ ...matchForm, season_id: value as string })}
+            options={seasons.map((season) => ({ value: season.id, label: season.name }))}
+            required
+            placeholder="Select season"
           />
+        </FormField>
 
-          <FormField label="Attendance" htmlFor="attendance">
+        <FormField label="Competition" required htmlFor="competition">
+          <SelectInput
+            id="competition"
+            value={matchForm.competition_id || ''}
+            onChange={(value) => setMatchForm({ ...matchForm, competition_id: value as string })}
+            options={competitions.map((competition) => ({
+              value: competition.id,
+              label: `${competition.name} (${competition.nickname})`,
+            }))}
+            required
+            placeholder="Select competition"
+          />
+        </FormField>
+
+        <FormField label="Date" required htmlFor="date">
+          <TextInput
+            id="date"
+            type="date"
+            value={matchForm.date || ''}
+            onChange={(value) => setMatchForm({ ...matchForm, date: value })}
+            required
+          />
+        </FormField>
+
+        <FormField label="Kickoff Time" htmlFor="kickoff-time">
+          <TextInput
+            id="kickoff-time"
+            type="time"
+            value={matchForm.kickoff_time || ''}
+            onChange={(value) => setMatchForm({ ...matchForm, kickoff_time: value })}
+          />
+        </FormField>
+
+        <FormField label="Match Type" required>
+          <RadioGroup
+            name="match-type"
+            value={matchForm.is_home_match === true ? 'true' : matchForm.is_home_match === false ? 'false' : null}
+            onChange={(value) => setMatchForm({ ...matchForm, is_home_match: value === 'true' })}
+            options={[
+              { value: 'true', label: 'Home Match' },
+              { value: 'false', label: 'Away Match' },
+            ]}
+          />
+        </FormField>
+
+        <FormField
+          label={`Opponent ${matchForm.is_home_match ? 'Away' : 'Home'} Team`}
+          required
+          htmlFor="opponent-team"
+        >
+          <SelectInput
+            id="opponent-team"
+            value={
+              matchForm.is_home_match
+                ? matchForm.away_team_id?.toString() || ''
+                : matchForm.home_team_id?.toString() || ''
+            }
+            onChange={(value) =>
+              setMatchForm({
+                ...matchForm,
+                [matchForm.is_home_match ? 'away_team_id' : 'home_team_id']: parseInt(value),
+              })
+            }
+            options={teams.filter((team) => !team.is_tottenham).map((team) => ({ value: team.id, label: team.name }))}
+            required
+            placeholder="Select opponent"
+          />
+        </FormField>
+
+        <FormField label="Stadium" required htmlFor="stadium">
+          <div className="mb-2">
+            <SearchInput
+              id="stadium-filter"
+              label="Filter stadiums"
+              srOnlyLabel
+              placeholder="Type to filter stadiums..."
+              value={stadiumFilter}
+              onChange={setStadiumFilter}
+              // Enter in a text input submits the surrounding match form - not
+              // what anyone typing a filter means.
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.preventDefault();
+              }}
+            />
+          </div>
+          <SelectInput
+            id="stadium"
+            value={matchForm.stadium_id || ''}
+            onChange={(value) => setMatchForm({ ...matchForm, stadium_id: value as string })}
+            options={stadiumOptions}
+            required
+            placeholder={stadiumFilter && stadiumOptions.length === 0 ? 'No stadiums match' : 'Select stadium'}
+          />
+        </FormField>
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField label="Spurs Score" htmlFor="spurs-score">
             <NumberInput
-              id="attendance"
-              value={matchForm.attendance}
-              onChange={(value) => setMatchForm({ ...matchForm, attendance: value })}
+              id="spurs-score"
+              value={matchForm.spurs_score ?? null}
+              onChange={(value) => setMatchForm({ ...matchForm, spurs_score: value })}
+              min={0}
+            />
+          </FormField>
+          <FormField label="Opponent Score" htmlFor="opponent-score">
+            <NumberInput
+              id="opponent-score"
+              value={matchForm.opponent_score ?? null}
+              onChange={(value) => setMatchForm({ ...matchForm, opponent_score: value })}
               min={0}
             />
           </FormField>
         </div>
 
-        <FormField label="Notes" htmlFor="notes">
-          <TextArea
-            id="notes"
-            value={matchForm.notes || ''}
-            onChange={(value) => setMatchForm({ ...matchForm, notes: value })}
-            rows={4}
+        <CheckboxInput
+          id="attended"
+          checked={matchForm.attended === true}
+          onChange={(checked) => setMatchForm({ ...matchForm, attended: checked })}
+          label="I attended this match"
+        />
+
+        <FormField label="Attendance" htmlFor="attendance">
+          <NumberInput
+            id="attendance"
+            value={matchForm.attendance}
+            onChange={(value) => setMatchForm({ ...matchForm, attendance: value })}
+            min={0}
           />
         </FormField>
+      </div>
 
-        {/* Stats Collapsible Section */}
-        <CollapsibleFormSection
-          title="Match Stats"
-          isOpen={showStatsSection}
-          onToggle={() => setShowStatsSection(!showStatsSection)}
-          controlsId="match-stats-section"
-        >
-          <MatchStatsFields matchForm={matchForm} setMatchForm={setMatchForm} />
-        </CollapsibleFormSection>
+      <FormField label="Notes" htmlFor="notes">
+        <TextArea
+          id="notes"
+          value={matchForm.notes || ''}
+          onChange={(value) => setMatchForm({ ...matchForm, notes: value })}
+          rows={4}
+        />
+      </FormField>
 
-        {/* Extra Time & Penalties Collapsible Section */}
-        <CollapsibleFormSection
-          title="Extra Time"
-          isOpen={showExtraTimeSection}
-          onToggle={() => setShowExtraTimeSection(!showExtraTimeSection)}
-          controlsId="extra-time-section"
-        >
-          <MatchExtraTimeFields matchForm={matchForm} setMatchForm={setMatchForm} />
-        </CollapsibleFormSection>
+      {/* Stats Collapsible Section */}
+      <CollapsibleFormSection
+        title="Match Stats"
+        isOpen={showStatsSection}
+        onToggle={() => setShowStatsSection(!showStatsSection)}
+        controlsId="match-stats-section"
+      >
+        <MatchStatsFields matchForm={matchForm} setMatchForm={setMatchForm} />
+      </CollapsibleFormSection>
 
-        {/* Outside the collapsible sections, so it's visible even when Extra Time is closed. */}
-        {(scoreCheck.errors.length > 0 || scoreCheck.warnings.length > 0) && (
-          <div aria-live="polite" className="space-y-2 text-sm">
-            {scoreCheck.errors.map((error) => (
-              <p key={error} className="p-3 rounded bg-red-600 text-white">{error}</p>
-            ))}
-            {scoreCheck.warnings.map((warning) => (
-              <p key={warning} className="p-3 rounded bg-yellow-100 text-yellow-900">{warning}</p>
-            ))}
-          </div>
-        )}
+      {/* Extra Time & Penalties Collapsible Section */}
+      <CollapsibleFormSection
+        title="Extra Time"
+        isOpen={showExtraTimeSection}
+        onToggle={() => setShowExtraTimeSection(!showExtraTimeSection)}
+        controlsId="extra-time-section"
+      >
+        <MatchExtraTimeFields matchForm={matchForm} setMatchForm={setMatchForm} />
+      </CollapsibleFormSection>
 
-      </FormWrapper>
+      {/* Outside the collapsible sections, so it's visible even when Extra Time is closed. */}
+      {(scoreCheck.errors.length > 0 || scoreCheck.warnings.length > 0) && (
+        <div aria-live="polite" className="space-y-2 text-sm">
+          {scoreCheck.errors.map((error) => (
+            <p key={error} className="p-3 rounded bg-red-600 text-white">
+              {error}
+            </p>
+          ))}
+          {scoreCheck.warnings.map((warning) => (
+            <p key={warning} className="p-3 rounded bg-yellow-100 text-yellow-900">
+              {warning}
+            </p>
+          ))}
+        </div>
+      )}
+    </FormWrapper>
   );
 }

@@ -84,7 +84,7 @@ describe('GroundhopperGame', () => {
     // each is marked - the rest of the pool has no page to link to.
     const links = screen.getAllByRole('link');
     expect(links.length).toBeGreaterThanOrEqual(1);
-    links.forEach(link => expect(link.getAttribute('href')).toMatch(/\/spurs-women\/stadiums\/stadium-[01]$/));
+    links.forEach((link) => expect(link.getAttribute('href')).toMatch(/\/spurs-women\/stadiums\/stadium-[01]$/));
     expect(screen.getAllByText('Spurs Women ground')).toHaveLength(links.length);
     expect(JSON.parse(window.localStorage.getItem('groundhopper:v1:streak')!)).toEqual({
       lastPlayed: '2026-10-28',

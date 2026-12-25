@@ -25,9 +25,14 @@ export function resolveOpponentName(stat: PlayerStats, match: Match | undefined,
 // The Player Stats related list's search predicate (WEB-169) - a plain function so it
 // can be unit tested directly, wrapped in a useCallback below only where it needs to be
 // a stable reference for useSearchPagination's memoization.
-export function matchesPlayerStatsSearch(stat: PlayerStats, searchTerm: string, matches: Match[], teams: Team[]): boolean {
+export function matchesPlayerStatsSearch(
+  stat: PlayerStats,
+  searchTerm: string,
+  matches: Match[],
+  teams: Team[]
+): boolean {
   const term = searchTerm.toLowerCase();
-  const match = matches.find(m => m.id === stat.match_id);
+  const match = matches.find((m) => m.id === stat.match_id);
   const opponentName = resolveOpponentName(stat, match, teams);
   return (match?.date ?? '').toLowerCase().includes(term) || opponentName.toLowerCase().includes(term);
 }
@@ -136,20 +141,20 @@ export function PlayersTabPanel({
                 label: 'Match',
                 render: (value: unknown) => {
                   const matchId = value as string;
-                  const match = matches.find(m => m.id === matchId);
+                  const match = matches.find((m) => m.id === matchId);
                   return match ? `${match.date}` : matchId;
-                }
+                },
               },
               {
                 key: 'match_id',
                 id: 'opponent',
                 label: 'Opponent',
                 render: (value: unknown, stat: PlayerStats) => {
-                  const match = matches.find(m => m.id === (value as string));
+                  const match = matches.find((m) => m.id === (value as string));
                   return resolveOpponentName(stat, match, teams) || '-';
-                }
+                },
               },
-              { key: 'started', label: 'Started', render: (value: unknown) => (value as boolean) ? 'Yes' : 'No' },
+              { key: 'started', label: 'Started', render: (value: unknown) => ((value as boolean) ? 'Yes' : 'No') },
               { key: 'goals', label: 'Goals' },
               { key: 'assists', label: 'Assists' },
             ]}
@@ -172,7 +177,7 @@ export function PlayersTabPanel({
               {
                 key: 'team_id',
                 label: 'Team',
-                render: (value: unknown) => teamNameById(teams, value as number)
+                render: (value: unknown) => teamNameById(teams, value as number),
               },
               { key: 'joined_on', label: 'Joined On' },
               { key: 'left_on', label: 'Left On' },
@@ -183,7 +188,7 @@ export function PlayersTabPanel({
                 render: (value: unknown) => {
                   const teamId = value as number | null;
                   return teamId ? teamNameById(teams, teamId) : '-';
-                }
+                },
               },
             ]}
             onNew={openNewPlayerHistory}

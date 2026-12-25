@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TeamsPage() {
   let teams: TeamWithMatchCount[] = [];
-  
+
   try {
     teams = await getTeamsWithMatchCounts();
   } catch (error) {
@@ -24,50 +24,50 @@ export default async function TeamsPage() {
   // Only teams Spurs have played (or have a fixture against). teams also
   // holds clubs that are only in players' club histories (WEB-337), which
   // aren't Spurs opponents; their own pages stay reachable from player pages.
-  teams = teams
-    .filter((team) => (team.match_count ?? 0) > 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  teams = teams.filter((team) => (team.match_count ?? 0) > 0).sort((a, b) => a.name.localeCompare(b.name));
 
   // Helper to check if color is white
   const isWhiteColor = (color: string | null) => {
     if (!color) return false;
     const lowerColor = color.toLowerCase();
-    return lowerColor === 'white' || 
-           lowerColor === '#ffffff' || 
-           lowerColor === '#fff' ||
-           lowerColor === 'rgb(255, 255, 255)' ||
-           lowerColor === 'rgb(255,255,255)';
+    return (
+      lowerColor === 'white' ||
+      lowerColor === '#ffffff' ||
+      lowerColor === '#fff' ||
+      lowerColor === 'rgb(255, 255, 255)' ||
+      lowerColor === 'rgb(255,255,255)'
+    );
   };
 
   return (
     <main id="main-content" className="container mx-auto px-4 py-8 pb-footer-clearance">
       <h1 className="spurs-text font-bold mb-8 text-center">Teams</h1>
-      
+
       {teams.length === 0 ? (
         <Card variant="spursAccent" padding="md">
-          <p className="text-center spurs-text">
-            No team information available at the moment.
-          </p>
+          <p className="text-center spurs-text">No team information available at the moment.</p>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {teams.map((team) => (
-            <Link 
-              key={team.id} 
-              href={`/spurs-women/teams/${team.id}`}
-              className="block spurs-text"
-            >
+            <Link key={team.id} href={`/spurs-women/teams/${team.id}`} className="block spurs-text">
               <div
-                style={{
-                  '--team-primary-color': team.primary_color && !isWhiteColor(team.primary_color) ? team.primary_color : 'transparent',
-                  '--team-secondary-color': team.secondary_color && !isWhiteColor(team.secondary_color) ? team.secondary_color : 'transparent',
-                  borderTop: '4px solid var(--team-primary-color)',
-                  borderBottom: '4px solid var(--team-secondary-color)'
-                } as React.CSSProperties}
+                style={
+                  {
+                    '--team-primary-color':
+                      team.primary_color && !isWhiteColor(team.primary_color) ? team.primary_color : 'transparent',
+                    '--team-secondary-color':
+                      team.secondary_color && !isWhiteColor(team.secondary_color)
+                        ? team.secondary_color
+                        : 'transparent',
+                    borderTop: '4px solid var(--team-primary-color)',
+                    borderBottom: '4px solid var(--team-secondary-color)',
+                  } as React.CSSProperties
+                }
               >
                 <Card variant="spursAccent" padding="md" clickable={true}>
                   <div className="flex justify-between items-start mb-2">
-                    <TeamPill 
+                    <TeamPill
                       teamName={team.name}
                       primaryColor={team.primary_color}
                       secondaryColor={team.secondary_color}

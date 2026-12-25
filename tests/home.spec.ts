@@ -33,7 +33,10 @@ test.describe('Home page', () => {
   test('credentials strip links to the Experience Awards tab', async ({ page }) => {
     await page.goto('/');
 
-    await page.getByRole('list', { name: 'Highlights' }).getByRole('link', { name: /Golden Hoodie/ }).click();
+    await page
+      .getByRole('list', { name: 'Highlights' })
+      .getByRole('link', { name: /Golden Hoodie/ })
+      .click();
 
     await expect(page).toHaveURL('/experience#awards');
     await expect(page.getByRole('tab', { name: 'Awards' })).toHaveAttribute('aria-selected', 'true');

@@ -545,7 +545,7 @@ export const TALKS: Talk[] = [
     // No link: its Linktree (the deck's QR code) should point at this talk's page.
     slug: 'nebula-logger',
     summary:
-      "When something goes wrong in a Salesforce org, debug logs alone rarely tell you what happened. This talk shows how Nebula Logger, the open-source logging framework, gives you consistent, searchable logs across Apex, Flow and Lightning components, and how to add monitoring on top so you hear about problems before your users do.",
+      'When something goes wrong in a Salesforce org, debug logs alone rarely tell you what happened. This talk shows how Nebula Logger, the open-source logging framework, gives you consistent, searchable logs across Apex, Flow and Lightning components, and how to add monitoring on top so you hear about problems before your users do.',
     slides:
       'https://docs.google.com/presentation/d/e/2PACX-1vSED3dvNwSJK8lmaVGSgfCn4A8ngOlTPb0fJIjjk8_b-wRPmaTiqCxNShmoSHiUcEU7CRFIzomMqlj6/pubembed?start=false&loop=false&delayms=3000',
     resources: [
@@ -616,7 +616,7 @@ export const TALKS: Talk[] = [
     },
     slug: 'hobbies-fuel-learning',
     summary:
-      "How do you get Salesforce experience when nobody will hire you without it? This talk makes the case for personal projects built around a hobby you already care about. You have full control over the design, you work through the whole development lifecycle from requirements to testing, and you hit real problems you have to solve. It covers where to find project ideas, then demos three hobby projects: a portfolio site on Experience Cloud, an app for logging board game plays, and a draft app for a fantasy football league.",
+      'How do you get Salesforce experience when nobody will hire you without it? This talk makes the case for personal projects built around a hobby you already care about. You have full control over the design, you work through the whole development lifecycle from requirements to testing, and you hit real problems you have to solve. It covers where to find project ideas, then demos three hobby projects: a portfolio site on Experience Cloud, an app for logging board game plays, and a draft app for a fantasy football league.',
     slides:
       'https://docs.google.com/presentation/d/e/2PACX-1vTjxvA51Ls0Jdavk3qOBi-R1gMMJICcmPaQEtUhaB9ogFN8OGjU7dFoiZq3c6NGk1m7zGgBzNB-ByAg/pubembed?start=false&loop=false&delayms=3000',
     // The deck's "Free Resources" QR code points to an out-of-date Google Doc of free orgs, so it isn't listed:
@@ -797,8 +797,18 @@ export const ARTICLES: MediaItem[] = [
 ];
 
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 /** "2026-06" -> "June 2026", "2027-01-28" -> "28 January 2027", "2021" -> "2021". */
@@ -835,9 +845,7 @@ export function splitTalks(talks: Talk[], now: Date = new Date()): { upcoming: T
   const upcoming = talks
     .filter((talk) => lastPossibleDay(talk.date) >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const past = talks
-    .filter((talk) => lastPossibleDay(talk.date) < today)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const past = talks.filter((talk) => lastPossibleDay(talk.date) < today).sort((a, b) => b.date.localeCompare(a.date));
   return { upcoming, past };
 }
 

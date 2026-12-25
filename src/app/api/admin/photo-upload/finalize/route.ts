@@ -79,8 +79,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const unwrapOne = <T,>(value: T | T[] | null): T | null =>
-      Array.isArray(value) ? value[0] ?? null : value;
+    const unwrapOne = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
 
     let folderKey: string;
     try {
@@ -94,9 +93,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: (error as Error).message }, { status: 400 });
     }
 
-    const message = blobs.length === 1
-      ? `Add match photo ${blobs[0].path.split('/').pop()}`
-      : `Add ${blobs.length} match photos for ${folderKey}`;
+    const message =
+      blobs.length === 1
+        ? `Add match photo ${blobs[0].path.split('/').pop()}`
+        : `Add ${blobs.length} match photos for ${folderKey}`;
 
     const { skipped, commitSha } = await finalizeGalleryBatch(blobs, message);
     const mediaId = await upsertPhotoAlbumMedia(matchId, folderKey);

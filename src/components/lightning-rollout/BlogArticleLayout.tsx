@@ -16,7 +16,14 @@ interface BlogArticleLayoutProps {
   children: React.ReactNode;
 }
 
-export function BlogArticleLayout({ title, mediumUrl, mediumDate, navLeft, navRight, children }: BlogArticleLayoutProps) {
+export function BlogArticleLayout({
+  title,
+  mediumUrl,
+  mediumDate,
+  navLeft,
+  navRight,
+  children,
+}: BlogArticleLayoutProps) {
   return (
     <div className="blog-article">
       <article className="blog-content">
@@ -35,7 +42,15 @@ export function BlogArticleLayout({ title, mediumUrl, mediumDate, navLeft, navRi
 
         {mediumUrl && (
           <div className="blog-meta">
-            <p><em>Originally posted on <a href={mediumUrl} target="_blank" rel="noopener noreferrer">Medium</a> in {mediumDate}</em></p>
+            <p>
+              <em>
+                Originally posted on{' '}
+                <a href={mediumUrl} target="_blank" rel="noopener noreferrer">
+                  Medium
+                </a>{' '}
+                in {mediumDate}
+              </em>
+            </p>
           </div>
         )}
 

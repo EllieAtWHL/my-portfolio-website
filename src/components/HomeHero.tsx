@@ -39,7 +39,7 @@ export default function HomeHero() {
       buttonName: 'Contact Me',
       page: '/',
       section: 'hero',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   };
 
@@ -55,14 +55,10 @@ export default function HomeHero() {
           <p className="heading-1 slideRight">Mentor.</p>
           <p className="heading-1 slideDown">Advocate.</p>
           {/* Same words as Ellie's LinkedIn headline (WEB-276). */}
-          <p className="home-strapline fadeIn">
-            Building scalable Salesforce solutions and the developers of tomorrow
-          </p>
+          <p className="home-strapline fadeIn">Building scalable Salesforce solutions and the developers of tomorrow</p>
           <div className="contactMe fadeIn">
             <Button variant="primary" asChild onClick={handleContactClick}>
-              <Link href="/contact-me">
-                Contact Me
-              </Link>
+              <Link href="/contact-me">Contact Me</Link>
             </Button>
           </div>
           <ul className="home-highlights" aria-label="Highlights">

@@ -40,7 +40,11 @@ export function getMatchResult(match: MatchScoreFields): MatchResult | null {
 
 /** Who won a penalty shootout, or null if there wasn't one. */
 export function getShootoutWinner(match: MatchScoreFields): 'spurs' | 'opponent' | null {
-  if (match.spurs_score_pens == null || match.opponent_score_pens == null || match.spurs_score_pens === match.opponent_score_pens) {
+  if (
+    match.spurs_score_pens == null ||
+    match.opponent_score_pens == null ||
+    match.spurs_score_pens === match.opponent_score_pens
+  ) {
     return null;
   }
   return match.spurs_score_pens > match.opponent_score_pens ? 'spurs' : 'opponent';

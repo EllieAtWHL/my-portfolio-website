@@ -101,14 +101,7 @@ describe('MatchNavigation', () => {
   });
 
   it('shows fallback text and disables the buttons when there is no previous/next match', () => {
-    render(
-      <MatchNavigation
-        previousMatch={null}
-        nextMatch={null}
-        currentMatch={baseMatch}
-        headerSizeTier="lg"
-      />
-    );
+    render(<MatchNavigation previousMatch={null} nextMatch={null} currentMatch={baseMatch} headerSizeTier="lg" />);
 
     const prevButtons = screen.getAllByRole('button', { name: /No Previous Match/i });
     const nextButtons = screen.getAllByRole('button', { name: /No Next Match/i });
@@ -151,14 +144,7 @@ describe('MatchNavigation', () => {
   });
 
   it('does not navigate when the target match is missing', () => {
-    render(
-      <MatchNavigation
-        previousMatch={null}
-        nextMatch={nextMatch}
-        currentMatch={baseMatch}
-        headerSizeTier="lg"
-      />
-    );
+    render(<MatchNavigation previousMatch={null} nextMatch={nextMatch} currentMatch={baseMatch} headerSizeTier="lg" />);
 
     const [prevButton] = screen.getAllByRole('button', { name: /No Previous Match/i });
     fireEvent.click(prevButton);
@@ -228,7 +214,7 @@ describe('MatchNavigation', () => {
   });
 
   describe('pending navigation state', () => {
-    it('pulses only the clicked button\'s arrow in place, without adding an extra element to the button', () => {
+    it("pulses only the clicked button's arrow in place, without adding an extra element to the button", () => {
       const { rerender } = render(
         <MatchNavigation
           previousMatch={previousMatch}
@@ -285,20 +271,23 @@ describe('MatchNavigation', () => {
       ['sm', 'text-[1.625rem]', 'text-[1.5rem]'],
       ['md', 'text-[1.875rem]', 'text-[1.75rem]'],
       ['lg', 'text-[2rem]', 'text-[1.875rem]'],
-    ] as const)('maps headerSizeTier=%s to the desktop/mobile scaled classes', (headerSizeTier, desktopClass, mobileClass) => {
-      render(
-        <MatchNavigation
-          previousMatch={previousMatch}
-          nextMatch={nextMatch}
-          currentMatch={baseMatch}
-          headerSizeTier={headerSizeTier}
-        />
-      );
+    ] as const)(
+      'maps headerSizeTier=%s to the desktop/mobile scaled classes',
+      (headerSizeTier, desktopClass, mobileClass) => {
+        render(
+          <MatchNavigation
+            previousMatch={previousMatch}
+            nextMatch={nextMatch}
+            currentMatch={baseMatch}
+            headerSizeTier={headerSizeTier}
+          />
+        );
 
-      const headings = screen.getAllByRole('heading', { level: 1 });
-      expect(headings).toHaveLength(2);
-      expect(headings[0]).toHaveClass(desktopClass);
-      expect(headings[1]).toHaveClass(mobileClass);
-    });
+        const headings = screen.getAllByRole('heading', { level: 1 });
+        expect(headings).toHaveLength(2);
+        expect(headings[0]).toHaveClass(desktopClass);
+        expect(headings[1]).toHaveClass(mobileClass);
+      }
+    );
   });
 });

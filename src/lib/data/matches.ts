@@ -78,7 +78,7 @@ async function fetchUpcomingMatchesFromDB(limit: number = 3): Promise<Match[]> {
   // Use UTC date to avoid timezone issues
   const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const tomorrowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  
+
   // First fetch: Get today's matches WITHOUT scores (unscored matches)
   const { data, error } = await buildMatchQuery()
     .gte('date', todayUTC.toISOString())
@@ -105,7 +105,7 @@ async function fetchUpcomingMatchesFromDB(limit: number = 3): Promise<Match[]> {
   }
 
   // Combine today's unscored matches and future matches
-  const allMatches = [...(data as Match[] || []), ...(futureData as Match[] || [])];
+  const allMatches = [...((data as Match[]) || []), ...((futureData as Match[]) || [])];
   return allMatches.slice(0, limit);
 }
 
@@ -114,7 +114,7 @@ async function fetchPreviousMatchesFromDB(limit: number = 3): Promise<Match[]> {
   // Use UTC date to avoid timezone issues
   const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const tomorrowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  
+
   // First fetch: Get today's matches that have scores (completed matches)
   const { data: todayData, error: todayError } = await buildMatchQuery()
     .gte('date', todayUTC.toISOString())
@@ -125,7 +125,7 @@ async function fetchPreviousMatchesFromDB(limit: number = 3): Promise<Match[]> {
     .limit(limit);
 
   if (todayError) {
-    console.error('Error fetching today\'s completed matches:', todayError);
+    console.error("Error fetching today's completed matches:", todayError);
     throw todayError;
   }
 
@@ -141,7 +141,7 @@ async function fetchPreviousMatchesFromDB(limit: number = 3): Promise<Match[]> {
   }
 
   // Combine both sets of matches with today's matches first (more recent), then limit
-  const allMatches = [...(todayData as Match[] || []), ...(data as Match[] || [])];
+  const allMatches = [...((todayData as Match[]) || []), ...((data as Match[]) || [])];
   return allMatches.slice(0, limit);
 }
 
@@ -160,10 +160,7 @@ async function fetchAllMatchesFromDB(filter?: 'upcoming' | 'previous'): Promise<
       query = query.lt('date', now);
     }
 
-    return query
-      .order('date', { ascending: false })
-      .order('id', { ascending: true })
-      .range(from, to);
+    return query.order('date', { ascending: false }).order('id', { ascending: true }).range(from, to);
   });
 
   if (error) {
@@ -175,9 +172,7 @@ async function fetchAllMatchesFromDB(filter?: 'upcoming' | 'previous'): Promise<
 }
 
 async function fetchSeasonMatchesFromDB(seasonId: string): Promise<Match[]> {
-  const { data, error } = await buildMatchQuery()
-    .eq('season_id', seasonId)
-    .order('date', { ascending: true });
+  const { data, error } = await buildMatchQuery().eq('season_id', seasonId).order('date', { ascending: true });
 
   if (error) {
     // A malformed season id (a bad URL) has no matches; the season page 404s on it.
@@ -186,54 +181,39 @@ async function fetchSeasonMatchesFromDB(seasonId: string): Promise<Match[]> {
     throw error;
   }
 
-  return data as Match[] || [];
+  return (data as Match[]) || [];
 }
 
-export const getUpcomingMatches = createCachedFunction(
-  fetchUpcomingMatchesFromDB,
-  {
-    keyParts: ['matches', 'upcoming'],
-    tags: [CACHE_TAGS.UPCOMING_MATCHES, CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getUpcomingMatches = createCachedFunction(fetchUpcomingMatchesFromDB, {
+  keyParts: ['matches', 'upcoming'],
+  tags: [CACHE_TAGS.UPCOMING_MATCHES, CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});
 
-export const getPreviousMatches = createCachedFunction(
-  fetchPreviousMatchesFromDB,
-  {
-    keyParts: ['matches', 'previous'],
-    tags: [CACHE_TAGS.PREVIOUS_MATCHES, CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getPreviousMatches = createCachedFunction(fetchPreviousMatchesFromDB, {
+  keyParts: ['matches', 'previous'],
+  tags: [CACHE_TAGS.PREVIOUS_MATCHES, CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});
 
-export const getAllMatches = createCachedFunction(
-  fetchAllMatchesFromDB,
-  {
-    keyParts: ['matches', 'all'],
-    tags: [CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getAllMatches = createCachedFunction(fetchAllMatchesFromDB, {
+  keyParts: ['matches', 'all'],
+  tags: [CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});
 
-export const getSeasonMatches = createCachedFunction(
-  fetchSeasonMatchesFromDB,
-  {
-    keyParts: ['matches', 'season'],
-    tags: [CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.PAST_SEASONS,
-  }
-);
+export const getSeasonMatches = createCachedFunction(fetchSeasonMatchesFromDB, {
+  keyParts: ['matches', 'season'],
+  tags: [CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.PAST_SEASONS,
+});
 
 export async function getHomePageMatches() {
-  const [upcoming, previous] = await Promise.all([
-    getUpcomingMatches(3),
-    getPreviousMatches(3)
-  ]);
+  const [upcoming, previous] = await Promise.all([getUpcomingMatches(3), getPreviousMatches(3)]);
 
   return {
     upcoming,
-    previous
+    previous,
   };
 }
 
@@ -247,9 +227,7 @@ export async function getMatchesBySeason(seasonId: string) {
 
 async function fetchMatchByIdFromDB(matchId: string): Promise<Match | null> {
   // Use matches_with_stadium to get stadium information
-  const { data, error } = await buildMatchQuery()
-    .eq('id', matchId)
-    .maybeSingle();
+  const { data, error } = await buildMatchQuery().eq('id', matchId).maybeSingle();
 
   // null only for a genuine not-found (or a malformed id); a failed query
   // throws, so it can't be cached as "no such match" (WEB-254).
@@ -277,18 +255,13 @@ async function fetchMatchByIdFromDB(matchId: string): Promise<Match | null> {
   return data as Match;
 }
 
-async function fetchAdjacentMatchesFromDB(matchId: string, currentMatchDate: string): Promise<{ previous: MatchNavSummary | null; next: MatchNavSummary | null }> {
+async function fetchAdjacentMatchesFromDB(
+  matchId: string,
+  currentMatchDate: string
+): Promise<{ previous: MatchNavSummary | null; next: MatchNavSummary | null }> {
   const [{ data: previousData, error: previousError }, { data: nextData, error: nextError }] = await Promise.all([
-    buildMatchNavQuery()
-      .lt('date', currentMatchDate)
-      .order('date', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    buildMatchNavQuery()
-      .gt('date', currentMatchDate)
-      .order('date', { ascending: true })
-      .limit(1)
-      .maybeSingle(),
+    buildMatchNavQuery().lt('date', currentMatchDate).order('date', { ascending: false }).limit(1).maybeSingle(),
+    buildMatchNavQuery().gt('date', currentMatchDate).order('date', { ascending: true }).limit(1).maybeSingle(),
   ]);
 
   // No earlier/later match (the first or last on record) is null data, not an
@@ -309,20 +282,14 @@ async function fetchAdjacentMatchesFromDB(matchId: string, currentMatchDate: str
   };
 }
 
-export const getMatchById = createCachedFunction(
-  fetchMatchByIdFromDB,
-  {
-    keyParts: ['match', 'id'],
-    tags: [CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getMatchById = createCachedFunction(fetchMatchByIdFromDB, {
+  keyParts: ['match', 'id'],
+  tags: [CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});
 
-export const getAdjacentMatches = createCachedFunction(
-  fetchAdjacentMatchesFromDB,
-  {
-    keyParts: ['match', 'adjacent'],
-    tags: [CACHE_TAGS.MATCHES],
-    revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
-  }
-);
+export const getAdjacentMatches = createCachedFunction(fetchAdjacentMatchesFromDB, {
+  keyParts: ['match', 'adjacent'],
+  tags: [CACHE_TAGS.MATCHES],
+  revalidate: CACHE_TTL.CURRENT_SEASON_MATCHES,
+});

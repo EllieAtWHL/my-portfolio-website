@@ -11,8 +11,8 @@ export const rssParserOptions: Parser.ParserOptions<Record<string, unknown>, Rec
     // feeds, such as Cartilage Free Captain and Blogger, get no categories
     // without this (their <category term="..."/> tags arrive as { $: { term } }).
     // normaliseCategories() reads both.
-    item: ['pubDate', 'content', 'contentSnippet', ['category', 'categoryTags', { keepArray: true }]]
-  }
+    item: ['pubDate', 'content', 'contentSnippet', ['category', 'categoryTags', { keepArray: true }]],
+  },
 };
 
 const parser = new Parser(rssParserOptions);
@@ -78,28 +78,56 @@ const SPURS_KEYWORDS = ['tottenham', 'spurs', 'hotspur', 'n17', 'lilywhite'];
 // Names that identify Spurs Women content on general women's football sites.
 // These go stale: review them each transfer window.
 const SQUAD_NAMES = [
-  'martin ho', 'clare hunt', 'signe gaupset', 'hanna wijk', 'matilda nilden', 'toko koga',
-  'kirsty hanson', 'alice sombath', 'shekiera martinez', 'victoria pelova', 'olivia holdt',
-  'caitlin dijkstra', 'tinka tandberg', 'lisa kop',
+  'martin ho',
+  'clare hunt',
+  'signe gaupset',
+  'hanna wijk',
+  'matilda nilden',
+  'toko koga',
+  'kirsty hanson',
+  'alice sombath',
+  'shekiera martinez',
+  'victoria pelova',
+  'olivia holdt',
+  'caitlin dijkstra',
+  'tinka tandberg',
+  'lisa kop',
 ];
 
 const WOMENS_KEYWORDS = [
-  'women', 'wsl', 'women\'s', 'ladies', 'female', 'barclays women\'s',
-  'super league women', 'women\'s super league'
+  'women',
+  'wsl',
+  "women's",
+  'ladies',
+  'female',
+  "barclays women's",
+  'super league women',
+  "women's super league",
 ];
 
 // Strong men's indicators to exclude. Word-boundary matched so "women's team"
 // doesn't count as "men's team".
 const STRONG_MENS_PATTERNS = [
-  'men\'s team', 'men\'s squad', 'men\'s side', 'premier league men',
-  'male team', 'premier league', 'championship',
-  'purchase option', 'de zerbi'
-].map(keyword => new RegExp(`\\b${keyword}\\b`, 'i'));
+  "men's team",
+  "men's squad",
+  "men's side",
+  'premier league men',
+  'male team',
+  'premier league',
+  'championship',
+  'purchase option',
+  'de zerbi',
+].map((keyword) => new RegExp(`\\b${keyword}\\b`, 'i'));
 
 // General content to exclude (open threads, roundups, etc.)
 const GENERAL_CONTENT_KEYWORDS = [
-  'open thread', 'hoddle of coffee', 'news and links', 'roundup',
-  'transfer rumours', 'match preview', 'match report'
+  'open thread',
+  'hoddle of coffee',
+  'news and links',
+  'roundup',
+  'transfer rumours',
+  'match preview',
+  'match report',
 ];
 
 /**
@@ -109,21 +137,23 @@ const GENERAL_CONTENT_KEYWORDS = [
  */
 function matchesKeywordFilter(article: NewsArticle): boolean {
   const fields = [article.title, article.contentSnippet, article.content];
-  const lowered = fields.map(field => field.toLowerCase());
+  const lowered = fields.map((field) => field.toLowerCase());
   const containsAny = (keywords: string[]) =>
-    keywords.some(keyword => lowered.some(field => field.includes(keyword)));
+    keywords.some((keyword) => lowered.some((field) => field.includes(keyword)));
 
-  return containsAny(SPURS_KEYWORDS.concat(SQUAD_NAMES)) &&
+  return (
+    containsAny(SPURS_KEYWORDS.concat(SQUAD_NAMES)) &&
     containsAny(WOMENS_KEYWORDS) &&
-    !STRONG_MENS_PATTERNS.some(pattern => fields.some(field => pattern.test(field))) &&
-    !containsAny(GENERAL_CONTENT_KEYWORDS);
+    !STRONG_MENS_PATTERNS.some((pattern) => fields.some((field) => pattern.test(field))) &&
+    !containsAny(GENERAL_CONTENT_KEYWORDS)
+  );
 }
 
 function isIncluded(article: NewsArticle, rule: NewsIncludeRule): boolean {
   if (rule.type === 'all') return true;
   if (rule.type === 'categories') {
     const wanted = rule.categories.map(normaliseCategoryName);
-    const tagged = (article.categories ?? []).some(category => wanted.includes(normaliseCategoryName(category)));
+    const tagged = (article.categories ?? []).some((category) => wanted.includes(normaliseCategoryName(category)));
     if (tagged) return true;
   }
   return matchesKeywordFilter(article);
@@ -136,13 +166,13 @@ export async function fetchSpursWomenNews(): Promise<NewsArticle[]> {
       // Add timeout to prevent hanging, retried with backoff on transient
       // failures (a fresh 8s timeout window per attempt) before this source
       // is given up on for this fetch.
-      const feed = await retryWithBackoff(() => {
+      const feed = (await retryWithBackoff(() => {
         const timeoutPromise = new Promise((_, reject) =>
           setTimeout(() => reject(new Error('RSS fetch timeout')), 8000)
         );
         return Promise.race([parser.parseURL(source.url), timeoutPromise]);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      }) as any;
+      })) as any;
 
       // Check if the feed is valid RSS
       if (!feed.items || feed.items.length === 0) {
@@ -160,11 +190,11 @@ export async function fetchSpursWomenNews(): Promise<NewsArticle[]> {
         guid: item.guid || '',
         isoDate: item.isoDate || '',
         source: source.name,
-        categories: normaliseCategories(item.categories, item.categoryTags)
+        categories: normaliseCategories(item.categories, item.categoryTags),
       }));
 
       // Filter for Spurs women's content only
-      return articles.filter(article => isIncluded(article, source.include));
+      return articles.filter((article) => isIncluded(article, source.include));
     } catch (error) {
       console.error(`Error fetching from ${source.url}:`, error);
       return [];
@@ -176,16 +206,12 @@ export async function fetchSpursWomenNews(): Promise<NewsArticle[]> {
   const spursWomenNews = allArticlesArrays.flat();
 
   // Sort by date (newest first) and limit to 20 to include more content
-  return spursWomenNews
-    .sort((a, b) => new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime())
-    .slice(0, 20);
+  return spursWomenNews.sort((a, b) => new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime()).slice(0, 20);
 }
 
 export async function fetchSpursWomenVideos(): Promise<YouTubeVideo[]> {
   // Only keep the working YouTube channel
-  const channelUrls = [
-    'https://www.youtube.com/feeds/videos.xml?channel_id=UCMl-nJrOKm3oRJprlb27Ptw'
-  ];
+  const channelUrls = ['https://www.youtube.com/feeds/videos.xml?channel_id=UCMl-nJrOKm3oRJprlb27Ptw'];
 
   // Fetch videos from the working channel
   const videoPromises = channelUrls.map(async (channelUrl) => {
@@ -196,22 +222,24 @@ export async function fetchSpursWomenVideos(): Promise<YouTubeVideo[]> {
         return null;
       }
 
-      const videos = feed.items.slice(0, 6).map(item => {
+      const videos = feed.items.slice(0, 6).map((item) => {
         // Extract video ID from different YouTube URL formats
         let videoId = '';
         if (item.link) {
-          videoId = item.link.match(/v=([^&]+)/)?.[1] || 
-                   item.link.match(/\.be\/([^?]+)/)?.[1] ||
-                   item.link.match(/\/shorts\/([^?]+)/)?.[1] || '';
+          videoId =
+            item.link.match(/v=([^&]+)/)?.[1] ||
+            item.link.match(/\.be\/([^?]+)/)?.[1] ||
+            item.link.match(/\/shorts\/([^?]+)/)?.[1] ||
+            '';
         }
-        
+
         return {
           title: item.title || '',
           link: item.link || '',
           pubDate: item.pubDate || '',
           videoId: videoId,
           thumbnail: videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : '',
-          description: item.content || item.contentSnippet || ''
+          description: item.content || item.contentSnippet || '',
         };
       });
 
@@ -224,7 +252,7 @@ export async function fetchSpursWomenVideos(): Promise<YouTubeVideo[]> {
 
   // Wait for all requests and return the first successful result
   const results = await Promise.all(videoPromises);
-  const successfulResult = results.find(result => result !== null);
+  const successfulResult = results.find((result) => result !== null);
 
   if (successfulResult) {
     return successfulResult;

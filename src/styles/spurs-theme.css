@@ -1,7 +1,14 @@
 /* Spurs Women Theme Styles */
 
 .spurs-wrapper {
-  background: linear-gradient(90deg, var(--spurs-dark-bg-2) 0%, var(--spurs-dark-bg-1) 25%, var(--spurs-bg-med) 50%, var(--spurs-dark-bg-1) 75%, var(--spurs-dark-bg-2) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--spurs-dark-bg-2) 0%,
+    var(--spurs-dark-bg-1) 25%,
+    var(--spurs-bg-med) 50%,
+    var(--spurs-dark-bg-1) 75%,
+    var(--spurs-dark-bg-2) 100%
+  );
   color: var(--spurs-dark-text);
   padding-top: 80px;
 }
@@ -221,9 +228,7 @@ button.lightbox-nav-button:hover {
   height: 100%;
   stroke: var(--spurs-dark-accent-bright);
   stroke-width: 1;
-  filter:
-    drop-shadow(0 0 3px var(--spurs-dark-accent))
-    drop-shadow(0 0 12px var(--spurs-opacity-40))
+  filter: drop-shadow(0 0 3px var(--spurs-dark-accent)) drop-shadow(0 0 12px var(--spurs-opacity-40))
     drop-shadow(0 2px 4px var(--spurs-dark-opacity-30));
 }
 
@@ -311,12 +316,17 @@ button.lightbox-nav-button:hover {
 /* Translating the full-width mover by (100% - ball) moves the ball from the
    track's left edge to its right edge, on the compositor (no `left` animation). */
 @keyframes football-loader-roll {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(100% - var(--football-loader-ball-size))); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% - var(--football-loader-ball-size)));
+  }
 }
 
 @keyframes football-loader-bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(calc(-1 * var(--football-loader-bounce-height)));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); /* falling: speeds up */
   }
@@ -333,13 +343,24 @@ button.lightbox-nav-button:hover {
 }
 
 @keyframes football-loader-shadow {
-  0%, 100% { transform: scaleX(0.5); opacity: 0.4; }
-  50% { transform: scaleX(1); opacity: 1; }
+  0%,
+  100% {
+    transform: scaleX(0.5);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
 }
 
 @keyframes football-loader-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(540deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(540deg);
+  }
 }
 
 /* Reduced motion: the ball rests in the middle of the track, no movement. */

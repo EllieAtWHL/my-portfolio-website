@@ -12,12 +12,7 @@ type LightboxGalleryProps = {
   onClose: () => void;
 };
 
-export default function LightboxGallery({ 
-  photos, 
-  initialIndex = 0, 
-  isOpen, 
-  onClose 
-}: LightboxGalleryProps) {
+export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onClose }: LightboxGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isLoading, setIsLoading] = useState(true);
   const [showControls, setShowControls] = useState(true);
@@ -134,7 +129,7 @@ export default function LightboxGallery({
           draggable={false}
         />
         {/* Protection overlay */}
-        <div 
+        <div
           className="absolute inset-0 pointer-events-auto"
           style={{ backgroundColor: 'transparent' }}
           onContextMenu={(e) => e.preventDefault()}
@@ -146,9 +141,11 @@ export default function LightboxGallery({
           currently-focused control visible even after the mouse-inactivity
           auto-hide above has faded it out - otherwise Tab lands on an
           invisible button. */}
-      <div className={`absolute inset-0 pointer-events-none transition-opacity duration-300 focus-within:opacity-100 focus-within:pointer-events-auto ${
-        showControls ? 'opacity-100' : 'opacity-0'
-      }`}>
+      <div
+        className={`absolute inset-0 pointer-events-none transition-opacity duration-300 focus-within:opacity-100 focus-within:pointer-events-auto ${
+          showControls ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
         {/* Top bar */}
         <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/70 to-transparent p-4">
           <div className="flex items-center justify-between text-white">
@@ -187,11 +184,7 @@ export default function LightboxGallery({
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
           <div className="flex items-center justify-between">
             {/* Caption */}
-            {currentPhoto.caption && (
-              <div className="text-white text-sm flex-1 mr-4">
-                {currentPhoto.caption}
-              </div>
-            )}
+            {currentPhoto.caption && <div className="text-white text-sm flex-1 mr-4">{currentPhoto.caption}</div>}
 
             {/* Close button */}
             <button
@@ -216,9 +209,7 @@ export default function LightboxGallery({
                 <button
                   key={photo.id}
                   className={`flex-shrink-0 w-16 h-16 rounded overflow-hidden border-2 transition-colors ${
-                    index === currentIndex 
-                      ? 'border-white' 
-                      : 'border-transparent hover:border-white/50'
+                    index === currentIndex ? 'border-white' : 'border-transparent hover:border-white/50'
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -236,7 +227,7 @@ export default function LightboxGallery({
                     draggable={false}
                   />
                   {/* Thumbnail protection overlay */}
-                  <div 
+                  <div
                     className="absolute inset-0 pointer-events-auto"
                     style={{ backgroundColor: 'transparent' }}
                     onContextMenu={(e) => e.preventDefault()}

@@ -6,7 +6,7 @@ export function revalidateCacheTag(tag: string) {
 }
 
 export function revalidateCacheTags(tags: string[]) {
-  tags.forEach(tag => revalidateTag(tag, {}));
+  tags.forEach((tag) => revalidateTag(tag, {}));
 }
 
 export function revalidateAllCache() {

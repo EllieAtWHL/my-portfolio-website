@@ -187,7 +187,7 @@ describe('returnRecipe', () => {
     expect(ids(game.board.revealedRecipes)).toEqual(recipeIds(4, 5, 6));
   });
 
-  it("lets the player return the card they were dealt instead of the extra one", () => {
+  it('lets the player return the card they were dealt instead of the extra one', () => {
     const game = returnRecipe(dealFixtureGame(), 'recipe-03');
     expect(ids(game.players[1].recipeHand)).toEqual(recipeIds(7));
   });
@@ -257,7 +257,10 @@ describe('swapSetupHop', () => {
 
   it('rejects swapping onto a hop', () => {
     const game = { ...returnRecipe(dealFixtureGame(), 'recipe-07') };
-    game.players = [{ ...game.players[0], copper: [['hops', y, y, y], ...game.players[0].copper.slice(1)] }, game.players[1]];
+    game.players = [
+      { ...game.players[0], copper: [['hops', y, y, y], ...game.players[0].copper.slice(1)] },
+      game.players[1],
+    ];
     expect(() => swapSetupHop(game, { column: 0, slot: 0 })).toThrow(/must replace a malt/);
   });
 
@@ -318,7 +321,7 @@ describe('Brew', () => {
     expect(game.brew).toEqual({ slot: slot(1, 0), swaps: 2 });
   });
 
-  it("lets a hop keep going round in a circle (the rulebook's hop \"power move\")", () => {
+  it('lets a hop keep going round in a circle (the rulebook\'s hop "power move")', () => {
     // Hop at (1,1) -> (0,1) -> (1,2) -> (2,1) -> (1,1): back where it started.
     let game = completeFixtureSetup();
     for (const [from, to] of [

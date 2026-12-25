@@ -20,7 +20,7 @@ function makeMatch(overrides: Partial<Match> & Record<string, any> = {}): Match 
     stadium_slug: null,
     attendance: null,
     notes: null,
-    competitions: { name: 'Women\'s Super League' },
+    competitions: { name: "Women's Super League" },
     season_id: 1,
     home_possession: null,
     away_possession: null,
@@ -42,7 +42,9 @@ describe('seasons data layer', () => {
 
     it('getSeasonsList delegates to fetchWithSingleMatchCountFromDB via getSeasonsWithMatchCounts', async () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const fetchWithSingleMatchCountFromDB = jest.fn(async (..._args: unknown[]) => [{ id: 1, name: '2023/24', match_count: 20 }]);
+      const fetchWithSingleMatchCountFromDB = jest.fn(async (..._args: unknown[]) => [
+        { id: 1, name: '2023/24', match_count: 20 },
+      ]);
       jest.doMock('@/lib/data/generic-fetchers', () => ({
         fetchAllFromDB: jest.fn(),
         fetchByIdFromDB: jest.fn(),
@@ -297,10 +299,25 @@ describe('seasons data layer', () => {
     });
 
     it('computes stats independently per season and preserves season order', async () => {
-      const seasons = [{ id: 1, name: 'S1' }, { id: 2, name: 'S2' }];
+      const seasons = [
+        { id: 1, name: 'S1' },
+        { id: 2, name: 'S2' },
+      ];
 
-      const winMatch = makeMatch({ spurs_score: 2, opponent_score: 0, attended: true, is_home_match: true, home_possession: 50 });
-      const lossMatch = makeMatch({ spurs_score: 0, opponent_score: 1, attended: true, is_home_match: true, home_possession: 40 });
+      const winMatch = makeMatch({
+        spurs_score: 2,
+        opponent_score: 0,
+        attended: true,
+        is_home_match: true,
+        home_possession: 50,
+      });
+      const lossMatch = makeMatch({
+        spurs_score: 0,
+        opponent_score: 1,
+        attended: true,
+        is_home_match: true,
+        home_possession: 40,
+      });
 
       jest.doMock('@/lib/data/generic-fetchers', () => ({
         fetchAllFromDB: jest.fn(async () => seasons),
@@ -309,9 +326,7 @@ describe('seasons data layer', () => {
       }));
       // Keyed by seasonId (rather than call order) so this stays correct
       // regardless of how fetchAllSeasonStatsFromDB schedules its Promise.all.
-      const getSeasonMatches = jest.fn(async (seasonId: string) =>
-        (seasonId === '1' ? [winMatch] : [lossMatch])
-      );
+      const getSeasonMatches = jest.fn(async (seasonId: string) => (seasonId === '1' ? [winMatch] : [lossMatch]));
       jest.doMock('@/lib/data/matches', () => ({ getSeasonMatches }));
 
       const { getAllSeasonStats } = await import('@/lib/data/seasons');

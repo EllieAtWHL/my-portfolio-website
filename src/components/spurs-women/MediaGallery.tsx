@@ -23,9 +23,12 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [initialIndex, setInitialIndex] = useState(0);
 
-  const { data: albumPhotos, loading: isLoading, hasError, retry: retryLoadPhotoData } = useRetryableAsync<
-    Record<string, string[]>
-  >(
+  const {
+    data: albumPhotos,
+    loading: isLoading,
+    hasError,
+    retry: retryLoadPhotoData,
+  } = useRetryableAsync<Record<string, string[]>>(
     async () => {
       // Load manifest for GitHub-based photos
       const manifest = await fetchPhotoManifest();
@@ -52,8 +55,8 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
 
   // Determine grid layout based on fullWidth prop
   const gridClass = fullWidth
-    ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
-    : "grid grid-cols-2 md:grid-cols-3 gap-4";
+    ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
+    : 'grid grid-cols-2 md:grid-cols-3 gap-4';
 
   if (!photos || photos.length === 0) return null;
 
@@ -108,7 +111,6 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
     return acc;
   }, []);
 
-
   const openLightbox = (index: number) => {
     setInitialIndex(index);
     setLightboxOpen(true);
@@ -125,11 +127,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold media-title mb-4">Photos</h2>
           {allPhotos.length > 0 && (
-            <Button
-              onClick={openGalleryFromStart}
-              variant="spurs"
-              size="sm"
-            >
+            <Button onClick={openGalleryFromStart} variant="spurs" size="sm">
               View in Gallery
             </Button>
           )}
@@ -137,7 +135,8 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
 
         {allPhotos.length > 0 ? (
           <div className={gridClass}>
-            {allPhotos.slice(0, 12).map((photo, index) => ( // Only show first 12 photos initially
+            {allPhotos.slice(0, 12).map((photo, index) => (
+              // Only show first 12 photos initially
               <div
                 key={photo.id}
                 className="cursor-pointer group rounded-lg overflow-hidden bg-[var(--spurs-surface-dark)] relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--spurs-focus-ring-offset)]"
@@ -180,10 +179,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
             ))}
             {allPhotos.length > 12 && (
               <div className="col-span-full text-center py-4">
-                <Button
-                  onClick={openGalleryFromStart}
-                  variant="spurs"
-                >
+                <Button onClick={openGalleryFromStart} variant="spurs">
                   View All {allPhotos.length} Photos in Gallery
                 </Button>
               </div>

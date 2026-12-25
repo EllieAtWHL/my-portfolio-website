@@ -108,7 +108,7 @@ describe('Speaking & Media page', () => {
     }
   });
 
-  it("leaves out the event link for a talk with its own page, which lists it among its resources (WEB-310)", () => {
+  it('leaves out the event link for a talk with its own page, which lists it among its resources (WEB-310)', () => {
     // Talks without a page keep theirs. Every linked talk in the real data has a page now (WEB-316), so add one.
     const linked = {
       date: '2020-01',

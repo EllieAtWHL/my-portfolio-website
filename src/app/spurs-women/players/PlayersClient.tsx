@@ -16,12 +16,12 @@ import type { PlayerWithStats } from '@/lib/data/teams';
 const HEADING = 'Tottenham Hotspur Women Players';
 
 export default function PlayersClient() {
-  const { data: players, loading, hasError, retry } = useRetryableAsync<PlayerWithStats[]>(
-    () => getAllPlayers(),
-    [],
-    [],
-    'Error loading players:'
-  );
+  const {
+    data: players,
+    loading,
+    hasError,
+    retry,
+  } = useRetryableAsync<PlayerWithStats[]>(() => getAllPlayers(), [], [], 'Error loading players:');
 
   const playerFilterFn = useCallback((player: PlayerWithStats, search: string) => {
     const searchTerm = search.toLowerCase();
@@ -34,10 +34,12 @@ export default function PlayersClient() {
   }, []);
   // No perPage: the whole point of PlayerTable's constrainHeight={false}
   // below is to let the full list flow, so pagination isn't wanted here.
-  const { search, setSearch, filteredCount, paginatedItems: filteredPlayers } = useSearchPagination(
-    players,
-    playerFilterFn
-  );
+  const {
+    search,
+    setSearch,
+    filteredCount,
+    paginatedItems: filteredPlayers,
+  } = useSearchPagination(players, playerFilterFn);
 
   return (
     <AsyncPageShell

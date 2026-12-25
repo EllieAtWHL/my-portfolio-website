@@ -19,7 +19,12 @@ const mockUseCookieConsent = useCookieConsent as jest.Mock;
 
 describe('ContactMe reCAPTCHA consent gating (localhost)', () => {
   it('skips both the captcha and the consent message on localhost regardless of consent', () => {
-    mockUseCookieConsent.mockReturnValue({ hasConsent: () => false, isConsentKnown: true, choices: null, saveChoices: jest.fn() });
+    mockUseCookieConsent.mockReturnValue({
+      hasConsent: () => false,
+      isConsentKnown: true,
+      choices: null,
+      saveChoices: jest.fn(),
+    });
 
     render(<ContactMe />);
 
@@ -31,7 +36,12 @@ describe('ContactMe reCAPTCHA consent gating (localhost)', () => {
   });
 
   it('tells visitors that messages sent while the form was broken never arrived', () => {
-    mockUseCookieConsent.mockReturnValue({ hasConsent: () => false, isConsentKnown: true, choices: null, saveChoices: jest.fn() });
+    mockUseCookieConsent.mockReturnValue({
+      hasConsent: () => false,
+      isConsentKnown: true,
+      choices: null,
+      saveChoices: jest.fn(),
+    });
     const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 1, 28, 23, 59));
 
     render(<ContactMe />);
@@ -44,7 +54,12 @@ describe('ContactMe reCAPTCHA consent gating (localhost)', () => {
   });
 
   it('hides the missed-messages notice from 1 March 2027 (WEB-243 removes it)', () => {
-    mockUseCookieConsent.mockReturnValue({ hasConsent: () => false, isConsentKnown: true, choices: null, saveChoices: jest.fn() });
+    mockUseCookieConsent.mockReturnValue({
+      hasConsent: () => false,
+      isConsentKnown: true,
+      choices: null,
+      saveChoices: jest.fn(),
+    });
     const now = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 2, 1));
 
     render(<ContactMe />);

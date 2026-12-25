@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
-import PlayerRow from '../PlayerRow'
-import type { PlayerStats, PlayerWithStats } from '@/lib/data/players'
+import { render, screen } from '@testing-library/react';
+import PlayerRow from '../PlayerRow';
+import type { PlayerStats, PlayerWithStats } from '@/lib/data/players';
 
 const baseStats: PlayerStats = {
   id: 'stat-1',
@@ -32,7 +32,7 @@ const baseStats: PlayerStats = {
   player_rating: null,
   player_of_the_match: false,
   created_at: '2026-01-01T00:00:00Z',
-}
+};
 
 const makePlayer = (overrides: Partial<PlayerStats>): PlayerWithStats => ({
   id: 'player-1',
@@ -50,74 +50,68 @@ const makePlayer = (overrides: Partial<PlayerStats>): PlayerWithStats => ({
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
   player_stats: { ...baseStats, ...overrides },
-})
+});
 
 describe('PlayerRow', () => {
   it('shows no card indicator when the player has no cards', () => {
-    render(<PlayerRow player={makePlayer({})} />)
+    render(<PlayerRow player={makePlayer({})} />);
 
-    expect(screen.queryByText(/🟨/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/🟥/)).not.toBeInTheDocument()
-  })
+    expect(screen.queryByText(/🟨/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/🟥/)).not.toBeInTheDocument();
+  });
 
   it('shows a single yellow card indicator for one booking', () => {
-    render(<PlayerRow player={makePlayer({ yellow_cards: 1 })} />)
+    render(<PlayerRow player={makePlayer({ yellow_cards: 1 })} />);
 
-    expect(screen.getByText('🟨')).toBeInTheDocument()
-  })
+    expect(screen.getByText('🟨')).toBeInTheDocument();
+  });
 
   it('shows a straight red card indicator distinctly from a second yellow', () => {
-    render(<PlayerRow player={makePlayer({ yellow_cards: 0, red_cards: 1 })} />)
+    render(<PlayerRow player={makePlayer({ yellow_cards: 0, red_cards: 1 })} />);
 
-    expect(screen.getByText('🟥')).toBeInTheDocument()
-  })
+    expect(screen.getByText('🟥')).toBeInTheDocument();
+  });
 
   it('shows both yellows for a second-yellow red, distinctly from a straight red', () => {
-    render(<PlayerRow player={makePlayer({ yellow_cards: 2, red_cards: 1 })} />)
+    render(<PlayerRow player={makePlayer({ yellow_cards: 2, red_cards: 1 })} />);
 
-    expect(screen.getByText('🟨🟨🟥')).toBeInTheDocument()
-  })
+    expect(screen.getByText('🟨🟨🟥')).toBeInTheDocument();
+  });
 
   it('does not drop an earlier caution when a player also has an unrelated red card', () => {
     // yellow_cards and red_cards are entered independently, so 1 yellow + 1 red can mean
     // an earlier caution plus a later, unrelated straight red - not just a second yellow.
-    render(<PlayerRow player={makePlayer({ yellow_cards: 1, red_cards: 1 })} />)
+    render(<PlayerRow player={makePlayer({ yellow_cards: 1, red_cards: 1 })} />);
 
-    expect(screen.getByText('🟨🟥')).toBeInTheDocument()
-  })
+    expect(screen.getByText('🟨🟥')).toBeInTheDocument();
+  });
 
   it('renders card indicators alongside goals and assists', () => {
-    render(<PlayerRow player={makePlayer({ goals: 1, assists: 2, yellow_cards: 1 })} />)
+    render(<PlayerRow player={makePlayer({ goals: 1, assists: 2, yellow_cards: 1 })} />);
 
-    expect(screen.getByText(/1 ⚽️/)).toBeInTheDocument()
-    expect(screen.getByText(/2 👟/)).toBeInTheDocument()
-    expect(screen.getByText(/🟨/)).toBeInTheDocument()
-  })
+    expect(screen.getByText(/1 ⚽️/)).toBeInTheDocument();
+    expect(screen.getByText(/2 👟/)).toBeInTheDocument();
+    expect(screen.getByText(/🟨/)).toBeInTheDocument();
+  });
 
   it('shows a substitution minute with the off arrow when there is no red card', () => {
-    render(<PlayerRow player={makePlayer({ minute_off: 67, minutes_played: 67 })} />)
+    render(<PlayerRow player={makePlayer({ minute_off: 67, minutes_played: 67 })} />);
 
-    expect(screen.getByText("← 67'")).toBeInTheDocument()
-  })
+    expect(screen.getByText("← 67'")).toBeInTheDocument();
+  });
 
   it('shows a sending-off minute against the red card, not as a substitution', () => {
-    render(
-      <PlayerRow player={makePlayer({ red_cards: 1, minute_off: 67, minutes_played: 67 })} />
-    )
+    render(<PlayerRow player={makePlayer({ red_cards: 1, minute_off: 67, minutes_played: 67 })} />);
 
-    expect(screen.getByText("🟥 67'")).toBeInTheDocument()
-    expect(screen.queryByText(/←/)).not.toBeInTheDocument()
-  })
+    expect(screen.getByText("🟥 67'")).toBeInTheDocument();
+    expect(screen.queryByText(/←/)).not.toBeInTheDocument();
+  });
 
   it('shows a second-yellow sending-off minute against both cards', () => {
-    render(
-      <PlayerRow
-        player={makePlayer({ yellow_cards: 2, red_cards: 1, minute_off: 80, minutes_played: 80 })}
-      />
-    )
+    render(<PlayerRow player={makePlayer({ yellow_cards: 2, red_cards: 1, minute_off: 80, minutes_played: 80 })} />);
 
-    expect(screen.getByText("🟨🟨🟥 80'")).toBeInTheDocument()
-  })
+    expect(screen.getByText("🟨🟨🟥 80'")).toBeInTheDocument();
+  });
 
   it('shows both the on-minute and the sending-off minute for a substitute who is sent off', () => {
     render(
@@ -131,11 +125,11 @@ describe('PlayerRow', () => {
           red_cards: 1,
         })}
       />
-    )
+    );
 
-    expect(screen.getByText("🟥 85' • → 60'")).toBeInTheDocument()
-    expect(screen.queryByText(/←/)).not.toBeInTheDocument()
-  })
+    expect(screen.getByText("🟥 85' • → 60'")).toBeInTheDocument();
+    expect(screen.queryByText(/←/)).not.toBeInTheDocument();
+  });
 
   it('shows a red card without a minute when no sending-off minute is recorded', () => {
     // e.g. a red card shown to a player on the bench, who never had a minute_off
@@ -148,10 +142,10 @@ describe('PlayerRow', () => {
           red_cards: 1,
         })}
       />
-    )
+    );
 
-    expect(screen.getByText('🟥')).toBeInTheDocument()
-  })
+    expect(screen.getByText('🟥')).toBeInTheDocument();
+  });
 
   it('renders card indicators for substitutes too', () => {
     render(
@@ -163,8 +157,8 @@ describe('PlayerRow', () => {
           yellow_cards: 1,
         })}
       />
-    )
+    );
 
-    expect(screen.getByText(/🟨/)).toBeInTheDocument()
-  })
-})
+    expect(screen.getByText(/🟨/)).toBeInTheDocument();
+  });
+});

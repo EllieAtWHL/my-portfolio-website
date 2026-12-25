@@ -55,7 +55,15 @@ interface UseMatchesAdminArgs {
   showMessage: (text: string, type: 'success' | 'error') => void;
 }
 
-export function useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumNames, setLoading, showMessage }: UseMatchesAdminArgs) {
+export function useMatchesAdmin({
+  matches,
+  setMatches,
+  teams,
+  stadiums,
+  stadiumNames,
+  setLoading,
+  showMessage,
+}: UseMatchesAdminArgs) {
   const matchFilterFn = useCallback(
     (match: Match, search: string) => {
       const searchTerm = search.toLowerCase();
@@ -100,13 +108,13 @@ export function useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumN
 
   const getMediaByType = useCallback(() => {
     const grouped: Record<string, Media[]> = {
-      'photo': [],
+      photo: [],
       'photo album': [],
-      'article': [],
+      article: [],
       'social media': [],
       'video-external': [],
     };
-    relatedMedia.forEach(media => {
+    relatedMedia.forEach((media) => {
       if (grouped[media.type]) {
         grouped[media.type].push(media);
       }
@@ -123,182 +131,191 @@ export function useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumN
     setMatchForm(emptyMatchForm);
   }, []);
 
-  const handleEditMatch = useCallback(async (match: Match) => {
-    setIsEditMode(true);
-    setShowMatchForm(true);
-    setEditingMatchId(match.id);
-    setMatchEditTab('details');
-    window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
+  const handleEditMatch = useCallback(
+    async (match: Match) => {
+      setIsEditMode(true);
+      setShowMatchForm(true);
+      setEditingMatchId(match.id);
+      setMatchEditTab('details');
+      window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
 
-    // Try to match the stadium by comparing stadium_id with stadium_display_name
-    const matchedStadium = stadiums.find(s => {
-      if (s.id === match.stadium_id) {
-        return true;
-      }
-      // A blank display name must not fall through to the fuzzy-name checks
-      // below: every string .includes('') is true, so without this guard a
-      // blank name would "match" the first stadium in the list regardless of
-      // its actual id, silently reassigning the match's stadium on save.
-      if (!match.stadium_display_name) {
-        return false;
-      }
-      const currentName = resolveStadiumName(s.id, match.date);
-      const displayNameLower = match.stadium_display_name.toLowerCase();
-      const currentNameLower = currentName.toLowerCase();
-
-      return (
-        currentName === match.stadium_display_name ||
-        currentNameLower === displayNameLower ||
-        displayNameLower.includes(currentNameLower) ||
-        currentNameLower.includes(displayNameLower)
-      );
-    });
-
-    const stadiumIdValue = matchedStadium ? matchedStadium.id : match.stadium_id || '';
-
-    setMatchForm({
-      season_id: match.season_id,
-      competition_id: match.competition_id,
-      date: match.date,
-      kickoff_time: match.kickoff_time || '',
-      is_home_match: match.is_home_match,
-      spurs_score: match.spurs_score,
-      opponent_score: match.opponent_score,
-      spurs_score_aet: match.spurs_score_aet,
-      opponent_score_aet: match.opponent_score_aet,
-      spurs_score_pens: match.spurs_score_pens,
-      opponent_score_pens: match.opponent_score_pens,
-      stadium_id: stadiumIdValue,
-      attended: match.attended,
-      notes: match.notes || '',
-      home_team_id: match.home_team_id,
-      away_team_id: match.away_team_id,
-      attendance: match.attendance,
-      home_possession: match.home_possession,
-      away_possession: match.away_possession,
-      home_total_shots: match.home_total_shots,
-      away_total_shots: match.away_total_shots,
-      home_shots_on_target: match.home_shots_on_target,
-      away_shots_on_target: match.away_shots_on_target,
-      home_corners: match.home_corners,
-      away_corners: match.away_corners,
-    });
-
-    try {
-      const [mediaRes, playerStatsRes] = await Promise.all([
-        callAdminApi('media', 'GET'),
-        callAdminApi('player-stats', 'GET'),
-      ]);
-
-      if (mediaRes.data) {
-        const allMedia = mediaRes.data as Media[];
-        setRelatedMedia(allMedia.filter(m => m.match_id === match.id));
-      }
-
-      if (playerStatsRes.data) {
-        const allPlayerStats = playerStatsRes.data as PlayerStats[];
-        setRelatedPlayerStats(allPlayerStats.filter(ps => ps.match_id === match.id));
-      }
-    } catch (error) {
-      console.error('Error fetching related records:', error);
-    }
-  }, [stadiums, resolveStadiumName]);
-
-  const handleDeleteMatch = useCallback(async (matchId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('matches', 'DELETE', { id: matchId });
-      showMessage('Match deleted successfully', 'success');
-
-      try {
-        const matchesResponse = await callAdminApi('matches', 'GET');
-        if (matchesResponse.data) setMatches(matchesResponse.data as Match[]);
-      } catch (error) {
-        console.error('Error reloading matches:', error);
-      }
-    } catch (error) {
-      console.error('Error deleting match:', error);
-      showMessage('Error deleting match', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, setMatches]);
-
-  const handleMatchSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const spursTeam = teams.find(t => t.is_tottenham);
-      if (!spursTeam) {
-        showMessage('Tottenham team not found', 'error');
-        return;
-      }
-
-      if (!matchForm.season_id || !matchForm.competition_id || !matchForm.date || !matchForm.away_team_id) {
-        showMessage('Please fill in all required fields', 'error');
-        return;
-      }
-
-      const payload = buildMatchPayload(matchForm, spursTeam);
-
-      let response;
-      if (isEditMode && editingMatchId) {
-        response = await fetch('/api/admin/matches', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: editingMatchId, ...payload }),
-        });
-      } else {
-        response = await fetch('/api/admin/matches', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || `Failed to ${isEditMode ? 'update' : 'create'} match`);
-      }
-
-      // Warnings (e.g. penalties with no extra-time score) don't block the
-      // save, but are worth repeating once the form has closed.
-      const warnings: string[] = Array.isArray(result.warnings) ? result.warnings : [];
-      const saved = isEditMode ? 'Match updated successfully' : 'Match created successfully';
-      showMessage(warnings.length > 0 ? `${saved}. ${warnings.join(' ')}` : saved, 'success');
-
-      handleCancelEdit();
-
-      try {
-        const matchesResponse = await fetch('/api/admin/matches');
-        const matchesResult = await matchesResponse.json();
-        if (matchesResult.data) setMatches(matchesResult.data as Match[]);
-      } catch (error) {
-        console.error('Error reloading matches:', error);
-      }
-    } catch (error) {
-      console.error(`Error ${isEditMode ? 'updating' : 'creating'} match:`, error);
-
-      let errorMessage = isEditMode ? 'Error updating match' : 'Error creating match';
-      if (error && typeof error === 'object') {
-        if ('message' in error) {
-          errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${error.message}`;
-        } else if ('code' in error) {
-          errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${error.code}`;
-        } else {
-          errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${JSON.stringify(error)}`;
+      // Try to match the stadium by comparing stadium_id with stadium_display_name
+      const matchedStadium = stadiums.find((s) => {
+        if (s.id === match.stadium_id) {
+          return true;
         }
-      } else if (typeof error === 'string') {
-        errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${error}`;
-      }
+        // A blank display name must not fall through to the fuzzy-name checks
+        // below: every string .includes('') is true, so without this guard a
+        // blank name would "match" the first stadium in the list regardless of
+        // its actual id, silently reassigning the match's stadium on save.
+        if (!match.stadium_display_name) {
+          return false;
+        }
+        const currentName = resolveStadiumName(s.id, match.date);
+        const displayNameLower = match.stadium_display_name.toLowerCase();
+        const currentNameLower = currentName.toLowerCase();
 
-      showMessage(errorMessage, 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [matchForm, isEditMode, editingMatchId, teams, setLoading, showMessage, handleCancelEdit, setMatches]);
+        return (
+          currentName === match.stadium_display_name ||
+          currentNameLower === displayNameLower ||
+          displayNameLower.includes(currentNameLower) ||
+          currentNameLower.includes(displayNameLower)
+        );
+      });
+
+      const stadiumIdValue = matchedStadium ? matchedStadium.id : match.stadium_id || '';
+
+      setMatchForm({
+        season_id: match.season_id,
+        competition_id: match.competition_id,
+        date: match.date,
+        kickoff_time: match.kickoff_time || '',
+        is_home_match: match.is_home_match,
+        spurs_score: match.spurs_score,
+        opponent_score: match.opponent_score,
+        spurs_score_aet: match.spurs_score_aet,
+        opponent_score_aet: match.opponent_score_aet,
+        spurs_score_pens: match.spurs_score_pens,
+        opponent_score_pens: match.opponent_score_pens,
+        stadium_id: stadiumIdValue,
+        attended: match.attended,
+        notes: match.notes || '',
+        home_team_id: match.home_team_id,
+        away_team_id: match.away_team_id,
+        attendance: match.attendance,
+        home_possession: match.home_possession,
+        away_possession: match.away_possession,
+        home_total_shots: match.home_total_shots,
+        away_total_shots: match.away_total_shots,
+        home_shots_on_target: match.home_shots_on_target,
+        away_shots_on_target: match.away_shots_on_target,
+        home_corners: match.home_corners,
+        away_corners: match.away_corners,
+      });
+
+      try {
+        const [mediaRes, playerStatsRes] = await Promise.all([
+          callAdminApi('media', 'GET'),
+          callAdminApi('player-stats', 'GET'),
+        ]);
+
+        if (mediaRes.data) {
+          const allMedia = mediaRes.data as Media[];
+          setRelatedMedia(allMedia.filter((m) => m.match_id === match.id));
+        }
+
+        if (playerStatsRes.data) {
+          const allPlayerStats = playerStatsRes.data as PlayerStats[];
+          setRelatedPlayerStats(allPlayerStats.filter((ps) => ps.match_id === match.id));
+        }
+      } catch (error) {
+        console.error('Error fetching related records:', error);
+      }
+    },
+    [stadiums, resolveStadiumName]
+  );
+
+  const handleDeleteMatch = useCallback(
+    async (matchId: string) => {
+      setLoading(true);
+      try {
+        await callAdminApi('matches', 'DELETE', { id: matchId });
+        showMessage('Match deleted successfully', 'success');
+
+        try {
+          const matchesResponse = await callAdminApi('matches', 'GET');
+          if (matchesResponse.data) setMatches(matchesResponse.data as Match[]);
+        } catch (error) {
+          console.error('Error reloading matches:', error);
+        }
+      } catch (error) {
+        console.error('Error deleting match:', error);
+        showMessage('Error deleting match', 'error');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setLoading, showMessage, setMatches]
+  );
+
+  const handleMatchSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setLoading(true);
+
+      try {
+        const spursTeam = teams.find((t) => t.is_tottenham);
+        if (!spursTeam) {
+          showMessage('Tottenham team not found', 'error');
+          return;
+        }
+
+        if (!matchForm.season_id || !matchForm.competition_id || !matchForm.date || !matchForm.away_team_id) {
+          showMessage('Please fill in all required fields', 'error');
+          return;
+        }
+
+        const payload = buildMatchPayload(matchForm, spursTeam);
+
+        let response;
+        if (isEditMode && editingMatchId) {
+          response = await fetch('/api/admin/matches', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: editingMatchId, ...payload }),
+          });
+        } else {
+          response = await fetch('/api/admin/matches', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || `Failed to ${isEditMode ? 'update' : 'create'} match`);
+        }
+
+        // Warnings (e.g. penalties with no extra-time score) don't block the
+        // save, but are worth repeating once the form has closed.
+        const warnings: string[] = Array.isArray(result.warnings) ? result.warnings : [];
+        const saved = isEditMode ? 'Match updated successfully' : 'Match created successfully';
+        showMessage(warnings.length > 0 ? `${saved}. ${warnings.join(' ')}` : saved, 'success');
+
+        handleCancelEdit();
+
+        try {
+          const matchesResponse = await fetch('/api/admin/matches');
+          const matchesResult = await matchesResponse.json();
+          if (matchesResult.data) setMatches(matchesResult.data as Match[]);
+        } catch (error) {
+          console.error('Error reloading matches:', error);
+        }
+      } catch (error) {
+        console.error(`Error ${isEditMode ? 'updating' : 'creating'} match:`, error);
+
+        let errorMessage = isEditMode ? 'Error updating match' : 'Error creating match';
+        if (error && typeof error === 'object') {
+          if ('message' in error) {
+            errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${error.message}`;
+          } else if ('code' in error) {
+            errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${error.code}`;
+          } else {
+            errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${JSON.stringify(error)}`;
+          }
+        } else if (typeof error === 'string') {
+          errorMessage = `${isEditMode ? 'Error updating match' : 'Error creating match'}: ${error}`;
+        }
+
+        showMessage(errorMessage, 'error');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [matchForm, isEditMode, editingMatchId, teams, setLoading, showMessage, handleCancelEdit, setMatches]
+  );
 
   const closeMediaModal = useCallback(() => {
     setShowMediaModal(false);
@@ -306,10 +323,13 @@ export function useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumN
     setNewMediaForm(emptyMediaForm);
   }, []);
 
-  const openNewMedia = useCallback((mediaType: Media['type']) => {
-    setNewMediaForm({ match_id: editingMatchId!, type: mediaType, title: '', url: '', caption: '', sort_order: 0 });
-    setShowMediaModal(true);
-  }, [editingMatchId]);
+  const openNewMedia = useCallback(
+    (mediaType: Media['type']) => {
+      setNewMediaForm({ match_id: editingMatchId!, type: mediaType, title: '', url: '', caption: '', sort_order: 0 });
+      setShowMediaModal(true);
+    },
+    [editingMatchId]
+  );
 
   const openEditMedia = useCallback((media: Media) => {
     setEditingMediaId(media.id);
@@ -328,28 +348,31 @@ export function useMatchesAdmin({ matches, setMatches, teams, stadiums, stadiumN
     const mediaRes = await callAdminApi('media', 'GET');
     if (mediaRes.data) {
       const allMedia = mediaRes.data as Media[];
-      setRelatedMedia(allMedia.filter(m => m.match_id === editingMatchId));
+      setRelatedMedia(allMedia.filter((m) => m.match_id === editingMatchId));
     }
   }, [editingMatchId]);
 
-  const handleDeleteMedia = useCallback(async (mediaId: string) => {
-    setLoading(true);
-    try {
-      await callAdminApi('media', 'DELETE', { id: mediaId });
-      showMessage('Media deleted successfully', 'success');
-
+  const handleDeleteMedia = useCallback(
+    async (mediaId: string) => {
+      setLoading(true);
       try {
-        await refreshRelatedMedia();
+        await callAdminApi('media', 'DELETE', { id: mediaId });
+        showMessage('Media deleted successfully', 'success');
+
+        try {
+          await refreshRelatedMedia();
+        } catch (error) {
+          console.error('Error reloading media:', error);
+        }
       } catch (error) {
-        console.error('Error reloading media:', error);
+        console.error('Error deleting media:', error);
+        showMessage('Error deleting media', 'error');
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error deleting media:', error);
-      showMessage('Error deleting media', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [setLoading, showMessage, refreshRelatedMedia]);
+    },
+    [setLoading, showMessage, refreshRelatedMedia]
+  );
 
   const handleMediaSubmit = useCallback(async () => {
     try {

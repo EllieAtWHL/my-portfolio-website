@@ -167,7 +167,12 @@ describe('usePlayersAdmin', () => {
     });
 
     it('does not throw when a player has a null last_name, and still filters correctly', () => {
-      const noLastName: Player = { ...alice, id: 'player-3', first_name: 'Charlie', last_name: null as unknown as string };
+      const noLastName: Player = {
+        ...alice,
+        id: 'player-3',
+        first_name: 'Charlie',
+        last_name: null as unknown as string,
+      };
       const { result } = setup([alice, bob, noLastName]);
 
       expect(() => act(() => result.current.setSearch('charlie'))).not.toThrow();
@@ -395,9 +400,7 @@ describe('usePlayersAdmin', () => {
     });
 
     it('falls back to null for blank fields', async () => {
-      (global.fetch as jest.Mock)
-        .mockResolvedValueOnce(fetchOk({ data: {} }))
-        .mockResolvedValueOnce(fetchOk({}));
+      (global.fetch as jest.Mock).mockResolvedValueOnce(fetchOk({ data: {} })).mockResolvedValueOnce(fetchOk({}));
       const { result } = setup();
 
       act(() =>
@@ -610,7 +613,7 @@ describe('usePlayersAdmin', () => {
       });
     });
 
-    it('opens pre-filled with a loan record\'s on_loan_from_team_id', () => {
+    it("opens pre-filled with a loan record's on_loan_from_team_id", () => {
       const { result } = setup();
       const loanHistory: PlayerHistory = { ...history, id: 'history-3', on_loan_from_team_id: 5 };
 

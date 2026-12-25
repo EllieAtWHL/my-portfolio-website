@@ -33,9 +33,7 @@ export function useFocusTrap<T extends HTMLElement>(isOpen: boolean, onClose: ()
 
       if (event.key !== 'Tab' || !container) return;
 
-      const focusableElements = Array.from(
-        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      );
+      const focusableElements = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
       if (focusableElements.length === 0) {
         event.preventDefault();
         return;

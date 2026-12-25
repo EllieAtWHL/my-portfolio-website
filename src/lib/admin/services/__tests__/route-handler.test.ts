@@ -10,7 +10,8 @@ jest.mock('@/lib/admin-api', () => ({
   handleApiError: (error: unknown) => ({ error: (error as Error).message, code: 'UNKNOWN_ERROR' }),
 }));
 
-const request = (body: string) => new Request('http://localhost/api/admin/matches', { method: 'POST', body }) as unknown as NextRequest;
+const request = (body: string) =>
+  new Request('http://localhost/api/admin/matches', { method: 'POST', body }) as unknown as NextRequest;
 
 describe('adminWriteRoute', () => {
   it('passes the parsed body to the service and returns its data and warnings', async () => {
@@ -19,7 +20,12 @@ describe('adminWriteRoute', () => {
 
     expect(service).toHaveBeenCalledWith({ a: 1 });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ data: [{ id: 1 }], message: 'Saved', success: true, warnings: ['careful'] });
+    expect(await response.json()).toEqual({
+      data: [{ id: 1 }],
+      message: 'Saved',
+      success: true,
+      warnings: ['careful'],
+    });
   });
 
   it('answers a non-JSON body with a 400, without calling the service', async () => {

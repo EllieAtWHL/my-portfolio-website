@@ -29,7 +29,14 @@ export default function ExperienceContent() {
         <div className="page-subtitle">{SALESFORCE_YEARS}+ Years of Technological Excellence</div>
       </div>
 
-      <TabNavigation tabs={TABS} activeTab={activeTab} onSelect={selectTab} idPrefix="experience" label="Experience" sharedPanelId="experience-tabpanel" />
+      <TabNavigation
+        tabs={TABS}
+        activeTab={activeTab}
+        onSelect={selectTab}
+        idPrefix="experience"
+        label="Experience"
+        sharedPanelId="experience-tabpanel"
+      />
 
       <div
         id="experience-tabpanel"

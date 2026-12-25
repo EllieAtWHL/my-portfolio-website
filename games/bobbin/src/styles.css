@@ -296,7 +296,10 @@ h1 {
   font-weight: 600;
   line-height: 1.5;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
 .btn-primary {
@@ -547,7 +550,9 @@ canvas {
 /* Send feedback under reduced motion: a brief highlight, no movement. */
 .column.sent,
 .panel.sent {
-  box-shadow: 0 0 0 3px var(--bobbin-dock), var(--bobbin-surface-shadow);
+  box-shadow:
+    0 0 0 3px var(--bobbin-dock),
+    var(--bobbin-surface-shadow);
 }
 
 /* ---------- code form ---------- */
