@@ -126,6 +126,44 @@ describe('Card Component', () => {
     expect(card).not.toHaveClass('cursor-pointer')
   })
 
+  // WEB-350: `clickable` without onClick is visual only. The card sits inside a
+  // link, so making it a focusable "button" too gave it a second, dead tab stop.
+  it('keeps a clickable card without onClick out of the tab order', () => {
+    render(
+      <a href="/somewhere">
+        <Card clickable>
+          <p>Link card</p>
+        </Card>
+      </a>
+    )
+
+    const card = screen.getByText('Link card').closest('.rounded-xl')
+    expect(card).not.toHaveAttribute('role')
+    expect(card).not.toHaveAttribute('tabindex')
+    expect(card).toHaveClass('cursor-pointer', 'card-link-target', 'hover-enabled')
+    expect(card).not.toHaveClass('card-focusable')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('makes a card with onClick a focusable button', () => {
+    const handleClick = jest.fn()
+    render(
+      <Card clickable onClick={handleClick}>
+        <p>Button card</p>
+      </Card>
+    )
+
+    const card = screen.getByRole('button')
+    expect(card).toHaveAttribute('tabindex', '0')
+    expect(card).toHaveClass('card-focusable')
+    expect(card).not.toHaveClass('card-link-target')
+
+    fireEvent.keyDown(card, { key: 'Enter' })
+    fireEvent.keyDown(card, { key: ' ' })
+    fireEvent.keyDown(card, { key: 'a' })
+    expect(handleClick).toHaveBeenCalledTimes(2)
+  })
+
   it('applies custom className', () => {
     render(
       <Card className="custom-test-class">

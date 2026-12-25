@@ -178,6 +178,11 @@ button.lightbox-nav-button:hover {
   outline-offset: -2px;
 }
 
+/* Link-wrapped Spurs cards: the main-theme ring colour is too faint on navy. */
+.spurs-wrapper a:focus-visible .card-link-target.spurs-accent-card {
+  outline-color: var(--spurs-dark-accent);
+}
+
 /* Ensure venue link in MatchInfo has underline */
 .spurs-wrapper .venue-link.spurs-text {
   text-decoration: underline;
