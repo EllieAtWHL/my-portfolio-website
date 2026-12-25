@@ -30,7 +30,7 @@ export default function MatchInfo({ stadium_display_name, stadium_slug, attendan
 
   return (
     <Card variant="spursAccent" padding="md" hover={false}>
-      <div className="mb-6">
+      <div>
         {date && (
           <p className="mb-2">
             <strong>Kickoff:</strong> {formatKickoffDateTime(date, kickoff_time || null)}
@@ -64,7 +64,9 @@ export default function MatchInfo({ stadium_display_name, stadium_slug, attendan
         {notes && (
           <div>
             <strong>Notes:</strong>
-            <div className="prose prose-sm mt-3">
+            {/* max-w-none: `prose` caps text at 65ch, so without it the notes
+                wrap halfway across the card (same fix as SeasonReviewCard). */}
+            <div className="prose prose-sm max-w-none mt-3">
               <ReactMarkdown>{notes}</ReactMarkdown>
             </div>
           </div>

@@ -133,7 +133,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
         {articles.length > 0 && (
           <div className="mb-6">
             <h2 className="font-bold media-title mb-4">Articles</h2>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {articles.map((article) => (
                 <ArticleCard key={article.id} article={article} />
               ))}
