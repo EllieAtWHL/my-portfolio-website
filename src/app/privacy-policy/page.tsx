@@ -278,6 +278,9 @@ export default function PrivacyPolicyPage() {
                   <li>object to, or ask me to restrict, how I use it</li>
                   <li>withdraw your consent to optional cookies at any time (see above)</li>
                 </ul>
+                {/* Kept out of Prettier: SWC drops a JSX text run's leading space when the run also holds an
+                    entity (&apos;), so the space after the link has to stay an explicit {' '} (WEB-351). */}
+                {/* prettier-ignore */}
                 <p>
                   To do any of these, send me a message through the{' '}
                   <Link href="/contact-me">contact form</Link>{' '}and say it&apos;s a privacy request.
