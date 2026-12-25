@@ -52,6 +52,12 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      # Non-blocking (WEB-352): a new advisory against an existing dependency
+      # shouldn't fail unrelated PRs, but it shows as a failed step to act on.
+      - name: Audit dependencies (high and critical)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
   typecheck:
     needs: changes
     if: needs.changes.outputs.typecheck == 'true'
