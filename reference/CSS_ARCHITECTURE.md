@@ -94,6 +94,7 @@ design, so applying the same rule to them would be a false positive.
   - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media, Experience and Projects
   - Breadcrumb trail (`.breadcrumbs`, `.breadcrumbs-separator`, `.breadcrumbs-chevron`), rendered by the shared `Breadcrumbs` component, first used on talk pages (WEB-306). Under 768px the current page (the last step) is visually hidden, since it repeats the page heading, but stays readable by screen readers. In this file because any page can use the component, like `TabNavigation` below
   - Tab buttons (`.tab-navigation`, `.tab-button`, `.active`), rendered by the shared `TabNavigation` component on Experience and Projects. Only two pages, but shared by a component rather than copied, so they live here instead of in either page's file
+  - Card focus rings (`.card-focusable` for a `Card` with an `onClick`; `.card-link-target` for a link-wrapped `Card` with `clickable` and no `onClick`, which shows the surrounding link's focus ring on the card). `spurs-theme.css` recolours the link-wrapped ring for Spurs cards. See decision [0017](./decisions/0017-single-destination-cards-are-one-link.md)
   - Dark mode variants for all global styles
 - **Rule:** Only add styles that are used on 3+ pages
 
@@ -132,6 +133,7 @@ design, so applying the same rule to them would be a false positive.
 - **Contains:**
   - `.lightning-rollout-container`, `.blog-intro`, `.blog-posts-grid`
   - `.blog-post-card`, `.blog-article`, `.blog-content`
+  - `.post-link` (the post card's title link, stretched over the card with `::after`, like `.salesforce-project-link`), `.read-more-link` (the card's call to action, plain text since WEB-350)
   - `.topic-block`, `.question`, `.blog-navigation`
   - Dark mode variants
   - Responsive breakpoints

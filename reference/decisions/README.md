@@ -55,3 +55,4 @@ number in the index below, and add a row to the index.
 | [0014](./0014-automated-testing-is-mandatory.md) | Automated testing is mandatory for new code | Accepted |
 | [0015](./0015-player-retirement-as-a-players-column.md) | Player retirement is a `players.retired_on` column, not a history row | Accepted |
 | [0016](./0016-admin-components-nested-under-spurs-women.md) | Admin components live under `components/spurs-women/`; admin hooks, lib, types and API routes stay top-level | Accepted |
+| [0017](./0017-single-destination-cards-are-one-link.md) | A card with one destination is one link across the whole card | Accepted |
