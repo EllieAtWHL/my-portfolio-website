@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback } from 'react';
-import { PlayerForm } from '@/components/admin/PlayerForm';
-import { PlayerHistoryModal } from '@/components/admin/modals/PlayerHistoryModal';
-import { RelatedList } from '@/components/admin/RelatedList';
-import { TabNav } from '@/components/admin/TabNav';
-import { Pagination } from '@/components/admin/Pagination';
-import { PlayersTable } from '@/components/admin/tables/PlayersTable';
+import { PlayerForm } from '@/components/spurs-women/admin/PlayerForm';
+import { PlayerHistoryModal } from '@/components/spurs-women/admin/modals/PlayerHistoryModal';
+import { RelatedList } from '@/components/spurs-women/admin/RelatedList';
+import { TabNav } from '@/components/spurs-women/admin/TabNav';
+import { Pagination } from '@/components/spurs-women/admin/Pagination';
+import { PlayersTable } from '@/components/spurs-women/admin/tables/PlayersTable';
 import SearchInput from '@/components/spurs-women/SearchInput';
 import { usePlayersAdmin } from '@/hooks/admin/usePlayersAdmin';
 import { findTeamById, getTeamDisplayName, teamNameById } from '@/lib/utils/team-display';

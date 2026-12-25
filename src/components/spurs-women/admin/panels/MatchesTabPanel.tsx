@@ -1,12 +1,12 @@
 'use client';
 
-import { MatchForm } from '@/components/admin/MatchForm';
-import { MediaModal } from '@/components/admin/modals/MediaModal';
-import { PhotoUploadModal } from '@/components/admin/modals/PhotoUploadModal';
-import { RelatedList } from '@/components/admin/RelatedList';
-import { TabNav } from '@/components/admin/TabNav';
-import { Pagination } from '@/components/admin/Pagination';
-import { MatchesTable } from '@/components/admin/tables/MatchesTable';
+import { MatchForm } from '@/components/spurs-women/admin/MatchForm';
+import { MediaModal } from '@/components/spurs-women/admin/modals/MediaModal';
+import { PhotoUploadModal } from '@/components/spurs-women/admin/modals/PhotoUploadModal';
+import { RelatedList } from '@/components/spurs-women/admin/RelatedList';
+import { TabNav } from '@/components/spurs-women/admin/TabNav';
+import { Pagination } from '@/components/spurs-women/admin/Pagination';
+import { MatchesTable } from '@/components/spurs-women/admin/tables/MatchesTable';
 import SearchInput from '@/components/spurs-women/SearchInput';
 import { useMatchesAdmin } from '@/hooks/admin/useMatchesAdmin';
 import { usePhotoUploadModal } from '@/hooks/admin/usePhotoUploadModal';

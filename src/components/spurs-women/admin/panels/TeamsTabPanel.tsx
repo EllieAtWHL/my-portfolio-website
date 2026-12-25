@@ -1,8 +1,8 @@
 'use client';
 
-import { TeamForm } from '@/components/admin/TeamForm';
-import { Pagination } from '@/components/admin/Pagination';
-import { TeamsTable } from '@/components/admin/tables/TeamsTable';
+import { TeamForm } from '@/components/spurs-women/admin/TeamForm';
+import { Pagination } from '@/components/spurs-women/admin/Pagination';
+import { TeamsTable } from '@/components/spurs-women/admin/tables/TeamsTable';
 import SearchInput from '@/components/spurs-women/SearchInput';
 import { useTeamsAdmin } from '@/hooks/admin/useTeamsAdmin';
 
