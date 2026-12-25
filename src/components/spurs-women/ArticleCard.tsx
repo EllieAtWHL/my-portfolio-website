@@ -31,11 +31,13 @@ export default function ArticleCard({ article }: ArticleCardProps) {
       rel="noopener noreferrer"
       className="block spurs-text"
     >
-      <Card variant="spursAccent" clickable={true} className="overflow-hidden">
-        <div className="flex items-start space-x-3 p-4">
+      {/* Card's own padding only: an inner p-4 used to double it, and mb-1
+          overrides the global heading margin, to keep each card compact. */}
+      <Card variant="spursAccent" padding="sm" clickable={true} className="overflow-hidden">
+        <div className="flex items-start gap-3">
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium line-clamp-2">
+            <h3 className="font-medium line-clamp-2 mb-1">
               {displayTitle}
             </h3>
             {domain && (
