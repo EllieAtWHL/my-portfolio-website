@@ -130,16 +130,17 @@
   outline-offset: 2px;
 }
 
-/* Dark-mode focus rules are all scoped to .main-wrapper: Spurs Women has one
-   theme and keeps its own rings whatever the site-wide setting. */
-.dark .main-wrapper .button:focus-visible {
+/* Dark-mode focus rules are all scoped to the main site: .main-wrapper, plus
+   .modal-overlay for the modals portalled to <body> (outside .main-wrapper).
+   Spurs Women has one theme and keeps its own rings whatever the setting. */
+.dark :is(.main-wrapper, .modal-overlay) .button:focus-visible {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
 
 /* Dark mode focus ring for everything else on the main site: 3px of the
    highlight colour with a 3px offset. Scoped to .main-wrapper so Spurs Women keeps its own. */
-.dark .main-wrapper :focus-visible {
+.dark :is(.main-wrapper, .modal-overlay) :focus-visible {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
@@ -152,14 +153,14 @@ a:focus-visible .card-link-target {
   outline-offset: 2px;
 }
 
-.dark .main-wrapper .card-focusable:focus-visible,
-.dark .main-wrapper a:focus-visible .card-link-target {
+.dark :is(.main-wrapper, .modal-overlay) .card-focusable:focus-visible,
+.dark :is(.main-wrapper, .modal-overlay) a:focus-visible .card-link-target {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
 
 a:focus-visible:has(.card-link-target),
-.dark .main-wrapper a:focus-visible:has(.card-link-target) {
+.dark :is(.main-wrapper, .modal-overlay) a:focus-visible:has(.card-link-target) {
   outline: none;
 }
 
@@ -233,17 +234,67 @@ a:focus-visible:has(.card-link-target),
   color: var(--dark-accent-bright);
 }
 
-/* Mobile nav button */
-.mobile-nav-button {
-  background-color: var(--bg-white);
-  color: var(--brand-primary-dark);
-  border: none;
+/* Ghost: icon-only and quiet buttons (dismiss, close, "new game"). No fill
+   until hovered. After the .dark .button rules so it beats their pearl fill at
+   equal specificity. The dark rules are scoped to the main site (as the focus
+   rules above are): in Spurs
+   Women a ghost button looks the same whatever the site-wide setting. */
+.button.ghost {
+  background: transparent;
+  color: var(--light-text-soft);
 }
 
-.dark .mobile-nav-button {
-  background-color: var(--dark-panel);
+.button.ghost:not(:disabled):hover {
+  background: var(--brand-opacity-10);
+  color: var(--neutral-gray);
+}
+
+.dark :is(.main-wrapper, .modal-overlay) .button.ghost {
+  background: transparent;
+  color: var(--dark-text-soft);
+}
+
+.dark :is(.main-wrapper, .modal-overlay) .button.ghost:not(:disabled):hover {
+  background: var(--accent-bright-opacity-15);
   color: var(--dark-text);
-  border: none;
+}
+
+/* On the forest footer (both modes), a ghost button is pale like the
+   sun/moon icons beside it. */
+.footer .button.ghost,
+.dark .main-wrapper .footer .button.ghost {
+  color: var(--bg-light-1);
+}
+
+.footer .button.ghost:not(:disabled):hover,
+.dark .main-wrapper .footer .button.ghost:not(:disabled):hover {
+  background: var(--bg-light-1-opacity-15);
+  color: var(--bg-light-1);
+}
+
+/* London 2012's mobile menu toggle: a ghost Button laid out as a full-width
+   panel row. After the ghost rules so it beats them at equal specificity. */
+.button.mobile-nav-button {
+  justify-content: space-between;
+  border-radius: var(--card-radius);
+  background: var(--bg-white);
+  color: var(--brand-primary-dark);
+  font-weight: inherit;
+}
+
+.button.mobile-nav-button:not(:disabled):hover {
+  background: var(--bg-light-1);
+  color: var(--brand-primary-dark);
+}
+
+.dark .main-wrapper .button.mobile-nav-button {
+  background: var(--dark-panel);
+  color: var(--dark-text);
+}
+
+.dark .main-wrapper .button.mobile-nav-button:not(:disabled):hover {
+  background: var(--dark-bg-2);
+  color: var(--dark-text);
 }
 
 /* Ensure primary button with w-full spans full width */

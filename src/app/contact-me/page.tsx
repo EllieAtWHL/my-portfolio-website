@@ -208,7 +208,9 @@ export default function ContactMe() {
                 className="space-y-6 fs-exclude"
                 onSubmit={handleSubmit}
               >
-                <Card variant="accent" padding="md">
+                {/* space-y-6 here, not only on the form: the fields are the Card's
+                    children, so the form's spacing never reached them. */}
+                <Card variant="accent" padding="md" className="space-y-6">
                   <input
                     type="hidden"
                     name="captcha_settings"
@@ -247,7 +249,7 @@ export default function ContactMe() {
                         name="first_name"
                         size={20}
                         type="text"
-                        className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
+                        className="w-full border border-brand-light dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-brand-dark dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
                         required
                       />
                     </div>
@@ -262,7 +264,7 @@ export default function ContactMe() {
                         name="last_name"
                         size={20}
                         type="text"
-                        className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
+                        className="w-full border border-brand-light dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-brand-dark dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
                         required
                       />
                     </div>
@@ -278,7 +280,7 @@ export default function ContactMe() {
                       name="email"
                       size={20}
                       type="email"
-                      className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
+                      className="w-full border border-brand-light dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-brand-dark dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
                       required
                     />
                   </div>
@@ -291,7 +293,7 @@ export default function ContactMe() {
                       id="description"
                       rows={6}
                       name="description"
-                      className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 resize-none form-textarea"
+                      className="w-full border border-brand-light dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-brand-dark dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 resize-none form-textarea"
                       required
                     />
                   </div>
@@ -306,7 +308,7 @@ export default function ContactMe() {
                           data-callback="onContactRecaptchaSuccess"
                         />
                         {captchaError && (
-                          <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">
+                          <p role="alert" className="text-sm font-semibold text-light-alert dark:text-dark-alert">
                             Please tick &quot;I&apos;m not a robot&quot; before sending.
                           </p>
                         )}

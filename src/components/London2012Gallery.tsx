@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ChevronIcon } from '@/components/ChevronIcon';
+import { Button } from '@/components/Button';
 
 interface SlideData {
   src: string;
@@ -188,7 +189,7 @@ export default function London2012Gallery() {
                     className="object-contain"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
                   />
-                  <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-4">
+                  <div className="slide-caption absolute bottom-0 left-0 right-0 p-4">
                     <div className="text-sm mb-1">
                       {index + 1} / {slides.length}
                     </div>
@@ -201,34 +202,37 @@ export default function London2012Gallery() {
         </div>
 
         {/* Navigation arrows */}
-        <button
+        <Button
+          variant="ghost"
+          type="button"
           onClick={prevSlide}
-          className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 dark:bg-dark-text dark:text-dark-text-darker dark:hover:bg-dark-text transition-all"
+          className="gallery-arrow left-2 !p-0"
           aria-label="Previous slide"
         >
           <ChevronIcon direction="left" />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          type="button"
           onClick={nextSlide}
-          className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 dark:bg-dark-text dark:text-dark-text-darker dark:hover:bg-dark-text transition-all"
+          className="gallery-arrow right-2 !p-0"
           aria-label="Next slide"
         >
           <ChevronIcon direction="right" />
-        </button>
+        </Button>
       </div>
 
       {/* Dot navigation */}
-      <div className="flex justify-center mt-4 space-x-2">
+      <div className="flex justify-center mt-4 gap-1">
         {slides.map((_, index) => (
-          <button
+          <Button
             key={index}
+            variant="ghost"
+            type="button"
             onClick={() => goToSlide(index)}
-            className={`w-3 h-3 rounded-full transition-all ${
-              index === currentSlide
-                ? 'bg-brand-dark dark:bg-dark-accent'
-                : 'bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500'
-            }`}
+            className="gallery-dot !p-0"
             aria-label={`Go to slide ${index + 1}`}
+            aria-current={index === currentSlide ? 'true' : undefined}
           />
         ))}
       </div>

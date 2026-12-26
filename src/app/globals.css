@@ -51,6 +51,18 @@
   --color-dark-on-leaf: var(--dark-on-leaf);
   --color-dark-alert: var(--dark-alert);
   --color-neutral-gray: var(--neutral-gray);
+  --color-light-panel: var(--bg-white);
+  --color-light-line: var(--light-line);
+  --color-light-text-soft: var(--light-text-soft);
+  --color-light-alert: var(--light-alert);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-warning-border: var(--warning-border);
+  /* Named by role: the dark fill is the darker of the two browns (5.9:1 under
+     --warning-dark-text, WEB-360), the edge the lighter one. */
+  --color-warning-dark-fill: var(--warning-dark-border);
+  --color-warning-dark-line: var(--warning-dark-bg);
+  --color-warning-dark-text: var(--warning-dark-text);
 
   --background-image-brand-gradient: linear-gradient(
     135deg,

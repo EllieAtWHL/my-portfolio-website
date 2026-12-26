@@ -17,9 +17,9 @@ describe('Button Component', () => {
 
     rerender(<Button variant="ghost">Ghost</Button>);
     button = screen.getByRole('button');
-    expect(button).toHaveClass('text-gray-600', 'hover:text-gray-900');
-    // ghost has no variant class, so it must clear .button's solid background itself
-    expect(button).toHaveClass('bg-transparent', 'dark:bg-transparent');
+    // a variant class styled in main-theme.css, not Tailwind greys
+    expect(button).toHaveClass('button', 'ghost');
+    expect(button.className).not.toMatch(/gray/);
 
     rerender(<Button variant="link">Link</Button>);
     button = screen.getByRole('button');

@@ -34,7 +34,7 @@ export function OfflineBanner() {
       // z-[200] matches SkipLink's convention for the same reason) - the
       // navbar's position: fixed means a normal in-flow banner would render
       // correctly in the DOM but sit visually behind it, invisible.
-      className="fixed top-0 inset-x-0 z-[200] bg-amber-100 dark:bg-amber-900 border-b border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-200 text-sm text-center py-2 px-4"
+      className="fixed top-0 inset-x-0 z-[200] bg-warning-bg dark:bg-warning-dark-fill border-b border-warning-border dark:border-warning-dark-line text-warning-text dark:text-warning-dark-text text-sm text-center py-2 px-4"
     >
       You&apos;re offline. Some content may not be available until your connection is restored.
     </div>

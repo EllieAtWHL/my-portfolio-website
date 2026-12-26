@@ -45,6 +45,25 @@ Dark mode uses deep forest-green surfaces, pale sage text, leaf-green headings a
 
 Every text colour is at least 5:1 against both the page and the panel. Light mode doesn't use the highlight colour, because pearl would be invisible on the light background. See decision [0022](../decisions/0022-one-look-colours-differ.md).
 
+## Light Mode Roles
+
+Light mode has the same roles, so components never fall back to generic Tailwind greys (`text-gray-600`, `bg-white`, `border-gray-300`). Use the variable or its Tailwind name.
+
+| Role | Variable (Tailwind name) | Use |
+|---|---|---|
+| Page | `--bg-light-1` | Page background |
+| Panel | `--bg-white` (`light-panel`) | Cards, banners, inset boxes |
+| Line | `--light-line` (`light-line`) | Decorative borders and dividers only |
+| Text | `--neutral-gray` (`neutral-gray`) | Body text |
+| Soft text | `--light-text-soft` (`light-text-soft`) | Secondary text, captions, dates, quiet (ghost) buttons |
+| Brand | `--brand-primary-dark` (`brand-dark`) | Headings, links, the main action, focus ring |
+| Field edge | `--brand-primary-light` (`brand-light`) | Input and textarea borders: 4.8:1 on white, above the 3:1 a control needs |
+| Alert | `--light-alert` (`light-alert`) | Errors and alerts only |
+
+Text colours are at least 5:1 on `--bg-white`, `--bg-light-1` and `--bg-light-2`. Warnings use the `--warning-*` variables in both modes (Tailwind `warning-bg`, `warning-text`, `warning-border`, and `warning-dark-fill`/`-line`/`-text` for dark).
+
+**On photos**, controls and captions use `--photo-scrim` (hover `--photo-scrim-strong`) with white text, the same in both modes, because they sit on the photo, not the page. Examples are the London 2012 gallery arrows and caption, and the award modal's close button.
+
 ---
 
 # Theme Strategy

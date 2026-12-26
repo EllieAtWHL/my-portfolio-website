@@ -16,6 +16,15 @@
   --bg-light-2: #e0f5eb;
   --bg-white: #ffffff;
 
+  /* Light-mode roles, mirroring the dark ones below (WEB-354), so components
+     don't fall back to Tailwind greys. Panels are --bg-white. Text colours
+     are at least 5:1 on --bg-white, --bg-light-1 and --bg-light-2. */
+  --light-line: #cfe0d6; /* decorative edges only, never a control's edge */
+  --light-text-soft: #52675c; /* captions, meta text, quiet buttons */
+  --light-alert: #b3261e; /* error messages */
+  /* A form field's edge must be 3:1 against white (WCAG 1.4.11), so it uses
+     --brand-primary-light (4.8:1), not the decorative --light-line. */
+
   --spurs-bg-med: rgb(43, 53, 65);
   --spurs-bg-light-1: #f5f7fa;
   --spurs-bg-light-2: #e8ecf1;
@@ -122,6 +131,9 @@
   --shadow-dark-08: rgba(0, 0, 0, 0.08);
   --shadow-black-80: rgba(0, 0, 0, 0.8);
   --shadow-black-90: rgba(0, 0, 0, 0.9);
+  /* Behind captions and controls laid over a photo, in both modes. */
+  --photo-scrim: rgba(0, 0, 0, 0.6);
+  --photo-scrim-strong: rgba(0, 0, 0, 0.75);
 
   /* Brand green opacity variants */
   --brand-opacity-02: rgba(45, 90, 69, 0.02);
@@ -161,6 +173,7 @@
   --bg-light-1-opacity-80: rgba(240, 249, 245, 0.8);
 
   /* White opacity variants */
+  --white-opacity-10: rgba(255, 255, 255, 0.1);
   --white-opacity-20: rgba(255, 255, 255, 0.2);
   --white-opacity-30: rgba(255, 255, 255, 0.3);
   --white-opacity-50: rgba(255, 255, 255, 0.5);

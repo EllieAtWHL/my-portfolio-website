@@ -209,7 +209,7 @@ section (only the colours differ):
 | Primary | `primary` | Solid fill (pearl in dark mode, brand green in light mode) | The one main action in a view |
 | Secondary | `secondary` | Tonal: a soft see-through brand tint, no border | Other actions, including several equal ones such as a game toolbar |
 | Tertiary | `link` | Brand-coloured text with no box, underlined on hover | The least important actions: "previous post", "read more" |
-| Quiet / icon | `ghost` | No fill until hovered | Icon-only buttons and small hints |
+| Quiet / icon | `ghost` | No fill until hovered: soft text, a light brand tint on hover (`.button.ghost` in `main-theme.css`) | Icon-only buttons (close, dismiss), small hints, "new game" |
 
 All of them share one font weight and size, so a pair always matches, and
 none of them moves, glows or casts a shadow. Don't use `link` for actions in a

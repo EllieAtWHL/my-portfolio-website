@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import London2012Sidebar from './London2012Sidebar';
 import CalendarIcon from './CalendarIcon';
+import { Button } from './Button';
 
 interface London2012LayoutProps {
   children: React.ReactNode;
@@ -18,13 +19,18 @@ export default function London2012Layout({ children, date, dateTime }: London201
       <div className="flex flex-col lg:flex-row">
         {/* Mobile Accordion Navigation */}
         <div className="lg:hidden -mt-4">
-          <button
+          <Button
+            variant="ghost"
+            fullWidth
+            type="button"
             onClick={() => setIsNavigationOpen(!isNavigationOpen)}
-            className="w-full flex items-center justify-between p-4 mobile-nav-button rounded-lg hover:bg-gray-50 dark:hover:bg-dark-bg-2 transition-colors"
+            aria-expanded={isNavigationOpen}
+            aria-controls="london-2012-mobile-navigation"
+            className="mobile-nav-button !p-4"
           >
             <div className="flex items-center gap-3">
               <h3 className="heading-3">My Olympic Journey</h3>
-              <span className="text-sm text-neutral-gray dark:text-dark-gray-medium">Navigation</span>
+              <span className="text-sm text-light-text-soft dark:text-dark-text-soft">Navigation</span>
             </div>
             <svg
               className="w-5 h-5 text-brand-dark dark:text-dark-text transition-transform duration-200"
@@ -35,16 +41,17 @@ export default function London2012Layout({ children, date, dateTime }: London201
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
-          </button>
+          </Button>
 
           {/* Collapsible Navigation Content */}
           <div
+            id="london-2012-mobile-navigation"
             className={`
             overflow-hidden transition-all duration-300 ease-in-out
             ${isNavigationOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}
           `}
           >
-            <div className="p-4 bg-white dark:bg-dark-bg-1 rounded-b-lg border-x border-b border-brand-dark dark:border-dark-accent">
+            <div className="p-4 bg-light-panel dark:bg-dark-panel rounded-b-[var(--card-radius)] border-x border-b border-light-line dark:border-dark-line">
               <London2012Sidebar showHeader={false} />
             </div>
           </div>
@@ -64,7 +71,7 @@ export default function London2012Layout({ children, date, dateTime }: London201
             {date && dateTime && (
               <div className="flex items-center gap-2 mb-6">
                 <CalendarIcon />
-                <time className="date italic text-gray-600 dark:text-gray-400" dateTime={dateTime}>
+                <time className="date italic text-light-text-soft dark:text-dark-text-soft" dateTime={dateTime}>
                   {date}
                 </time>
               </div>

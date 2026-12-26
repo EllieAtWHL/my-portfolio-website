@@ -7,7 +7,7 @@ Your new Button component consolidates all button patterns into a single, reusab
 - **`primary`** - Solid button for the one main action in a view
 - **`secondary`** - Tonal (soft tinted fill) button for other actions
 - **`link`** - Text-only button for the least important actions, such as "previous post"
-- **`ghost`** - No fill until hovered, for icon-only buttons and small hints
+- **`ghost`** - No fill until hovered, for icon-only buttons (close, dismiss) and small hints
 - **`spurs`** - Navy button with Spurs branding (used throughout Spurs Women sections)
 
 How each one looks, and when to use it: "Buttons" in `ellieatwhl-design-system/COMPONENT_LIBRARY.md`.
@@ -145,13 +145,10 @@ How each one looks, and when to use it: "Buttons" in `ellieatwhl-design-system/C
 
 ### ⚠️ Migration Incomplete
 
-Migration is **not** complete. As of the last audit (2026-12), 15 production files still render raw `<button>` elements instead of the shared `Button` component (in addition to `Button.tsx` itself, `spurs-women/SpursTabButton.tsx` — a shared Spurs Women tab-button component, same exemption as `Button.tsx`: it legitimately renders a native `<button>` internally so its own two consumers don't have to — `regicide/IconButton.tsx`, same exemption again: it deliberately does *not* look like a `Button` at all, restoring the original site's low-opacity icon-only stats trigger rather than a filled/labelled button (both `regicide/StatsIconButton.tsx` and `regicide/RulesIconButton.tsx` are thin wrappers around it) — and `TabNavigation.tsx`, same exemption once more: a shared ARIA-tabs component used by both `src/components/ExperienceContent.tsx` and `src/components/ProjectsContent.tsx`, extracted so neither renders a raw `<button>` directly any more):
+Migration is **not** complete. As of the last audit (2026-12-26, WEB-354), 12 production files still render raw `<button>` elements instead of the shared `Button` component (in addition to `Button.tsx` itself, `spurs-women/SpursTabButton.tsx` — a shared Spurs Women tab-button component, same exemption as `Button.tsx`: it legitimately renders a native `<button>` internally so its own two consumers don't have to — `regicide/IconButton.tsx`, same exemption again: it deliberately does *not* look like a `Button` at all, restoring the original site's low-opacity icon-only stats trigger rather than a filled/labelled button (both `regicide/StatsIconButton.tsx` and `regicide/RulesIconButton.tsx` are thin wrappers around it) — and `TabNavigation.tsx`, same exemption once more: a shared ARIA-tabs component used by both `src/components/ExperienceContent.tsx` and `src/components/ProjectsContent.tsx`, extracted so neither renders a raw `<button>` directly any more):
 
 - `src/components/spurs-women/admin/TabNav.tsx` (generic tab switcher, used for the admin page's matches/teams/players/stadiums tabs and edit sub-tabs — since the admin page decomposition, `src/app/spurs-women/admin/page.tsx` itself no longer renders any raw `<button>` directly)
-- `src/components/Modal.tsx` (close button)
-- `src/components/UpdateBanner.tsx` (dismiss button)
-- `src/components/London2012Layout.tsx` (mobile navigation toggle)
-- `src/components/London2012Gallery.tsx` (prev/next/dot navigation)
+- `src/components/Header.tsx` and `src/components/spurs-women/SpursHeader.tsx` (navbar menu toggles: real `<button>`s since WEB-354, when they replaced clickable `<div>`s; bespoke `.toggle-button` hamburger styling)
 - `src/components/regicide/StatsScreen.tsx` (close/reset buttons)
 - `src/components/regicide/PlayArea.tsx` (sort-hand toggle)
 - `src/components/regicide/GameOverModal.tsx` (close button)
@@ -160,15 +157,16 @@ Migration is **not** complete. As of the last audit (2026-12), 15 production fil
 - `src/components/spurs-women/admin/CollapsibleFormSection.tsx` (collapsible section toggle, used by `MatchForm.tsx`'s collapsible sections — `MatchForm.tsx` itself no longer renders a raw `<button>` directly, since this toggle was extracted into its own component)
 - `src/components/spurs-women/admin/ColorPicker.tsx` (swatch/custom color buttons)
 - `src/components/spurs-women/LightboxGallery.tsx` (prev/next/close/thumbnail buttons)
-- `src/components/ErrorBoundary.tsx` (fallback UI's "Try again" button)
 - `src/components/microbrew/Copper.tsx` (bespoke transparent hex-grid slot buttons on the Microbrew game board)
+
+`Modal.tsx`'s close button, `UpdateBanner.tsx`'s dismiss button, London 2012's mobile menu toggle and gallery arrows and dots, and `ErrorBoundary.tsx`'s "Try again" now use `Button` (`ghost`, or `link` for "Try again") - WEB-354.
 
 `TeamClient.tsx`'s current/former squad toggle and `TeamLineup.tsx`'s starters/substitutes/unused toggle no longer appear here - both now use the shared `SpursTabButton` above instead of a raw `<button>` each. `PlayerModal.tsx` (previously listed) has been deleted outright - it was dead code, never actually triggered to open from anywhere.
 
 Most of these are small icon-only or tab-toggle buttons with bespoke styling (not the `.button primary`/`.button secondary` CSS classes this guide was originally written to migrate away from), so they may be a lower priority than the original `.button` class cleanup — but they are still raw `<button>` elements outside the shared component, and this list should be treated as the current source of truth rather than the "100% complete" claim below.
 
 ### 📊 Migration Progress
-**Not 100% complete** — the original `.button primary`/`.button secondary` CSS-class migration described above is done, but 15 files still use native `<button>` elements outside the `Button` component (see list above). Re-run `grep -rn "<button" src --include='*.tsx'` (excluding `Button.tsx`, `SpursTabButton.tsx`, `IconButton.tsx`, `TabNavigation.tsx`, and `__tests__/`) to get a current count.
+**Not 100% complete** — the original `.button primary`/`.button secondary` CSS-class migration described above is done, but 12 files still use native `<button>` elements outside the `Button` component (see list above). Re-run `grep -rn "<button" src --include='*.tsx'` (excluding `Button.tsx`, `SpursTabButton.tsx`, `IconButton.tsx`, `TabNavigation.tsx`, and `__tests__/`) to get a current count.
 
 ## Benefits
 

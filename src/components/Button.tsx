@@ -40,13 +40,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       primary: 'button primary',
       secondary: 'button secondary',
       link: 'button link',
-      // Icon-only and quiet buttons (the footer's cookie settings, game hints).
-      // bg-transparent/dark:bg-transparent are required, not decorative: the
-      // shared "button" class also carries main-theme.css's solid .button
-      // background and, in dark mode, its pearl ".dark .button" one - ghost has
-      // no variant class of its own to beat those with.
-      ghost:
-        'bg-transparent dark:bg-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800',
+      // Icon-only and quiet buttons (dismiss, close, the footer's cookie
+      // settings, game hints): no fill until hovered. Styled in main-theme.css.
+      ghost: 'button ghost',
       spurs: 'spurs-button',
     };
 

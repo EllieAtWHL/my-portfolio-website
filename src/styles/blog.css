@@ -527,3 +527,77 @@
     gap: 0.75rem;
   }
 }
+
+/* London 2012 gallery (WEB-354). Captions and arrows sit on the photo, so
+   they look the same in both modes: a dark scrim with white text. Each
+   selector is doubled with a .dark .main-wrapper copy to beat the dark ghost
+   button rules in main-theme.css. */
+.london-2012-gallery .slide-caption {
+  background: var(--photo-scrim);
+  color: var(--bg-white);
+}
+
+.london-2012-gallery .button.gallery-arrow,
+.dark .main-wrapper .london-2012-gallery .button.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--photo-scrim);
+  color: var(--bg-white);
+}
+
+.london-2012-gallery .button.gallery-arrow:not(:disabled):hover,
+.dark .main-wrapper .london-2012-gallery .button.gallery-arrow:not(:disabled):hover {
+  background: var(--photo-scrim-strong);
+  color: var(--bg-white);
+}
+
+/* Dots: a 24px tap target around a 12px dot. The current slide's dot is
+   filled; the rest are rings at least 3:1 against the page. */
+.london-2012-gallery .button.gallery-dot,
+.dark .main-wrapper .london-2012-gallery .button.gallery-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.london-2012-gallery .button.gallery-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-primary-light);
+}
+
+.london-2012-gallery .button.gallery-dot[aria-current="true"]::before {
+  background: var(--brand-primary-dark);
+  border-color: var(--brand-primary-dark);
+}
+
+.london-2012-gallery .button.gallery-dot:not(:disabled):hover,
+.dark .main-wrapper .london-2012-gallery .button.gallery-dot:not(:disabled):hover {
+  background: transparent;
+}
+
+.london-2012-gallery .button.gallery-dot:not(:disabled):hover::before {
+  border-color: var(--brand-primary-dark);
+}
+
+.dark .london-2012-gallery .button.gallery-dot::before {
+  border-color: var(--dark-text-soft);
+}
+
+.dark .london-2012-gallery .button.gallery-dot[aria-current="true"]::before {
+  background: var(--dark-highlight);
+  border-color: var(--dark-highlight);
+}
+
+.dark .london-2012-gallery .button.gallery-dot:not(:disabled):hover::before {
+  border-color: var(--dark-text);
+}

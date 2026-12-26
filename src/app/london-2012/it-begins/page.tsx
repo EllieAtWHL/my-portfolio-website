@@ -45,13 +45,13 @@ export default function ItBeginsPage() {
             </p>
 
             {/* Facebook post placeholder - in real implementation, you might want to embed this properly */}
-            <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg border border-gray-300 dark:border-gray-600">
+            <div className="bg-light-panel dark:bg-dark-panel p-4 rounded-[var(--card-radius)] border border-light-line dark:border-dark-line">
               <p className="italic mb-2">Facebook post from 27 July 2011:</p>
               <p>
                 &quot;One year to go until the opening ceremony, I know some people are already bored of all the hype,
                 but I don&apos;t think I ever will.&quot;
               </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">Posted by Eleanor Matthewman</p>
+              <p className="text-sm text-light-text-soft dark:text-dark-text-soft mt-2">Posted by Eleanor Matthewman</p>
             </div>
 
             <p>
@@ -61,10 +61,10 @@ export default function ItBeginsPage() {
             </p>
 
             {/* Another Facebook post placeholder */}
-            <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg border border-gray-300 dark:border-gray-600">
+            <div className="bg-light-panel dark:bg-dark-panel p-4 rounded-[var(--card-radius)] border border-light-line dark:border-dark-line">
               <p className="italic mb-2">Facebook post from 16 August 2011:</p>
               <p>&quot;So tempted to apply!&quot;</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">Posted by Eleanor Matthewman</p>
+              <p className="text-sm text-light-text-soft dark:text-dark-text-soft mt-2">Posted by Eleanor Matthewman</p>
             </div>
 
             <p>

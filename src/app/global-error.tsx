@@ -24,7 +24,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       <body suppressHydrationWarning>
         <div className="max-w-2xl mx-auto text-center py-24 px-8">
           <h1 className="heading-1">Something went wrong</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+          <p className="text-lg text-light-text-soft dark:text-dark-text-soft mb-8">
             The site hit an unexpected error. Please try again.
           </p>
           <Button variant="primary" size="lg" onClick={reset}>

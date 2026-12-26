@@ -54,7 +54,7 @@ export default function MyFirstAuditionPage() {
                 height={600}
                 className="w-full rounded-lg shadow-lg"
               />
-              <figcaption className="text-center text-sm text-gray-600 dark:text-gray-400 mt-2">
+              <figcaption className="text-center text-sm text-light-text-soft dark:text-dark-text-soft mt-2">
                 3 Mills Studio, London
               </figcaption>
             </div>
@@ -83,7 +83,7 @@ export default function MyFirstAuditionPage() {
                 href="https://www.steveboydportfolio.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 underline"
+                className="text-brand-dark hover:text-brand-darker dark:text-dark-accent dark:hover:text-dark-accent-bright underline"
               >
                 Steve Boyd
               </a>
@@ -117,7 +117,7 @@ export default function MyFirstAuditionPage() {
                   allowFullScreen
                   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                   loading="lazy"
-                  className="dark:bg-gray-800"
+                  className="dark:bg-dark-panel"
                 />
               </div>
             </ConsentGatedEmbed>

@@ -27,10 +27,10 @@ export function Card({
   const baseClasses = 'transition-all duration-300 w-full max-w-full';
 
   const variantClasses = {
-    default: 'bg-white shadow-lg dark:bg-dark-panel dark:border dark:border-dark-line dark:shadow-none',
+    default: 'bg-light-panel shadow-lg dark:bg-dark-panel dark:border dark:border-dark-line dark:shadow-none',
     highlight: 'highlight',
     bordered:
-      'bg-white border-2 border-gray-200 shadow-lg dark:bg-dark-panel dark:border-dark-text-soft dark:shadow-none',
+      'bg-light-panel border-2 border-light-line shadow-lg dark:bg-dark-panel dark:border-dark-text-soft dark:shadow-none',
     accent: 'accent-card',
     spursAccent: 'spurs-accent-card',
   };

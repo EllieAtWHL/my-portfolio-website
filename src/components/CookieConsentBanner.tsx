@@ -93,14 +93,9 @@ export function CookieConsentBanner() {
       // phone screens rather than pushing the buttons off-screen.
       className={`fixed bottom-0 inset-x-0 z-[200] px-4 py-4 shadow-lg border-t max-h-[85vh] overflow-y-auto focus:outline-none ${
         isSpursSection
-          ? 'spurs-wrapper pt-4 border-white/10'
-          : // dark:bg-gray-900/border-gray-700 are generic Tailwind grays with a
-            // blue cast that clash with the main site's actual dark theme
-            // (a green gradient, per .dark body in globals.css) - these
-            // reference the same --dark-bg-1/--dark-accent/--dark-text
-            // variables main-theme.css uses for other dark-mode surfaces
-            // (e.g. .dark .mobile-nav-button, .dark .button.secondary).
-            'bg-white dark:bg-[var(--dark-bg-1)] border-gray-300 dark:border-[var(--dark-accent)] text-gray-700 dark:text-[var(--dark-text)]'
+          ? 'spurs-wrapper pt-4 border-[var(--white-opacity-10)]'
+          : // Site tokens, as on a Card: a flat panel with a decorative top edge.
+            'bg-light-panel dark:bg-dark-panel border-light-line dark:border-dark-line text-neutral-gray dark:text-dark-text'
       }`}
     >
       {/* Mounted only while open, so its local state (which view, unsaved

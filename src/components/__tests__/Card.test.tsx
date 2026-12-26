@@ -13,7 +13,7 @@ describe('Card Component', () => {
     const card = screen.getByText('Card content').closest('[class*="--card-radius"]');
     expect(card).toBeInTheDocument();
     expect(card).toHaveClass('transition-all', 'duration-300', 'w-full', 'max-w-full');
-    expect(card).toHaveClass('bg-white', 'dark:bg-dark-panel', 'shadow-lg', 'p-6', 'no-hover');
+    expect(card).toHaveClass('bg-light-panel', 'dark:bg-dark-panel', 'shadow-lg', 'p-6', 'no-hover');
   });
 
   it('applies variant classes correctly', () => {
@@ -31,7 +31,7 @@ describe('Card Component', () => {
       </Card>
     );
     card = screen.getByText('Bordered card').closest('[class*="--card-radius"]');
-    expect(card).toHaveClass('border-2', 'border-gray-200', 'dark:border-dark-text-soft');
+    expect(card).toHaveClass('border-2', 'border-light-line', 'dark:border-dark-text-soft');
 
     rerender(
       <Card variant="accent">
@@ -196,10 +196,10 @@ describe('Card Component', () => {
       'duration-300',
       'w-full',
       'max-w-full',
-      'bg-white',
+      'bg-light-panel',
       'dark:bg-dark-panel',
       'border-2',
-      'border-gray-200',
+      'border-light-line',
       'dark:border-dark-text-soft',
       'shadow-lg',
       'p-8',
