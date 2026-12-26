@@ -131,16 +131,18 @@
 }
 
 /* Dark-mode focus rules are all scoped to the main site: .main-wrapper, plus
-   .modal-overlay for the modals portalled to <body> (outside .main-wrapper).
-   Spurs Women has one theme and keeps its own rings whatever the setting. */
-.dark :is(.main-wrapper, .modal-overlay) .button:focus-visible {
+   the main-site parts rendered outside it - .modal-overlay for the modals
+   portalled to <body>, and .main-site-scope for the cookie banner (from the
+   root layout) and the root error page. Spurs Women has one theme and keeps
+   its own rings whatever the setting (spurs-theme.css). */
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button:focus-visible {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
 
 /* Dark mode focus ring for everything else on the main site: 3px of the
    highlight colour with a 3px offset. Scoped to .main-wrapper so Spurs Women keeps its own. */
-.dark :is(.main-wrapper, .modal-overlay) :focus-visible {
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) :focus-visible {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
@@ -153,14 +155,14 @@ a:focus-visible .card-link-target {
   outline-offset: 2px;
 }
 
-.dark :is(.main-wrapper, .modal-overlay) .card-focusable:focus-visible,
-.dark :is(.main-wrapper, .modal-overlay) a:focus-visible .card-link-target {
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .card-focusable:focus-visible,
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) a:focus-visible .card-link-target {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
 
 a:focus-visible:has(.card-link-target),
-.dark :is(.main-wrapper, .modal-overlay) a:focus-visible:has(.card-link-target) {
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) a:focus-visible:has(.card-link-target) {
   outline: none;
 }
 
@@ -249,12 +251,12 @@ a:focus-visible:has(.card-link-target),
   color: var(--neutral-gray);
 }
 
-.dark :is(.main-wrapper, .modal-overlay) .button.ghost {
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button.ghost {
   background: transparent;
   color: var(--dark-text-soft);
 }
 
-.dark :is(.main-wrapper, .modal-overlay) .button.ghost:not(:disabled):hover {
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button.ghost:not(:disabled):hover {
   background: var(--accent-bright-opacity-15);
   color: var(--dark-text);
 }
@@ -544,34 +546,18 @@ a:focus-visible:has(.card-link-target),
 }
 
 /* The site's inline text link (About Me, Speaking & Media, Experience,
-   Regicide): brand green, semi-bold, with a solid underline that grows in
-   on hover. */
+   Regicide): brand green, semi-bold, underlined on hover. */
 .highlight-link {
   color: var(--brand-primary-dark);
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
-  transition: all 0.3s ease;
-  position: relative;
 }
 
-.highlight-link::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--brand-primary-dark);
-  transition: width 0.3s ease;
-}
-
+/* Hover underline: the global a:hover one in globals.css. It used to add
+   its own growing ::after bar as well, which drew a second line under
+   one-line links and vanished on links that wrap. */
 .highlight-link:hover {
   color: var(--brand-primary-darker);
-}
-
-.highlight-link:hover::after {
-  width: 100%;
 }
 
 .dark .highlight-link {
@@ -580,10 +566,6 @@ a:focus-visible:has(.card-link-target),
 
 .dark .highlight-link:hover {
   color: var(--dark-accent-bright);
-}
-
-.dark .highlight-link::after {
-  background: var(--dark-accent);
 }
 
 /* Breadcrumb trail - pair with the shared Breadcrumbs component (WEB-306, first used on talk pages) */

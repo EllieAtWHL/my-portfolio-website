@@ -22,7 +22,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <Script src="/theme-script.js" strategy="beforeInteractive" />
       </head>
       <body suppressHydrationWarning>
-        <div className="max-w-2xl mx-auto text-center py-24 px-8">
+        {/* main-site-scope: no .main-wrapper here, so this gives its button the
+            main site's dark-mode focus ring. */}
+        <div className="main-site-scope max-w-2xl mx-auto text-center py-24 px-8">
           <h1 className="heading-1">Something went wrong</h1>
           <p className="text-lg text-light-text-soft dark:text-dark-text-soft mb-8">
             The site hit an unexpected error. Please try again.

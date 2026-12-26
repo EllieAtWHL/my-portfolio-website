@@ -177,6 +177,10 @@ button.lightbox-nav-button:hover {
   text-decoration: none;
 }
 
+/* Every shared Button in Spurs Women, not only the spurs variant (e.g.
+   Groundhopper's ghost hint button), gets the Spurs ring rather than the
+   main site's brand-green one, which barely shows on navy. */
+.spurs-wrapper .button:focus-visible,
 .spurs-wrapper button.spurs-button:focus-visible,
 .spurs-wrapper a.spurs-button:focus-visible {
   outline: 2px solid var(--spurs-dark-accent);

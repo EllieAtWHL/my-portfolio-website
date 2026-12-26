@@ -95,7 +95,9 @@ export function CookieConsentBanner() {
         isSpursSection
           ? 'spurs-wrapper pt-4 border-[var(--white-opacity-10)]'
           : // Site tokens, as on a Card: a flat panel with a decorative top edge.
-            'bg-light-panel dark:bg-dark-panel border-light-line dark:border-dark-line text-neutral-gray dark:text-dark-text'
+            // main-site-scope: it renders outside .main-wrapper, and this gives
+            // its buttons the main site's dark-mode focus ring.
+            'main-site-scope bg-light-panel dark:bg-dark-panel border-light-line dark:border-dark-line text-neutral-gray dark:text-dark-text'
       }`}
     >
       {/* Mounted only while open, so its local state (which view, unsaved

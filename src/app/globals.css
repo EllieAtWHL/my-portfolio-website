@@ -323,11 +323,16 @@
     position: relative;
   }
 
+  /* The one hover underline for text links site-wide (WEB-354): 2px, a
+     little below the text, in the link's own colour so it shows in dark
+     mode too. A text underline (not a drawn bar) because it follows text
+     that wraps onto a second line. */
   a:hover {
     color: var(--brand-primary-darker);
     text-decoration: underline;
-    text-decoration-color: var(--brand-primary-dark);
+    text-decoration-color: currentColor;
     text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   .dark a {
