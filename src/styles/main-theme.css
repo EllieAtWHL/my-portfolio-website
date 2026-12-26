@@ -652,47 +652,43 @@ a:focus-visible:has(.card-link-target),
   padding: 1rem 2rem;
   background: var(--bg-white);
   color: var(--brand-primary-dark);
-  border: 1px solid var(--brand-opacity-10);
+  border: 1px solid var(--brand-opacity-20);
   border-radius: var(--corner-md);
   cursor: pointer;
   font-weight: 600;
   font-size: 1rem;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
   min-width: 120px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 8px var(--shadow-dark-very-light);
 }
 
+/* Flat like the buttons (WEB-354): only colours change, no lift or shadow.
+   The selected tab is solid brand green (7.4:1 under its text); the old
+   gradient's lighter end was 4.49:1, under the 4.5:1 minimum (WEB-361). */
 .tab-navigation .tab-button:hover {
-  background: var(--bg-white);
+  background: var(--brand-opacity-10);
   color: var(--brand-primary-darker);
   border-color: var(--brand-opacity-20);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px var(--shadow-dark);
 }
 
 .tab-navigation .tab-button.active {
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  background: var(--brand-primary-dark);
   color: var(--bg-light-1);
   border-color: var(--brand-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 20px var(--brand-opacity-30);
 }
 
 .dark .tab-navigation .tab-button {
   background: var(--dark-panel);
   color: var(--dark-text-soft);
   border-color: var(--dark-line);
-  box-shadow: none;
 }
 
 .dark .tab-navigation .tab-button:hover {
   background: var(--dark-panel);
   color: var(--dark-text);
   border-color: var(--dark-text-soft);
-  transform: translateY(-1px);
-  box-shadow: none;
 }
 
 /* The active tab is the view's highlight, so it takes the highlight colour. */
@@ -700,8 +696,6 @@ a:focus-visible:has(.card-link-target),
   background: var(--dark-panel);
   color: var(--dark-highlight);
   border-color: var(--dark-highlight);
-  transform: translateY(-1px);
-  box-shadow: none;
 }
 
 @media (max-width: 768px) {
