@@ -186,7 +186,7 @@ design, so applying the same rule to them would be a false positive.
 ### Outside `src/styles/`: Bobbin (`games/bobbin/src/styles.css`)
 - **Purpose:** Styles for the Bobbin puzzle game, a standalone Vite app at `/bobbin/` that can't use the site's React components or Tailwind build (see `reference/bobbin/README.md`)
 - **Shares, doesn't copy, the tokens:** it `@import`s this folder's `variables.css` directly, so palette changes reach Bobbin automatically
-- **Mirrors some site rules:** its `.btn-primary`/`.btn-secondary` mirror `main-theme.css`'s `.button.primary`/`.button.secondary` (as the shared `Button` renders them at size `sm`); its panels and dialog mirror `about-me.css`'s `.accent-card`; its page background mirrors `globals.css`'s light/dark body backgrounds. Since WEB-354 those copies are behind the site (flat amber/leaf-green dark buttons, flat dark panels, smaller corners, no accent strip). [WEB-359](https://eleanormatthewman.atlassian.net/browse/WEB-359) brings them back in line
+- **Mirrors some site rules:** its `.btn-primary`/`.btn-secondary` mirror `main-theme.css`'s `.button.primary`/`.button.secondary` (as the shared `Button` renders them at size `sm`); its panels and dialog mirror `about-me.css`'s `.accent-card`; its page background mirrors `globals.css`'s light/dark body backgrounds. Since WEB-354 those copies are behind the site (flat solid and tonal buttons with no hover jump, pearl/leaf dark buttons, flat dark panels, smaller corners, no accent strip). [WEB-359](https://eleanormatthewman.atlassian.net/browse/WEB-359) brings them back in line
 - **Rule:** if you change one of those mirrored site rules, update Bobbin's copy in the same piece of work - nothing else will flag the drift
 
 ### `globals.css`
@@ -216,7 +216,7 @@ To avoid duplication, several global classes were created in `main-theme.css`:
 
 ### Page Headers
 - `.page-header` - Container for page headers (centered, margin-bottom)
-- `.page-title` - Title in the brand gradient in light mode, flat mint (`--dark-accent`) in dark mode
+- `.page-title` - Title in the brand gradient in light mode, flat leaf green (`--dark-accent`) in dark mode
 - `.page-title-solid` - Solid color title (for pages like projects/blog)
 - `.page-subtitle` - Subtitle (soft text in dark mode)
 

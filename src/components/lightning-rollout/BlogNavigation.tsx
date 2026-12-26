@@ -14,7 +14,7 @@ export function BlogNavigation({ left, right }: BlogNavigationProps) {
   return (
     <div className="blog-navigation">
       <div className="nav-links">
-        <Button variant="secondary" asChild>
+        <Button variant="link" asChild>
           <a href={left.href}>{left.label}</a>
         </Button>
         <Button variant="primary" asChild>

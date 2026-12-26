@@ -1,4 +1,4 @@
-# 0022. One look across the site, with only colours differing; amber highlight in dark mode
+# 0022. One look across the site, with only colours differing; flat three-level buttons
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
@@ -14,7 +14,16 @@ hand-written radii, gradients on most surfaces and buttons, and accent strips
 on cards.
 
 Ellie also supplied a dark-mode palette: deep forest-green surfaces, pale sage
-text, the existing mint as the brand colour, and one warm amber accent.
+text, the existing mint as the brand colour, and one warm amber accent. Seeing
+it on the site, she didn't like the mint or the amber, and chose from
+side-by-side options: leaf green (`#6fcf8e`) for headings and links, and a
+warm off-white, pearl (`#f2ebdb`), for the highlight. Pure white was too stark
+and the cream tried first was too dark.
+
+She also found the buttons looked odd without knowing why. The causes were a
+gradient with a green glow, a 3px jump and a shine sweep on hover, a drop
+shadow on the outline button, different font weights on the two buttons of a
+pair (600 and 500), and a 150px minimum width on the outline button.
 
 ## Decision
 
@@ -31,12 +40,23 @@ text, the existing mint as the brand colour, and one warm amber accent.
 - **Dark mode is built from flat layers.** The page is `--dark-bg-1`; panels
   (cards, header, footer) are the visibly lighter `--dark-panel`, with
   `--dark-line` borders and no gradients or glows.
-- **Amber (`--dark-highlight`) is scarce.** It marks the one main action, the
+- **Pearl (`--dark-highlight`) is scarce.** It marks the one main action, the
   active state and the focus ring (3px, 3px offset) per view. Text on it is
-  `--dark-on-highlight`, never white. Secondary actions are a leaf-green
-  outline.
-- Light mode keeps its colours. Amber on the light background is only 1.9:1,
-  so the highlight colour is dark mode only.
+  `--dark-on-highlight`, the page colour. Leaf (`--dark-accent`) is the brand
+  colour for headings and links.
+- **Buttons are flat, with three levels.** `primary` is solid (pearl in dark
+  mode, the brand green in light mode) for the main action. `secondary` is
+  tonal: a soft see-through tint of the brand colour with no border, for other
+  actions; being see-through, one style works on the page and on cards.
+  `link` is text with no box, underlined on hover, for the least important
+  actions such as "previous post". It keeps the button's height so it is as
+  easy to tap. All three use one font weight and size. Nothing moves, glows or
+  shines on hover: only the colour changes. Ellie chose this mix over
+  outlined secondaries (option A), and over text links for every secondary
+  action, which read as links rather than controls in game toolbars and
+  forms.
+- Light mode keeps its colours. The pearl highlight would be invisible on the
+  light background, so it is dark mode only.
 
 ## Consequences
 
@@ -50,5 +70,7 @@ text, the existing mint as the brand colour, and one warm amber accent.
   chosen (WEB-358).
 - A page with two equal actions shows only one as primary. The other is
   secondary.
+- Spurs Women's `spurs` button variant still has its gradient, glow and hover
+  jump until WEB-358 gives it the same three levels in Spurs colours.
 - Worth revisiting if a section's content genuinely needs a different shape
   language. That's a new decision, not a quiet exception.

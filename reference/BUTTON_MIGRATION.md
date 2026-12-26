@@ -4,10 +4,13 @@
 Your new Button component consolidates all button patterns into a single, reusable component with TypeScript support and enhanced accessibility.
 
 ## Available Variants
-- **`primary`** - Standard blue button for primary actions
-- **`secondary`** - Gray button for secondary actions (used in examples/forms)
-- **`ghost`** - Text-only button with hover effects
-- **`spurs`** - Navy blue button with Spurs branding (used throughout Spurs Women sections)
+- **`primary`** - Solid button for the one main action in a view
+- **`secondary`** - Tonal (soft tinted fill) button for other actions
+- **`link`** - Text-only button for the least important actions, such as "previous post"
+- **`ghost`** - No fill until hovered, for icon-only buttons and small hints
+- **`spurs`** - Navy button with Spurs branding (used throughout Spurs Women sections)
+
+How each one looks, and when to use it: "Buttons" in `ellieatwhl-design-system/COMPONENT_LIBRARY.md`.
 
 ## Available Sizes
 - **`xs`** - Extra small buttons (px-1.5 py-1 text-sm)
@@ -90,7 +93,7 @@ Your new Button component consolidates all button patterns into a single, reusab
 
 // Secondary actions
 <Button variant="secondary">Cancel</Button>
-<Button variant="ghost">Learn More</Button>
+<Button variant="link">Learn More</Button>
 ```
 
 ## Notes

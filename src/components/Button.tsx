@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'spurs';
+  variant?: 'primary' | 'secondary' | 'link' | 'ghost' | 'spurs';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   loading?: boolean;
   icon?: React.ReactNode;
@@ -28,24 +28,25 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    // No Tailwind focus utilities here: they'd beat the .button:focus-visible
-    // outline in main-theme.css (3px amber in dark mode) and spurs-theme.css.
-    const baseClasses = 'button transition-all duration-200';
+    // No Tailwind focus or transition utilities here: they'd beat the
+    // .button rules in main-theme.css (the 3px pearl focus ring in dark mode,
+    // and a transition limited to colours so the focus ring doesn't animate)
+    // and in spurs-theme.css.
+    const baseClasses = 'button';
 
+    // primary = the main action (solid), secondary = other actions (tonal),
+    // link = the least important ones, as text. See VISUAL_LANGUAGE.md "Buttons".
     const variantClasses = {
       primary: 'button primary',
       secondary: 'button secondary',
-      // bg-none, bg-transparent/dark:bg-transparent and shadow-none are required,
-      // not decorative: the shared "button" class in baseClasses (needed for
-      // focus/transition styles) also carries main-theme.css's .button base rule
-      // and, in dark mode, globals.css's ".dark .button" rule - ghost has no
-      // other variant class to beat those with. The light-mode .button sets its
-      // green gradient via the `background` shorthand, which lands in
-      // background-image, so bg-transparent (background-color only) doesn't
-      // clear it - bg-none does. shadow-none drops .button's green glow.
-      // Without all three it renders as a filled button instead of "text-only".
+      link: 'button link',
+      // Icon-only and quiet buttons (the footer's cookie settings, game hints).
+      // bg-transparent/dark:bg-transparent are required, not decorative: the
+      // shared "button" class also carries main-theme.css's solid .button
+      // background and, in dark mode, its pearl ".dark .button" one - ghost has
+      // no variant class of its own to beat those with.
       ghost:
-        'bg-none bg-transparent dark:bg-transparent shadow-none text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800',
+        'bg-transparent dark:bg-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800',
       spurs: 'spurs-button',
     };
 
@@ -63,6 +64,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       baseClasses,
       variantClasses[variant],
       sizeClasses[size],
+      // A link keeps its button height (so it's as easy to tap) but not the
+      // side padding, so its text lines up with the text around it.
+      variant === 'link' && '!px-1',
       widthClasses,
       disabledClasses,
       className

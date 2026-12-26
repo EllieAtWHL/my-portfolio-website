@@ -28,7 +28,7 @@ If colour is not helping answer one of these questions, it should be reconsidere
 
 ## Dark Mode Palette
 
-Dark mode uses deep forest-green surfaces, pale sage text and one warm amber accent, like lamplight in a dark wood. The variables are in `src/styles/variables.css`.
+Dark mode uses deep forest-green surfaces, pale sage text, leaf-green headings and links, and one warm off-white (pearl) highlight. The variables are in `src/styles/variables.css`.
 
 | Role | Variable | Use |
 |---|---|---|
@@ -37,13 +37,13 @@ Dark mode uses deep forest-green surfaces, pale sage text and one warm amber acc
 | Line | `--dark-line` | Decorative borders and dividers only, too faint to be the only outline of an input or button |
 | Text | `--dark-text` | Headings and body text |
 | Soft text | `--dark-text-soft` | Secondary text, captions, subtitles, input borders |
-| Brand | `--dark-accent` (mint) | Page titles, headings, links |
-| Highlight | `--dark-highlight` (amber) | The main action, active state and focus ring. One per view. Never body text, large backgrounds or decoration |
-| Text on highlight | `--dark-on-highlight` | Text on amber fills, never white |
-| Leaf | `--dark-accent-bright` | Secondary actions (outline buttons), success |
+| Brand | `--dark-accent` (leaf) | Page titles, headings, links, text-link buttons |
+| Highlight | `--dark-highlight` (pearl) | The main action, active state and focus ring. One per view. Never body text, large backgrounds or decoration |
+| Text on highlight | `--dark-on-highlight` | Text on pearl fills: the page colour |
+| Bright leaf | `--dark-accent-bright` | Hover state for leaf text, text on tonal (secondary) buttons |
 | Alert | `--dark-alert` | Errors and alerts only |
 
-Every text colour is at least 5:1 against both the page and the panel. Light mode doesn't use the highlight colour, because amber on the light background is only 1.9:1. See decision [0022](../decisions/0022-one-look-colours-differ.md).
+Every text colour is at least 5:1 against both the page and the panel. Light mode doesn't use the highlight colour, because pearl would be invisible on the light background. See decision [0022](../decisions/0022-one-look-colours-differ.md).
 
 ---
 
@@ -136,11 +136,12 @@ Menus.
 These should communicate interaction primarily through:
 
 * contrast
-* elevation
 * hover behaviour
 * focus treatment
 
 rather than excessive colour.
+
+Buttons are flat. On hover only their colour changes: they don't lift, glow, shine or change size. See "Buttons" in `COMPONENT_LIBRARY.md` for the three button levels.
 
 ---
 

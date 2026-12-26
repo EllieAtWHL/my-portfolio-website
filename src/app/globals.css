@@ -783,7 +783,7 @@
   }
 
   /* Bare <button>s only: the shared .button class has its own dark styles in
-     main-theme.css (amber main action, leaf-green outline secondary). */
+     main-theme.css (pearl main action, leaf-green outline secondary). */
   .dark button {
     background: var(--dark-text);
     color: var(--dark-text-darker);

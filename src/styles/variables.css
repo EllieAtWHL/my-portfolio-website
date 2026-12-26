@@ -23,8 +23,9 @@
 
   /* Dark Theme Colors */
   /* Dark mode palette (WEB-354): deep forest-green surfaces, pale sage text,
-     mint (--dark-accent) as the brand colour for headings, and one warm amber
-     (--dark-highlight) for the main action, active state and focus ring.
+     leaf green (--dark-accent) as the brand colour for headings and links, and
+     one warm pearl off-white (--dark-highlight) for the main action, active
+     state and focus ring.
      Depth comes from flat layers: --dark-panel is visibly lighter than the
      page. Every text colour here is at least 5:1 on both --dark-bg-1 and
      --dark-panel. Light mode doesn't use any of these. */
@@ -36,18 +37,20 @@
   --dark-nav: #17382a;
   --dark-nav-light: #17382a;
   --dark-text: #edf5ee;
-  --dark-accent: #a9dec2;
-  --dark-accent-bright: #6fcf8e;
+  --dark-accent: #6fcf8e;
+  /* A lighter leaf: the hover state of leaf-green links and buttons. */
+  --dark-accent-bright: #9ee0b2;
   --dark-panel: #17382a;
   /* Decorative borders and dividers only: at 1.5:1 on the panel it's too faint
      to be the only outline of an input or button (use --dark-text-soft). */
   --dark-line: #2c5240;
   --dark-text-soft: #b3cbbc;
-  /* Amber: one main action or highlight per view. Never body text, large
-     backgrounds or decoration. Text on it is --dark-on-highlight, never white. */
-  --dark-highlight: #f2a65a;
-  --dark-highlight-hover: #f5b878;
-  --dark-on-highlight: #1d1206;
+  /* Pearl: one main action or highlight per view. Never body text, large
+     backgrounds or decoration. Warmer than --dark-text, so it still stands
+     apart from ordinary text. Text on it is --dark-on-highlight. */
+  --dark-highlight: #f2ebdb;
+  --dark-highlight-hover: #f8f4ea;
+  --dark-on-highlight: #0c1f17;
   --dark-on-leaf: #08160f;
   --dark-alert: #ef8a6b;
 
@@ -138,8 +141,8 @@
   --accent-opacity-30: rgba(134, 239, 172, 0.3);
 
   /* Accent green bright (lighter shade) opacity variants */
-  --accent-bright-opacity-10: rgba(111, 207, 142, 0.1);
   --accent-bright-opacity-15: rgba(111, 207, 142, 0.15);
+  --accent-bright-opacity-25: rgba(111, 207, 142, 0.25);
 
   /* Light green opacity variants */
   --bg-light-1-opacity-15: rgba(240, 249, 240, 0.15);

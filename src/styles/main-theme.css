@@ -101,49 +101,34 @@
   color: var(--dark-accent);
 }
 
-/* Button styles */
+/* Button styles (WEB-354): flat, no shadow, and nothing moves on hover; only
+   the colour changes. Three levels: primary (solid) for the main action,
+   secondary (tonal: a soft see-through tint, so one style works on the page
+   and on cards) for other actions, and link (text with no box) for the least
+   important ones such as "previous post". All three share one font weight and
+   size, so a pair always matches. Colours only differ by section. */
 .button {
-  display: inline-block;
-  padding: 1rem 2rem;
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--brand-primary-dark);
   color: var(--bg-light-1);
-  /* Transparent unless a variant colours it, so a primary button is the same
-     height as a secondary one (which has a visible 2px border). */
-  border: 2px solid transparent;
+  border: none;
   border-radius: var(--button-radius);
   text-decoration: none;
   font-weight: 600;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--shadow-green);
-  position: relative;
-  overflow: hidden;
-}
-
-.button::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, var(--white-opacity-20), transparent);
-  transition: left 0.5s ease;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px var(--brand-opacity-40);
   text-decoration: none;
-  color: var(--bg-light-1);
-}
-
-.button:hover::before {
-  left: 100%;
-}
-
-.button:active {
-  transform: translateY(-1px);
 }
 
 .button:focus-visible {
@@ -156,8 +141,8 @@
   outline-offset: 3px;
 }
 
-/* Dark mode focus ring for everything else on the main site: 3px amber with
-   a 3px offset. Scoped to .main-wrapper so Spurs Women keeps its own. */
+/* Dark mode focus ring for everything else on the main site: 3px of the
+   highlight colour with a 3px offset. Scoped to .main-wrapper so Spurs Women keeps its own. */
 .dark .main-wrapper :focus-visible {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
@@ -183,61 +168,73 @@ a:focus-visible:has(.card-link-target),
 }
 
 .button.primary {
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  background: var(--brand-primary-dark);
+  color: var(--bg-light-1);
+}
+
+.button.primary:not(:disabled):hover {
+  background: var(--brand-primary-darker);
   color: var(--bg-light-1);
 }
 
 .button.secondary {
-  background: transparent;
+  background: var(--brand-opacity-10);
   color: var(--brand-primary-darker);
-  border: 2px solid var(--brand-primary-dark);
-  padding: 1rem 2rem;
-  border-radius: var(--button-radius);
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--brand-opacity-10);
-  display: inline-block;
-  text-align: center;
-  min-width: 150px;
 }
 
-.button.secondary:hover {
-  background: var(--brand-primary-dark);
-  color: var(--bg-light-1);
-  transform: translateY(-3px);
-  box-shadow: 0 4px 15px var(--shadow-dark);
-  text-decoration: none;
+.button.secondary:not(:disabled):hover {
+  background: var(--brand-opacity-20);
+  color: var(--brand-primary-darker);
 }
 
-/* Dark mode buttons: flat colour, no glow. The main action is amber with
-   dark text (never white); a secondary action is a leaf-green outline. */
+.button.link {
+  background: transparent;
+  color: var(--brand-primary-dark);
+}
+
+.button.link:not(:disabled):hover {
+  color: var(--brand-primary-darker);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A disabled button (faded by Button's opacity-50) keeps its resting colour
+   under the pointer, since it can't be clicked. */
+
+/* Dark mode: the main action is pearl with dark text, a secondary action a
+   leaf-green tint with pale leaf text, and a link plain leaf text. */
 .dark .button,
 .dark .button.primary {
   background: var(--dark-highlight);
   color: var(--dark-on-highlight);
-  box-shadow: none;
 }
 
-.dark .button:hover,
-.dark .button.primary:hover {
+/* .button.primary only, not a bare .button: a bare .dark .button:hover also
+   matched Spurs Women's buttons (which carry .button too) and turned them
+   pearl on hover. */
+.dark .button.primary:not(:disabled):hover {
   background: var(--dark-highlight-hover);
   color: var(--dark-on-highlight);
-  box-shadow: none;
 }
 
 .dark .button.secondary {
-  background: transparent;
+  background: var(--accent-bright-opacity-15);
   color: var(--dark-accent-bright);
-  border-color: var(--dark-accent-bright);
-  box-shadow: none;
 }
 
-.dark .button.secondary:hover {
-  background: var(--dark-accent-bright);
-  color: var(--dark-on-leaf);
-  box-shadow: none;
+.dark .button.secondary:not(:disabled):hover {
+  background: var(--accent-bright-opacity-25);
+  color: var(--dark-text);
+}
+
+.dark .button.link {
+  background: transparent;
+  color: var(--dark-accent);
+}
+
+.dark .button.link:not(:disabled):hover {
+  background: transparent;
+  color: var(--dark-accent-bright);
 }
 
 /* Mobile nav button */
@@ -606,7 +603,7 @@ a:focus-visible:has(.card-link-target),
   box-shadow: none;
 }
 
-/* The active tab is the view's highlight, so it's the one amber element. */
+/* The active tab is the view's highlight, so it takes the highlight colour. */
 .dark .tab-navigation .tab-button.active {
   background: var(--dark-panel);
   color: var(--dark-highlight);
