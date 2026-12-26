@@ -1,8 +1,9 @@
-name: Label PR sections
+name: Label PRs
 
-# Adds the core-site / spurs-women labels to a PR from the files it changes, matching the
-# Jira labels (WEB-356). Rules: .github/actions/pr-section-labels/rules.js. Not a required
-# check, and it only ever adds labels: one added by hand is never removed.
+# Adds labels to a PR (WEB-356): core-site / spurs-women from the files it changes,
+# matching the Jira labels, and bug / enhancement / documentation / dependencies from its
+# branch name, files and package.json. Rules: .github/actions/pr-labels/rules.js. Not a
+# required check, and it only ever adds labels: one added by hand is never removed.
 
 on:
   pull_request:
@@ -24,15 +25,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Work out the section labels
-        id: sections
-        uses: ./.github/actions/pr-section-labels
+      - name: Work out the labels
+        id: labels
+        uses: ./.github/actions/pr-labels
 
       - name: Add the labels to the PR
-        if: steps.sections.outputs.labels != ''
+        if: steps.labels.outputs.labels != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          LABELS: ${{ steps.sections.outputs.labels }}
+          LABELS: ${{ steps.labels.outputs.labels }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |

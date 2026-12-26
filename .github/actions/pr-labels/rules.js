@@ -1,12 +1,13 @@
 /**
- * Which section labels (core-site, spurs-women) a PR gets from the files it changes (WEB-356).
+ * Which labels a PR gets (WEB-356): section labels from the files it changes, and type
+ * labels from its branch name, its files and its package.json.
  *
- * Used by action.yml in this folder, which label-pr-sections.yml calls. The labels match
- * the Jira ones: an issue (and now its PR) gets the label of each section it touches.
- * Why a rules module rather than actions/labeler: see
- * reference/decisions/0021-pr-section-labels-from-a-rules-module.md.
+ * Used by action.yml in this folder, which label-prs.yml calls. Why a rules module
+ * rather than actions/labeler: see reference/decisions/0021-pr-labels-from-a-rules-module.md.
  *
- * HOW MATCHING WORKS
+ * SECTION LABELS (core-site, spurs-women), matching the Jira labels: an issue (and now
+ * its PR) gets the label of each section it touches.
+ *
  *   Each changed file (repo-relative path) belongs to the FIRST bucket below with a
  *   pattern that matches it; a file matching none is core-site. Before matching, any
  *   `__tests__/` folder is dropped from the path, so a test is classified like the file
@@ -23,19 +24,46 @@
  *   file is core-site or site-wide. A PR whose files are ALL neutral (a dependency bump,
  *   a CI change) affects the whole site, so it gets both, as its Jira issue would.
  *
- * TO CHANGE IT
- *   Add a pattern to the right bucket, and a case to
- *   scripts/__tests__/pr-section-labels.test.js. Check a path locally with:
+ * TYPE LABELS
+ *   bug           the branch is bugfix/... or hotfix/... (branch names come from the Jira
+ *                 issue, see CLAUDE.md "Branch naming"; changed files can't tell a fix).
+ *   enhancement   the branch is feature/...
+ *   documentation every changed file is a doc. Most PRs update docs alongside code, so a
+ *                 PR that merely touches one doesn't get it.
+ *   dependencies  an npm dependency was upgraded: an existing entry's version changed in
+ *                 package.json's dependencies, devDependencies or overrides, an override
+ *                 was added (a security pin), or package-lock.json changed without any
+ *                 of those sections changing (npm audit fix, a transitive bump). Adding a
+ *                 new library for a feature isn't an upgrade, so it doesn't get it.
  *
- *     echo "path/to/file" | node .github/actions/pr-section-labels/rules.js
+ * TO CHANGE IT
+ *   Add a pattern to the right bucket (or a rule below), and a case to
+ *   scripts/__tests__/pr-labels.test.js. Check files locally with:
+ *
+ *     echo "path/to/file" | node .github/actions/pr-labels/rules.js --branch=feature/WEB-1-x
  *
  * Deliberately separate from detect-code-changes/rules.js: that answers "which checks
- * can this change break?", this one "which part of the site is this PR about?".
+ * can this change break?", this one "what is this PR, and which part of the site?".
  */
 
 const CORE = 'core-site';
 const SPURS = 'spurs-women';
 const LABELS = [CORE, SPURS];
+
+const BUG = 'bug';
+const ENHANCEMENT = 'enhancement';
+const DOCUMENTATION = 'documentation';
+const DEPENDENCIES = 'dependencies';
+
+const BRANCH_TYPES = [
+  { pattern: /^(bugfix|hotfix)\//, label: BUG },
+  { pattern: /^feature\//, label: ENHANCEMENT },
+];
+
+const DOC_PATTERNS = [/\.md$/i, /^reference\//];
+
+// package.json sections whose entries are npm packages and their versions.
+const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'overrides'];
 
 const BUCKETS = [
   {
@@ -95,7 +123,7 @@ const BUCKETS = [
       /^types\//,
       /^stylelint-rules\//,
       /^src\/test-utils\//,
-      /^scripts\/(vercel-ignore-build|detect-code-changes|pr-section-labels)\./,
+      /^scripts\/(vercel-ignore-build|detect-code-changes|pr-labels)\./,
       /^scripts\/lib\/preview-build-filter\./,
       // Docs about the whole repo
       /^reference\/(README|PROJECT_CONTEXT|CSS_ARCHITECTURE|BUTTON_MIGRATION|COOKIE_CONSENT|TAILWIND_MIGRATION_PLAN)\.md$/,
@@ -123,23 +151,88 @@ function labelsFor(files) {
   return LABELS.filter((label) => labels.has(label));
 }
 
-module.exports = { CORE, SPURS, LABELS, BUCKETS, bucketFor, labelsFor };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// CLI: changed files on stdin, one per line. Logs each file's bucket, then writes
+/**
+ * Whether a PR upgrades an npm dependency, from package.json before and after (parsed
+ * objects; {} if the file didn't exist) and its changed files. See TYPE LABELS above.
+ */
+function isDependencyUpgrade(files, before, after) {
+  const changedSections = DEPENDENCY_SECTIONS.filter((section) => !same(before[section], after[section]));
+  for (const section of changedSections) {
+    const old = before[section] ?? {};
+    const now = after[section] ?? {};
+    for (const name of Object.keys(now)) {
+      if (name in old ? !same(old[name], now[name]) : section === 'overrides') return true;
+    }
+  }
+  return files.includes('package-lock.json') && changedSections.length === 0;
+}
+
+/** The type labels (bug, enhancement, documentation, dependencies) for a PR. */
+function typeLabelsFor({ files, branch = '', packageBefore = {}, packageAfter = {} }) {
+  const labels = BRANCH_TYPES.filter(({ pattern }) => pattern.test(branch)).map(({ label }) => label);
+  if (files.length > 0 && files.every((file) => DOC_PATTERNS.some((pattern) => pattern.test(file)))) {
+    labels.push(DOCUMENTATION);
+  }
+  if (isDependencyUpgrade(files, packageBefore, packageAfter)) labels.push(DEPENDENCIES);
+  return labels;
+}
+
+/** Every label for a PR: its section labels, then its type labels. */
+function allLabelsFor(pr) {
+  return [...labelsFor(pr.files), ...typeLabelsFor(pr)];
+}
+
+module.exports = {
+  CORE,
+  SPURS,
+  LABELS,
+  BUG,
+  ENHANCEMENT,
+  DOCUMENTATION,
+  DEPENDENCIES,
+  BUCKETS,
+  bucketFor,
+  labelsFor,
+  isDependencyUpgrade,
+  typeLabelsFor,
+  allLabelsFor,
+};
+
+// CLI: changed files on stdin, one per line. Options:
+//   --branch=<name>                 the PR's head branch
+//   --package-before=<path>         package.json at the PR's merge base
+//   --package-after=<path>          package.json at the PR's head
+// A missing or empty package file counts as {}. Logs each file's bucket, then writes
 // `labels=<comma-separated>` to $GITHUB_OUTPUT (or stdout when run locally).
 if (require.main === module) {
   const fs = require('fs');
+  const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? '';
+  const readPackage = (file) => {
+    if (!file || !fs.existsSync(file)) return {};
+    const text = fs.readFileSync(file, 'utf8').trim();
+    return text ? JSON.parse(text) : {};
+  };
   const files = fs
     .readFileSync(0, 'utf8')
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
+  const branch = option('branch');
 
   console.log('Changed files and the bucket each one matched:');
   for (const file of files) console.log(`  ${file}  ->  ${bucketFor(file).name}`);
   if (files.length === 0) console.log('  (none)');
+  console.log(`Branch: ${branch || '(not given)'}`);
 
-  const line = `labels=${labelsFor(files).join(',')}`;
+  const labels = allLabelsFor({
+    files,
+    branch,
+    packageBefore: readPackage(option('package-before')),
+    packageAfter: readPackage(option('package-after')),
+  });
+  const line = `labels=${labels.join(',')}`;
   console.log(line);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${line}\n`);
 }

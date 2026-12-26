@@ -1,8 +1,22 @@
 const { execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { CORE, SPURS, bucketFor, labelsFor } = require('../../.github/actions/pr-section-labels/rules');
+const {
+  CORE,
+  SPURS,
+  BUG,
+  ENHANCEMENT,
+  DOCUMENTATION,
+  DEPENDENCIES,
+  bucketFor,
+  labelsFor,
+  isDependencyUpgrade,
+  typeLabelsFor,
+  allLabelsFor,
+} = require('../../.github/actions/pr-labels/rules');
 
-const RULES = path.join(__dirname, '../../.github/actions/pr-section-labels/rules.js');
+const RULES = path.join(__dirname, '../../.github/actions/pr-labels/rules.js');
 const BOTH = [CORE, SPURS];
 
 describe('bucketFor', () => {
@@ -64,7 +78,7 @@ describe('bucketFor', () => {
     ['package.json', 'neutral'],
     ['next.config.ts', 'neutral'],
     ['.github/workflows/ci.yml', 'neutral'],
-    ['.github/actions/pr-section-labels/rules.js', 'neutral'],
+    ['.github/actions/pr-labels/rules.js', 'neutral'],
     ['.claude/settings.json', 'neutral'],
     ['reference/README.md', 'neutral'],
     ['reference/decisions/0007-ci-change-gating-at-job-and-step-level.md', 'neutral'],
@@ -125,9 +139,116 @@ describe('labelsFor', () => {
   });
 });
 
+describe('typeLabelsFor: branch names', () => {
+  it.each([
+    ['bugfix/WEB-1-broken-thing', [BUG]],
+    ['hotfix/WEB-1-urgent', [BUG]],
+    ['feature/WEB-1-new-page', [ENHANCEMENT]],
+    ['refactor/WEB-1-tidy', []],
+    ['chore/WEB-1-config', []],
+    ['docs-audit-2026-12-28', []],
+    // Only a prefix counts, not the word anywhere in the name.
+    ['chore/WEB-1-feature-flags', []],
+  ])('%s gets %j', (branch, labels) => {
+    expect(typeLabelsFor({ files: ['src/app/about-me/page.tsx'], branch })).toEqual(labels);
+  });
+});
+
+describe('typeLabelsFor: documentation', () => {
+  it('labels a PR that only changes docs', () => {
+    expect(typeLabelsFor({ files: ['reference/bobbin/README.md', 'CLAUDE.md'] })).toEqual([DOCUMENTATION]);
+    expect(typeLabelsFor({ files: ['reference/regicide/RegicideRulesA4.pdf'] })).toEqual([DOCUMENTATION]);
+  });
+
+  it("doesn't label a PR that updates docs alongside code", () => {
+    expect(typeLabelsFor({ files: ['reference/bobbin/README.md', 'games/bobbin/src/engine.ts'] })).toEqual([]);
+  });
+
+  it('adds no labels for no changed files', () => {
+    expect(typeLabelsFor({ files: [] })).toEqual([]);
+  });
+});
+
+describe('isDependencyUpgrade', () => {
+  const pkg = (sections) => ({ name: 'site', scripts: { dev: 'next dev' }, ...sections });
+  const BEFORE = pkg({
+    dependencies: { next: '16.5.0', react: '19.2.0' },
+    devDependencies: { jest: '30.0.0' },
+    overrides: { jsdom: '29.1.1' },
+  });
+  const both = ['package.json', 'package-lock.json'];
+
+  it('is an upgrade when an existing dependency changes version', () => {
+    const after = pkg({ ...BEFORE, dependencies: { next: '16.6.0', react: '19.2.0' } });
+    expect(isDependencyUpgrade(both, BEFORE, after)).toBe(true);
+  });
+
+  it('is an upgrade when an existing devDependency changes version', () => {
+    const after = pkg({ ...BEFORE, devDependencies: { jest: '30.1.0' } });
+    expect(isDependencyUpgrade(both, BEFORE, after)).toBe(true);
+  });
+
+  it('is an upgrade when an override is added or changed (a security pin)', () => {
+    expect(isDependencyUpgrade(both, BEFORE, { ...BEFORE, overrides: { jsdom: '29.1.1', glob: '11.0.0' } })).toBe(true);
+    expect(isDependencyUpgrade(both, BEFORE, { ...BEFORE, overrides: { jsdom: '29.2.0' } })).toBe(true);
+  });
+
+  it('is an upgrade when only the lockfile changes (npm audit fix, a transitive bump)', () => {
+    expect(isDependencyUpgrade(['package-lock.json'], BEFORE, BEFORE)).toBe(true);
+  });
+
+  it('is an upgrade when the lockfile changes alongside a scripts-only package.json change', () => {
+    expect(isDependencyUpgrade(both, BEFORE, { ...BEFORE, scripts: { dev: 'next dev --turbo' } })).toBe(true);
+  });
+
+  it("isn't an upgrade when a new library is added for a feature", () => {
+    const after = { ...BEFORE, dependencies: { ...BEFORE.dependencies, zod: '4.0.0' } };
+    expect(isDependencyUpgrade(both, BEFORE, after)).toBe(false);
+  });
+
+  it("isn't an upgrade when a library is removed", () => {
+    const after = { ...BEFORE, devDependencies: {} };
+    expect(isDependencyUpgrade(both, BEFORE, after)).toBe(false);
+  });
+
+  it("isn't an upgrade when only scripts change", () => {
+    expect(isDependencyUpgrade(['package.json'], BEFORE, { ...BEFORE, scripts: { test: 'jest' } })).toBe(false);
+  });
+
+  it("isn't an upgrade when neither file changed", () => {
+    expect(isDependencyUpgrade(['src/app/page.tsx'], BEFORE, BEFORE)).toBe(false);
+  });
+
+  it('labels the PR dependencies through typeLabelsFor', () => {
+    const after = { ...BEFORE, dependencies: { next: '16.6.0', react: '19.2.0' } };
+    expect(typeLabelsFor({ files: both, packageBefore: BEFORE, packageAfter: after })).toEqual([DEPENDENCIES]);
+  });
+});
+
+describe('allLabelsFor', () => {
+  it('puts the section labels first, then the type labels', () => {
+    expect(allLabelsFor({ files: ['src/lib/data/matches.ts'], branch: 'bugfix/WEB-1-x' })).toEqual([SPURS, BUG]);
+  });
+
+  it('labels a docs-only Spurs PR with its section and documentation', () => {
+    expect(allLabelsFor({ files: ['reference/spurs-women/README.md'], branch: 'docs/WEB-1-x' })).toEqual([
+      SPURS,
+      DOCUMENTATION,
+    ]);
+  });
+
+  it('labels a lockfile-only audit fix as both sections plus dependencies', () => {
+    expect(allLabelsFor({ files: ['package-lock.json'], branch: 'chore/WEB-1-audit' })).toEqual([
+      CORE,
+      SPURS,
+      DEPENDENCIES,
+    ]);
+  });
+});
+
 describe('the CLI', () => {
-  const run = (input) =>
-    execFileSync('node', [RULES], { input, encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: '' } });
+  const run = (input, args = []) =>
+    execFileSync('node', [RULES, ...args], { input, encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: '' } });
 
   it('prints the labels for the files on stdin', () => {
     expect(run('src/lib/data/matches.ts\nsrc/app/about-me/page.tsx\n')).toContain('labels=core-site,spurs-women');
@@ -135,5 +256,35 @@ describe('the CLI', () => {
 
   it('prints empty labels for no input', () => {
     expect(run('')).toMatch(/^labels=$/m);
+  });
+
+  it('uses the branch and both package.json files', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-labels-'));
+    const before = path.join(dir, 'before.json');
+    const after = path.join(dir, 'after.json');
+    fs.writeFileSync(before, JSON.stringify({ dependencies: { next: '16.5.0' } }));
+    fs.writeFileSync(after, JSON.stringify({ dependencies: { next: '16.6.0' } }));
+    try {
+      const output = run('package.json\npackage-lock.json\n', [
+        '--branch=bugfix/WEB-1-x',
+        `--package-before=${before}`,
+        `--package-after=${after}`,
+      ]);
+      expect(output).toContain('labels=core-site,spurs-women,bug,dependencies');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('treats a missing or empty package file as no dependencies', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-labels-'));
+    const empty = path.join(dir, 'empty.json');
+    fs.writeFileSync(empty, '');
+    try {
+      const output = run('src/app/about-me/page.tsx\n', [`--package-before=${empty}`, '--package-after=/nope.json']);
+      expect(output).toMatch(/^labels=core-site$/m);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
