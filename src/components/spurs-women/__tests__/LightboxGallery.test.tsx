@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import LightboxGallery from '../spurs-women/LightboxGallery';
+import LightboxGallery from '../LightboxGallery';
 import type { PhotoMedia } from '@/types/media';
 
 const photos: PhotoMedia[] = [

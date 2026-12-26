@@ -422,6 +422,11 @@ jobs; `playwright.yml`: E2E across chromium/firefox/webkit;
 `validate-manifest.yml`: photo manifest) runs on PRs and pushes but doesn't
 gate the deploy. Why: [0006](./decisions/0006-direct-vercel-deploys.md); how CI
 runs only the jobs a PR's changes can affect: [0007](./decisions/0007-ci-change-gating-at-job-and-step-level.md).
+`label-prs.yml` labels each PR: `core-site` / `spurs-women` from the files it
+changes, plus `bug`, `enhancement`, `documentation` or `dependencies` from its
+branch name, files and `package.json`, using the rules in
+`.github/actions/pr-labels/rules.js`. It's not a required check. Why a rules
+module rather than actions/labeler: [0021](./decisions/0021-pr-labels-from-a-rules-module.md).
 
 Previews are skipped for PRs that can't change the site (WEB-303), to keep the
 free plan's single build slot free for production and to save Vercel's Function

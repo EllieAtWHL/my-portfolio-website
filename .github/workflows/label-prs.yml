@@ -1,0 +1,45 @@
+name: Label PRs
+
+# Adds labels to a PR (WEB-356): core-site / spurs-women from the files it changes,
+# matching the Jira labels, and bug / enhancement / documentation / dependencies from its
+# branch name, files and package.json. Rules: .github/actions/pr-labels/rules.js. Not a
+# required check, and it only ever adds labels: one added by hand is never removed.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    # A fork PR's token can't write labels, so skip rather than fail.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out the labels
+        id: labels
+        uses: ./.github/actions/pr-labels
+
+      - name: Add the labels to the PR
+        if: steps.labels.outputs.labels != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS: ${{ steps.labels.outputs.labels }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          args=()
+          IFS=, read -ra names <<< "$LABELS"
+          for name in "${names[@]}"; do args+=(-f "labels[]=$name"); done
+          # REST, not `gh pr edit`: the labels endpoint only adds, and leaves other labels alone.
+          gh api --method POST "repos/$REPO/issues/$PR_NUMBER/labels" "${args[@]}" \
+            --jq '"Labels on the PR now: " + ([.[].name] | join(", "))'

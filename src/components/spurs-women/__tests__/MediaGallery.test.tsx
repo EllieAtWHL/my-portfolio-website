@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import MediaGallery from '../spurs-women/MediaGallery';
+import MediaGallery from '../MediaGallery';
 import type { PhotoMedia } from '@/lib/data/media';
 import { fetchPhotoManifest } from '@/lib/photo-manifest';
 import { loadPhotosFromGitHub } from '@/lib/external-photo-loader';

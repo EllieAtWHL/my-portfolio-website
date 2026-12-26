@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import MatchNavigation from '../spurs-women/MatchNavigation';
+import MatchNavigation from '../MatchNavigation';
 import type { Match, MatchNavSummary } from '@/lib/data/matches';
 
 const pushMock = jest.fn();

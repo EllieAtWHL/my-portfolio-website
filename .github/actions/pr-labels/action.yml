@@ -1,0 +1,34 @@
+name: 'PR labels'
+description: >
+  Diffs a PR against its base branch and works out which labels it should carry: section
+  labels (core-site, spurs-women) from the files it changes, and type labels (bug,
+  enhancement, documentation, dependencies) from its branch name, files and package.json.
+  Used by label-prs.yml. The rules live in rules.js in this folder: edit them there, not
+  here or in the workflow.
+
+outputs:
+  labels:
+    description: "Comma-separated labels for the PR, e.g. 'core-site,bug'. Empty if nothing applies."
+    value: ${{ steps.labels.outputs.labels }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Work out the PR's labels
+      id: labels
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        HEAD_REF: ${{ github.head_ref }}
+      run: |
+        DIFF_FROM=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+        # package.json on each side, for the dependencies label. Empty if it didn't exist.
+        git show "$DIFF_FROM:package.json" > "$RUNNER_TEMP/package-before.json" 2>/dev/null || : > "$RUNNER_TEMP/package-before.json"
+        git show "$HEAD_SHA:package.json" > "$RUNNER_TEMP/package-after.json" 2>/dev/null || : > "$RUNNER_TEMP/package-after.json"
+        # Unlike detect-code-changes, renames stay on: a moved file is labelled by where it
+        # ends up, so moving a Spurs test out of a core-site folder doesn't add core-site.
+        git diff --name-only "$DIFF_FROM" "$HEAD_SHA" | node "${{ github.action_path }}/rules.js" \
+          "--branch=$HEAD_REF" \
+          "--package-before=$RUNNER_TEMP/package-before.json" \
+          "--package-after=$RUNNER_TEMP/package-after.json"
