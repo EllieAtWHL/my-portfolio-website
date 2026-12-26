@@ -130,7 +130,9 @@
   outline-offset: 2px;
 }
 
-.dark .button:focus-visible {
+/* Dark-mode focus rules are all scoped to .main-wrapper: Spurs Women has one
+   theme and keeps its own rings whatever the site-wide setting. */
+.dark .main-wrapper .button:focus-visible {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
@@ -150,8 +152,8 @@ a:focus-visible .card-link-target {
   outline-offset: 2px;
 }
 
-.dark .card-focusable:focus-visible,
-.dark a:focus-visible .card-link-target {
+.dark .main-wrapper .card-focusable:focus-visible,
+.dark .main-wrapper a:focus-visible .card-link-target {
   outline: 3px solid var(--dark-highlight);
   outline-offset: 3px;
 }
