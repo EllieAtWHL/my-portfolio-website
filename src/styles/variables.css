@@ -101,9 +101,9 @@
   --dark-border: #333;
   --light-gray: #f8f9fa;
   --warning-bg: #fff3cd;
-  --warning-bg-light: #ffeeba;
   --warning-accent: #f39c12;
   --warning-text: #856404;
+  --warning-border: #f0d78c;
   --warning-dark-bg: #8b6914;
   --warning-dark-border: #6d5610;
   --warning-dark-text: #ffeaa7;
@@ -182,8 +182,6 @@
   --light-gray-opacity-100: rgba(245, 247, 250, 1);
 
   /* Warning orange opacity variants */
-  --warning-shadow: rgba(243, 156, 18, 0.1);
-  --warning-shadow-dark: rgba(243, 156, 18, 0.2);
 
   /* Text glow */
   --text-glow-green: rgba(127, 224, 159, 0.5);

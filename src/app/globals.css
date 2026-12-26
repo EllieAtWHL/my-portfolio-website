@@ -572,20 +572,20 @@
   }
 
   /* Outdated Banner Styles */
+  /* A flat callout (WEB-354): no gradient or shadow, compact padding. */
   .outdated-banner {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    background: linear-gradient(135deg, var(--warning-bg) 0%, var(--warning-bg-light) 100%);
+    gap: 0.875rem;
+    background: var(--warning-bg);
     border: 1px solid var(--warning-border);
     border-radius: var(--corner-md);
-    padding: 1.5rem;
+    padding: 0.875rem 1.125rem;
     margin-bottom: 2rem;
-    box-shadow: 0 4px 12px var(--warning-shadow);
   }
 
   .banner-icon {
-    font-size: 2rem;
+    font-size: 1.5rem;
     flex-shrink: 0;
   }
 
@@ -594,24 +594,26 @@
   }
 
   .banner-title {
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.25rem 0;
     color: var(--warning-text);
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
   }
 
   .banner-text {
     margin: 0;
     color: var(--warning-text);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.5;
   }
 
   /* Dark mode for outdated banner */
+  /* The darker of the two browns as the fill: --warning-dark-text on it is
+     5.9:1 (it was 4.3:1 on the old gradient's lighter end, WEB-360). */
   .dark .outdated-banner {
-    background: linear-gradient(135deg, var(--warning-dark-bg) 0%, var(--warning-dark-border) 100%);
-    border-color: var(--warning-dark-border);
-    box-shadow: 0 4px 12px var(--warning-shadow-dark);
+    background: var(--warning-dark-border);
+    border-color: var(--warning-dark-bg);
   }
 
   .dark .banner-title {

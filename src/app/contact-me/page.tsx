@@ -168,7 +168,7 @@ export default function ContactMe() {
           <div className="max-w-2xl mx-auto">
             <div className="text-center">
               <h1 className="heading-1">Get In Touch</h1>
-              <p className="text-lg form-label">
+              <p className="text-lg form-label mb-6">
                 I&apos;d love to hear from you! Whether you have a question, want to collaborate, or just want to say
                 hello.
               </p>
