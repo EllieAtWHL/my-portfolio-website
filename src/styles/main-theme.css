@@ -107,8 +107,10 @@
   padding: 1rem 2rem;
   background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
   color: var(--bg-light-1);
-  border: none;
-  border-radius: 12px;
+  /* Transparent unless a variant colours it, so a primary button is the same
+     height as a secondary one (which has a visible 2px border). */
+  border: 2px solid transparent;
+  border-radius: var(--button-radius);
   text-decoration: none;
   font-weight: 600;
   font-size: 1.1rem;
@@ -150,7 +152,15 @@
 }
 
 .dark .button:focus-visible {
-  outline-color: var(--dark-accent);
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
+}
+
+/* Dark mode focus ring for everything else on the main site: 3px amber with
+   a 3px offset. Scoped to .main-wrapper so Spurs Women keeps its own. */
+.dark .main-wrapper :focus-visible {
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
 }
 
 /* A link-wrapped card (Card `clickable` with no onClick) shows its link's
@@ -163,10 +173,12 @@ a:focus-visible .card-link-target {
 
 .dark .card-focusable:focus-visible,
 .dark a:focus-visible .card-link-target {
-  outline-color: var(--dark-accent);
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
 }
 
-a:focus-visible:has(.card-link-target) {
+a:focus-visible:has(.card-link-target),
+.dark .main-wrapper a:focus-visible:has(.card-link-target) {
   outline: none;
 }
 
@@ -180,7 +192,7 @@ a:focus-visible:has(.card-link-target) {
   color: var(--brand-primary-darker);
   border: 2px solid var(--brand-primary-dark);
   padding: 1rem 2rem;
-  border-radius: 12px;
+  border-radius: var(--button-radius);
   text-decoration: none;
   font-weight: 500;
   font-size: 1.1rem;
@@ -199,53 +211,33 @@ a:focus-visible:has(.card-link-target) {
   text-decoration: none;
 }
 
-/* Dark mode button styles */
+/* Dark mode buttons: flat colour, no glow. The main action is amber with
+   dark text (never white); a secondary action is a leaf-green outline. */
+.dark .button,
 .dark .button.primary {
-  background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  color: var(--dark-text-darker);
+  background: var(--dark-highlight);
+  color: var(--dark-on-highlight);
+  box-shadow: none;
+}
+
+.dark .button:hover,
+.dark .button.primary:hover {
+  background: var(--dark-highlight-hover);
+  color: var(--dark-on-highlight);
+  box-shadow: none;
 }
 
 .dark .button.secondary {
-  color: var(--dark-text-darker);
-  border-color: var(--dark-accent);
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--accent-opacity-10);
-  display: inline-block;
-  text-align: center;
-  min-width: 150px;
+  background: transparent;
+  color: var(--dark-accent-bright);
+  border-color: var(--dark-accent-bright);
+  box-shadow: none;
 }
 
 .dark .button.secondary:hover {
-  background: var(--dark-accent);
-  color: var(--dark-text-darker);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px var(--accent-opacity-30);
-  text-decoration: none;
-}
-
-.dark .button {
-  background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  color: var(--dark-text-darker);
-}
-
-.dark .button:hover {
-  background: linear-gradient(135deg, var(--dark-accent-bright) 0%, var(--dark-accent-glow) 100%);
-}
-
-.dark .content .button.secondary {
-  background: transparent;
-  color: var(--dark-text-darker);
-  border-color: var(--dark-accent);
-}
-
-.dark .content .button.secondary:hover {
-  background: var(--dark-accent);
-  color: var(--dark-text-darker);
+  background: var(--dark-accent-bright);
+  color: var(--dark-on-leaf);
+  box-shadow: none;
 }
 
 /* Mobile nav button */
@@ -256,7 +248,7 @@ a:focus-visible:has(.card-link-target) {
 }
 
 .dark .mobile-nav-button {
-  background-color: var(--dark-bg-1);
+  background-color: var(--dark-panel);
   color: var(--dark-text);
   border: none;
 }
@@ -300,7 +292,7 @@ a:focus-visible:has(.card-link-target) {
   text-decoration: none;
   color: var(--bg-light-1);
   padding: 0.75rem 1.5rem;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   font-weight: 500;
   font-size: 16px;
   transition: all 0.3s ease;
@@ -331,11 +323,20 @@ a:focus-visible:has(.card-link-target) {
 
 /* Dark mode navbar and footer styles */
 .dark .navbar {
-  background: linear-gradient(135deg, var(--dark-nav) 0%, var(--dark-nav-light) 100%);
+  background: var(--dark-panel);
 }
 
 .dark .footer {
-  background: linear-gradient(135deg, var(--dark-nav) 0%, var(--dark-nav-light) 100%);
+  background: var(--dark-panel);
+}
+
+/* Main site only: Spurs Women's header and footer have their own colours. */
+.dark .main-wrapper .navbar {
+  border-bottom: 1px solid var(--dark-line);
+}
+
+.dark .main-wrapper .footer {
+  border-top: 1px solid var(--dark-line);
 }
 
 .dark .navbar-links li a {
@@ -366,6 +367,10 @@ a:focus-visible:has(.card-link-target) {
     padding-top: 2rem;
     transition: right 0.3s ease;
     box-shadow: -2px 0 20px var(--shadow-dark);
+  }
+
+  .dark .main-wrapper .navbar-links {
+    background: var(--dark-panel);
   }
 
   .navbar-links.active {
@@ -430,15 +435,14 @@ a:focus-visible:has(.card-link-target) {
 
 /* Dark mode page header styles */
 .dark .page-title {
-  background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background: none;
+  color: var(--dark-accent);
+  -webkit-text-fill-color: var(--dark-accent);
 }
 
 .dark .page-subtitle {
-  color: var(--dark-accent);
-  opacity: 0.8;
+  color: var(--dark-text-soft);
+  opacity: 1;
 }
 
 .dark .page-title-solid {
@@ -483,7 +487,7 @@ a:focus-visible:has(.card-link-target) {
 }
 
 .dark .highlight-link::after {
-  background: linear-gradient(90deg, var(--dark-accent), var(--dark-accent-bright));
+  background: var(--dark-accent);
 }
 
 /* Breadcrumb trail - pair with the shared Breadcrumbs component (WEB-306, first used on talk pages) */
@@ -551,7 +555,7 @@ a:focus-visible:has(.card-link-target) {
   flex-wrap: wrap;
   background: transparent;
   padding: 0.5rem;
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   width: 100%;
 }
 
@@ -560,7 +564,7 @@ a:focus-visible:has(.card-link-target) {
   background: var(--bg-white);
   color: var(--brand-primary-dark);
   border: 1px solid var(--brand-opacity-10);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   cursor: pointer;
   font-weight: 600;
   font-size: 1rem;
@@ -588,26 +592,27 @@ a:focus-visible:has(.card-link-target) {
 }
 
 .dark .tab-navigation .tab-button {
-  background: var(--dark-bg-2);
-  color: var(--dark-gray-medium);
-  border-color: transparent;
-  box-shadow: 0 1px 4px var(--shadow-dark);
+  background: var(--dark-panel);
+  color: var(--dark-text-soft);
+  border-color: var(--dark-line);
+  box-shadow: none;
 }
 
 .dark .tab-navigation .tab-button:hover {
-  background: var(--dark-bg-1);
-  color: var(--dark-gray-medium);
-  border-color: transparent;
+  background: var(--dark-panel);
+  color: var(--dark-text);
+  border-color: var(--dark-text-soft);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px var(--shadow-dark-medium);
+  box-shadow: none;
 }
 
+/* The active tab is the view's highlight, so it's the one amber element. */
 .dark .tab-navigation .tab-button.active {
-  background: var(--dark-bg-1);
-  color: var(--dark-accent);
-  border-color: var(--accent-opacity-30);
+  background: var(--dark-panel);
+  color: var(--dark-highlight);
+  border-color: var(--dark-highlight);
   transform: translateY(-1px);
-  box-shadow: 0 2px 12px var(--accent-opacity-15);
+  box-shadow: none;
 }
 
 @media (max-width: 768px) {

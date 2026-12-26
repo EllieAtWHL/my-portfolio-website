@@ -247,7 +247,7 @@ export default function ContactMe() {
                         name="first_name"
                         size={20}
                         type="text"
-                        className="w-full border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 form-input-tall"
+                        className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
                         required
                       />
                     </div>
@@ -262,7 +262,7 @@ export default function ContactMe() {
                         name="last_name"
                         size={20}
                         type="text"
-                        className="w-full border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 form-input-tall"
+                        className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
                         required
                       />
                     </div>
@@ -278,7 +278,7 @@ export default function ContactMe() {
                       name="email"
                       size={20}
                       type="email"
-                      className="w-full border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 form-input-tall"
+                      className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 form-input-tall"
                       required
                     />
                   </div>
@@ -291,7 +291,7 @@ export default function ContactMe() {
                       id="description"
                       rows={6}
                       name="description"
-                      className="w-full border border-gray-300 dark:border-gray-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200 resize-none form-textarea"
+                      className="w-full border border-gray-300 dark:border-dark-text-soft focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-highlight focus:border-transparent transition-colors duration-200 resize-none form-textarea"
                       required
                     />
                   </div>

@@ -60,3 +60,4 @@ number in the index below, and add a row to the index.
 | [0019](./0019-jsdom-override-for-jest.md) | Jest's jsdom is overridden to 29.1.1 until jest-environment-jsdom ships a patched one | Accepted |
 | [0020](./0020-commit-nextjs-agents-md.md) | The Next.js-generated `AGENTS.md` is committed and imported from `CLAUDE.md` | Accepted |
 | [0021](./0021-pr-labels-from-a-rules-module.md) | PR labels come from a tested rules module, not actions/labeler | Accepted |
+| [0022](./0022-one-look-colours-differ.md) | One look across the site, Spurs Women and the games, with only colours differing; amber highlight in dark mode | Accepted |

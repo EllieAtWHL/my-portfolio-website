@@ -42,7 +42,7 @@
   background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
   color: var(--bg-light-1);
   padding: 0.5rem 1rem;
-  border-radius: 20px;
+  border-radius: var(--corner-md);
   text-align: center;
   box-shadow: 0 4px 16px var(--brand-opacity-30);
   font-size: 0.8rem;
@@ -71,9 +71,8 @@
   text-align: center;
   padding: 2rem;
   background: linear-gradient(135deg, var(--brand-opacity-05) 0%, var(--brand-darker-opacity-05) 100%);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   border: 1px solid var(--brand-opacity-10);
-  border-left: 4px solid var(--brand-primary-dark);
 }
 
 .highlight h2 {
@@ -99,9 +98,9 @@
 .intro-section {
   padding: 1.5rem;
   background: var(--bg-white);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   box-shadow: 0 2px 16px var(--shadow-dark);
-  border-left: 4px solid var(--brand-primary-dark);
+  border: 1px solid var(--brand-opacity-10);
   transition: all 0.3s ease;
 }
 
@@ -129,9 +128,9 @@
 .accent-card {
   padding: 1.5rem;
   background: var(--bg-white);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   box-shadow: 0 2px 16px var(--shadow-dark);
-  border-left: 4px solid var(--brand-primary-dark);
+  border: 1px solid var(--brand-opacity-10);
   transition: all 0.3s ease;
   width: 100%;
   max-width: 100%;
@@ -202,16 +201,15 @@
 }
 
 .dark .profile-badge {
-  background: var(--dark-bg-2);
+  background: var(--dark-panel);
   color: var(--dark-text);
   border-color: var(--dark-accent);
   box-shadow: 0 4px 16px var(--shadow-dark-medium);
 }
 
 .dark .highlight {
-  background: linear-gradient(135deg, var(--accent-opacity-05) 0%, var(--accent-bright-opacity-05) 100%);
-  border-color: var(--accent-opacity-10);
-  border-left-color: var(--dark-accent);
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
 }
 
 .dark .highlight h2,
@@ -229,9 +227,9 @@
 }
 
 .dark .intro-section {
-  background: var(--dark-bg-opacity-50);
-  border-left-color: var(--dark-accent);
-  box-shadow: 0 2px 16px var(--shadow-dark-medium);
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
+  box-shadow: none;
 }
 
 .dark .intro-section h3 {
@@ -243,9 +241,9 @@
 }
 
 .dark .accent-card {
-  background: var(--dark-bg-opacity-50);
-  border-left-color: var(--dark-accent);
-  box-shadow: 0 2px 16px var(--shadow-dark-medium);
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
+  box-shadow: none;
 }
 
 .dark .accent-card h3 {

@@ -43,6 +43,13 @@
   --color-dark-accent: var(--dark-accent);
   --color-dark-accent-bright: var(--dark-accent-bright);
   --color-dark-gray-medium: var(--dark-gray-medium);
+  --color-dark-panel: var(--dark-panel);
+  --color-dark-line: var(--dark-line);
+  --color-dark-text-soft: var(--dark-text-soft);
+  --color-dark-highlight: var(--dark-highlight);
+  --color-dark-on-highlight: var(--dark-on-highlight);
+  --color-dark-on-leaf: var(--dark-on-leaf);
+  --color-dark-alert: var(--dark-alert);
   --color-neutral-gray: var(--neutral-gray);
 
   --background-image-brand-gradient: linear-gradient(
@@ -116,10 +123,9 @@
     text-shadow: 2px 2px 4px var(--shadow-dark);
   }
   .dark .heading-1 {
-    background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    background: none;
+    color: var(--dark-accent);
+    -webkit-text-fill-color: var(--dark-accent);
   }
 
   .heading-2 {
@@ -530,12 +536,12 @@
 
   /* Dark mode styles */
   .dark body {
-    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    background: var(--dark-bg-1);
     color: var(--dark-text);
   }
 
   .dark .content {
-    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    background: var(--dark-bg-1);
   }
 
   .content-with-footer {
@@ -545,7 +551,7 @@
   }
 
   .dark .content-with-footer {
-    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    background: var(--dark-bg-1);
     color: var(--dark-text);
   }
 
@@ -564,8 +570,7 @@
     gap: 1rem;
     background: linear-gradient(135deg, var(--warning-bg) 0%, var(--warning-bg-light) 100%);
     border: 1px solid var(--warning-border);
-    border-left: 4px solid var(--warning-accent);
-    border-radius: 12px;
+    border-radius: var(--corner-md);
     padding: 1.5rem;
     margin-bottom: 2rem;
     box-shadow: 0 4px 12px var(--warning-shadow);
@@ -598,7 +603,6 @@
   .dark .outdated-banner {
     background: linear-gradient(135deg, var(--warning-dark-bg) 0%, var(--warning-dark-border) 100%);
     border-color: var(--warning-dark-border);
-    border-left-color: var(--warning-accent);
     box-shadow: 0 4px 12px var(--warning-shadow-dark);
   }
 
@@ -620,7 +624,7 @@
     width: 100%;
     border-collapse: collapse;
     background: var(--bg-white);
-    border-radius: 12px;
+    border-radius: var(--corner-md);
     overflow: hidden;
     box-shadow: 0 4px 20px var(--shadow-dark-light);
     border: 1px solid var(--neutral-border);
@@ -686,14 +690,14 @@
 
   /* Dark mode for orgs table */
   .dark .orgs-table {
-    background: var(--dark-bg-opacity-50);
-    border-color: var(--dark-border);
-    box-shadow: 0 4px 20px var(--shadow-brand);
+    background: var(--dark-panel);
+    border-color: var(--dark-line);
+    box-shadow: none;
   }
 
   .dark .orgs-table th,
   .dark .orgs-table td {
-    border-color: var(--dark-border);
+    border-color: var(--dark-line);
   }
 
   .dark .orgs-table th {
@@ -769,15 +773,18 @@
     color: var(--dark-accent-bright) !important;
   }
 
-  /* Dark Mode Styles */
-  .dark,
+  /* Dark Mode Styles. html.dark, not bare .dark: Header and Footer also put
+     a dark class on themselves, and a bare .dark here forced them to the page
+     colour instead of the panel colour. */
+  html.dark,
   .dark .content {
-    background: linear-gradient(135deg, var(--dark-bg-2) 0%, var(--dark-bg-1) 100%) !important;
+    background: var(--dark-bg-1) !important;
     color: var(--dark-text) !important;
   }
 
-  .dark button,
-  .dark .button {
+  /* Bare <button>s only: the shared .button class has its own dark styles in
+     main-theme.css (amber main action, leaf-green outline secondary). */
+  .dark button {
     background: var(--dark-text);
     color: var(--dark-text-darker);
   }
@@ -905,7 +912,7 @@
       "Segoe UI",
       Roboto,
       sans-serif;
-    border-radius: 16px;
+    border-radius: var(--corner-md);
     background-color: var(--bg-white);
     color: var(--brand-primary-darkest);
   }
@@ -925,7 +932,7 @@
       "Segoe UI",
       Roboto,
       sans-serif;
-    border-radius: 16px;
+    border-radius: var(--corner-md);
     background-color: var(--bg-white);
     color: var(--brand-primary-darkest);
   }

@@ -41,7 +41,8 @@
   flex-direction: column;
   height: 100%;
   background: var(--bg-white);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
+  border: 1px solid var(--brand-opacity-10);
   overflow: hidden;
   box-shadow: 0 2px 16px var(--shadow-dark);
   color: var(--brand-primary-darkest);
@@ -104,7 +105,7 @@ a.project-card:focus-visible {
   font-size: 0.8rem;
   font-weight: 700;
   padding: 0.25rem 0.65rem;
-  border-radius: 999px;
+  border-radius: var(--corner-sm);
   background: var(--brand-opacity-10);
   color: var(--brand-primary-darker);
 }
@@ -143,8 +144,9 @@ a.project-card:focus-visible {
 }
 
 .dark .project-card {
-  background: var(--dark-bg-opacity-50);
-  box-shadow: 0 2px 16px var(--shadow-dark-medium);
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
+  box-shadow: none;
   color: var(--dark-text);
 }
 

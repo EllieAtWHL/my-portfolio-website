@@ -22,13 +22,31 @@
   --spurs-bg-white: #ffffff;
 
   /* Dark Theme Colors */
-  --dark-bg-1: #0a1f0a;
-  --dark-bg-2: #061506;
-  --dark-nav: #0d2d0d;
-  --dark-nav-light: #091f09;
-  --dark-text: #e8f5e8;
+  /* Dark mode palette (WEB-354): deep forest-green surfaces, pale sage text,
+     mint (--dark-accent) as the brand colour for headings, and one warm amber
+     (--dark-highlight) for the main action, active state and focus ring.
+     Depth comes from flat layers: --dark-panel is visibly lighter than the
+     page. Every text colour here is at least 5:1 on both --dark-bg-1 and
+     --dark-panel. Light mode doesn't use any of these. */
+  --dark-bg-1: #0c1f17;
+  --dark-bg-2: #0c1f17;
+  --dark-nav: #17382a;
+  --dark-nav-light: #17382a;
+  --dark-text: #edf5ee;
   --dark-accent: #a9dec2;
-  --dark-accent-bright: #6ee7b7;
+  --dark-accent-bright: #6fcf8e;
+  --dark-panel: #17382a;
+  /* Decorative borders and dividers only: at 1.5:1 on the panel it's too faint
+     to be the only outline of an input or button (use --dark-text-soft). */
+  --dark-line: #2c5240;
+  --dark-text-soft: #b3cbbc;
+  /* Amber: one main action or highlight per view. Never body text, large
+     backgrounds or decoration. Text on it is --dark-on-highlight, never white. */
+  --dark-highlight: #f2a65a;
+  --dark-highlight-hover: #f5b878;
+  --dark-on-highlight: #1d1206;
+  --dark-on-leaf: #08160f;
+  --dark-alert: #ef8a6b;
 
   --spurs-dark-bg-1: #081521;
   --spurs-dark-bg-2: #06101a;
@@ -37,7 +55,17 @@
   --spurs-dark-text: #f5f7fa;
   --spurs-dark-accent: #78bee8;
   --spurs-dark-accent-bright: #aad0e8;
-  --dark-accent-glow: #5eead4;
+
+  /* Corner radii (WEB-354): deliberately small, for a cleaner, more
+     professional look. Not named --radius-* because Tailwind v4 owns those.
+     --button-radius and --card-radius are what the shared .button class and
+     Card component use. The main site, Spurs Women and the games share these
+     shapes; only their colours differ. */
+  --corner-sm: 4px;
+  --corner-md: 6px;
+  --corner-lg: 8px;
+  --button-radius: var(--corner-md);
+  --card-radius: var(--corner-lg);
 
   /* Neutral Colors */
   --neutral-gray: #333;
@@ -107,9 +135,8 @@
   --accent-opacity-30: rgba(134, 239, 172, 0.3);
 
   /* Accent green bright (lighter shade) opacity variants */
-  --accent-bright-opacity-05: rgba(110, 231, 183, 0.05);
-  --accent-bright-opacity-10: rgba(110, 231, 183, 0.1);
-  --accent-bright-opacity-15: rgba(74, 222, 128, 0.15);
+  --accent-bright-opacity-10: rgba(111, 207, 142, 0.1);
+  --accent-bright-opacity-15: rgba(111, 207, 142, 0.15);
 
   /* Light green opacity variants */
   --bg-light-1-opacity-15: rgba(240, 249, 240, 0.15);
@@ -127,10 +154,9 @@
   --white-opacity-90: rgba(255, 255, 255, 0.9);
 
   /* Dark green opacity variants */
-  --dark-bg-opacity-30: rgba(6, 21, 6, 0.3);
-  --dark-bg-opacity-50: rgba(6, 21, 6, 0.5);
-  --dark-bg-opacity-80: rgba(6, 21, 6, 0.8);
-  --dark-bg-opacity-95: rgba(6, 21, 6, 0.95);
+  --dark-bg-opacity-30: rgba(12, 31, 23, 0.3);
+  --dark-bg-opacity-50: rgba(12, 31, 23, 0.5);
+  --dark-bg-opacity-80: rgba(12, 31, 23, 0.8);
 
   /* Spurs dark opacity variants */
   --spurs-dark-opacity-30: rgba(8, 21, 33, 0.3);

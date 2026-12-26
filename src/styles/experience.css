@@ -27,7 +27,7 @@
 }
 
 .company-logo {
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   object-fit: contain;
   background: var(--light-gray);
   padding: 8px;
@@ -152,7 +152,7 @@
 
 .modal-content {
   background: var(--bg-white);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   padding: 2rem;
   max-width: 90vw;
   max-height: 90vh;
@@ -200,7 +200,7 @@
 }
 
 .modal-content img {
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   margin-bottom: 1rem;
   box-shadow: 0 4px 20px var(--shadow-dark);
 }
@@ -226,7 +226,7 @@
 }
 
 .image-gallery img {
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   box-shadow: 0 2px 10px var(--shadow-dark);
   transition:
     transform 0.3s ease,
@@ -291,8 +291,8 @@
 }
 
 .dark .modal-content {
-  background: var(--dark-bg-opacity-95);
-  border-color: var(--accent-opacity-20);
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
   color: var(--dark-text);
 }
 

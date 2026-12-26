@@ -78,7 +78,7 @@ design, so applying the same rule to them would be a false positive.
 
 ### `variables.css`
 - **Purpose:** Centralized CSS custom properties
-- **Contains:** Color variables, background variables, font sizes, spacing values
+- **Contains:** Color variables, background variables, font sizes, spacing values, and the corner radius tokens (`--corner-sm`/`-md`/`-lg`, with `--button-radius` and `--card-radius` built on them). The dark-mode palette roles (`--dark-panel`, `--dark-line`, `--dark-text-soft`, `--dark-highlight` and friends) are described in `reference/ellieatwhl-design-system/VISUAL_LANGUAGE.md`, "Dark Mode Palette"
 - **Usage:** All other files import this first
 - **Spurs Women Tailwind replacements:** where Spurs components used to hardcode Tailwind colour utilities, the variables point at the same Tailwind tokens (`var(--color-gray-700)` etc.) rather than copied hex, so the swap changes nothing on screen. Roles with a different dark shade get a light/`-dark` pair, applied in markup as `text-[var(--spurs-result-win)] dark:text-[var(--spurs-result-win-dark)]`. Current sets: form inputs (`--spurs-input-*`, `--spurs-field-bg`); match results (`--spurs-result-win`/`-draw`/`-loss`); card text and dividers (`--spurs-text-body`/`-muted`/`-subtle`, `--spurs-divider`); table borders and row hover (`--spurs-table-border`, `--spurs-table-row-border`, `--spurs-row-hover-bg`); the match badge (`--spurs-badge-bg`/`-text`); placeholders and skeletons (`--spurs-placeholder-bg`/`-subtle`, `--spurs-surface-dark`/`-raised`); `--spurs-focus-ring-offset`; chart grid lines (`--spurs-chart-grid`); and the season chart's line colours (`--spurs-chart-series-1` to `-4`, WEB-336). On a surface that is dark in both themes (`.spurs-accent-card`, the login/profile cards), use the `-dark` value on its own with no `dark:` pair. Non-admin Spurs Women components have no gray utilities left (WEB-334). Reuse these before adding a new gray
 - **Rule:** Never add component-specific variables here - only truly global values
@@ -186,7 +186,7 @@ design, so applying the same rule to them would be a false positive.
 ### Outside `src/styles/`: Bobbin (`games/bobbin/src/styles.css`)
 - **Purpose:** Styles for the Bobbin puzzle game, a standalone Vite app at `/bobbin/` that can't use the site's React components or Tailwind build (see `reference/bobbin/README.md`)
 - **Shares, doesn't copy, the tokens:** it `@import`s this folder's `variables.css` directly, so palette changes reach Bobbin automatically
-- **Mirrors some site rules:** its `.btn-primary`/`.btn-secondary` mirror `main-theme.css`'s `.button.primary`/`.button.secondary` (as the shared `Button` renders them at size `sm`, including `globals.css`'s `.dark button` pale fill for dark secondary buttons); its panels and dialog mirror `about-me.css`'s `.accent-card`; its page background mirrors `globals.css`'s light/dark body gradients
+- **Mirrors some site rules:** its `.btn-primary`/`.btn-secondary` mirror `main-theme.css`'s `.button.primary`/`.button.secondary` (as the shared `Button` renders them at size `sm`); its panels and dialog mirror `about-me.css`'s `.accent-card`; its page background mirrors `globals.css`'s light/dark body backgrounds. Since WEB-354 those copies are behind the site (flat amber/leaf-green dark buttons, flat dark panels, smaller corners, no accent strip). [WEB-359](https://eleanormatthewman.atlassian.net/browse/WEB-359) brings them back in line
 - **Rule:** if you change one of those mirrored site rules, update Bobbin's copy in the same piece of work - nothing else will flag the drift
 
 ### `globals.css`
@@ -216,9 +216,9 @@ To avoid duplication, several global classes were created in `main-theme.css`:
 
 ### Page Headers
 - `.page-header` - Container for page headers (centered, margin-bottom)
-- `.page-title` - Gradient title (uses brand gradient)
+- `.page-title` - Title in the brand gradient in light mode, flat mint (`--dark-accent`) in dark mode
 - `.page-title-solid` - Solid color title (for pages like projects/blog)
-- `.page-subtitle` - Subtitle with opacity
+- `.page-subtitle` - Subtitle (soft text in dark mode)
 
 **Usage:**
 ```tsx

@@ -192,7 +192,7 @@ export default function AboutMe() {
                   <Button variant="primary" asChild>
                     <a href="/contact-me">Get In Touch</a>
                   </Button>
-                  <Button variant="primary" asChild>
+                  <Button variant="secondary" asChild>
                     <a href="/experience">View My Experience</a>
                   </Button>
                 </div>

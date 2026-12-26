@@ -26,6 +26,25 @@ Colour should answer one of three questions:
 
 If colour is not helping answer one of these questions, it should be reconsidered.
 
+## Dark Mode Palette
+
+Dark mode uses deep forest-green surfaces, pale sage text and one warm amber accent, like lamplight in a dark wood. The variables are in `src/styles/variables.css`.
+
+| Role | Variable | Use |
+|---|---|---|
+| Page | `--dark-bg-1` | Page background |
+| Panel | `--dark-panel` | Cards, header, footer: visibly lighter than the page |
+| Line | `--dark-line` | Decorative borders and dividers only, too faint to be the only outline of an input or button |
+| Text | `--dark-text` | Headings and body text |
+| Soft text | `--dark-text-soft` | Secondary text, captions, subtitles, input borders |
+| Brand | `--dark-accent` (mint) | Page titles, headings, links |
+| Highlight | `--dark-highlight` (amber) | The main action, active state and focus ring. One per view. Never body text, large backgrounds or decoration |
+| Text on highlight | `--dark-on-highlight` | Text on amber fills, never white |
+| Leaf | `--dark-accent-bright` | Secondary actions (outline buttons), success |
+| Alert | `--dark-alert` | Errors and alerts only |
+
+Every text colour is at least 5:1 against both the page and the panel. Light mode doesn't use the highlight colour, because amber on the light background is only 1.9:1. See decision [0022](../decisions/0022-one-look-colours-differ.md).
+
 ---
 
 # Theme Strategy
@@ -51,6 +70,12 @@ Users switching between themes should recognise:
 Only the visual presentation changes.
 
 The overall experience should remain familiar.
+
+---
+
+## One Look Across Every Section
+
+The main site, the Spurs Women section and every game share the same look and feel: corner sizes, surface treatment, button shapes, focus treatment and card style. **The only thing that differs between them is the colour palette.** New games and pages follow the same rule. See decision [0022](../decisions/0022-one-look-colours-differ.md).
 
 ---
 
@@ -93,6 +118,8 @@ Navigation containers.
 Grouped information.
 
 These provide organisation without feeling visually heavy.
+
+In dark mode, secondary surfaces are flat panels visibly lighter than the page, rather than gradients or glows. Depth comes from the layers themselves.
 
 ---
 
@@ -262,11 +289,15 @@ Components should appear as members of the same family.
 
 # Corners
 
-Rounded corners form an important part of the EllieAtWHL visual identity.
+Corners are small and consistent, which gives clean, professional edges while still avoiding harsh square boxes.
 
-The objective is to create interfaces that feel approachable without appearing playful.
+Use the corner tokens in `variables.css`, never a one-off value:
 
-Corner radius should remain consistent across similar component types.
+* `--corner-lg` (8px): cards and panels (`--card-radius`)
+* `--corner-md` (6px): buttons (`--button-radius`), inputs, tabs, banners
+* `--corner-sm` (4px): small elements such as tags, chips and nav-link hovers
+
+Circles (avatars, icon buttons) and toggles stay fully round.
 
 Avoid mixing many different corner radii within the same interface.
 
@@ -281,6 +312,8 @@ Whenever possible, prefer spacing, contrast or subtle elevation to separate cont
 When borders are required they should remain understated.
 
 Borders should organise information rather than draw attention to themselves.
+
+Don't add coloured accent strips to one edge of a card or panel (a thick left or bottom border in the brand colour). Use a 1px border on all sides, plus spacing, to separate a card from the page.
 
 ---
 

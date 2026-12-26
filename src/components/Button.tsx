@@ -28,7 +28,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseClasses = 'button transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
+    // No Tailwind focus utilities here: they'd beat the .button:focus-visible
+    // outline in main-theme.css (3px amber in dark mode) and spurs-theme.css.
+    const baseClasses = 'button transition-all duration-200';
 
     const variantClasses = {
       primary: 'button primary',
