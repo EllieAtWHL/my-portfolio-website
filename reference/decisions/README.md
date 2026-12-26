@@ -57,3 +57,4 @@ number in the index below, and add a row to the index.
 | [0016](./0016-admin-components-nested-under-spurs-women.md) | Admin components live under `components/spurs-women/`; admin hooks, lib, types and API routes stay top-level | Accepted |
 | [0017](./0017-single-destination-cards-are-one-link.md) | A card with one destination is one link across the whole card | Accepted |
 | [0018](./0018-prettier-for-code-formatting.md) | Prettier formats the code, and CI checks it | Accepted |
+| [0019](./0019-jsdom-override-for-jest.md) | Jest's jsdom is overridden to 29.1.1 until jest-environment-jsdom ships a patched one | Accepted |
