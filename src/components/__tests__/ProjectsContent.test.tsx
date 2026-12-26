@@ -14,8 +14,8 @@ describe('ProjectsContent', () => {
 
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Salesforce',
-      'Games',
       'Speaking & Media',
+      'Games',
       'Volunteering',
     ]);
     expect(screen.getByRole('tab', { name: 'Salesforce' })).toHaveAttribute('aria-selected', 'true');
