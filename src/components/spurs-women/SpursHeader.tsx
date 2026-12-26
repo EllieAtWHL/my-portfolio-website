@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { isCurrentPage } from '@/lib/utils/current-page';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -33,17 +36,10 @@ export default function Header() {
         </Link>
       </div>
 
-      <div
+      <button
+        type="button"
         className="toggle-button"
         onClick={toggleMenu}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleMenu();
-          }
-        }}
         aria-label="Toggle menu"
         aria-expanded={isMenuOpen}
         aria-controls="spurs-navbar-links"
@@ -51,13 +47,17 @@ export default function Header() {
         <span className="bar"></span>
         <span className="bar"></span>
         <span className="bar"></span>
-      </div>
+      </button>
 
       <nav id="spurs-navbar-links" className={`navbar-links spurs-links ${isMenuOpen ? 'active' : ''}`}>
         <ul>
           {navItems.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={handleLinkClick}>
+              <Link
+                href={item.href}
+                onClick={handleLinkClick}
+                aria-current={isCurrentPage(pathname, item.href, '/spurs-women') ? 'page' : undefined}
+              >
                 {item.label}
               </Link>
             </li>

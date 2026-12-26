@@ -26,8 +26,7 @@ export function GameControls({
   onUndo,
   canUndo,
 }: GameControlsProps) {
-  const buttonClasses =
-    'inline-flex items-center justify-center gap-2 w-44 whitespace-nowrap leading-none font-normal disabled:hover:[transform:none] disabled:active:[transform:none]';
+  const buttonClasses = 'inline-flex items-center justify-center gap-2 w-44 whitespace-nowrap leading-none font-normal';
 
   return (
     <div className="flex justify-center flex-wrap gap-4">

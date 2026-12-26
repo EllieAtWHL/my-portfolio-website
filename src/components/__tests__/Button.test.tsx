@@ -17,9 +17,16 @@ describe('Button Component', () => {
 
     rerender(<Button variant="ghost">Ghost</Button>);
     button = screen.getByRole('button');
-    expect(button).toHaveClass('text-gray-600', 'hover:text-gray-900');
-    // .button's light-mode gradient is a background-image, so ghost must clear it
-    expect(button).toHaveClass('bg-none', 'bg-transparent', 'shadow-none');
+    // a variant class styled in main-theme.css, not Tailwind greys
+    expect(button).toHaveClass('button', 'ghost');
+    expect(button.className).not.toMatch(/gray/);
+
+    rerender(<Button variant="link">Link</Button>);
+    button = screen.getByRole('button');
+    expect(button).toHaveClass('button', 'link');
+    // keeps the button height but drops the side padding
+    expect(button).toHaveClass('!px-1', '!py-2');
+    expect(button).not.toHaveClass('!px-4');
 
     rerender(<Button variant="spurs">Spurs</Button>);
     button = screen.getByRole('button');

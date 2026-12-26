@@ -18,7 +18,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <div className="scrollable">
           <div className="max-w-2xl mx-auto text-center">
             <h1 className="heading-1">Something went wrong</h1>
-            <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+            <p className="text-lg text-light-text-soft dark:text-dark-text-soft mb-8">
               We couldn&apos;t load this page. Please try again, or head back to the homepage.
             </p>
             <div className="flex flex-wrap justify-center gap-4">

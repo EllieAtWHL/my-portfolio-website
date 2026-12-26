@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { trackError } from '@/lib/fullstory';
+import { Button } from './Button';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -52,11 +53,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         return fallback;
       }
       return (
-        <div role="alert" className="text-center p-4 text-gray-600 dark:text-gray-400">
+        <div role="alert" className="text-center p-4 text-light-text-soft dark:text-dark-text-soft">
           <p className="mb-2">Something went wrong.</p>
-          <button type="button" onClick={this.reset} className="underline hover:no-underline">
+          <Button variant="link" type="button" onClick={this.reset}>
             Try again
-          </button>
+          </Button>
         </div>
       );
     }

@@ -10,7 +10,7 @@
     var(--spurs-dark-bg-2) 100%
   );
   color: var(--spurs-dark-text);
-  padding-top: 80px;
+  padding-top: var(--navbar-height);
 }
 
 /* Bottom clearance for the fixed footer, in two parts:
@@ -41,16 +41,19 @@
   color: var(--spurs-primary-light);
 }
 
-.spurs.navbar .navbar-links.spurs-links li a:hover {
+/* The underline shapes come from main-theme.css's .navbar-links (WEB-354);
+   these are only the Spurs colours, the same whatever the site-wide theme. */
+.spurs.navbar .navbar-links.spurs-links li a:hover,
+.spurs.navbar .navbar-links.spurs-links li a[aria-current="page"] {
   color: var(--spurs-dark-accent);
 }
 
-header.spurs.navbar .spurs-links li a::before {
-  background: linear-gradient(90deg, transparent, var(--spurs-opacity-20), transparent);
+.spurs.navbar .navbar-links.spurs-links li a:hover::after {
+  background: var(--spurs-opacity-40);
 }
 
-header.spurs.navbar .spurs-links li:hover a {
-  background: var(--spurs-opacity-15);
+.spurs.navbar .navbar-links.spurs-links li a[aria-current="page"]::after {
+  background: var(--spurs-dark-accent);
 }
 
 .spurs-wrapper h1.spurs-text {
@@ -174,6 +177,10 @@ button.lightbox-nav-button:hover {
   text-decoration: none;
 }
 
+/* Every shared Button in Spurs Women, not only the spurs variant (e.g.
+   Groundhopper's ghost hint button), gets the Spurs ring rather than the
+   main site's brand-green one, which barely shows on navy. */
+.spurs-wrapper .button:focus-visible,
 .spurs-wrapper button.spurs-button:focus-visible,
 .spurs-wrapper a.spurs-button:focus-visible {
   outline: 2px solid var(--spurs-dark-accent);

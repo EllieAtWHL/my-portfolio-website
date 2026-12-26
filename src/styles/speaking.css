@@ -10,13 +10,12 @@
   font-size: 1.3rem;
   margin-bottom: 1rem;
   color: var(--brand-primary-dark);
-  /* Section anchors (linked from Projects): clear the fixed navbar (80px) and the card's top padding. */
-  scroll-margin-top: 7.5rem;
+  /* Section anchors (linked from Projects): clear the fixed navbar and the card's top padding. */
+  scroll-margin-top: calc(var(--navbar-height) + 2.5rem);
 }
 
 .speaking-upcoming {
   border: 1px solid var(--brand-opacity-10);
-  border-left: 4px solid var(--brand-primary-dark);
 }
 
 .speaking-intro {
@@ -79,7 +78,7 @@
   width: 100%;
   height: 0;
   padding-top: calc(56.25% + 36px);
-  border-radius: 0.5rem;
+  border-radius: var(--corner-sm);
   overflow: hidden;
   background: var(--brand-opacity-10);
 }
@@ -139,7 +138,7 @@
 
 .talk-resource-source {
   padding: 0.1rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--corner-sm);
   font-size: 0.75rem;
   line-height: 1.4;
   color: var(--brand-primary-dark);
@@ -203,7 +202,7 @@
   width: 200px;
   height: 200px;
   margin: 0.75rem 0;
-  border-radius: 0.5rem;
+  border-radius: var(--corner-sm);
   background: var(--bg-white);
 }
 
@@ -221,8 +220,7 @@
 }
 
 .dark .speaking-upcoming {
-  border-color: var(--accent-opacity-10);
-  border-left-color: var(--dark-accent);
+  border-color: var(--dark-line);
 }
 
 .dark .speaking-item,

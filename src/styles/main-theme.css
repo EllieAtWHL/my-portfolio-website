@@ -23,10 +23,8 @@
 }
 
 .navbar {
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  background: var(--header-bg);
   color: var(--bg-light-1);
-  padding: 0;
-  box-shadow: 0 2px 20px var(--shadow-dark);
   position: fixed;
   top: 0;
   left: 0;
@@ -37,14 +35,14 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 2rem;
-  height: 80px;
+  height: var(--navbar-height);
 }
 
 .content {
   flex: 1;
   background: linear-gradient(135deg, var(--bg-light-1) 0%, var(--bg-light-2) 100%);
   position: relative;
-  padding-top: 80px;
+  padding-top: var(--navbar-height);
 }
 
 /* CSS Classes for Brand Colors */
@@ -57,14 +55,10 @@
 }
 
 .brand-title img {
-  height: 50px;
+  display: block;
+  height: 38px;
   width: auto;
   filter: brightness(0) invert(1);
-  transition: transform 0.3s ease;
-}
-
-.brand-title img:hover {
-  transform: scale(1.05);
 }
 
 /* Neutral color utility classes */
@@ -101,47 +95,34 @@
   color: var(--dark-accent);
 }
 
-/* Button styles */
+/* Button styles (WEB-354): flat, no shadow, and nothing moves on hover; only
+   the colour changes. Three levels: primary (solid) for the main action,
+   secondary (tonal: a soft see-through tint, so one style works on the page
+   and on cards) for other actions, and link (text with no box) for the least
+   important ones such as "previous post". All three share one font weight and
+   size, so a pair always matches. Colours only differ by section. */
 .button {
-  display: inline-block;
-  padding: 1rem 2rem;
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--brand-primary-dark);
   color: var(--bg-light-1);
   border: none;
-  border-radius: 12px;
+  border-radius: var(--button-radius);
   text-decoration: none;
   font-weight: 600;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--shadow-green);
-  position: relative;
-  overflow: hidden;
-}
-
-.button::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, var(--white-opacity-20), transparent);
-  transition: left 0.5s ease;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px var(--brand-opacity-40);
   text-decoration: none;
-  color: var(--bg-light-1);
-}
-
-.button:hover::before {
-  left: 100%;
-}
-
-.button:active {
-  transform: translateY(-1px);
 }
 
 .button:focus-visible {
@@ -149,8 +130,21 @@
   outline-offset: 2px;
 }
 
-.dark .button:focus-visible {
-  outline-color: var(--dark-accent);
+/* Dark-mode focus rules are all scoped to the main site: .main-wrapper, plus
+   the main-site parts rendered outside it - .modal-overlay for the modals
+   portalled to <body>, and .main-site-scope for the cookie banner (from the
+   root layout) and the root error page. Spurs Women has one theme and keeps
+   its own rings whatever the setting (spurs-theme.css). */
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button:focus-visible {
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
+}
+
+/* Dark mode focus ring for everything else on the main site: 3px of the
+   highlight colour with a 3px offset. Scoped to .main-wrapper so Spurs Women keeps its own. */
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) :focus-visible {
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
 }
 
 /* A link-wrapped card (Card `clickable` with no onClick) shows its link's
@@ -161,104 +155,148 @@ a:focus-visible .card-link-target {
   outline-offset: 2px;
 }
 
-.dark .card-focusable:focus-visible,
-.dark a:focus-visible .card-link-target {
-  outline-color: var(--dark-accent);
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .card-focusable:focus-visible,
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) a:focus-visible .card-link-target {
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
 }
 
-a:focus-visible:has(.card-link-target) {
+a:focus-visible:has(.card-link-target),
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) a:focus-visible:has(.card-link-target) {
   outline: none;
 }
 
 .button.primary {
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  background: var(--brand-primary-dark);
+  color: var(--bg-light-1);
+}
+
+.button.primary:not(:disabled):hover {
+  background: var(--brand-primary-darker);
   color: var(--bg-light-1);
 }
 
 .button.secondary {
-  background: transparent;
+  background: var(--brand-opacity-10);
   color: var(--brand-primary-darker);
-  border: 2px solid var(--brand-primary-dark);
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--brand-opacity-10);
-  display: inline-block;
-  text-align: center;
-  min-width: 150px;
 }
 
-.button.secondary:hover {
-  background: var(--brand-primary-dark);
-  color: var(--bg-light-1);
-  transform: translateY(-3px);
-  box-shadow: 0 4px 15px var(--shadow-dark);
-  text-decoration: none;
+.button.secondary:not(:disabled):hover {
+  background: var(--brand-opacity-20);
+  color: var(--brand-primary-darker);
 }
 
-/* Dark mode button styles */
+.button.link {
+  background: transparent;
+  color: var(--brand-primary-dark);
+}
+
+.button.link:not(:disabled):hover {
+  color: var(--brand-primary-darker);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A disabled button (faded by Button's opacity-50) keeps its resting colour
+   under the pointer, since it can't be clicked. */
+
+/* Dark mode: the main action is pearl with dark text, a secondary action a
+   leaf-green tint with pale leaf text, and a link plain leaf text. */
+.dark .button,
 .dark .button.primary {
-  background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  color: var(--dark-text-darker);
+  background: var(--dark-highlight);
+  color: var(--dark-on-highlight);
+}
+
+/* .button.primary only, not a bare .button: a bare .dark .button:hover also
+   matched Spurs Women's buttons (which carry .button too) and turned them
+   pearl on hover. */
+.dark .button.primary:not(:disabled):hover {
+  background: var(--dark-highlight-hover);
+  color: var(--dark-on-highlight);
 }
 
 .dark .button.secondary {
-  color: var(--dark-text-darker);
-  border-color: var(--dark-accent);
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--accent-opacity-10);
-  display: inline-block;
-  text-align: center;
-  min-width: 150px;
+  background: var(--accent-bright-opacity-15);
+  color: var(--dark-accent-bright);
 }
 
-.dark .button.secondary:hover {
-  background: var(--dark-accent);
-  color: var(--dark-text-darker);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px var(--accent-opacity-30);
-  text-decoration: none;
-}
-
-.dark .button {
-  background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  color: var(--dark-text-darker);
-}
-
-.dark .button:hover {
-  background: linear-gradient(135deg, var(--dark-accent-bright) 0%, var(--dark-accent-glow) 100%);
-}
-
-.dark .content .button.secondary {
-  background: transparent;
-  color: var(--dark-text-darker);
-  border-color: var(--dark-accent);
-}
-
-.dark .content .button.secondary:hover {
-  background: var(--dark-accent);
-  color: var(--dark-text-darker);
-}
-
-/* Mobile nav button */
-.mobile-nav-button {
-  background-color: var(--bg-white);
-  color: var(--brand-primary-dark);
-  border: none;
-}
-
-.dark .mobile-nav-button {
-  background-color: var(--dark-bg-1);
+.dark .button.secondary:not(:disabled):hover {
+  background: var(--accent-bright-opacity-25);
   color: var(--dark-text);
-  border: none;
+}
+
+.dark .button.link {
+  background: transparent;
+  color: var(--dark-accent);
+}
+
+.dark .button.link:not(:disabled):hover {
+  background: transparent;
+  color: var(--dark-accent-bright);
+}
+
+/* Ghost: icon-only and quiet buttons (dismiss, close, "new game"). No fill
+   until hovered. After the .dark .button rules so it beats their pearl fill at
+   equal specificity. The dark rules are scoped to the main site (as the focus
+   rules above are): in Spurs
+   Women a ghost button looks the same whatever the site-wide setting. */
+.button.ghost {
+  background: transparent;
+  color: var(--light-text-soft);
+}
+
+.button.ghost:not(:disabled):hover {
+  background: var(--brand-opacity-10);
+  color: var(--neutral-gray);
+}
+
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button.ghost {
+  background: transparent;
+  color: var(--dark-text-soft);
+}
+
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button.ghost:not(:disabled):hover {
+  background: var(--accent-bright-opacity-15);
+  color: var(--dark-text);
+}
+
+/* On the forest footer (both modes), a ghost button is pale like the
+   sun/moon icons beside it. */
+.footer .button.ghost,
+.dark .main-wrapper .footer .button.ghost {
+  color: var(--bg-light-1);
+}
+
+.footer .button.ghost:not(:disabled):hover,
+.dark .main-wrapper .footer .button.ghost:not(:disabled):hover {
+  background: var(--bg-light-1-opacity-15);
+  color: var(--bg-light-1);
+}
+
+/* London 2012's mobile menu toggle: a ghost Button laid out as a full-width
+   panel row. After the ghost rules so it beats them at equal specificity. */
+.button.mobile-nav-button {
+  justify-content: space-between;
+  border-radius: var(--card-radius);
+  background: var(--bg-white);
+  color: var(--brand-primary-dark);
+  font-weight: inherit;
+}
+
+.button.mobile-nav-button:not(:disabled):hover {
+  background: var(--bg-light-1);
+  color: var(--brand-primary-dark);
+}
+
+.dark .main-wrapper .button.mobile-nav-button {
+  background: var(--dark-panel);
+  color: var(--dark-text);
+}
+
+.dark .main-wrapper .button.mobile-nav-button:not(:disabled):hover {
+  background: var(--dark-bg-2);
+  color: var(--dark-text);
 }
 
 /* Ensure primary button with w-full spans full width */
@@ -269,10 +307,9 @@ a:focus-visible:has(.card-link-target) {
 
 /* Footer styles */
 .footer {
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  background: var(--header-bg);
   color: var(--bg-light-1);
   padding: 1.5rem 2rem;
-  box-shadow: 0 -2px 20px var(--shadow-dark);
   position: fixed;
   bottom: 0;
   left: 0;
@@ -281,7 +318,9 @@ a:focus-visible:has(.card-link-target) {
   z-index: 100;
 }
 
-/* Navbar links styles */
+/* Navbar links (WEB-354): plain text, a 2px underline under the current page
+   and a fainter one on hover, and nothing that moves. Spurs Women's navbar
+   shares these shapes and sets its own colours in spurs-theme.css. */
 .navbar-links {
   display: flex;
   align-items: center;
@@ -289,83 +328,129 @@ a:focus-visible:has(.card-link-target) {
 
 .navbar-links ul {
   display: flex;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .navbar-links li a {
   display: block;
-  text-decoration: none;
-  color: var(--bg-light-1);
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 16px;
-  transition: all 0.3s ease;
   position: relative;
-  overflow: hidden;
+  text-decoration: none;
+  color: var(--header-link);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--corner-sm);
+  font-weight: 600;
+  font-size: 15px;
+  transition: color 0.15s ease;
 }
 
-.navbar-links li a::before {
+.navbar-links li a::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, var(--bg-light-1-opacity-20), transparent);
-  transition: left 0.5s ease;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.125rem;
+  height: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 0.15s ease;
 }
 
-.navbar-links li a:hover::before {
-  left: 100%;
+.navbar-links li a:hover {
+  color: var(--bg-white);
 }
 
-.navbar-links li:hover a {
-  background: var(--bg-light-1-opacity-15);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--shadow-dark-medium);
+.navbar-links li a:hover::after {
+  background: var(--bg-light-1-opacity-50);
 }
 
-/* Dark mode navbar and footer styles */
-.dark .navbar {
-  background: linear-gradient(135deg, var(--dark-nav) 0%, var(--dark-nav-light) 100%);
+.navbar-links li a[aria-current="page"] {
+  color: var(--bg-white);
 }
 
-.dark .footer {
-  background: linear-gradient(135deg, var(--dark-nav) 0%, var(--dark-nav-light) 100%);
+.navbar-links li a[aria-current="page"]::after {
+  background: var(--bg-white);
 }
 
-.dark .navbar-links li a {
+/* The main site's Contact Me: a small solid button at the end of the bar.
+   Light on the forest bar in light mode, pearl in dark mode. */
+.navbar-links li a.navbar-cta {
+  margin-left: 0.5rem;
+  padding: 0.4375rem 0.875rem;
+  border-radius: var(--button-radius);
+  background: var(--bg-light-1);
+  color: var(--brand-primary-darker);
+  transition: background-color 0.15s ease;
+}
+
+.navbar-links li a.navbar-cta::after {
+  display: none;
+}
+
+.navbar-links li a.navbar-cta:hover,
+.navbar-links li a.navbar-cta[aria-current="page"] {
+  background: var(--bg-white);
+  color: var(--brand-primary-darker);
+}
+
+/* Main site only: Spurs Women's header and footer have their own colours. */
+.main-wrapper .navbar {
+  border-bottom: 1px solid var(--header-line);
+}
+
+.main-wrapper .footer {
+  border-top: 1px solid var(--header-line);
+}
+
+.dark .main-wrapper .navbar-links li a {
+  color: var(--dark-text-soft);
+}
+
+.dark .main-wrapper .navbar-links li a:hover,
+.dark .main-wrapper .navbar-links li a[aria-current="page"] {
   color: var(--dark-text);
 }
 
-.dark .navbar-links li:hover a {
-  background: var(--accent-bright-opacity-15);
+.dark .main-wrapper .navbar-links li a:hover::after {
+  background: var(--dark-line);
+}
+
+.dark .main-wrapper .navbar-links li a[aria-current="page"]::after {
+  background: var(--dark-highlight);
+}
+
+.dark .main-wrapper .navbar-links li a.navbar-cta {
+  background: var(--dark-highlight);
+  color: var(--dark-on-highlight);
+}
+
+.dark .main-wrapper .navbar-links li a.navbar-cta:hover,
+.dark .main-wrapper .navbar-links li a.navbar-cta[aria-current="page"] {
+  background: var(--dark-highlight-hover);
+  color: var(--dark-on-highlight);
 }
 
 /* Responsive navbar styles */
 @media (max-width: 768px) {
   .navbar {
     padding: 0 1rem;
-    height: 70px;
   }
 
   .navbar-links {
     position: fixed;
-    top: 70px;
+    top: var(--navbar-height);
     right: -100%;
     width: 100%;
-    height: calc(100vh - 70px);
-    background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+    height: calc(100vh - var(--navbar-height));
+    background: var(--header-bg);
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
     padding-top: 2rem;
     transition: right 0.3s ease;
-    box-shadow: -2px 0 20px var(--shadow-dark);
   }
 
   .navbar-links.active {
@@ -384,8 +469,41 @@ a:focus-visible:has(.card-link-target) {
   }
 
   .navbar-links li a {
-    padding: 1rem 2rem;
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
     font-size: 1.1rem;
+  }
+
+  .navbar-links li a::after {
+    left: 1.5rem;
+    right: 1.5rem;
+  }
+
+  .navbar-links li a.navbar-cta {
+    margin: 0.5rem 0 0;
+    padding: 0.625rem 1.5rem;
+  }
+}
+
+/* The main-site page body under the navbar (Experience, Projects, Contact
+   Me): one width and padding, so each page's header starts at the same
+   height (WEB-354). */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding: 0.75rem;
   }
 }
 
@@ -395,16 +513,14 @@ a:focus-visible:has(.card-link-target) {
   margin-bottom: 3rem;
 }
 
+/* One page title style for every main-site page (WEB-354): solid brand
+   colour, flat (no gradient text or shadow), so Experience, Projects, About
+   Me and the rest open at the same size and position. */
 .page-title {
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
   font-weight: 700;
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem 0;
 }
 
 .page-subtitle {
@@ -419,59 +535,29 @@ a:focus-visible:has(.card-link-target) {
   opacity: 0.9;
 }
 
-/* Alternative page title (solid color) */
-.page-title-solid {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  color: var(--brand-primary-dark);
-  margin: 0 0 1rem 0;
-  font-weight: 700;
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-}
-
 /* Dark mode page header styles */
 .dark .page-title {
-  background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--dark-accent);
 }
 
 .dark .page-subtitle {
-  color: var(--dark-accent);
-  opacity: 0.8;
+  color: var(--dark-text-soft);
+  opacity: 1;
 }
 
-.dark .page-title-solid {
-  color: var(--dark-accent);
-}
-
-/* Highlighted inline link (About Me, Speaking & Media, Experience) */
+/* The site's inline text link (About Me, Speaking & Media, Experience,
+   Regicide): brand green, semi-bold, underlined on hover. */
 .highlight-link {
   color: var(--brand-primary-dark);
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
-  transition: all 0.3s ease;
-  position: relative;
 }
 
-.highlight-link::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--brand-primary-dark), var(--dark-accent));
-  transition: width 0.3s ease;
-}
-
+/* Hover underline: the global a:hover one in globals.css. It used to add
+   its own growing ::after bar as well, which drew a second line under
+   one-line links and vanished on links that wrap. */
 .highlight-link:hover {
   color: var(--brand-primary-darker);
-}
-
-.highlight-link:hover::after {
-  width: 100%;
 }
 
 .dark .highlight-link {
@@ -480,10 +566,6 @@ a:focus-visible:has(.card-link-target) {
 
 .dark .highlight-link:hover {
   color: var(--dark-accent-bright);
-}
-
-.dark .highlight-link::after {
-  background: linear-gradient(90deg, var(--dark-accent), var(--dark-accent-bright));
 }
 
 /* Breadcrumb trail - pair with the shared Breadcrumbs component (WEB-306, first used on talk pages) */
@@ -551,7 +633,7 @@ a:focus-visible:has(.card-link-target) {
   flex-wrap: wrap;
   background: transparent;
   padding: 0.5rem;
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   width: 100%;
 }
 
@@ -559,55 +641,50 @@ a:focus-visible:has(.card-link-target) {
   padding: 1rem 2rem;
   background: var(--bg-white);
   color: var(--brand-primary-dark);
-  border: 1px solid var(--brand-opacity-10);
-  border-radius: 12px;
+  border: 1px solid var(--brand-opacity-20);
+  border-radius: var(--corner-md);
   cursor: pointer;
   font-weight: 600;
   font-size: 1rem;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
   min-width: 120px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 8px var(--shadow-dark-very-light);
 }
 
+/* Flat like the buttons (WEB-354): only colours change, no lift or shadow.
+   The selected tab is solid brand green (7.4:1 under its text); the old
+   gradient's lighter end was 4.49:1, under the 4.5:1 minimum (WEB-361). */
 .tab-navigation .tab-button:hover {
-  background: var(--bg-white);
+  background: var(--brand-opacity-10);
   color: var(--brand-primary-darker);
   border-color: var(--brand-opacity-20);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px var(--shadow-dark);
 }
 
 .tab-navigation .tab-button.active {
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  background: var(--brand-primary-dark);
   color: var(--bg-light-1);
   border-color: var(--brand-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 20px var(--brand-opacity-30);
 }
 
 .dark .tab-navigation .tab-button {
-  background: var(--dark-bg-2);
-  color: var(--dark-gray-medium);
-  border-color: transparent;
-  box-shadow: 0 1px 4px var(--shadow-dark);
+  background: var(--dark-panel);
+  color: var(--dark-text-soft);
+  border-color: var(--dark-line);
 }
 
 .dark .tab-navigation .tab-button:hover {
-  background: var(--dark-bg-1);
-  color: var(--dark-gray-medium);
-  border-color: transparent;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px var(--shadow-dark-medium);
+  background: var(--dark-panel);
+  color: var(--dark-text);
+  border-color: var(--dark-text-soft);
 }
 
+/* The active tab is the view's highlight, so it takes the highlight colour. */
 .dark .tab-navigation .tab-button.active {
-  background: var(--dark-bg-1);
-  color: var(--dark-accent);
-  border-color: var(--accent-opacity-30);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 12px var(--accent-opacity-15);
+  background: var(--dark-panel);
+  color: var(--dark-highlight);
+  border-color: var(--dark-highlight);
 }
 
 @media (max-width: 768px) {

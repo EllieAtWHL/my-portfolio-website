@@ -10,10 +10,10 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Card content').closest('.rounded-xl');
+    const card = screen.getByText('Card content').closest('[class*="--card-radius"]');
     expect(card).toBeInTheDocument();
     expect(card).toHaveClass('transition-all', 'duration-300', 'w-full', 'max-w-full');
-    expect(card).toHaveClass('bg-white', 'dark:bg-gray-800', 'shadow-lg', 'p-6', 'no-hover');
+    expect(card).toHaveClass('bg-light-panel', 'dark:bg-dark-panel', 'shadow-lg', 'p-6', 'no-hover');
   });
 
   it('applies variant classes correctly', () => {
@@ -22,7 +22,7 @@ describe('Card Component', () => {
         <p>Highlight card</p>
       </Card>
     );
-    let card = screen.getByText('Highlight card').closest('.rounded-xl');
+    let card = screen.getByText('Highlight card').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('highlight');
 
     rerender(
@@ -30,15 +30,15 @@ describe('Card Component', () => {
         <p>Bordered card</p>
       </Card>
     );
-    card = screen.getByText('Bordered card').closest('.rounded-xl');
-    expect(card).toHaveClass('border-2', 'border-gray-200', 'dark:border-gray-600');
+    card = screen.getByText('Bordered card').closest('[class*="--card-radius"]');
+    expect(card).toHaveClass('border-2', 'border-light-line', 'dark:border-dark-text-soft');
 
     rerender(
       <Card variant="accent">
         <p>Accent card</p>
       </Card>
     );
-    card = screen.getByText('Accent card').closest('.rounded-xl');
+    card = screen.getByText('Accent card').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('accent-card');
 
     rerender(
@@ -46,7 +46,7 @@ describe('Card Component', () => {
         <p>Spurs accent card</p>
       </Card>
     );
-    card = screen.getByText('Spurs accent card').closest('.rounded-xl');
+    card = screen.getByText('Spurs accent card').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('spurs-accent-card');
   });
 
@@ -56,7 +56,7 @@ describe('Card Component', () => {
         <p>Small padding</p>
       </Card>
     );
-    let card = screen.getByText('Small padding').closest('.rounded-xl');
+    let card = screen.getByText('Small padding').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('p-4');
 
     rerender(
@@ -64,7 +64,7 @@ describe('Card Component', () => {
         <p>Large padding</p>
       </Card>
     );
-    card = screen.getByText('Large padding').closest('.rounded-xl');
+    card = screen.getByText('Large padding').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('p-8');
   });
 
@@ -75,7 +75,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Accent card with small padding').closest('.rounded-xl');
+    const card = screen.getByText('Accent card with small padding').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('accent-card', 'p-4');
   });
 
@@ -86,7 +86,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('No hover').closest('.rounded-xl');
+    const card = screen.getByText('No hover').closest('[class*="--card-radius"]');
     expect(card).not.toHaveClass('hover:shadow-xl', 'hover:-translate-y-1');
   });
 
@@ -97,7 +97,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Clickable card').closest('.rounded-xl');
+    const card = screen.getByText('Clickable card').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('cursor-pointer');
   });
 
@@ -109,7 +109,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Clickable card').closest('.rounded-xl');
+    const card = screen.getByText('Clickable card').closest('[class*="--card-radius"]');
     fireEvent.click(card!);
 
     expect(handleClick).toHaveBeenCalledTimes(1);
@@ -122,7 +122,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Non-clickable card').closest('.rounded-xl');
+    const card = screen.getByText('Non-clickable card').closest('[class*="--card-radius"]');
     expect(card).not.toHaveClass('cursor-pointer');
   });
 
@@ -137,7 +137,7 @@ describe('Card Component', () => {
       </a>
     );
 
-    const card = screen.getByText('Link card').closest('.rounded-xl');
+    const card = screen.getByText('Link card').closest('[class*="--card-radius"]');
     expect(card).not.toHaveAttribute('role');
     expect(card).not.toHaveAttribute('tabindex');
     expect(card).toHaveClass('cursor-pointer', 'card-link-target', 'hover-enabled');
@@ -171,7 +171,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Custom styled card').closest('.rounded-xl');
+    const card = screen.getByText('Custom styled card').closest('[class*="--card-radius"]');
     expect(card).toHaveClass('custom-test-class');
   });
 
@@ -190,17 +190,17 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Combined props card').closest('.rounded-xl');
+    const card = screen.getByText('Combined props card').closest('[class*="--card-radius"]');
     expect(card).toHaveClass(
       'transition-all',
       'duration-300',
       'w-full',
       'max-w-full',
-      'bg-white',
-      'dark:bg-gray-800',
+      'bg-light-panel',
+      'dark:bg-dark-panel',
       'border-2',
-      'border-gray-200',
-      'dark:border-gray-600',
+      'border-light-line',
+      'dark:border-dark-text-soft',
       'shadow-lg',
       'p-8',
       'cursor-pointer',
@@ -216,7 +216,7 @@ describe('Card Component', () => {
       </Card>
     );
 
-    const card = screen.getByText('Empty className').closest('.rounded-xl');
+    const card = screen.getByText('Empty className').closest('[class*="--card-radius"]');
     expect(card).toBeInTheDocument();
     expect(card?.className).not.toContain('  '); // No double spaces
   });

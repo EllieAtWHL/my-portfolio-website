@@ -26,9 +26,9 @@ import QRCode from 'qrcode';
  */
 export const QR_COLOURS = {
   /** --brand-primary-darker */
-  modules: '#1f3f1f',
+  modules: '#1f3f30',
   /** --brand-primary-dark: finder rings and the logo tile */
-  accent: '#2d5a2d',
+  accent: '#2d5a45',
   background: '#ffffff',
 } as const;
 

@@ -31,6 +31,19 @@ export function ButtonExamples() {
         </Button>
       </div>
 
+      {/* Link buttons */}
+      <div className="flex gap-4">
+        <Button variant="link" size="sm">
+          Link Small
+        </Button>
+        <Button variant="link" size="md">
+          Link Medium
+        </Button>
+        <Button variant="link" size="lg">
+          Link Large
+        </Button>
+      </div>
+
       {/* Ghost buttons */}
       <div className="flex gap-4">
         <Button variant="ghost" size="sm">

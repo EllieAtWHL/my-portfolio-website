@@ -1,12 +1,5 @@
 /* Experience Page Styles */
 
-.experience-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  width: 100%;
-}
-
 .tab-content {
   min-height: 400px;
 }
@@ -27,7 +20,7 @@
 }
 
 .company-logo {
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   object-fit: contain;
   background: var(--light-gray);
   padding: 8px;
@@ -152,7 +145,7 @@
 
 .modal-content {
   background: var(--bg-white);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   padding: 2rem;
   max-width: 90vw;
   max-height: 90vh;
@@ -163,28 +156,26 @@
   animation: modal-slide-in 0.3s ease-out;
 }
 
-.modal-close {
+.button.modal-close,
+.dark .modal-overlay .button.modal-close {
+  /* A ghost Button that sits over the award photo, so like the London 2012
+     gallery arrows it has a dark scrim and a white cross in both modes. The
+     .dark copy beats the dark ghost rules in main-theme.css. */
   position: absolute;
   top: 1rem;
   right: 1rem;
-  background: var(--brand-primary-dark);
-  color: var(--bg-light-1);
-  border: none;
-  border-radius: 50%;
+  z-index: 1;
   width: 40px;
   height: 40px;
-  font-size: 1.5rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  z-index: 1;
+  border-radius: 50%;
+  background: var(--photo-scrim);
+  color: var(--bg-white);
 }
 
-.modal-close:hover {
-  background: var(--brand-primary-darker);
-  transform: scale(1.1);
+.button.modal-close:not(:disabled):hover,
+.dark .modal-overlay .button.modal-close:not(:disabled):hover {
+  background: var(--photo-scrim-strong);
+  color: var(--bg-white);
 }
 
 .modal-content h2 {
@@ -200,7 +191,7 @@
 }
 
 .modal-content img {
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   margin-bottom: 1rem;
   box-shadow: 0 4px 20px var(--shadow-dark);
 }
@@ -226,7 +217,7 @@
 }
 
 .image-gallery img {
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   box-shadow: 0 2px 10px var(--shadow-dark);
   transition:
     transform 0.3s ease,
@@ -291,18 +282,9 @@
 }
 
 .dark .modal-content {
-  background: var(--dark-bg-opacity-95);
-  border-color: var(--accent-opacity-20);
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
   color: var(--dark-text);
-}
-
-.dark .modal-close {
-  background: var(--dark-accent);
-  color: var(--dark-text-darker);
-}
-
-.dark .modal-close:hover {
-  background: var(--dark-accent-bright);
 }
 
 .dark .modal-content h2 {
@@ -336,10 +318,6 @@
 
 /* Responsive for Experience */
 @media (max-width: 768px) {
-  .experience-container {
-    padding: 1rem;
-  }
-
   .card-header {
     flex-direction: column;
     gap: 0.75rem;
@@ -357,10 +335,6 @@
 }
 
 @media (max-width: 480px) {
-  .experience-container {
-    padding: 0.75rem;
-  }
-
   .card-header {
     gap: 0.5rem;
     margin-bottom: 0.5rem;

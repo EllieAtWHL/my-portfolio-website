@@ -3,6 +3,7 @@
 import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import { Button } from './Button';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface ModalProps {
@@ -54,9 +55,16 @@ export default function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <button className="modal-close" onClick={onClose} aria-label="Close modal">
+        <Button
+          variant="ghost"
+          size="xs"
+          type="button"
+          className="modal-close text-2xl leading-none"
+          onClick={onClose}
+          aria-label="Close modal"
+        >
           &times;
-        </button>
+        </Button>
 
         {image && (
           // Award images come in assorted sizes: width/height 0 plus auto sizing lets

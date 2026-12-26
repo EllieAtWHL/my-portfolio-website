@@ -43,7 +43,26 @@
   --color-dark-accent: var(--dark-accent);
   --color-dark-accent-bright: var(--dark-accent-bright);
   --color-dark-gray-medium: var(--dark-gray-medium);
+  --color-dark-panel: var(--dark-panel);
+  --color-dark-line: var(--dark-line);
+  --color-dark-text-soft: var(--dark-text-soft);
+  --color-dark-highlight: var(--dark-highlight);
+  --color-dark-on-highlight: var(--dark-on-highlight);
+  --color-dark-on-leaf: var(--dark-on-leaf);
+  --color-dark-alert: var(--dark-alert);
   --color-neutral-gray: var(--neutral-gray);
+  --color-light-panel: var(--bg-white);
+  --color-light-line: var(--light-line);
+  --color-light-text-soft: var(--light-text-soft);
+  --color-light-alert: var(--light-alert);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-warning-border: var(--warning-border);
+  /* Named by role: the dark fill is the darker of the two browns (5.9:1 under
+     --warning-dark-text, WEB-360), the edge the lighter one. */
+  --color-warning-dark-fill: var(--warning-dark-border);
+  --color-warning-dark-line: var(--warning-dark-bg);
+  --color-warning-dark-text: var(--warning-dark-text);
 
   --background-image-brand-gradient: linear-gradient(
     135deg,
@@ -116,10 +135,9 @@
     text-shadow: 2px 2px 4px var(--shadow-dark);
   }
   .dark .heading-1 {
-    background: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    background: none;
+    color: var(--dark-accent);
+    -webkit-text-fill-color: var(--dark-accent);
   }
 
   .heading-2 {
@@ -223,7 +241,15 @@
 
   /* Footer and navbar links migrated to main-theme.css */
 
-  /* Mobile menu toggle */
+  /* Mobile menu toggle: a real <button>, so it needs the browser's (and the
+     bare ".dark button" rule's) background, border and padding cleared. */
+  .toggle-button,
+  .dark .toggle-button {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
   .toggle-button {
     display: none;
     flex-direction: column;
@@ -269,15 +295,15 @@
   .content-with-footer .scrollable {
     padding-bottom: 1rem;
     /* Base .scrollable's min-height assumes 160px of top+bottom chrome, but
-     .content-with-footer alone already reserves 176px (80px header
-     clearance + the 96px footer clearance above) - the 16px mismatch forced
+     .content-with-footer alone already reserves the navbar height plus the
+     6rem (96px) footer clearance above - a mismatch here forced
      every short-content page nested in .content-with-footer to be at least
      16px taller than the viewport, so it could always be scrolled even when
      everything was already visible. Correcting the constant here (rather
      than shrinking the footer clearance itself, which is a deliberate
      safety margin for tall pages) removes that forced scroll without
      touching how much clearance content gets above the fixed footer. */
-    min-height: calc(100vh - 176px);
+    min-height: calc(100vh - var(--navbar-height) - 6rem);
   }
 } /* end @layer base */
 
@@ -297,11 +323,16 @@
     position: relative;
   }
 
+  /* The one hover underline for text links site-wide (WEB-354): 2px, a
+     little below the text, in the link's own colour so it shows in dark
+     mode too. A text underline (not a drawn bar) because it follows text
+     that wraps onto a second line. */
   a:hover {
     color: var(--brand-primary-darker);
     text-decoration: underline;
-    text-decoration-color: var(--brand-primary-dark);
+    text-decoration-color: currentColor;
     text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   .dark a {
@@ -530,22 +561,22 @@
 
   /* Dark mode styles */
   .dark body {
-    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    background: var(--dark-bg-1);
     color: var(--dark-text);
   }
 
   .dark .content {
-    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    background: var(--dark-bg-1);
   }
 
   .content-with-footer {
-    padding-top: 80px;
+    padding-top: var(--navbar-height);
     padding-bottom: var(--spacing-footer-clearance);
     background: linear-gradient(135deg, var(--bg-light-1) 0%, var(--bg-light-2) 100%);
   }
 
   .dark .content-with-footer {
-    background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+    background: var(--dark-bg-1);
     color: var(--dark-text);
   }
 
@@ -558,21 +589,20 @@
   }
 
   /* Outdated Banner Styles */
+  /* A flat callout (WEB-354): no gradient or shadow, compact padding. */
   .outdated-banner {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    background: linear-gradient(135deg, var(--warning-bg) 0%, var(--warning-bg-light) 100%);
+    gap: 0.875rem;
+    background: var(--warning-bg);
     border: 1px solid var(--warning-border);
-    border-left: 4px solid var(--warning-accent);
-    border-radius: 12px;
-    padding: 1.5rem;
+    border-radius: var(--corner-md);
+    padding: 0.875rem 1.125rem;
     margin-bottom: 2rem;
-    box-shadow: 0 4px 12px var(--warning-shadow);
   }
 
   .banner-icon {
-    font-size: 2rem;
+    font-size: 1.5rem;
     flex-shrink: 0;
   }
 
@@ -581,25 +611,26 @@
   }
 
   .banner-title {
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.25rem 0;
     color: var(--warning-text);
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
   }
 
   .banner-text {
     margin: 0;
     color: var(--warning-text);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.5;
   }
 
   /* Dark mode for outdated banner */
+  /* The darker of the two browns as the fill: --warning-dark-text on it is
+     5.9:1 (it was 4.3:1 on the old gradient's lighter end, WEB-360). */
   .dark .outdated-banner {
-    background: linear-gradient(135deg, var(--warning-dark-bg) 0%, var(--warning-dark-border) 100%);
-    border-color: var(--warning-dark-border);
-    border-left-color: var(--warning-accent);
-    box-shadow: 0 4px 12px var(--warning-shadow-dark);
+    background: var(--warning-dark-border);
+    border-color: var(--warning-dark-bg);
   }
 
   .dark .banner-title {
@@ -620,7 +651,7 @@
     width: 100%;
     border-collapse: collapse;
     background: var(--bg-white);
-    border-radius: 12px;
+    border-radius: var(--corner-md);
     overflow: hidden;
     box-shadow: 0 4px 20px var(--shadow-dark-light);
     border: 1px solid var(--neutral-border);
@@ -686,14 +717,14 @@
 
   /* Dark mode for orgs table */
   .dark .orgs-table {
-    background: var(--dark-bg-opacity-50);
-    border-color: var(--dark-border);
-    box-shadow: 0 4px 20px var(--shadow-brand);
+    background: var(--dark-panel);
+    border-color: var(--dark-line);
+    box-shadow: none;
   }
 
   .dark .orgs-table th,
   .dark .orgs-table td {
-    border-color: var(--dark-border);
+    border-color: var(--dark-line);
   }
 
   .dark .orgs-table th {
@@ -769,15 +800,18 @@
     color: var(--dark-accent-bright) !important;
   }
 
-  /* Dark Mode Styles */
-  .dark,
+  /* Dark Mode Styles. html.dark, not bare .dark: Header and Footer also put
+     a dark class on themselves, and a bare .dark here forced them to the page
+     colour instead of the panel colour. */
+  html.dark,
   .dark .content {
-    background: linear-gradient(135deg, var(--dark-bg-2) 0%, var(--dark-bg-1) 100%) !important;
+    background: var(--dark-bg-1) !important;
     color: var(--dark-text) !important;
   }
 
-  .dark button,
-  .dark .button {
+  /* Bare <button>s only: the shared .button class has its own dark styles in
+     main-theme.css (pearl main action, leaf-green outline secondary). */
+  .dark button {
     background: var(--dark-text);
     color: var(--dark-text-darker);
   }
@@ -905,7 +939,7 @@
       "Segoe UI",
       Roboto,
       sans-serif;
-    border-radius: 16px;
+    border-radius: var(--corner-md);
     background-color: var(--bg-white);
     color: var(--brand-primary-darkest);
   }
@@ -925,7 +959,7 @@
       "Segoe UI",
       Roboto,
       sans-serif;
-    border-radius: 16px;
+    border-radius: var(--corner-md);
     background-color: var(--bg-white);
     color: var(--brand-primary-darkest);
   }

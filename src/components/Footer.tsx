@@ -53,13 +53,8 @@ export default function Footer() {
             onClick={openPreferences}
             aria-label="Cookie preferences"
             title="Cookie preferences"
-            // Ghost's default text-gray-*/hover:bg-gray-* assume a plain
-            // light/dark page background - the footer's background is
-            // always a colored gradient (light and dark mode alike, see
-            // .footer/.dark .footer in main-theme.css), so it needs the
-            // same --bg-light-1 the sibling sun/moon icons use instead
-            // (var(--bg-light-1): globals.css .sun-icon, .moon-icon).
-            className="p-1.5 text-[var(--bg-light-1)] hover:text-[var(--bg-light-1)] dark:text-[var(--bg-light-1)] dark:hover:text-[var(--bg-light-1)] hover:bg-white/10 dark:hover:bg-white/10"
+            // Pale on the forest footer: .footer .button.ghost in main-theme.css.
+            className="p-1.5"
           >
             <CookieIcon size={18} />
           </Button>

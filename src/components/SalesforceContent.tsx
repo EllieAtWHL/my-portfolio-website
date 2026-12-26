@@ -30,7 +30,7 @@ export default function SalesforceContent() {
   return (
     <div className="salesforce-container">
       <div className="page-header">
-        <h1 className="page-title-solid">Salesforce</h1>
+        <h1 className="page-title">Salesforce</h1>
         <p className="page-subtitle">Salesforce projects, guides and applications</p>
       </div>
 

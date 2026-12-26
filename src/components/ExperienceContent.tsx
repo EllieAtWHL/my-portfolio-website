@@ -23,7 +23,7 @@ export default function ExperienceContent() {
   const [activeTab, selectTab] = useHashTab(TAB_IDS, 'work');
 
   return (
-    <div className="experience-container">
+    <div className="page-container experience-container">
       <div className="page-header">
         <h1 className="page-title">Experience</h1>
         <div className="page-subtitle">{SALESFORCE_YEARS}+ Years of Technological Excellence</div>

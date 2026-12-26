@@ -73,16 +73,16 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
       {/* Title Section */}
       <div className="mb-12">
         <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight">REGICIDE</h1>
-        <div className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4 font-light">
+        <div className="text-xl md:text-2xl text-light-text-soft dark:text-dark-text-soft mb-4 font-light">
           A Challenging Strategic Card Game
         </div>
-        <p className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
+        <p className="max-w-2xl mx-auto text-light-text-soft dark:text-dark-text-soft">
           Regicide is a challenging card game based on a standard 52 card deck. Kickstarted by{' '}
           <a
             href="https://www.badgersfrommars.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-green-600 dark:text-green-400 hover:underline"
+            className="highlight-link"
           >
             Badgers From Mars
           </a>{' '}
@@ -116,36 +116,45 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
       <div className="max-w-4xl mx-auto mb-12">
         <h3 className="text-2xl font-semibold mb-6 text-center">Learn More & Get Your Copy</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <UniversalCard
-            variant="highlight"
-            hover={true}
-            clickable={true}
-            onClick={() => window.open('https://www.badgersfrommars.com/buy-regicide/', '_blank')}
+          {/* A real link, not a window.open() click handler, so it shows its
+              address, opens with Cmd/Ctrl-click and is announced as a link.
+              Badgers From Mars' old /buy-regicide/ page now redirects to their
+              US-dollar product list, so this points at the UK shop instead. */}
+          <a
+            href="https://badgersfrommars.com/en-gb/collections/all"
+            target="_blank"
+            rel="noopener noreferrer"
+            // no-underline: the whole card is the link, so its text shouldn't
+            // also pick up the site's underline-links-on-hover rule.
+            className="block no-underline hover:no-underline"
+            aria-label="Buy a physical copy from Badgers From Mars (opens in a new tab)"
           >
-            <div className="flex items-center gap-4">
-              <svg
-                className="w-8 h-8 flex-shrink-0 text-gray-700 dark:text-gray-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                />
-              </svg>
-              <div className="flex-1">
-                <div className="font-semibold text-gray-800 dark:text-gray-200 text-lg">Buy Physical Copy</div>
-                <div className="text-gray-600 dark:text-gray-400">Support creators</div>
+            <UniversalCard variant="highlight" hover={true} clickable={true}>
+              <div className="flex items-center gap-4">
+                <svg
+                  className="w-8 h-8 flex-shrink-0 text-gray-700 dark:text-gray-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
+                <div className="flex-1">
+                  <div className="font-semibold text-gray-800 dark:text-gray-200 text-lg">Buy Physical Copy</div>
+                  <div className="text-gray-600 dark:text-gray-400">Support creators</div>
+                </div>
+                <span className="text-green-600 dark:text-green-400 group-hover:text-green-700 dark:group-hover:text-green-300 group-hover:translate-x-2 transition-all text-2xl">
+                  →
+                </span>
               </div>
-              <span className="text-green-600 dark:text-green-400 group-hover:text-green-700 dark:group-hover:text-green-300 group-hover:translate-x-2 transition-all text-2xl">
-                →
-              </span>
-            </div>
-          </UniversalCard>
+            </UniversalCard>
+          </a>
 
           <UniversalCard variant="highlight" hover={true} clickable={true} onClick={onShowRules}>
             <div className="flex items-center gap-4">

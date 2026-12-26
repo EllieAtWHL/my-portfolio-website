@@ -53,13 +53,13 @@
   margin: 0.35rem 0 0.75rem;
 }
 
-.spurs-wrapper .groundhopper-hint-button {
+.spurs-wrapper .button.groundhopper-hint-button {
   color: var(--spurs-dark-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.spurs-wrapper .groundhopper-hint-button:hover {
+.spurs-wrapper .button.groundhopper-hint-button:not(:disabled):hover {
   background: transparent;
   color: var(--spurs-dark-accent-bright);
 }

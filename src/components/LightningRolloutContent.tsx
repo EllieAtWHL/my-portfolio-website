@@ -41,7 +41,7 @@ export default function LightningRolloutContent() {
   return (
     <div className="lightning-rollout-container">
       <div className="page-header">
-        <h1 className="page-title-solid">Salesforce Lightning Rollout Series</h1>
+        <h1 className="page-title">Salesforce Lightning Rollout Series</h1>
         <p className="page-subtitle">
           A comprehensive 3-part guide to successfully migrating from Salesforce Classic to Lightning
         </p>
