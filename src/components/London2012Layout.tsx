@@ -51,7 +51,7 @@ export default function London2012Layout({ children, date, dateTime }: London201
         </div>
 
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:block lg:w-1/4 lg:fixed lg:left-0 lg:top-20 lg:h-screen lg:border-r lg:border-brand-dark dark:lg:border-dark-accent lg:pr-4 lg:py-8 lg:pl-6">
+        <aside className="hidden lg:block lg:w-1/4 lg:fixed lg:left-0 lg:top-[var(--navbar-height)] lg:h-screen lg:border-r lg:border-brand-dark dark:lg:border-dark-accent lg:pr-4 lg:py-8 lg:pl-6">
           <div className="lg:sticky lg:top-0">
             <London2012Sidebar />
           </div>

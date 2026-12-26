@@ -45,7 +45,9 @@ export const metadata: Metadata = {
 // per-route; a plain <meta> tag here wouldn't be replaceable that way and
 // would just end up duplicated alongside the override.
 export const viewport: Viewport = {
-  themeColor: '#2d5a2d',
+  // The navbar colour, which is the same forest green in light and dark mode
+  // (--dark-panel in variables.css; a CSS variable can't be used here).
+  themeColor: '#17382a',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,10 +1,10 @@
 /* CSS Custom Properties for Color Management */
 :root {
   /* Primary Brand Colors */
-  --brand-primary-dark: #2d5a2d;
-  --brand-primary-light: #4a7c4a;
-  --brand-primary-darker: #1f3f1f;
-  --brand-primary-darkest: #1a4d1a;
+  --brand-primary-dark: #2d5a45;
+  --brand-primary-light: #4a7c65;
+  --brand-primary-darker: #1f3f30;
+  --brand-primary-darkest: #1a4d35;
 
   --spurs-primary-dark: #081521;
   --spurs-primary-light: #f5f7fa;
@@ -12,8 +12,8 @@
   --spurs-primary-darkest: #040d14;
 
   /* Light Theme Background Colors */
-  --bg-light-1: #f0f9f0;
-  --bg-light-2: #e0f5e0;
+  --bg-light-1: #f0f9f5;
+  --bg-light-2: #e0f5eb;
   --bg-white: #ffffff;
 
   --spurs-bg-med: rgb(43, 53, 65);
@@ -73,6 +73,15 @@
   --button-radius: var(--corner-md);
   --card-radius: var(--corner-lg);
 
+  /* Navbar (WEB-354). Anything that clears the fixed navbar uses
+     --navbar-height rather than a copy of the number. The main site's navbar
+     and footer are the same forest green in light and dark mode; in light
+     mode their accents are white, in dark mode pearl. */
+  --navbar-height: 60px;
+  --header-bg: var(--dark-panel);
+  --header-line: var(--dark-line);
+  --header-link: #d6e8e0;
+
   /* Neutral Colors */
   --neutral-gray: #333;
   --neutral-light-gray: #999;
@@ -80,7 +89,7 @@
 
   /* Accent Colors */
   --accent-brand: #86efac;
-  --shadow-brand: rgba(45, 90, 45, 0.3);
+  --shadow-brand: rgba(45, 90, 69, 0.3);
   --shadow-dark: rgba(0, 0, 0, 0.1);
 
   --accent-spurs: #78bee8;
@@ -99,7 +108,7 @@
   --warning-dark-border: #6d5610;
   --warning-dark-text: #ffeaa7;
   --slider-gray: #ccc;
-  --button-hover-light: #d1e7d1;
+  --button-hover-light: #d1e7dd;
 
   --spurs-button-hover-light: #b9cfff;
 
@@ -115,18 +124,18 @@
   --shadow-black-90: rgba(0, 0, 0, 0.9);
 
   /* Brand green opacity variants */
-  --brand-opacity-02: rgba(45, 90, 45, 0.02);
-  --brand-opacity-05: rgba(45, 90, 45, 0.05);
-  --brand-opacity-10: rgba(45, 90, 45, 0.1);
-  --brand-opacity-15: rgba(45, 90, 45, 0.15);
-  --brand-opacity-20: rgba(45, 90, 45, 0.2);
-  --brand-opacity-25: rgba(45, 90, 45, 0.25);
-  --brand-opacity-30: rgba(45, 90, 45, 0.3);
-  --brand-opacity-40: rgba(45, 90, 45, 0.4);
-  --brand-opacity-50: rgba(45, 90, 45, 0.5);
+  --brand-opacity-02: rgba(45, 90, 69, 0.02);
+  --brand-opacity-05: rgba(45, 90, 69, 0.05);
+  --brand-opacity-10: rgba(45, 90, 69, 0.1);
+  --brand-opacity-15: rgba(45, 90, 69, 0.15);
+  --brand-opacity-20: rgba(45, 90, 69, 0.2);
+  --brand-opacity-25: rgba(45, 90, 69, 0.25);
+  --brand-opacity-30: rgba(45, 90, 69, 0.3);
+  --brand-opacity-40: rgba(45, 90, 69, 0.4);
+  --brand-opacity-50: rgba(45, 90, 69, 0.5);
 
   /* Brand darker green opacity variants */
-  --brand-darker-opacity-05: rgba(31, 63, 31, 0.05);
+  --brand-darker-opacity-05: rgba(31, 63, 48, 0.05);
 
   /* Spurs blue opacity variants */
   --spurs-opacity-15: rgba(120, 190, 232, 0.15);
@@ -145,11 +154,11 @@
   --accent-bright-opacity-25: rgba(111, 207, 142, 0.25);
 
   /* Light green opacity variants */
-  --bg-light-1-opacity-15: rgba(240, 249, 240, 0.15);
-  --bg-light-1-opacity-20: rgba(240, 249, 240, 0.2);
-  --bg-light-1-opacity-30: rgba(240, 249, 240, 0.3);
-  --bg-light-1-opacity-50: rgba(240, 249, 240, 0.5);
-  --bg-light-1-opacity-80: rgba(240, 249, 240, 0.8);
+  --bg-light-1-opacity-15: rgba(240, 249, 245, 0.15);
+  --bg-light-1-opacity-20: rgba(240, 249, 245, 0.2);
+  --bg-light-1-opacity-30: rgba(240, 249, 245, 0.3);
+  --bg-light-1-opacity-50: rgba(240, 249, 245, 0.5);
+  --bg-light-1-opacity-80: rgba(240, 249, 245, 0.8);
 
   /* White opacity variants */
   --white-opacity-20: rgba(255, 255, 255, 0.2);
@@ -180,7 +189,7 @@
   --text-glow-green: rgba(127, 224, 159, 0.5);
 
   /* Existing specific variables (for backward compatibility) */
-  --brand-bg-opacity-05: rgba(45, 90, 45, 0.05);
+  --brand-bg-opacity-05: rgba(45, 90, 69, 0.05);
   --accent-bg-opacity-05: rgba(134, 239, 172, 0.05);
 
   /* 404 page illustration */
@@ -270,4 +279,10 @@
   --spurs-chart-series-2: var(--spurs-dark-accent-bright);
   --spurs-chart-series-3: #b9cfff;
   --spurs-chart-series-4: #e8ecf1;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --navbar-height: 56px;
+  }
 }

@@ -71,6 +71,8 @@ Only the visual presentation changes.
 
 The overall experience should remain familiar.
 
+Both themes use the same family of forest greens (hue about 152°), so they read as one product rather than two. Light mode is the lighter end of that family, dark mode the darker end. The navbar and footer are the same forest green in both, with white accents in light mode and pearl in dark mode. Pearl is a dark-mode colour only: on the light page a pearl fill is too close to the background to show where a button starts. See decision [0022](../decisions/0022-one-look-colours-differ.md).
+
 ---
 
 ## One Look Across Every Section

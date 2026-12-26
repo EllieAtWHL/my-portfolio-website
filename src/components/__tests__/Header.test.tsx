@@ -8,13 +8,14 @@ jest.mock('next/link', () => {
     children,
     href,
     onClick,
+    ...rest
   }: {
     children: React.ReactNode;
     href: string;
     onClick?: () => void;
   }) {
     return (
-      <a href={href} onClick={onClick}>
+      <a href={href} onClick={onClick} {...rest}>
         {children}
       </a>
     );
@@ -41,6 +42,11 @@ jest.mock('next/image', () => {
   };
 });
 
+const mockPathname = jest.fn(() => '/about-me');
+jest.mock('next/navigation', () => ({
+  usePathname: () => mockPathname(),
+}));
+
 // Mock ThemeProvider
 jest.mock('../ThemeProvider', () => ({
   useTheme: () => ({ isDarkMode: false }),
@@ -49,6 +55,7 @@ jest.mock('../ThemeProvider', () => ({
 describe('Header Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPathname.mockReturnValue('/about-me');
   });
 
   it('renders logo and navigation items', () => {
@@ -85,13 +92,35 @@ describe('Header Component', () => {
     expect(spursLink).toHaveAttribute('href', '/spurs-women');
   });
 
-  it('renders menu toggle button with correct attributes', () => {
+  it('renders the menu toggle as a real button, so the keyboard works without extra handlers', () => {
     render(<Header />);
 
-    const toggleButton = screen.getByLabelText('Toggle menu');
-    expect(toggleButton).toBeInTheDocument();
-    expect(toggleButton).toHaveAttribute('role', 'button');
-    expect(toggleButton).toHaveAttribute('tabIndex', '0');
+    const toggleButton = screen.getByRole('button', { name: 'Toggle menu' });
+    expect(toggleButton.tagName).toBe('BUTTON');
+    expect(toggleButton).toHaveAttribute('type', 'button');
+  });
+
+  it('marks the current page with aria-current', () => {
+    render(<Header />);
+
+    expect(screen.getByText('About Me').closest('a')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Home').closest('a')).not.toHaveAttribute('aria-current');
+    expect(screen.getByText('Experience').closest('a')).not.toHaveAttribute('aria-current');
+  });
+
+  it('keeps a section marked on the pages beneath it, but not Home', () => {
+    mockPathname.mockReturnValue('/experience/salesforce');
+    render(<Header />);
+
+    expect(screen.getByText('Experience').closest('a')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Home').closest('a')).not.toHaveAttribute('aria-current');
+  });
+
+  it('shows Contact Me as the navbar button', () => {
+    render(<Header />);
+
+    expect(screen.getByText('Contact Me').closest('a')).toHaveClass('navbar-cta');
+    expect(screen.getByText('Projects').closest('a')).not.toHaveClass('navbar-cta');
   });
 
   it('renders three bars in toggle button', () => {
@@ -116,43 +145,6 @@ describe('Header Component', () => {
 
     // Click to close
     fireEvent.click(toggleButton);
-    expect(nav).not.toHaveClass('active');
-  });
-
-  it('toggles menu when Enter key is pressed on toggle button', () => {
-    render(<Header />);
-
-    const toggleButton = screen.getByLabelText('Toggle menu');
-    const nav = screen.getByRole('navigation');
-
-    // Initially closed
-    expect(nav).not.toHaveClass('active');
-
-    // Press Enter to open
-    fireEvent.keyDown(toggleButton, { key: 'Enter' });
-    expect(nav).toHaveClass('active');
-  });
-
-  it('toggles menu when Space key is pressed on toggle button', () => {
-    render(<Header />);
-
-    const toggleButton = screen.getByLabelText('Toggle menu');
-    const nav = screen.getByRole('navigation');
-
-    // Press the actual space character (e.key === ' '), not the unrelated
-    // "Space" string some other keyboard events use for e.code
-    fireEvent.keyDown(toggleButton, { key: ' ' });
-    expect(nav).toHaveClass('active');
-  });
-
-  it('does not toggle menu for other keys', () => {
-    render(<Header />);
-
-    const toggleButton = screen.getByLabelText('Toggle menu');
-    const nav = screen.getByRole('navigation');
-
-    // Press an unrelated key
-    fireEvent.keyDown(toggleButton, { key: 'Tab' });
     expect(nav).not.toHaveClass('active');
   });
 

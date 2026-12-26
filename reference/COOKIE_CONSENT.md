@@ -194,7 +194,7 @@ container styling and the `Button` `variant` prop accordingly:
   "spurs secondary" style in the codebase - `FormModal.tsx`'s
   Cancel/Delete/Submit buttons follow the same one-variant-for-everything
   pattern), and the container reuses the `spurs-wrapper` CSS class directly
-  (with its `padding-top: 80px` reset to `pt-4` for this bottom-fixed
+  (with its `padding-top: var(--navbar-height)` reset to `pt-4` for this bottom-fixed
   context) rather than duplicating spurs-theme.css's navy gradient.
 
 Every banner button is pinned to an explicit `w-36 min-w-36` because

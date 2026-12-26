@@ -1,4 +1,4 @@
-# 0022. One look across the site, with only colours differing; flat three-level buttons
+# 0022. One look across the site, with only colours differing; flat buttons, one forest green, slim navbar
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
@@ -55,8 +55,25 @@ pair (600 and 500), and a 150px minimum width on the outline button.
   outlined secondaries (option A), and over text links for every secondary
   action, which read as links rather than controls in game toolbars and
   forms.
-- Light mode keeps its colours. The pearl highlight would be invisible on the
-  light background, so it is dark mode only.
+- **Light mode uses the same forest greens as dark mode.** Its greens were a
+  pure grass green (hue 120°) while dark mode's surfaces are a blue-leaning
+  forest green (about 155°), so the two modes read as different families.
+  Every light-mode green was turned to 152°, keeping its lightness and
+  saturation, so contrast is unchanged (light text on the brand green stays
+  7.4:1). Ellie chose this over meeting in the middle (which would have shifted
+  the approved dark palette) and over adding pearl to light mode.
+- **Pearl stays dark mode only.** A pearl fill on the light page is 1.1:1
+  against it, so a pearl button's shape would almost disappear (WCAG 1.4.11
+  asks for 3:1). A pearl button with a green edge passes, but makes the main
+  action quieter than the solid green one, and Ellie preferred the solid
+  green.
+- **One slim navbar and footer, the same forest green in both modes.** The
+  navbar is 60px (56px on phones), was 80px. Links are plain text with a 2px
+  underline under the current page (`aria-current`) and a fainter one on
+  hover, with no shine, jump or box. Contact Me is a small solid button at
+  the end of the bar. In light mode the accents are white, in dark mode the
+  underline and Contact Me are pearl. Spurs Women's navbar shares the shapes
+  in its own colours.
 
 ## Consequences
 

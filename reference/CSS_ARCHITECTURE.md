@@ -87,7 +87,7 @@ design, so applying the same rule to them would be a false positive.
 - **Purpose:** Global theme styles used across the entire site
 - **Contains:**
   - Button styles (`.button`, `.button.primary`, `.button.secondary`)
-  - Navbar styles (`.navbar`, `.navbar-links`)
+  - Navbar styles (`.navbar`, `.navbar-links`, `.navbar-cta`). The bar is `--navbar-height` tall (60px, 56px on phones, in `variables.css`); anything that clears the fixed navbar (`.content`, `.content-with-footer`, `.spurs-wrapper`, the London 2012 sidebar, the Speaking anchors) uses that token rather than a copy of the number. The current page is marked with `aria-current="page"` (set by `isCurrentPage` in `src/lib/utils/current-page.ts`) and styled from that attribute. Spurs Women's `SpursHeader` shares the shapes and sets only its colours in `spurs-theme.css`
   - Footer styles (`.footer`)
   - Global page header classes (`.page-header`, `.page-title`, `.page-subtitle`, `.page-title-solid`)
   - Form label styles (`.form-label`)
