@@ -33,6 +33,6 @@ test.describe('Contact Me page', () => {
     await page.getByRole('button', { name: 'Send Message' }).click();
 
     await expect(page).toHaveURL('/contact-me/thank-you', { timeout: 5000 });
-    await expect(page.getByRole('heading', { name: 'Thank You!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Thank you', level: 1 })).toBeVisible();
   });
 });

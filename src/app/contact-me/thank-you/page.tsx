@@ -3,8 +3,10 @@
 import MainSitePage from '@/components/MainSitePage';
 import Link from 'next/link';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { useEffect } from 'react';
 import { trackEvent, trackPageView } from '@/lib/fullstory';
+import { LINKTREE_URL } from '@/lib/site';
 
 export default function ThankYou() {
   useEffect(() => {
@@ -23,64 +25,28 @@ export default function ThankYou() {
     <MainSitePage>
       <div className="content-with-footer">
         <div className="scrollable">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg
-                  className="w-10 h-10 text-green-600 dark:text-green-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h1 className="heading-1">Thank You!</h1>
-              <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
-                Your message has been successfully submitted.
-              </p>
-              <p className="text-lg text-gray-600 dark:text-gray-400 mb-12">
-                I&apos;ll get back to you as soon as possible. Looking forward to connecting with you!
-              </p>
+          <div className="max-w-2xl mx-auto">
+            <div className="page-header">
+              <h1 className="page-title">Thank you</h1>
+              <p className="page-subtitle">Your message is on its way to me</p>
             </div>
 
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-100 dark:border-gray-700">
-              <div className="space-y-4">
-                <h2 className="heading-2">What happens next?</h2>
-                <div className="grid md:grid-cols-3 gap-6 text-left">
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <span className="text-blue-600 dark:text-blue-400 font-bold">1</span>
-                    </div>
-                    <h3 className="heading-3 mb-2">Review</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">I&apos;ll review your message carefully</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <span className="text-purple-600 dark:text-purple-400 font-bold">2</span>
-                    </div>
-                    <h3 className="heading-3 mb-2">Respond</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">I&apos;ll craft a thoughtful response</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <span className="text-green-600 dark:text-green-400 font-bold">3</span>
-                    </div>
-                    <h3 className="heading-3 mb-2">Connect</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">We&apos;ll connect via email or call</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 space-y-4">
-                <Button variant="primary" size="lg" fullWidth asChild>
-                  <Link href="/">Return to Home</Link>
+            <Card variant="highlight" padding="lg">
+              <p>
+                Thanks for getting in touch. I read every message that comes through this form myself, and I&apos;ll
+                reply by email as soon as I can.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button variant="primary" size="lg" asChild>
+                  <Link href="/">Back to home</Link>
                 </Button>
-                <Button variant="secondary" size="lg" fullWidth asChild>
-                  <Link href="/experience">View My Experience</Link>
+                <Button variant="secondary" size="lg" asChild>
+                  <a href={LINKTREE_URL} target="_blank" rel="noopener noreferrer">
+                    Find me elsewhere
+                  </a>
                 </Button>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </div>
