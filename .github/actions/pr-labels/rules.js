@@ -104,7 +104,7 @@ const BUCKETS = [
       /^src\/app\/favicon\.ico$/,
       /^src\/csp\./,
       /^src\/styles\/(variables|main-theme|not-found)\.css$/,
-      /^src\/components\/(Button|Card|ConsentGatedEmbed|ConsentGatedVercelScripts|CookieConsentBanner|CookieConsentProvider|CookieIcon|CookiePreferencesButton|ErrorBoundary|FullStoryLoader|OfflineBanner|ServiceWorkerRegistration|SkipLink|ThemeProvider)\./,
+      /^src\/components\/(Button|Card|ChevronIcon|ConsentGatedEmbed|ConsentGatedVercelScripts|CookieConsentBanner|CookieConsentProvider|CookieIcon|CookiePreferencesButton|ErrorBoundary|FullStoryLoader|OfflineBanner|ServiceWorkerRegistration|SkipLink|ThemeProvider)\./,
       /^src\/hooks\/(useFocusTrap|useFullStory)\./,
       /^src\/lib\/(fullstory|site|utils)\./,
       /^src\/lib\/utils\/date\./,

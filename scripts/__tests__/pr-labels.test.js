@@ -68,6 +68,8 @@ describe('bucketFor', () => {
     ['src/app/globals.css', 'site-wide'],
     ['src/styles/variables.css', 'site-wide'],
     ['src/components/Button.tsx', 'site-wide'],
+    ['src/components/ChevronIcon.tsx', 'site-wide'],
+    ['src/components/__tests__/ChevronIcon.test.tsx', 'site-wide'],
     ['src/components/CookieConsentBanner.tsx', 'site-wide'],
     ['src/lib/utils/date.ts', 'site-wide'],
     ['public/sw.js', 'site-wide'],
