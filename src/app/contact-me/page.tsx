@@ -57,7 +57,6 @@ declare global {
 
 export default function ContactMe() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [captchaError, setCaptchaError] = useState(false);
   const { hasConsent, isConsentKnown, choices, saveChoices } = useCookieConsent();
   const allowsRecaptcha = hasConsent('spamProtection');
@@ -161,35 +160,6 @@ export default function ContactMe() {
     // For production, submit to Salesforce normally
     form.submit();
   };
-
-  if (submitStatus === 'success') {
-    return (
-      <MainSitePage>
-        <div className="content-with-footer">
-          <div className="scrollable">
-            <div className="max-w-2xl mx-auto text-center">
-              <div className="mb-8">
-                <div className="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg
-                    className="w-10 h-10 text-green-600 dark:text-green-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <h1 className="heading-1">Thank You!</h1>
-                <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
-                  Your message has been successfully submitted.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </MainSitePage>
-    );
-  }
 
   return (
     <MainSitePage>
