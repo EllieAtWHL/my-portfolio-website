@@ -113,9 +113,9 @@ export default function ProjectsContent() {
   const [activeTab, selectTab] = useHashTab(PROJECT_TAB_IDS, 'salesforce');
 
   return (
-    <div className="projects-container">
+    <div className="page-container">
       <div className="page-header">
-        <h1 className="page-title-solid">Projects</h1>
+        <h1 className="page-title">Projects</h1>
         <div className="page-subtitle">From Salesforce development to creative coding adventures</div>
       </div>
 

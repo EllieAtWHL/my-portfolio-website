@@ -165,10 +165,10 @@ export default function ContactMe() {
     <MainSitePage>
       <div className="content-with-footer">
         <div className="scrollable">
-          <div className="max-w-2xl mx-auto">
-            <div className="text-center">
-              <h1 className="heading-1">Get In Touch</h1>
-              <p className="text-lg form-label mb-6">
+          <div className="page-container max-w-2xl">
+            <div className="page-header">
+              <h1 className="page-title">Get In Touch</h1>
+              <p className="page-subtitle">
                 I&apos;d love to hear from you! Whether you have a question, want to collaborate, or just want to say
                 hello.
               </p>

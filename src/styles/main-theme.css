@@ -483,22 +483,42 @@ a:focus-visible:has(.card-link-target),
   }
 }
 
+/* The main-site page body under the navbar (Experience, Projects, Contact
+   Me): one width and padding, so each page's header starts at the same
+   height (WEB-354). */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding: 0.75rem;
+  }
+}
+
 /* Common page header styles */
 .page-header {
   text-align: center;
   margin-bottom: 3rem;
 }
 
+/* One page title style for every main-site page (WEB-354): solid brand
+   colour, flat (no gradient text or shadow), so Experience, Projects, About
+   Me and the rest open at the same size and position. */
 .page-title {
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
   font-weight: 700;
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem 0;
 }
 
 .page-subtitle {
@@ -513,29 +533,14 @@ a:focus-visible:has(.card-link-target),
   opacity: 0.9;
 }
 
-/* Alternative page title (solid color) */
-.page-title-solid {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  color: var(--brand-primary-dark);
-  margin: 0 0 1rem 0;
-  font-weight: 700;
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-}
-
 /* Dark mode page header styles */
 .dark .page-title {
-  background: none;
   color: var(--dark-accent);
-  -webkit-text-fill-color: var(--dark-accent);
 }
 
 .dark .page-subtitle {
   color: var(--dark-text-soft);
   opacity: 1;
-}
-
-.dark .page-title-solid {
-  color: var(--dark-accent);
 }
 
 /* Highlighted inline link (About Me, Speaking & Media, Experience) */

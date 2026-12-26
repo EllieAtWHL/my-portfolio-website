@@ -1,12 +1,5 @@
 /* Projects Page Styles (WEB-275). Tabs come from the shared .tab-navigation in main-theme.css. */
 
-.projects-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  width: 100%;
-}
-
 .projects-panel-intro {
   display: flex;
   flex-wrap: wrap;
@@ -188,22 +181,12 @@ a.project-card:focus-visible {
 
 /* Responsive for Projects */
 @media (max-width: 768px) {
-  .projects-container {
-    padding: 1rem;
-  }
-
   .projects-grid {
     gap: 1rem;
   }
 
   .project-card-media {
     height: 140px;
-  }
-}
-
-@media (max-width: 480px) {
-  .projects-container {
-    padding: 0.75rem;
   }
 }
 

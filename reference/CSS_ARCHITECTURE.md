@@ -89,7 +89,7 @@ design, so applying the same rule to them would be a false positive.
   - Button styles (`.button`, `.button.primary`, `.button.secondary`)
   - Navbar styles (`.navbar`, `.navbar-links`, `.navbar-cta`). The bar is `--navbar-height` tall (60px, 56px on phones, in `variables.css`); anything that clears the fixed navbar (`.content`, `.content-with-footer`, `.spurs-wrapper`, the London 2012 sidebar, the Speaking anchors) uses that token rather than a copy of the number. The current page is marked with `aria-current="page"` (set by `isCurrentPage` in `src/lib/utils/current-page.ts`) and styled from that attribute. Spurs Women's `SpursHeader` shares the shapes and sets only its colours in `spurs-theme.css`
   - Footer styles (`.footer`)
-  - Global page header classes (`.page-header`, `.page-title`, `.page-subtitle`, `.page-title-solid`)
+  - Global page header classes (`.page-container`, `.page-header`, `.page-title`, `.page-subtitle`). `.page-container` is the page body's width and padding, shared by Experience, Projects and Contact Me so their headers start at the same height
   - Form label styles (`.form-label`)
   - Highlighted inline link (`.highlight-link`), used on About Me, Speaking & Media, Experience and Projects
   - Breadcrumb trail (`.breadcrumbs`, `.breadcrumbs-separator`, `.breadcrumbs-chevron`), rendered by the shared `Breadcrumbs` component, first used on talk pages (WEB-306). Under 768px the current page (the last step) is visually hidden, since it repeats the page heading, but stays readable by screen readers. In this file because any page can use the component, like `TabNavigation` below
@@ -121,7 +121,7 @@ design, so applying the same rule to them would be a false positive.
 ### `projects.css`
 - **Purpose:** Projects page specific styles
 - **Contains:**
-  - `.projects-container`, `.projects-panel-intro`, `.projects-more-link`
+  - `.projects-panel-intro`, `.projects-more-link` (the page width and padding come from the shared `.page-container`)
   - `.projects-grid` and the project cards: `.project-card` (a link, or a flatter dashed `.coming-soon` card with no link), `.project-card-media`, `.project-card-body`, `.project-tag`, `.coming-soon-tag`, `.project-card-title`, `.project-card-description`
   - Tabs reuse the shared `.tab-navigation` from `main-theme.css`
   - Dark mode variants
@@ -216,8 +216,7 @@ To avoid duplication, several global classes were created in `main-theme.css`:
 
 ### Page Headers
 - `.page-header` - Container for page headers (centered, margin-bottom)
-- `.page-title` - Title in the brand gradient in light mode, flat leaf green (`--dark-accent`) in dark mode
-- `.page-title-solid` - Solid color title (for pages like projects/blog)
+- `.page-title` - The one page title style: solid brand green (`--brand-primary-dark`) in light mode, leaf green (`--dark-accent`) in dark mode, no gradient or shadow. Every main-site page uses it, so titles match in size and position (WEB-354; `.page-title-solid` was merged into it)
 - `.page-subtitle` - Subtitle (soft text in dark mode)
 
 **Usage:**
