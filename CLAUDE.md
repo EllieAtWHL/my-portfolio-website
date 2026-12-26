@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@AGENTS.md
+
+`AGENTS.md` is written by `next dev` (Next.js 16.5+) and points to the docs for the installed Next.js version. Commit Next.js's changes to it, and don't edit its managed blocks. This repo's own rules live here, not there. See decision [0020](reference/decisions/0020-commit-nextjs-agents-md.md).
+
 ## Project Nature
 
 This is a personal, non-commercial Next.js site that consolidates Ellie's personal portfolio with an **unofficial** Spurs Women (Tottenham Hotspur Women's football) fan site into one app. It's built to professional standards but deliberately scoped for solo maintainability over enterprise process — see `reference/PROJECT_CONTEXT.md` for the full rationale and the list of explicit non-goals (no i18n, no CMS, no gated deploy pipeline, etc.).
