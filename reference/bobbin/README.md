@@ -726,3 +726,4 @@ still open is noted on its ticket.
 | [WEB-204](https://eleanormatthewman.atlassian.net/browse/WEB-204) | iPhone and Safari support | Just for Ellie for now, but keep the iPhone route open: build nothing Android-only without a fallback (safe areas, no reliance on `navigator.vibrate`, iOS-valid manifest and icons) |
 
 **Generator changes and versioning:** until Bobbin is deployed (WEB-197), nobody holds a code, so a retune can simply redefine v1. Regenerate the golden snapshots deliberately and say so in the PR. After launch, anything that changes what codes build must bump the generator version (see [Puzzle codes](#puzzle-codes)).
+
