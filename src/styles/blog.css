@@ -78,16 +78,12 @@
   font-weight: 700;
 }
 
-/* The title is a .stretched-link over the whole card (main-theme.css). */
-.post-link {
+/* The title is a .stretched-link over the whole card (main-theme.css). The
+   card's lift is its only hover change, like the Projects cards, so :hover
+   keeps the colour against globals.css's a:hover (WEB-362). */
+.post-link,
+.post-link:hover {
   color: var(--brand-primary-dark);
-  transition: color 0.3s ease;
-}
-
-.post-link:hover,
-.blog-post-card:hover .post-link,
-.blog-post-card:hover .read-more-link {
-  color: var(--brand-primary-darker);
 }
 
 .post-description {
@@ -377,14 +373,9 @@
   color: var(--dark-accent);
 }
 
-.dark .post-link {
+.dark .post-link,
+.dark .post-link:hover {
   color: var(--dark-accent);
-}
-
-.dark .post-link:hover,
-.dark .blog-post-card:hover .post-link,
-.dark .blog-post-card:hover .read-more-link {
-  color: var(--dark-accent-bright);
 }
 
 .dark .post-description {

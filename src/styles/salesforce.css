@@ -55,16 +55,13 @@
   font-weight: 700;
 }
 
+/* The title is a .stretched-link over the whole card (main-theme.css). The
+   card's lift is its only hover change, like the Projects cards, so :hover
+   keeps the colour against globals.css's a:hover (WEB-362). */
 .salesforce-project-link,
+.salesforce-project-link:hover,
 .salesforce-project-cta {
   color: var(--brand-primary-dark);
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-
-.salesforce-project-card:hover .salesforce-project-link,
-.salesforce-project-card:hover .salesforce-project-cta {
-  color: var(--brand-primary-darker);
 }
 
 .salesforce-project-description {
@@ -79,13 +76,9 @@
 
 /* Dark mode */
 .dark .salesforce-project-link,
+.dark .salesforce-project-link:hover,
 .dark .salesforce-project-cta {
   color: var(--dark-accent);
-}
-
-.dark .salesforce-project-card:hover .salesforce-project-link,
-.dark .salesforce-project-card:hover .salesforce-project-cta {
-  color: var(--dark-accent-bright);
 }
 
 .dark .salesforce-project-description {
