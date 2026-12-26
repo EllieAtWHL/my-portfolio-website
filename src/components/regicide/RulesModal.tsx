@@ -308,12 +308,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
           </p>
           <p>
             For the full official rules, see the{' '}
-            <a
-              href={OFFICIAL_RULES_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="highlight-link"
-            >
+            <a href={OFFICIAL_RULES_URL} target="_blank" rel="noopener noreferrer" className="highlight-link">
               Regicide rulebook (PDF, opens in a new tab)
             </a>{' '}
             by Badgers From Mars.
