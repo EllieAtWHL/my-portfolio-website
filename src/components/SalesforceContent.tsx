@@ -36,7 +36,7 @@ export default function SalesforceContent() {
 
       <div className="salesforce-projects-grid">
         {salesforceProjects.map((project) => (
-          <Card key={project.id} variant="accent" padding="sm" className="salesforce-project-card">
+          <Card key={project.id} variant="accent" padding="sm" clickable className="salesforce-project-card">
             <div className="salesforce-project-image-container">
               <Image
                 src={project.image}
@@ -48,10 +48,11 @@ export default function SalesforceContent() {
             </div>
 
             <div className="salesforce-project-content">
-              {/* The title link stretches over the whole card (see salesforce.css),
-                  so the card has one link and the call to action below is text. */}
+              {/* The title link stretches over the whole card (.stretched-link,
+                  main-theme.css), so the card has one link and the call to action
+                  below is text. */}
               <h2 className="salesforce-project-title">
-                <a href={project.url} className="salesforce-project-link">
+                <a href={project.url} className="salesforce-project-link stretched-link">
                   {project.title}
                 </a>
               </h2>

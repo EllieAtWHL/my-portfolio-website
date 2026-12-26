@@ -36,9 +36,15 @@ Either of two existing patterns is fine:
    pointer, and the `card-link-target` class that puts the link's focus ring on
    the rounded card). Only an `onClick` makes the card itself a focusable
    button.
-2. **Stretch the title link** over the card with `::after` (`.salesforce-project-link`,
-   `.post-link`). This keeps the link's accessible name to the title rather than
-   the whole card's text, which suits cards with longer descriptions.
+2. **Stretch the title link** over the card: give the title link the shared
+   `.stretched-link` class (main-theme.css) and pass `clickable` to `Card`
+   (the Lightning Rollout series and Salesforce project cards). This keeps the
+   link's accessible name to the title rather than the whole card's text, which
+   suits cards with longer descriptions. `clickable` gives the same hover lift
+   as pattern 1; without it, the accent card's `no-hover` rule cancelled the
+   lift, and the title showed the text-link underline, so only the title looked
+   like a link (WEB-362). `.stretched-link` drops that underline and moves the
+   focus ring onto the card.
 
 The two were deliberately not unified. Both meet the rule, both were already in
 use, and rewriting every card to one pattern would be churn with no behaviour

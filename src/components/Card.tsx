@@ -41,10 +41,21 @@ export function Card({
     lg: 'p-8',
   };
 
-  const hoverClasses = hover && clickable ? 'hover:shadow-xl hover:-translate-y-1 hover-enabled' : 'no-hover';
+  // The accent variants lift in their own CSS (`.accent-card.hover-enabled:hover`
+  // and the Spurs equivalent, the same 4px and shadow as the Projects cards), so
+  // they don't also get the Tailwind lift: `hover:-translate-y-1` sets
+  // `translate`, which adds to the CSS `transform`, and lifted them 8px (WEB-362).
+  const ownsHover = variant === 'accent' || variant === 'spursAccent';
+  const hoverClasses =
+    hover && clickable
+      ? ownsHover
+        ? 'hover-enabled'
+        : 'hover:shadow-xl hover:-translate-y-1 hover-enabled'
+      : 'no-hover';
   // Only an onClick makes the card itself a button. `clickable` without one is
-  // visual only: the card sits inside a link, which is the single tab stop, and
-  // `card-link-target` draws that link's focus ring on the card (main-theme.css).
+  // visual only: the card sits inside a link, or holds a `.stretched-link` title,
+  // which is the single tab stop, and `card-link-target` draws that link's focus
+  // ring on the card (main-theme.css).
   // Making it focusable too gave every link-wrapped card a second, dead tab stop (WEB-350).
   const isInteractive = Boolean(onClick);
   const interactiveClasses = isInteractive

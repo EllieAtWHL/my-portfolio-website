@@ -43,17 +43,6 @@
   }
 }
 
-.blog-post-card {
-  /* Card component handles the base styling, this is just for layout overrides */
-  position: relative; /* containing block for the stretched .post-link::after */
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.blog-post-card:hover {
-  transform: translateY(-4px);
-}
-
 .post-image-container {
   position: relative; /* containing block for the next/image `fill` inside */
   width: 100%;
@@ -89,24 +78,10 @@
   font-weight: 700;
 }
 
+/* The title is a .stretched-link over the whole card (main-theme.css). */
 .post-link {
   color: var(--brand-primary-dark);
-  text-decoration: none;
   transition: color 0.3s ease;
-}
-
-/* Stretch the title link over the whole card, so the card is one link (same
-   pattern as .salesforce-project-link). globals.css gives every <a>
-   position: relative, which would trap the ::after inside the title, so this
-   link opts back out. */
-.post-link {
-  position: static;
-}
-
-.post-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
 }
 
 .post-link:hover,

@@ -90,6 +90,20 @@ describe('Card Component', () => {
     expect(card).not.toHaveClass('hover:shadow-xl', 'hover:-translate-y-1');
   });
 
+  // WEB-362: the accent variants lift in their own CSS, so the Tailwind lift on
+  // top of it doubled the rise to 8px.
+  it.each(['accent', 'spursAccent'] as const)('leaves the hover lift of a clickable %s card to its CSS', (variant) => {
+    render(
+      <Card variant={variant} clickable>
+        <p>Accent link card</p>
+      </Card>
+    );
+
+    const card = screen.getByText('Accent link card').closest('[class*="--card-radius"]');
+    expect(card).toHaveClass('hover-enabled');
+    expect(card).not.toHaveClass('hover:shadow-xl', 'hover:-translate-y-1');
+  });
+
   it('adds cursor-pointer when onClick is provided', () => {
     render(
       <Card onClick={() => {}}>

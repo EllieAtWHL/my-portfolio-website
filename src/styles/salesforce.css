@@ -31,17 +31,6 @@
   }
 }
 
-.salesforce-project-card {
-  /* Card component handles the base styling, this is just for layout overrides */
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.salesforce-project-card:hover {
-  transform: translateY(-4px);
-}
-
 .salesforce-project-image-container {
   /* next/image's fill mode sizes the image to this box */
   position: relative;
@@ -71,19 +60,6 @@
   color: var(--brand-primary-dark);
   text-decoration: none;
   transition: color 0.3s ease;
-}
-
-/* Stretch the title link over the whole card, so the card is one link.
-   globals.css gives every <a> position: relative, which would trap the
-   ::after inside the title, so this link opts back out. */
-.salesforce-project-link {
-  position: static;
-}
-
-.salesforce-project-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
 }
 
 .salesforce-project-card:hover .salesforce-project-link,
