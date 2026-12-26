@@ -1,0 +1,26 @@
+name: 'PR section labels'
+description: >
+  Diffs a PR against its base branch and works out which section labels (core-site,
+  spurs-women) it should carry, from the files it changes. Used by label-pr-sections.yml.
+  The rules (which files belong to which section) live in rules.js in this folder: edit
+  them there, not here or in the workflow.
+
+outputs:
+  labels:
+    description: "Comma-separated labels for the PR, e.g. 'core-site,spurs-women'. Empty if nothing changed."
+    value: ${{ steps.sections.outputs.labels }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Work out which sections this PR touches
+      id: sections
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        DIFF_FROM=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+        # Unlike detect-code-changes, renames stay on: a moved file is labelled by where it
+        # ends up, so moving a Spurs test out of a core-site folder doesn't add core-site.
+        git diff --name-only "$DIFF_FROM" "$HEAD_SHA" | node "${{ github.action_path }}/rules.js"
