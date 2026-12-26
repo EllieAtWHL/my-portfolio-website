@@ -13,6 +13,7 @@ This README covers getting started. Everything else is in [`reference/`](./refer
 - [`reference/PROJECT_CONTEXT.md`](./reference/PROJECT_CONTEXT.md) covers architecture, the tech stack and project boundaries.
 - [`reference/decisions/`](./reference/decisions/README.md) is the decision log: why things are the way they are.
 - [`CLAUDE.md`](./CLAUDE.md) covers working conventions (Jira, branches, commits, PRs) and a condensed architecture overview.
+- [`SECURITY.md`](./SECURITY.md) explains how to report a security vulnerability privately.
 
 ## Getting started
 
