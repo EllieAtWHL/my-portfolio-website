@@ -320,7 +320,7 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     Experience page's tabs are linkable by hash (`/experience#awards`,
     `#certs`, `#volunteer`, `#work`) for this.
   - The Projects page (WEB-275) uses the same Experience-style tabs
-    (Salesforce, Games, Speaking & Media, Volunteering), also linkable by hash
+    (Salesforce, Speaking & Media, Games, Volunteering), also linkable by hash
     (`/projects#games`). Both pages share `TabNavigation` and the
     `useHashTab` hook rather than copies. Projects content is data in
     `src/lib/projects.ts`: add a project there as a new entry (no `href` makes

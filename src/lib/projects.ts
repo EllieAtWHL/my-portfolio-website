@@ -66,51 +66,6 @@ export const PROJECT_TABS: ProjectTab[] = [
     ],
   },
   {
-    id: 'games',
-    label: 'Games',
-    intro: "Games I've built for fun. All free, with no ads.",
-    projects: [
-      {
-        id: 'regicide',
-        title: 'Regicide',
-        tag: 'Card game',
-        description: 'A challenging card game played with a standard 52-card deck.',
-        href: '/regicide',
-        image: {
-          src: '/img/projects/regicide.webp',
-          alt: 'A game of Regicide in progress: the royal to defeat and the tavern deck',
-        },
-      },
-      {
-        // A static Vite app served at /bobbin/play, not a Next route - the card
-        // uses a plain <a> for the full page load it needs. Linked directly
-        // (not via the /bobbin redirect) so the link also works offline, inside
-        // the app's /bobbin/ service worker scope.
-        id: 'bobbin',
-        title: 'Bobbin',
-        tag: 'Puzzle · works offline',
-        description: 'An ad-free colour-sorting puzzle you can install on your phone and play without signal.',
-        href: '/bobbin/play',
-        image: {
-          src: '/img/projects/bobbin.webp',
-          alt: 'A Bobbin puzzle: a grid of coloured bobbins on a conveyor belt',
-        },
-      },
-      {
-        // Lives in the Spurs Women section (it plays on that site's stadium data).
-        id: 'groundhopper',
-        title: 'Groundhopper',
-        tag: 'Daily map game',
-        description: 'Five football grounds a day. Find each one on the map: the closer you tap, the more you score.',
-        href: '/spurs-women/groundhopper',
-        image: {
-          src: '/img/projects/groundhopper.webp',
-          alt: 'Groundhopper: a stadium name beside a map of the UK and Europe',
-        },
-      },
-    ],
-  },
-  {
     id: 'speaking',
     label: 'Speaking & Media',
     intro: 'Talks, panels, videos and articles from the Salesforce community.',
@@ -155,6 +110,51 @@ export const PROJECT_TABS: ProjectTab[] = [
         description: 'Posts and write-ups from community events.',
         href: '/speaking#articles',
         icon: 'article',
+      },
+    ],
+  },
+  {
+    id: 'games',
+    label: 'Games',
+    intro: "Games I've built for fun. All free, with no ads.",
+    projects: [
+      {
+        id: 'regicide',
+        title: 'Regicide',
+        tag: 'Card game',
+        description: 'A challenging card game played with a standard 52-card deck.',
+        href: '/regicide',
+        image: {
+          src: '/img/projects/regicide.webp',
+          alt: 'A game of Regicide in progress: the royal to defeat and the tavern deck',
+        },
+      },
+      {
+        // A static Vite app served at /bobbin/play, not a Next route - the card
+        // uses a plain <a> for the full page load it needs. Linked directly
+        // (not via the /bobbin redirect) so the link also works offline, inside
+        // the app's /bobbin/ service worker scope.
+        id: 'bobbin',
+        title: 'Bobbin',
+        tag: 'Puzzle · works offline',
+        description: 'An ad-free colour-sorting puzzle you can install on your phone and play without signal.',
+        href: '/bobbin/play',
+        image: {
+          src: '/img/projects/bobbin.webp',
+          alt: 'A Bobbin puzzle: a grid of coloured bobbins on a conveyor belt',
+        },
+      },
+      {
+        // Lives in the Spurs Women section (it plays on that site's stadium data).
+        id: 'groundhopper',
+        title: 'Groundhopper',
+        tag: 'Daily map game',
+        description: 'Five football grounds a day. Find each one on the map: the closer you tap, the more you score.',
+        href: '/spurs-women/groundhopper',
+        image: {
+          src: '/img/projects/groundhopper.webp',
+          alt: 'Groundhopper: a stadium name beside a map of the UK and Europe',
+        },
       },
     ],
   },
