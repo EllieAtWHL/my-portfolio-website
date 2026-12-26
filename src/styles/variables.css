@@ -29,7 +29,10 @@
      page. Every text colour here is at least 5:1 on both --dark-bg-1 and
      --dark-panel. Light mode doesn't use any of these. */
   --dark-bg-1: #0c1f17;
-  --dark-bg-2: #0c1f17;
+  /* A deeper inset shade, for wells inside a page and for game boards and
+     cards (Regicide, Bobbin) that need to stand apart from --dark-bg-1. Not a
+     page background: the page itself is flat --dark-bg-1. */
+  --dark-bg-2: #07140e;
   --dark-nav: #17382a;
   --dark-nav-light: #17382a;
   --dark-text: #edf5ee;
