@@ -18,9 +18,12 @@ export default function Footer() {
             href="https://bsky.app/profile/ellieatwhl.co.uk"
             target="_blank"
             rel="noopener noreferrer"
-            className="linktree-link spurs-text venue-link inline-flex items-center gap-1"
+            // A plain inline link, not inline-flex: a flex box lines up by its
+            // middle, which lifted "Bluesky" above the line's baseline and out
+            // of line with "Privacy". Only the icon is nudged to centre it.
+            className="linktree-link spurs-text venue-link"
           >
-            <BlueskyLogo size={16} className="inline-block" />
+            <BlueskyLogo size={16} className="inline-block align-[-0.125em] mr-1" />
             Bluesky
           </a>
           <span aria-hidden="true"> · </span>
