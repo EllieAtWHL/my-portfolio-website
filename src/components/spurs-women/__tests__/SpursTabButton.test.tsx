@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import SpursTabButton from '../spurs-women/SpursTabButton';
+import SpursTabButton from '../SpursTabButton';
 
 describe('SpursTabButton', () => {
   it('renders children as button label', () => {

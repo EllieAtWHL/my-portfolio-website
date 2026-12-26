@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import PlayerTable from '../spurs-women/PlayerTable';
+import PlayerTable from '../PlayerTable';
 import type { PlayerWithStats } from '@/lib/data/teams';
 
 const makePlayer = (overrides: Partial<PlayerWithStats>): PlayerWithStats => ({

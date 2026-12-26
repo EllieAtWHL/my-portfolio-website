@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import TeamLineup from '../spurs-women/TeamLineup';
+import TeamLineup from '../TeamLineup';
 import type { TeamLineup as TeamLineupData, PlayerStats, PlayerWithStats } from '@/lib/data/players';
 
 const baseStats: PlayerStats = {

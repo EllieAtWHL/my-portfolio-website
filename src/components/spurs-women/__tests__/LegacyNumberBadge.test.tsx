@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import LegacyNumberBadge from '../spurs-women/LegacyNumberBadge';
+import LegacyNumberBadge from '../LegacyNumberBadge';
 
 describe('LegacyNumberBadge', () => {
   it('renders the number with an accessible label', () => {
