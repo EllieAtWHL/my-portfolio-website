@@ -543,7 +543,9 @@ a:focus-visible:has(.card-link-target),
   opacity: 1;
 }
 
-/* Highlighted inline link (About Me, Speaking & Media, Experience) */
+/* The site's inline text link (About Me, Speaking & Media, Experience,
+   Regicide): brand green, semi-bold, with a solid underline that grows in
+   on hover. */
 .highlight-link {
   color: var(--brand-primary-dark);
   font-weight: 600;
@@ -560,7 +562,7 @@ a:focus-visible:has(.card-link-target),
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--brand-primary-dark), var(--dark-accent));
+  background: var(--brand-primary-dark);
   transition: width 0.3s ease;
 }
 

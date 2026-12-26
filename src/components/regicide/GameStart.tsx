@@ -73,16 +73,16 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
       {/* Title Section */}
       <div className="mb-12">
         <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight">REGICIDE</h1>
-        <div className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4 font-light">
+        <div className="text-xl md:text-2xl text-light-text-soft dark:text-dark-text-soft mb-4 font-light">
           A Challenging Strategic Card Game
         </div>
-        <p className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
+        <p className="max-w-2xl mx-auto text-light-text-soft dark:text-dark-text-soft">
           Regicide is a challenging card game based on a standard 52 card deck. Kickstarted by{' '}
           <a
             href="https://www.badgersfrommars.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-green-600 dark:text-green-400 hover:underline"
+            className="highlight-link"
           >
             Badgers From Mars
           </a>{' '}

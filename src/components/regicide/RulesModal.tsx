@@ -312,7 +312,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
               href={OFFICIAL_RULES_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green-700 dark:text-green-400 underline"
+              className="highlight-link"
             >
               Regicide rulebook (PDF, opens in a new tab)
             </a>{' '}
