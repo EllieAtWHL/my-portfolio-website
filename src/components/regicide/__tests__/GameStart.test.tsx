@@ -16,6 +16,8 @@ describe('GameStart', () => {
     expect(link).toHaveAttribute('href', 'https://badgersfrommars.com/en-gb/collections/all');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    // The whole card is the link, so its text isn't underlined on hover.
+    expect(link).toHaveClass('no-underline', 'hover:no-underline');
   });
 
   it('links Badgers From Mars in the intro with the site link style', () => {

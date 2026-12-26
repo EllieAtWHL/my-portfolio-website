@@ -124,7 +124,9 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
             href="https://badgersfrommars.com/en-gb/collections/all"
             target="_blank"
             rel="noopener noreferrer"
-            className="block"
+            // no-underline: the whole card is the link, so its text shouldn't
+            // also pick up the site's underline-links-on-hover rule.
+            className="block no-underline hover:no-underline"
             aria-label="Buy a physical copy from Badgers From Mars (opens in a new tab)"
           >
             <UniversalCard variant="highlight" hover={true} clickable={true}>
