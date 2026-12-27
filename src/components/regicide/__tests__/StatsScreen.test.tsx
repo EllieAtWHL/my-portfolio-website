@@ -54,4 +54,31 @@ describe('StatsScreen', () => {
     expect(medalCount('Gold')).toBe('0');
     expect(screen.getByText('0%')).toBeInTheDocument();
   });
+
+  it('closes via the close button, Escape, or a backdrop click - but not a click inside the dialog', () => {
+    const onClose = jest.fn();
+    render(<StatsScreen onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole('dialog', { name: 'Game Statistics' }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close statistics' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(screen.getByRole('dialog').parentElement!);
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('renders over the page, outside the game, and locks page scrolling while open', () => {
+    const { container, unmount } = render(<StatsScreen onClose={jest.fn()} />);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(document.body.style.overflow).toBe('hidden');
+
+    unmount();
+    expect(document.body.style.overflow).toBe('unset');
+  });
 });
