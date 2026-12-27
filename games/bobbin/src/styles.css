@@ -1,11 +1,13 @@
 /* Bobbin's styles, built on the main EllieAtWHL design system.
  *
  * Colour tokens are imported from the site's own src/styles/variables.css
- * (not copied), so Bobbin follows any palette change. The component rules
- * below mirror the site's equivalents - buttons from main-theme.css's
- * .button/.button.primary/.button.secondary (as rendered by the shared
- * Button component at size "sm"), cards from about-me.css's .accent-card,
- * the page background from globals.css - because Bobbin is a standalone
+ * (not copied), so Bobbin follows any palette change. The corner
+ * sizes are the site's --corner-* / --card-radius / --button-radius tokens,
+ * from the same import. The component rules below mirror the site's
+ * equivalents (WEB-359, decision 0022) - buttons from main-theme.css's
+ * .button.primary/.secondary (as rendered by the shared Button component at
+ * size "sm"), panels from the Card component's flat surface, the focus ring
+ * from main-theme.css - because Bobbin is a standalone
  * Vite app and can't use the site's React components or Tailwind build.
  * If one of those site rules changes, update its mirror here.
  *
@@ -17,29 +19,36 @@
 
 :root {
   --bobbin-font: Nokora, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bobbin-radius: 12px;
   --bobbin-gutter: 16px;
 
-  /* Page */
-  --bobbin-bg: linear-gradient(135deg, var(--bg-light-1) 0%, var(--bg-light-2) 100%);
-  --bobbin-text: var(--brand-primary-darkest);
+  /* Page: flat, like the site's */
+  --bobbin-bg: var(--bg-light-1);
+  --bobbin-text: var(--neutral-gray);
   --bobbin-heading: var(--brand-primary-dark);
-  --bobbin-muted: var(--brand-primary-dark);
+  --bobbin-muted: var(--light-text-soft);
   --bobbin-focus: var(--brand-primary-dark);
+  --bobbin-focus-width: 2px;
 
-  /* Surfaces (accent-card) */
+  /* Surfaces: the site's flat panel, a 1px decorative line and no shadow */
   --bobbin-surface: var(--bg-white);
-  --bobbin-surface-shadow: 0 2px 16px var(--shadow-dark);
   --bobbin-slot: var(--bg-light-1);
-  --bobbin-border: var(--neutral-border);
+  --bobbin-border: var(--light-line);
+  /* The edge of a control (the code input, a filled rack slot): 3:1 against
+     the panel (WCAG 1.4.11). --bobbin-border is decorative only. */
+  --bobbin-control-edge: var(--brand-primary-light);
+  --bobbin-field-bg: var(--bg-white);
+  --bobbin-field-text: var(--neutral-gray);
+  --bobbin-hover-tint: var(--brand-opacity-10);
 
-  /* Buttons */
-  --bobbin-primary-bg: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary-light) 100%);
+  /* Buttons: solid primary, tonal secondary (main-theme.css .button) */
+  --bobbin-primary-bg: var(--brand-primary-dark);
+  --bobbin-primary-hover-bg: var(--brand-primary-darker);
   --bobbin-primary-text: var(--bg-light-1);
-  --bobbin-primary-shadow: var(--brand-opacity-40);
-  --bobbin-secondary-bg: transparent;
+  --bobbin-primary-disabled-bg: var(--bobbin-primary-bg);
+  --bobbin-secondary-bg: var(--brand-opacity-10);
+  --bobbin-secondary-hover-bg: var(--brand-opacity-20);
   --bobbin-secondary-text: var(--brand-primary-darker);
-  --bobbin-secondary-border: var(--brand-primary-dark);
+  --bobbin-secondary-hover-text: var(--brand-primary-darker);
 
   /* Board (read by render/canvas.ts). */
   --bobbin-belt: var(--brand-primary-darker);
@@ -56,25 +65,33 @@
 }
 
 .dark {
-  --bobbin-bg: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 100%);
+  --bobbin-bg: var(--dark-bg-1);
   --bobbin-text: var(--dark-text);
   --bobbin-heading: var(--dark-accent);
-  --bobbin-muted: var(--dark-accent);
-  --bobbin-focus: var(--dark-accent);
+  --bobbin-muted: var(--dark-text-soft);
+  /* Pearl: the site's dark focus ring is 3px with a 3px gap */
+  --bobbin-focus: var(--dark-highlight);
+  --bobbin-focus-width: 3px;
 
-  --bobbin-surface: var(--dark-bg-opacity-50);
-  --bobbin-surface-shadow: 0 2px 16px var(--shadow-dark-medium);
-  --bobbin-slot: var(--dark-bg-opacity-80);
-  --bobbin-border: var(--dark-border);
+  --bobbin-surface: var(--dark-panel);
+  --bobbin-slot: var(--dark-bg-1);
+  --bobbin-border: var(--dark-line);
+  --bobbin-control-edge: var(--dark-text-soft);
+  --bobbin-field-bg: var(--dark-bg-1);
+  --bobbin-field-text: var(--dark-text);
+  --bobbin-hover-tint: var(--accent-bright-opacity-15);
 
-  --bobbin-primary-bg: linear-gradient(135deg, var(--dark-accent) 0%, var(--dark-accent-bright) 100%);
-  --bobbin-primary-text: var(--dark-text-darker);
-  --bobbin-primary-shadow: var(--accent-opacity-30);
-  /* The site's dark secondary button renders as a pale fill with dark text
-     (globals.css's `.dark button` rule), so mirror that. */
-  --bobbin-secondary-bg: var(--dark-text);
-  --bobbin-secondary-text: var(--dark-text-darker);
-  --bobbin-secondary-border: var(--dark-accent);
+  /* Pearl for the one main action, a leaf tint for the others */
+  --bobbin-primary-bg: var(--dark-highlight);
+  --bobbin-primary-hover-bg: var(--dark-highlight-hover);
+  --bobbin-primary-text: var(--dark-on-highlight);
+  /* A disabled main action fades the cool page-text white, not pearl, which
+     turns khaki-grey at half strength (the main site's .button, WEB-359) */
+  --bobbin-primary-disabled-bg: var(--dark-text);
+  --bobbin-secondary-bg: var(--accent-bright-opacity-15);
+  --bobbin-secondary-hover-bg: var(--accent-bright-opacity-25);
+  --bobbin-secondary-text: var(--dark-accent-bright);
+  --bobbin-secondary-hover-text: var(--dark-text);
 
   --bobbin-belt: var(--dark-nav);
   --bobbin-belt-stitch: var(--dark-accent);
@@ -122,8 +139,8 @@ input {
 }
 
 :focus-visible {
-  outline: 2px solid var(--bobbin-focus);
-  outline-offset: 2px;
+  outline: var(--bobbin-focus-width) solid var(--bobbin-focus);
+  outline-offset: var(--bobbin-focus-width);
 }
 
 .app {
@@ -168,7 +185,7 @@ main {
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--corner-sm);
 }
 
 .site-link:hover {
@@ -197,11 +214,7 @@ main {
 }
 
 .icon-button:hover {
-  background: var(--brand-opacity-10);
-}
-
-.dark .icon-button:hover {
-  background: var(--accent-opacity-10);
+  background: var(--bobbin-hover-tint);
 }
 
 .icon-sun,
@@ -221,10 +234,9 @@ main {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--bobbin-radius);
-  border-left: 4px solid var(--bobbin-heading);
+  border: 1px solid var(--bobbin-border);
+  border-radius: var(--corner-md);
   background: var(--bobbin-surface);
-  box-shadow: var(--bobbin-surface-shadow);
   font-size: 0.9rem;
 }
 
@@ -247,12 +259,6 @@ h1 {
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.1;
-  /* page-title-solid's soft shadow */
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-}
-
-.dark h1 {
-  text-shadow: none;
 }
 
 .code-line {
@@ -275,7 +281,7 @@ h1 {
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--corner-sm);
 }
 
 .header-actions {
@@ -284,48 +290,52 @@ h1 {
   flex-shrink: 0;
 }
 
-/* ---------- buttons (mirror main-theme.css .button, Button size "sm") ---------- */
+/* ---------- buttons (mirror main-theme.css .button, Button size "sm") ----------
+   Flat: on hover only the colour changes; nothing moves, glows or shines. A
+   disabled button keeps its resting colour. */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0.375rem 0.75rem;
-  border-radius: var(--bobbin-radius);
+  border: none;
+  border-radius: var(--button-radius);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.5;
   cursor: pointer;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-primary {
-  border: 2px solid transparent;
   background: var(--bobbin-primary-bg);
   color: var(--bobbin-primary-text);
 }
 
+.btn-primary:not(:disabled):hover {
+  background: var(--bobbin-primary-hover-bg);
+}
+
 .btn-secondary {
-  border: 2px solid var(--bobbin-secondary-border);
   background: var(--bobbin-secondary-bg);
   color: var(--bobbin-secondary-text);
 }
 
-.btn:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px var(--bobbin-primary-shadow);
-}
-
-.btn:not(:disabled):active {
-  transform: translateY(-1px);
+.btn-secondary:not(:disabled):hover {
+  background: var(--bobbin-secondary-hover-bg);
+  color: var(--bobbin-secondary-hover-text);
 }
 
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-primary:disabled {
+  background: var(--bobbin-primary-disabled-bg);
 }
 
 /* ---------- difficulty ---------- */
@@ -335,14 +345,15 @@ h1 {
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
-  border-radius: var(--bobbin-radius);
+  border: 1px solid var(--bobbin-border);
+  border-radius: var(--corner-md);
   background: var(--bobbin-surface);
-  box-shadow: var(--bobbin-surface-shadow);
 }
 
+/* The chosen level is the active state, in the primary colour (pearl in dark mode). */
 .segmented button {
   border: none;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   padding: 6px 0;
   background: transparent;
   color: var(--bobbin-heading);
@@ -373,6 +384,8 @@ canvas {
   inset: 0;
   display: grid;
   place-items: center;
+  /* Not a UI corner: rounds the scrim to the outside of the canvas's belt
+     track (render/canvas.ts), so its corners don't stick out past the board. */
   border-radius: 24px;
   background: var(--bobbin-overlay);
 }
@@ -381,19 +394,14 @@ canvas {
   display: none;
 }
 
-/* accent-card */
+/* A flat panel, like the site's modals */
 .dialog {
   width: min(85%, 300px);
   padding: 1.5rem;
-  border-radius: var(--bobbin-radius);
-  border-left: 4px solid var(--bobbin-heading);
-  background: var(--bg-white);
-  box-shadow: var(--bobbin-surface-shadow);
+  border: 1px solid var(--bobbin-border);
+  border-radius: var(--card-radius);
+  background: var(--bobbin-surface);
   text-align: center;
-}
-
-.dark .dialog {
-  background: var(--dark-bg-1);
 }
 
 .dialog h2 {
@@ -427,9 +435,9 @@ canvas {
 
 .panel {
   padding: 12px;
-  border-radius: var(--bobbin-radius);
+  border: 1px solid var(--bobbin-border);
+  border-radius: var(--card-radius);
   background: var(--bobbin-surface);
-  box-shadow: var(--bobbin-surface-shadow);
 }
 
 .panel-heading {
@@ -459,13 +467,14 @@ canvas {
   aspect-ratio: 1;
   max-height: 64px;
   border: 2px dashed var(--bobbin-border);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   background: var(--bobbin-slot);
   padding: 0;
 }
 
 .slot.filled {
   border-style: solid;
+  border-color: var(--bobbin-control-edge);
   cursor: pointer;
 }
 
@@ -486,9 +495,9 @@ canvas {
   gap: 6px;
   min-height: 150px;
   padding: 10px 8px;
-  border-radius: var(--bobbin-radius);
+  border: 1px solid var(--bobbin-border);
+  border-radius: var(--card-radius);
   background: var(--bobbin-surface);
-  box-shadow: var(--bobbin-surface-shadow);
 }
 
 .column .more {
@@ -503,7 +512,7 @@ canvas {
   border: none;
   background: none;
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--corner-md);
   transition: transform 0.12s ease;
 }
 
@@ -550,9 +559,7 @@ canvas {
 /* Send feedback under reduced motion: a brief highlight, no movement. */
 .column.sent,
 .panel.sent {
-  box-shadow:
-    0 0 0 3px var(--bobbin-dock),
-    var(--bobbin-surface-shadow);
+  box-shadow: 0 0 0 3px var(--bobbin-dock);
 }
 
 /* ---------- code form ---------- */
@@ -574,18 +581,13 @@ canvas {
   flex: 1;
   min-width: 0;
   padding: 8px 14px;
-  border: 1px solid var(--bobbin-border);
-  border-radius: var(--bobbin-radius);
-  background: var(--bg-white);
-  color: var(--brand-primary-darkest);
+  border: 1px solid var(--bobbin-control-edge);
+  border-radius: var(--corner-md);
+  background: var(--bobbin-field-bg);
+  color: var(--bobbin-field-text);
   font-size: 1rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.dark .code-row input {
-  background: var(--dark-bg-1);
-  color: var(--dark-text);
 }
 
 .code-form p {
@@ -599,9 +601,5 @@ canvas {
   .btn,
   .spool {
     transition: none;
-  }
-
-  .btn:not(:disabled):hover {
-    transform: none;
   }
 }

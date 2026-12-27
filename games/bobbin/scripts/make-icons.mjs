@@ -13,8 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const BG_DARK = '#2d5a2d';
-const BG_LIGHT = '#4a7c4a';
+const BG_DARK = '#2d5a45';
+const BG_LIGHT = '#4a7c65';
 const YARN = '#86efac';
 const YARN_STRIPE = '#4fbf7a';
 const WOOD = '#C9A27A';
