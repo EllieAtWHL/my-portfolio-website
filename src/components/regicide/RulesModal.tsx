@@ -82,7 +82,7 @@ function RulesSection({
       </summary>
       {/* Same colour tokens as the shared .modal-content p rule, so lists and
           tables read the same as the paragraphs around them */}
-      <div className="pb-4 space-y-3 text-neutral-gray dark:text-dark-text">{children}</div>
+      <div className="pb-4 space-y-3 text-[var(--brand-primary-darkest)] dark:text-[var(--dark-text)]">{children}</div>
     </details>
   );
 }

@@ -191,7 +191,7 @@ string - the hook's contract didn't need to change for this.
   [0022](../decisions/0022-one-look-colours-differ.md), WEB-359). Text,
   lines, links, bars and empty slots use the site's colour roles in both
   modes (`light-text-soft`/`dark-text-soft`, `light-line`/`dark-line`,
-  `brand-dark`/`dark-accent`, `light-alert`/`dark-alert`, `--warning-accent`),
+  `brand-dark`/`dark-accent`, `light-alert`/`dark-alert`, and `--warning-text`/`--warning-accent` for the amber bars),
   never Tailwind's default palette. Corners use `--card-radius`,
   `--corner-*` and `--button-radius`. The three dialogs share the site's
   `.modal-overlay`/`.modal-content`, and their close buttons, the reset

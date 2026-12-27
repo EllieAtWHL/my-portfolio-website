@@ -25,7 +25,8 @@ const EMPTY_SLOT =
   'w-28 h-40 bg-[var(--bg-light-1)] dark:bg-dark-bg-1 rounded-[var(--card-radius)] border-2 border-dashed border-light-line dark:border-dark-line flex items-center justify-center';
 const SOFT_TEXT = 'text-light-text-soft dark:text-dark-text-soft';
 // A stat bar's track and its two fills: the royal's attack (warning amber)
-// and health (alert red).
+// and health (alert red). The amber is the darker --warning-text in light
+// mode, for 3:1 against the track.
 const BAR_TRACK = 'w-full bg-light-line dark:bg-dark-bg-1 rounded-full h-1.5';
 
 interface PlayAreaProps {
@@ -159,7 +160,7 @@ export function PlayArea({
                         </div>
                         <div className={BAR_TRACK}>
                           <div
-                            className="bg-[var(--warning-accent)] h-1.5 rounded-full transition-all duration-500"
+                            className="bg-[var(--warning-text)] dark:bg-[var(--warning-accent)] h-1.5 rounded-full transition-all duration-500"
                             style={{
                               width: `${Math.max(0, Math.min(100, (royalCard.attack / royalCard.maxAttack) * 100))}%`,
                             }}

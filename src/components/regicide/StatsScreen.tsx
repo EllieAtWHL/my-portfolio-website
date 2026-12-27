@@ -113,7 +113,7 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
               </div>
               <div className={BAR_TRACK}>
                 <div
-                  className="bg-[var(--warning-accent)] h-2 rounded-full transition-all duration-500"
+                  className="bg-[var(--warning-text)] dark:bg-[var(--warning-accent)] h-2 rounded-full transition-all duration-500"
                   style={{ '--progress-width': `${winRate}%`, width: 'var(--progress-width)' } as React.CSSProperties}
                 />
               </div>
