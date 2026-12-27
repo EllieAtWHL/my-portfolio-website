@@ -135,7 +135,9 @@ function SuitIcon({ suit, className }: { suit: CardProps['suit']; className?: st
 
 export function Card({ suit, rank, onClick, isSelected = false, className = '', showValue = false }: CardProps) {
   const getSuitColor = (suit: string) => {
-    return suit === 'hearts' || suit === 'diamonds' ? 'text-red-500' : 'text-gray-900';
+    return suit === 'hearts' || suit === 'diamonds'
+      ? 'text-[var(--regicide-card-red)]'
+      : 'text-[var(--regicide-card-black)]';
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -162,12 +164,18 @@ export function Card({ suit, rank, onClick, isSelected = false, className = '', 
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? handleKeyDown : undefined}
       className={`
-        relative w-28 h-40 bg-white rounded-lg shadow-lg border-2 border-gray-300
+        relative w-28 h-40 bg-[var(--regicide-card-face)] rounded-[var(--card-radius)] shadow-lg border-2 border-[var(--regicide-card-edge)]
         flex flex-col items-center justify-center
         transform transition-all duration-200
         card-focusable
         ${onClick ? 'cursor-pointer' : 'cursor-default'}
-        ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/50' : ''}
+        ${
+          // Selected is the active state: brand green, or pearl in dark mode,
+          // with a gap so the ring doesn't merge into the white card.
+          isSelected
+            ? 'ring-2 ring-offset-2 ring-brand-dark ring-offset-[var(--bg-light-1)] dark:ring-dark-highlight dark:ring-offset-dark-bg-1'
+            : ''
+        }
         ${className}
       `}
     >
@@ -230,8 +238,8 @@ export function Card({ suit, rank, onClick, isSelected = false, className = '', 
 
       {/* Royal combat value - only relevant while the card is in your hand */}
       {showValue && royalValue !== undefined && (
-        <div className="absolute top-1.5 right-1.5 bg-gray-100 rounded-full w-7 h-7 flex items-center justify-center">
-          <span className="text-sm font-bold text-gray-700">{royalValue}</span>
+        <div className="absolute top-1.5 right-1.5 bg-[var(--regicide-card-badge)] rounded-full w-7 h-7 flex items-center justify-center">
+          <span className="text-sm font-bold text-[var(--regicide-card-badge-text)]">{royalValue}</span>
         </div>
       )}
     </div>

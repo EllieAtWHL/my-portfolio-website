@@ -1,11 +1,18 @@
 'use client';
 
 import { useState, useId } from 'react';
-import { Card as UniversalCard } from '@/components/Card';
+import { Button } from '@/components/Button';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { formatDateWithMonthName } from '@/lib/utils/date';
 import { DEFAULT_STATS, loadStats, saveStats, type GameStats } from '@/hooks/useRegicideGame';
 import { MEDAL_LABEL, MEDAL_ORDER, MedalIcon } from './Medal';
+
+// A stat tile inside the dialog: a flat box with a 1px decorative edge, on
+// the dialog's own panel. A bar's track, and the fills by meaning: started
+// and won in the brand colour, lost in the alert colour, win rate in amber.
+const STAT_TILE = 'rounded-[var(--card-radius)] border border-light-line dark:border-dark-line p-4';
+const BAR_TRACK = 'w-full bg-light-line dark:bg-dark-bg-1 rounded-full h-2';
+const BRAND_FILL = 'bg-brand-dark dark:bg-dark-accent h-2 rounded-full transition-all duration-500';
 
 interface StatsScreenProps {
   onClose: () => void;
@@ -31,55 +38,49 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      className="modal-overlay p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       tabIndex={-1}
     >
-      <UniversalCard className="max-w-2xl w-full max-h-[90vh] overflow-y-auto dark:!bg-dark-bg-1">
+      {/* The site's shared dialog surface, as GameOverModal and RulesModal use. */}
+      <div className="modal-content w-full max-w-2xl">
         {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-dark-accent/20">
-          <h2 id={titleId} className="text-3xl font-bold">
+        <div className="flex justify-between items-center pb-4 mb-6 border-b border-light-line dark:border-dark-line">
+          <h2 id={titleId} className="m-0 text-3xl font-bold">
             Game Statistics
           </h2>
-          <button
-            onClick={onClose}
-            className="p-2 bg-gray-100 dark:bg-dark-bg-2 text-gray-700 dark:text-dark-text rounded-xl hover:bg-gray-200 dark:hover:bg-dark-bg-1 transition-colors duration-200"
-            aria-label="Close statistics"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <Button variant="ghost" size="xs" type="button" onClick={onClose} aria-label="Close statistics">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
-          </button>
+          </Button>
         </div>
 
         {/* Stats Content */}
-        <div className="p-6">
+        <div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {/* Games Played */}
-            <UniversalCard padding="sm" className="dark:!bg-dark-bg-2">
+            <div className={STAT_TILE}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 dark:text-gray-300 text-sm">Games Started</span>
+                <span className="text-light-text-soft dark:text-dark-text-soft text-sm">Games Started</span>
                 <span className="text-2xl font-bold">{stats.gamesStarted}</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
-                <div
-                  className="bg-green-600 dark:bg-green-400 h-2 rounded-full transition-all duration-500"
-                  style={{ width: `${Math.min(stats.gamesStarted * 10, 100)}%` }}
-                />
+              <div className={BAR_TRACK}>
+                <div className={BRAND_FILL} style={{ width: `${Math.min(stats.gamesStarted * 10, 100)}%` }} />
               </div>
-            </UniversalCard>
+            </div>
 
             {/* Games Won */}
-            <UniversalCard padding="sm" className="dark:!bg-dark-bg-2">
+            <div className={STAT_TILE}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 dark:text-gray-300 text-sm">Games Won</span>
-                <span className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.gamesWon}</span>
+                <span className="text-light-text-soft dark:text-dark-text-soft text-sm">Games Won</span>
+                <span className="text-2xl font-bold text-brand-dark dark:text-dark-accent">{stats.gamesWon}</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
+              <div className={BAR_TRACK}>
                 <div
-                  className="bg-green-600 dark:bg-green-400 h-2 rounded-full transition-all duration-500"
+                  className={BRAND_FILL}
                   style={
                     {
                       '--progress-width': `${stats.gamesStarted > 0 ? (stats.gamesWon / stats.gamesStarted) * 100 : 0}%`,
@@ -88,75 +89,71 @@ export function StatsScreen({ onClose }: StatsScreenProps) {
                   }
                 />
               </div>
-            </UniversalCard>
+            </div>
 
             {/* Games Lost */}
-            <UniversalCard padding="sm" className="dark:!bg-dark-bg-2">
+            <div className={STAT_TILE}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 dark:text-gray-300 text-sm">Games Lost</span>
-                <span className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.gamesLost}</span>
+                <span className="text-light-text-soft dark:text-dark-text-soft text-sm">Games Lost</span>
+                <span className="text-2xl font-bold text-light-alert dark:text-dark-alert">{stats.gamesLost}</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
+              <div className={BAR_TRACK}>
                 <div
-                  className="bg-red-600 dark:bg-red-400 h-2 rounded-full transition-all duration-500"
+                  className="bg-[var(--light-alert)] dark:bg-[var(--dark-alert)] h-2 rounded-full transition-all duration-500"
                   style={{ width: `${stats.gamesStarted > 0 ? (stats.gamesLost / stats.gamesStarted) * 100 : 0}%` }}
                 />
               </div>
-            </UniversalCard>
+            </div>
 
             {/* Win Rate */}
-            <UniversalCard padding="sm" className="dark:!bg-dark-bg-2">
+            <div className={STAT_TILE}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 dark:text-gray-300 text-sm">Win Rate</span>
-                <span className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{winRate}%</span>
+                <span className="text-light-text-soft dark:text-dark-text-soft text-sm">Win Rate</span>
+                <span className="text-2xl font-bold">{winRate}%</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-2">
+              <div className={BAR_TRACK}>
                 <div
-                  className="bg-yellow-600 dark:bg-yellow-400 h-2 rounded-full transition-all duration-500"
+                  className="bg-[var(--warning-text)] dark:bg-[var(--warning-accent)] h-2 rounded-full transition-all duration-500"
                   style={{ '--progress-width': `${winRate}%`, width: 'var(--progress-width)' } as React.CSSProperties}
                 />
               </div>
-            </UniversalCard>
+            </div>
           </div>
 
           {/* Medals - wins before WEB-78 weren't graded, so these can sum to
               less than Games Won */}
-          <UniversalCard padding="sm" className="mb-6 dark:!bg-dark-bg-2">
-            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Victory Medals</span>
+          <div className={`${STAT_TILE} mb-6`}>
+            <span className="text-light-text-soft dark:text-dark-text-soft text-sm block mb-2">Victory Medals</span>
             <div className="grid grid-cols-3 gap-4">
               {MEDAL_ORDER.map((medal) => (
                 <div key={medal} className="flex flex-col items-center gap-1">
                   <MedalIcon medal={medal} className="w-7 h-7" />
                   <span className="text-xl font-bold leading-none">{stats[`${medal}Wins`]}</span>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">{MEDAL_LABEL[medal]}</span>
+                  <span className="text-sm text-light-text-soft dark:text-dark-text-soft">{MEDAL_LABEL[medal]}</span>
                 </div>
               ))}
             </div>
-          </UniversalCard>
+          </div>
 
           {/* Additional Info */}
-          <UniversalCard padding="sm" className="mb-6 dark:!bg-dark-bg-2">
+          <div className={`${STAT_TILE} mb-6`}>
             <div>
-              <span className="text-gray-600 dark:text-gray-300 text-sm block">Last Played</span>
+              <span className="text-light-text-soft dark:text-dark-text-soft text-sm block">Last Played</span>
               <span className="font-semibold">
                 {stats.lastPlayed === 'Never' ? 'Never' : formatDateWithMonthName(stats.lastPlayed)}
               </span>
             </div>
-          </UniversalCard>
+          </div>
 
           {/* Reset Button */}
           <div className="flex justify-center">
-            <button
-              onClick={resetStats}
-              className="px-6 py-2 bg-red-600 text-white rounded-xl font-semibold
-                       hover:bg-red-700 transform transition-all duration-200
-                       hover:scale-105 active:scale-95 shadow-lg"
-            >
+            {/* Secondary, not primary: resetting isn't the dialog's main action. */}
+            <Button variant="secondary" type="button" onClick={resetStats}>
               Reset Statistics
-            </button>
+            </Button>
           </div>
         </div>
-      </UniversalCard>
+      </div>
     </div>
   );
 }

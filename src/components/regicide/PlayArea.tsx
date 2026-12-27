@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/Button';
 import { Card as UniversalCard } from '@/components/Card';
 import { Card as GameCard } from './Card';
 import { Deck } from './Deck';
@@ -18,6 +19,15 @@ import {
   type GameData,
   type GameMessage,
 } from '@/hooks/useRegicideGame';
+
+// An empty pile or play slot: a card-sized inset with a dashed decorative edge.
+const EMPTY_SLOT =
+  'w-28 h-40 bg-[var(--bg-light-1)] dark:bg-dark-bg-1 rounded-[var(--card-radius)] border-2 border-dashed border-light-line dark:border-dark-line flex items-center justify-center';
+const SOFT_TEXT = 'text-light-text-soft dark:text-dark-text-soft';
+// A stat bar's track and its two fills: the royal's attack (warning amber)
+// and health (alert red). The amber is the darker --warning-text in light
+// mode, for 3:1 against the track.
+const BAR_TRACK = 'w-full bg-light-line dark:bg-dark-bg-1 rounded-full h-1.5';
 
 interface PlayAreaProps {
   gameData?: GameData;
@@ -65,7 +75,7 @@ export function PlayArea({
   if (!gameData) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-xl text-gray-600 dark:text-gray-300">Loading game...</div>
+        <div className="text-xl text-light-text-soft dark:text-dark-text-soft">Loading game...</div>
         <ToastContainer toasts={toasts} onDismiss={dismiss} />
       </div>
     );
@@ -103,7 +113,7 @@ export function PlayArea({
       <div className="flex justify-between items-center mb-2">
         <div className="flex items-baseline gap-2">
           <h2 className="text-2xl font-bold">Regicide</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-300">Defeat the Royals!</p>
+          <p className="text-sm text-light-text-soft dark:text-dark-text-soft">Defeat the Royals!</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -112,7 +122,10 @@ export function PlayArea({
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto">
+      {/* The board is a game surface, not text to copy: no text selection, so
+          clicking or double-clicking cards and piles doesn't highlight labels
+          like "Discard Pile" or "No Cards Played". Screen readers are unaffected. */}
+      <div className="max-w-7xl mx-auto select-none">
         {gameOver && (
           <GameOverModal
             victory={victory}
@@ -131,8 +144,10 @@ export function PlayArea({
             {/* Royals: deck pile + current royal */}
             <div className="text-center">
               <UniversalCard padding="sm" className="h-full dark:!bg-dark-bg-2">
-                <h4 className="text-sm font-semibold mb-1 -mt-3 text-gray-600 dark:text-gray-300">Royals</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">
+                <h4 className="text-sm font-semibold mb-1 -mt-3 text-light-text-soft dark:text-dark-text-soft">
+                  Royals
+                </h4>
+                <p className="text-xs text-light-text-soft dark:text-dark-text-soft mb-1">
                   {royalCard ? `Immune to: ${SUIT_POWER_LABEL[royalCard.suit]}` : ' '}
                 </p>
                 <div className="flex items-start justify-center gap-4">
@@ -140,15 +155,15 @@ export function PlayArea({
                     <Deck type="royal" count={royalDeck.length} />
                     {royalCard && (
                       <div className="w-28">
-                        <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mb-0.5">
+                        <div className="flex justify-between text-xs text-light-text-soft dark:text-dark-text-soft mb-0.5">
                           <span>Attack</span>
                           <span>
                             {royalCard.attack} / {royalCard.maxAttack}
                           </span>
                         </div>
-                        <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-1.5">
+                        <div className={BAR_TRACK}>
                           <div
-                            className="bg-amber-600 dark:bg-amber-400 h-1.5 rounded-full transition-all duration-500"
+                            className="bg-[var(--warning-text)] dark:bg-[var(--warning-accent)] h-1.5 rounded-full transition-all duration-500"
                             style={{
                               width: `${Math.max(0, Math.min(100, (royalCard.attack / royalCard.maxAttack) * 100))}%`,
                             }}
@@ -162,23 +177,23 @@ export function PlayArea({
                     <div className="flex flex-col items-center gap-3">
                       <GameCard suit={royalCard.suit} rank={royalCard.rank} />
                       <div className="w-28">
-                        <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mb-0.5">
+                        <div className="flex justify-between text-xs text-light-text-soft dark:text-dark-text-soft mb-0.5">
                           <span>Health</span>
                           <span>
                             {royalCard.health} / {royalCard.maxHealth}
                           </span>
                         </div>
-                        <div className="w-full bg-gray-200 dark:bg-dark-bg-1 rounded-full h-1.5">
+                        <div className={BAR_TRACK}>
                           <div
-                            className="bg-red-600 dark:bg-red-400 h-1.5 rounded-full transition-all duration-500"
+                            className="bg-[var(--light-alert)] dark:bg-[var(--dark-alert)] h-1.5 rounded-full transition-all duration-500"
                             style={{ width: `${Math.max(0, (royalCard.health / royalCard.maxHealth) * 100)}%` }}
                           />
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="w-28 h-40 bg-gray-100 dark:bg-dark-bg-1 rounded-xl border-2 border-dashed border-gray-300 dark:border-dark-accent/30 flex items-center justify-center">
-                      <span className="text-gray-600 dark:text-gray-300 text-sm">No Royal</span>
+                    <div className={EMPTY_SLOT}>
+                      <span className="text-light-text-soft dark:text-dark-text-soft text-sm">No Royal</span>
                     </div>
                   )}
                 </div>
@@ -188,25 +203,29 @@ export function PlayArea({
             {/* Tavern: draw pile + discard pile */}
             <div className="text-center">
               <UniversalCard padding="sm" className="h-full dark:!bg-dark-bg-2">
-                <h4 className="text-sm font-semibold mb-1 -mt-3 text-gray-600 dark:text-gray-300">Tavern</h4>
+                <h4 className="text-sm font-semibold mb-1 -mt-3 text-light-text-soft dark:text-dark-text-soft">
+                  Tavern
+                </h4>
                 <p className="text-xs mb-1" aria-hidden="true">
                   {' '}
                 </p>
                 <div className="flex items-start justify-center gap-4">
                   <div className="flex flex-col items-center gap-3">
                     <Deck type="tavern" count={tavernDeck.length} />
-                    <span className="text-xs text-gray-600 dark:text-gray-300">Draw pile</span>
+                    <span className="text-xs text-light-text-soft dark:text-dark-text-soft">Draw pile</span>
                   </div>
 
                   <div className="flex flex-col items-center gap-3">
                     {discardPile[0] ? (
                       <GameCard suit={discardPile[0].suit} rank={discardPile[0].rank} />
                     ) : (
-                      <div className="w-28 h-40 bg-gray-100 dark:bg-dark-bg-1 rounded-xl border-2 border-dashed border-gray-300 dark:border-dark-accent/30 flex items-center justify-center">
-                        <span className="text-gray-600 dark:text-gray-300 text-sm">Discard Pile</span>
+                      <div className={EMPTY_SLOT}>
+                        <span className="text-light-text-soft dark:text-dark-text-soft text-sm">Discard Pile</span>
                       </div>
                     )}
-                    <span className="text-xs text-gray-600 dark:text-gray-300">Discard ({discardPile.length})</span>
+                    <span className="text-xs text-light-text-soft dark:text-dark-text-soft">
+                      Discard ({discardPile.length})
+                    </span>
                   </div>
                 </div>
               </UniversalCard>
@@ -222,7 +241,7 @@ export function PlayArea({
             className={`text-sm font-semibold mb-1 ${
               phase === 'defend' && !gameOver
                 ? 'text-[var(--warning-text)] dark:text-[var(--warning-dark-text)]'
-                : 'text-gray-600 dark:text-gray-300'
+                : 'text-light-text-soft dark:text-dark-text-soft'
             }`}
           >
             {phase === 'defend' && !gameOver
@@ -244,8 +263,8 @@ export function PlayArea({
               ))}
             </div>
           ) : (
-            <div className="w-28 h-40 mx-auto bg-gray-100 dark:bg-dark-bg-1 rounded-xl border-2 border-dashed border-gray-300 dark:border-dark-accent/30 flex items-center justify-center">
-              <span className="text-gray-600 dark:text-gray-300 text-sm">No Cards Played</span>
+            <div className={`${EMPTY_SLOT} mx-auto`}>
+              <span className={`${SOFT_TEXT} text-sm`}>No Cards Played</span>
             </div>
           )}
         </div>
@@ -266,19 +285,20 @@ export function PlayArea({
         {/* Player's Hand */}
         <div className="mb-0 mt-3">
           <div className="flex items-center justify-center gap-2 mb-1">
-            <h3 className="text-sm font-semibold text-center text-gray-600 dark:text-gray-300">Your Hand</h3>
-            <button
+            <h3 className="text-sm font-semibold text-center text-light-text-soft dark:text-dark-text-soft">
+              Your Hand
+            </h3>
+            {/* A toggle: tonal while off, solid (the active state) while on. */}
+            <Button
               type="button"
+              variant={sortHand ? 'primary' : 'secondary'}
+              size="xs"
               onClick={() => setSortHand((prev) => !prev)}
               aria-pressed={sortHand}
-              className={`text-xs leading-none font-semibold px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                sortHand
-                  ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-[var(--bg-light-1)] dark:bg-[var(--dark-accent)] dark:border-[var(--dark-accent)] dark:text-[var(--dark-text-darker)]'
-                  : 'bg-transparent border-[var(--brand-primary-dark)]/40 text-[var(--brand-primary-darker)] dark:border-[var(--dark-accent)]/40 dark:text-[var(--dark-text)] hover:border-[var(--brand-primary-dark)] dark:hover:border-[var(--dark-accent)]'
-              }`}
+              className="!text-xs leading-none"
             >
               Sort by suit
-            </button>
+            </Button>
           </div>
 
           {playerHand.length > 0 ? (
@@ -298,8 +318,8 @@ export function PlayArea({
               })}
             </div>
           ) : (
-            <div className="w-28 h-40 mx-auto bg-gray-100 dark:bg-dark-bg-1 rounded-xl border-2 border-dashed border-gray-300 dark:border-dark-accent/30 flex items-center justify-center">
-              <span className="text-gray-600 dark:text-gray-300 text-sm text-center">No Cards in Hand</span>
+            <div className={`${EMPTY_SLOT} mx-auto`}>
+              <span className={`${SOFT_TEXT} text-sm text-center`}>No Cards in Hand</span>
             </div>
           )}
         </div>

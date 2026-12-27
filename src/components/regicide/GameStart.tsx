@@ -56,10 +56,10 @@ const RELEASES: Release[] = [
 
 function ReleaseNotes({ notes }: { notes: string[] }) {
   return (
-    <ul className="space-y-1 text-gray-600 dark:text-gray-400 pb-3">
+    <ul className="space-y-1 text-light-text-soft dark:text-dark-text-soft pb-3">
       {notes.map((note) => (
         <li key={note} className="flex items-baseline gap-2">
-          <span className="text-green-600 dark:text-green-400 text-sm">▸</span>
+          <span className="text-brand-dark dark:text-dark-accent text-sm">▸</span>
           <span>{note}</span>
         </li>
       ))}
@@ -132,7 +132,7 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
             <UniversalCard variant="highlight" hover={true} clickable={true}>
               <div className="flex items-center gap-4">
                 <svg
-                  className="w-8 h-8 flex-shrink-0 text-gray-700 dark:text-gray-300"
+                  className="w-8 h-8 flex-shrink-0 text-neutral-gray dark:text-dark-text"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -146,10 +146,10 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
                   />
                 </svg>
                 <div className="flex-1">
-                  <div className="font-semibold text-gray-800 dark:text-gray-200 text-lg">Buy Physical Copy</div>
-                  <div className="text-gray-600 dark:text-gray-400">Support creators</div>
+                  <div className="font-semibold text-neutral-gray dark:text-dark-text text-lg">Buy Physical Copy</div>
+                  <div className="text-light-text-soft dark:text-dark-text-soft">Support creators</div>
                 </div>
-                <span className="text-green-600 dark:text-green-400 group-hover:text-green-700 dark:group-hover:text-green-300 group-hover:translate-x-2 transition-all text-2xl">
+                <span className="text-brand-dark dark:text-dark-accent text-2xl" aria-hidden="true">
                   →
                 </span>
               </div>
@@ -159,7 +159,7 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
           <UniversalCard variant="highlight" hover={true} clickable={true} onClick={onShowRules}>
             <div className="flex items-center gap-4">
               <svg
-                className="w-8 h-8 flex-shrink-0 text-gray-700 dark:text-gray-300"
+                className="w-8 h-8 flex-shrink-0 text-neutral-gray dark:text-dark-text"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -173,16 +173,18 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
                 />
               </svg>
               <div className="flex-1">
-                <div className="font-semibold text-gray-800 dark:text-gray-200 text-lg">Learn to Play</div>
-                <div className="text-gray-600 dark:text-gray-400">How the solo game works</div>
+                <div className="font-semibold text-neutral-gray dark:text-dark-text text-lg">Learn to Play</div>
+                <div className="text-light-text-soft dark:text-dark-text-soft">How the solo game works</div>
               </div>
-              <span className="text-green-600 dark:text-green-400 group-hover:text-green-700 dark:group-hover:text-green-300 group-hover:translate-x-2 transition-all text-2xl">
+              <span className="text-brand-dark dark:text-dark-accent text-2xl" aria-hidden="true">
                 →
               </span>
             </div>
           </UniversalCard>
         </div>
-        <p className="mt-6 text-gray-600 dark:text-gray-400">I hope you learn to love it as much as I do!</p>
+        <p className="mt-6 text-light-text-soft dark:text-dark-text-soft">
+          I hope you learn to love it as much as I do!
+        </p>
       </div>
 
       {/* Game Roadmap */}
@@ -205,29 +207,29 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
           Game Roadmap
         </h3>
         <UniversalCard variant="highlight">
-          <ul className="space-y-2 text-gray-700 dark:text-gray-300">
+          <ul className="space-y-2 text-neutral-gray dark:text-dark-text">
             <li className="flex items-baseline gap-2">
-              <span className="text-green-600 dark:text-green-400">▸</span>
+              <span className="text-brand-dark dark:text-dark-accent">▸</span>
               <span>Make more mobile-friendly</span>
             </li>
             <li className="flex items-baseline gap-2">
-              <span className="text-green-600 dark:text-green-400">▸</span>
+              <span className="text-brand-dark dark:text-dark-accent">▸</span>
               <span>Improve accessibility</span>
             </li>
             <li className="flex items-baseline gap-2">
-              <span className="text-green-600 dark:text-green-400">▸</span>
+              <span className="text-brand-dark dark:text-dark-accent">▸</span>
               <span>Add a guided tutorial for new players</span>
             </li>
             <li className="flex items-baseline gap-2">
-              <span className="text-green-600 dark:text-green-400">▸</span>
+              <span className="text-brand-dark dark:text-dark-accent">▸</span>
               <span>Option to restart (with same starting cards)</span>
             </li>
             <li className="flex items-baseline gap-2">
-              <span className="text-green-600 dark:text-green-400">▸</span>
+              <span className="text-brand-dark dark:text-dark-accent">▸</span>
               <span>Resign option</span>
             </li>
             <li className="flex items-baseline gap-2">
-              <span className="text-green-600 dark:text-green-400">▸</span>
+              <span className="text-brand-dark dark:text-dark-accent">▸</span>
               <span>Multi-player support</span>
             </li>
           </ul>
@@ -258,14 +260,14 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
             <details
               key={release.version}
               open={index === 0}
-              className={`group ${index > 0 ? 'border-t border-gray-200 dark:border-dark-accent/20' : ''}`}
+              className={`group ${index > 0 ? 'border-t border-light-line dark:border-dark-line' : ''}`}
             >
               <summary className="flex items-center justify-between gap-3 cursor-pointer list-none py-2 font-semibold [&::-webkit-details-marker]:hidden">
                 <span>
                   {release.date} - Release {release.version}
                 </span>
                 <svg
-                  className="w-4 h-4 flex-shrink-0 text-gray-500 dark:text-gray-400 transition-transform duration-200 group-open:rotate-180"
+                  className="w-4 h-4 flex-shrink-0 text-light-text-soft dark:text-dark-text-soft transition-transform duration-200 group-open:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -278,9 +280,9 @@ export function GameStart({ onStartGame, onShowStats, onShowRules }: GameStartPr
                 <ReleaseNotes notes={release.notes} />
               ) : (
                 <>
-                  <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">New features</h4>
+                  <h4 className="text-sm font-semibold text-neutral-gray dark:text-dark-text mb-1">New features</h4>
                   <ReleaseNotes notes={release.features} />
-                  <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Bug fixes</h4>
+                  <h4 className="text-sm font-semibold text-neutral-gray dark:text-dark-text mb-1">Bug fixes</h4>
                   <ReleaseNotes notes={release.fixes} />
                 </>
               )}

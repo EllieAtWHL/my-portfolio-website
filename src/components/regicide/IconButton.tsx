@@ -9,9 +9,11 @@ interface IconButtonProps {
   className?: string;
 }
 
-// Icon-only trigger matching the original site's #stats-icon (a small,
-// low-opacity glyph in an outlined circle, not a filled button) - see
-// myPortfolioWebsite/regicide/regicide.css. Shared by the stats and rules
+// Icon-only trigger based on the original site's #stats-icon (a small, quiet
+// glyph in an outlined circle, not a filled button) - see
+// myPortfolioWebsite/regicide/regicide.css. Since WEB-359 it's quiet through
+// the soft-text colour, like the shared ghost button, rather than opacity, and
+// takes the site's focus ring. Shared by the stats and rules
 // triggers so they always look identical side by side.
 // Deliberately a raw <button>, not the shared Button component: Button always
 // carries filled background/padding styling, which is exactly what this
@@ -22,7 +24,7 @@ export function IconButton({ onClick, label, children, className = '' }: IconBut
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`p-1.5 rounded-full border border-brand-dark text-brand-dark opacity-50 hover:opacity-100 focus-visible:opacity-100 dark:bg-dark-bg-1 dark:border-dark-gray-medium/40 dark:text-dark-gray-medium dark:opacity-100 dark:hover:border-dark-accent dark:hover:text-dark-accent dark:focus-visible:border-dark-accent dark:focus-visible:text-dark-accent transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark dark:focus-visible:ring-dark-accent focus-visible:ring-offset-2 ${className}`}
+      className={`p-1.5 rounded-full border border-light-line bg-transparent text-light-text-soft hover:bg-[var(--brand-opacity-10)] hover:text-neutral-gray dark:border-dark-line dark:text-dark-text-soft dark:hover:bg-[var(--accent-bright-opacity-15)] dark:hover:text-dark-text transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark dark:focus-visible:outline-3 dark:focus-visible:outline-offset-3 dark:focus-visible:outline-dark-highlight ${className}`}
     >
       {children}
     </button>

@@ -212,7 +212,10 @@ section (only the colours differ):
 | Quiet / icon | `ghost` | No fill until hovered: soft text, a light brand tint on hover (`.button.ghost` in `main-theme.css`) | Icon-only buttons (close, dismiss), small hints, "new game" |
 
 All of them share one font weight and size, so a pair always matches, and
-none of them moves, glows or casts a shadow. Don't use `link` for actions in a
+none of them moves, glows or casts a shadow. A disabled button fades to half
+opacity (`Button` adds `opacity-50`); in dark mode a disabled `primary` fades
+the cool page-text white (`--dark-text`) rather than pearl, which turns
+khaki-grey at half strength (WEB-359). Don't use `link` for actions in a
 form or a toolbar, where a row of text reads as links rather than controls.
 Decision [0022](../decisions/0022-one-look-colours-differ.md) has the why.
 

@@ -40,18 +40,18 @@ export function Toast({ text, tone, duration, onDismiss }: ToastProps) {
 
   const toneClasses =
     tone === 'error'
-      ? 'bg-red-600 dark:bg-red-700 border-red-700 dark:border-red-800 text-white'
+      ? 'bg-[var(--light-alert)] dark:bg-[var(--dark-alert)] border-[var(--light-alert)] dark:border-[var(--dark-alert)] text-[var(--bg-white)] dark:text-[var(--dark-on-highlight)]'
       : 'bg-[var(--bg-light-1)] dark:bg-[var(--dark-bg-1)] border-[var(--brand-primary-dark)] dark:border-[var(--dark-accent)] text-[var(--brand-primary-dark)] dark:text-[var(--dark-accent)]';
 
   const progressClasses =
-    tone === 'error' ? 'bg-white/70' : 'bg-[var(--brand-primary-dark)] dark:bg-[var(--dark-accent)]';
+    tone === 'error' ? 'bg-current opacity-70' : 'bg-[var(--brand-primary-dark)] dark:bg-[var(--dark-accent)]';
 
   return (
     <button
       type="button"
       onClick={handleDismiss}
       className={`
-        relative overflow-hidden cursor-pointer rounded-md border shadow-lg text-left
+        relative overflow-hidden cursor-pointer rounded-[var(--corner-md)] border shadow-lg text-left
         pl-4 pr-7 py-3 transition-transform duration-[250ms] ease-in-out
         ${visible ? 'translate-x-0' : 'translate-x-[110%]'}
         ${toneClasses}

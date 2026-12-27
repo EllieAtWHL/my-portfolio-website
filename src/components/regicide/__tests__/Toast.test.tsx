@@ -22,10 +22,10 @@ describe('Toast', () => {
     expect(toast.className).not.toContain('blue');
   });
 
-  it('uses a solid red for an error toast', () => {
+  it("uses the site's alert colour for an error toast", () => {
     render(<Toast text="Illegal move" tone="error" duration={3000} onDismiss={jest.fn()} />);
     const toast = screen.getByRole('button');
-    expect(toast).toHaveClass('bg-red-600', 'text-white');
+    expect(toast).toHaveClass('bg-[var(--light-alert)]', 'dark:bg-[var(--dark-alert)]');
   });
 
   it('auto-dismisses after the given duration', () => {

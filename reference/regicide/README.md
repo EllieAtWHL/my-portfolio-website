@@ -66,7 +66,7 @@ A guided tutorial for new players is tracked separately in
 | `regicide/GameControls.tsx` | Attack / Use Jester / Undo buttons |
 | `regicide/GameOverModal.tsx` | The win/lose overlay shown when `gameData.gameOver` is true - a portal-rendered dialog (not a card in the page flow, to avoid reintroducing forced scroll) offering Play Again / View Stats, dismissible via its close button, backdrop click, or Escape. Shows the medal earned on a win |
 | `regicide/RulesModal.tsx` | The in-app solo rules reference (see "Rules reference" above) |
-| `regicide/IconButton.tsx` | Shared base for the small icon-only header triggers (deliberately not the shared `Button` component - restores the original site's low-opacity icon-only look) |
+| `regicide/IconButton.tsx` | Shared base for the small icon-only header triggers (deliberately not the shared `Button` component - keeps the original site's quiet outlined-circle look, in soft text with the site's focus ring) |
 | `regicide/StatsIconButton.tsx` / `regicide/RulesIconButton.tsx` | The stats and rules triggers, both thin wrappers around `IconButton` so they always match side by side |
 | `regicide/Medal.tsx` | Medal label, colour and icon (`MEDAL_LABEL`, `MEDAL_ORDER`, `MedalIcon`), shared by the win screen, stats screen and rules |
 | `regicide/StatsScreen.tsx` | Modal showing games started/won/lost, win rate, wins per medal, last played |
@@ -168,8 +168,10 @@ original's smaller cards for on-screen legibility at this component's fixed
 size - not yet responsive/viewport-relative (see WEB-106).
 
 Both deck types (`Deck.tsx`) share one traditional diamond-lattice card
-back in the site's green brand palette rather than a colour per pile, since
-Regicide is played with one physical 52-card deck.
+back rather than a colour per pile, since Regicide is played with one
+physical 52-card deck. It follows the site's theme, like the navbar: the
+brand green with pale lines in light mode, the forest panel with leaf-green
+lines and edge in dark mode (WEB-359).
 
 ## Toasts
 
@@ -187,9 +189,21 @@ string - the hook's contract didn't need to change for this.
 - No emoji anywhere in this section's UI chrome - monochrome stroke SVG
   icons throughout (`viewBox="0 0 24 24"`, `strokeWidth={2}`), matching the
   site-wide convention
-- Dark mode uses the site's own green palette (`dark-bg-1`/`dark-accent`
-  etc., exposed via `@theme` in `globals.css`) rather than Tailwind's
-  default gray scale
+- It shares the site's look, differing only in colour (decision
+  [0022](../decisions/0022-one-look-colours-differ.md), WEB-359). Text,
+  lines, links, bars and empty slots use the site's colour roles in both
+  modes (`light-text-soft`/`dark-text-soft`, `light-line`/`dark-line`,
+  `brand-dark`/`dark-accent`, `light-alert`/`dark-alert`, and `--warning-text`/`--warning-accent` for the amber bars),
+  never Tailwind's default palette. Corners use `--card-radius`,
+  `--corner-*` and `--button-radius`. The three dialogs share the site's
+  `.modal-overlay`/`.modal-content`, and their close buttons, the reset
+  button and the "Sort by suit" toggle are the shared `Button` (the toggle
+  is tonal while off and solid while on). A selected card gets the active
+  colour's ring (brand green, pearl in dark mode). The royal and tavern
+  boards keep the deeper `--dark-bg-2` inset in dark mode
+- The playing card faces and medals are game art: their colours are
+  the `--regicide-*` variables in `variables.css`, the same in both modes
+  apart from a few `-on-dark` copies for the dark panel
 - The desktop play area was deliberately tightened to fit a common laptop
   viewport (1249×951 tested) with zero forced scroll - see git history on
   `PlayArea.tsx` for the iterative spacing/margin passes. Mobile is not yet
