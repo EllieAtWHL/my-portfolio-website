@@ -42,7 +42,7 @@ function StatsLineChart({
               color: 'var(--spurs-text)',
             }}
             labelStyle={{ color: 'var(--spurs-text)' }}
-            itemStyle={{ color: 'var(--spurs-text)' }}
+            // Each row takes its line's colour (5:1+ on the panel); the season label stays white.
             separator=": "
             // Same order as the lines and legend, not alphabetical.
             itemSorter={(item) => series.findIndex((s) => s.dataKey === item.dataKey)}
