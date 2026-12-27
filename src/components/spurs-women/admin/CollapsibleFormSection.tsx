@@ -12,7 +12,7 @@ export function CollapsibleFormSection({ title, isOpen, onToggle, controlsId, ch
       <button
         type="button"
         onClick={onToggle}
-        className="w-full px-4 py-3 bg-[var(--spurs-bg)] hover:bg-[var(--spurs-opacity-15)] flex items-center justify-between transition-colors"
+        className="spurs-inset-focus w-full px-4 py-3 bg-[var(--spurs-bg)] hover:bg-[var(--spurs-opacity-15)] flex items-center justify-between transition-colors"
         aria-expanded={isOpen}
         aria-controls={controlsId}
       >

@@ -204,9 +204,10 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
             </button>
           </div>
 
-          {/* Thumbnail strip */}
+          {/* Thumbnail strip. The scroll box clips, so the padding leaves room for
+              the 3px focus ring and its 3px offset. */}
           {photos.length > 1 && (
-            <div className="flex gap-2 mt-4 overflow-x-auto pb-8">
+            <div className="flex gap-2 mt-4 overflow-x-auto px-1.5 pt-1.5 pb-8">
               {photos.map((photo, index) => (
                 <button
                   key={photo.id}

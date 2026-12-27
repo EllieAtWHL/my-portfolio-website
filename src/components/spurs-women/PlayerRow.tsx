@@ -57,7 +57,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
   };
 
   return (
-    <Link href={`/spurs-women/players/${player.id}`} className="block">
+    <Link href={`/spurs-women/players/${player.id}`} className="block spurs-inset-focus">
       <div className="flex items-center gap-3 p-3 border-b border-[var(--spurs-divider)] last:border-b-0 hover:bg-[var(--spurs-row-hover-bg)] transition-colors cursor-pointer">
         {getJerseyNumber() && (
           <div className="w-8 text-center font-mono text-sm text-[var(--spurs-dark-text)]">{getJerseyNumber()}</div>

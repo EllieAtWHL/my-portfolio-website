@@ -54,8 +54,17 @@
 .spurs.navbar,
 .spurs.footer {
   background: var(--spurs-panel);
-  border-color: var(--spurs-line);
   color: var(--spurs-text);
+}
+
+/* The panel's 1px line, on the edge that meets the page (as the main site's
+   .main-wrapper .navbar/.footer have). */
+.spurs.navbar {
+  border-bottom: 1px solid var(--spurs-line);
+}
+
+.spurs.footer {
+  border-top: 1px solid var(--spurs-line);
 }
 
 .spurs.navbar .navbar-links.spurs-links li a {
@@ -273,8 +282,18 @@
   border-color: var(--spurs-highlight);
 }
 
-/* Table rows sit edge to edge, so their ring goes inside the row. */
-.spurs-wrapper .admin-row-focusable:focus-visible {
+/* A tab with nothing in it (e.g. no former players) can't be picked, so it
+   mustn't look like it can. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Rows and full-width toggles sit edge to edge inside a clipped box
+   (overflow: hidden), where an outside ring would be cut off, so their ring
+   goes inside them. */
+.spurs-wrapper .admin-row-focusable:focus-visible,
+.spurs-wrapper .spurs-inset-focus:focus-visible {
   outline: 3px solid var(--spurs-highlight);
   outline-offset: -3px;
 }
