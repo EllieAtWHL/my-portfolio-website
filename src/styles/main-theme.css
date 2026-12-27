@@ -232,7 +232,13 @@ a:focus-visible:has(.card-link-target),
 }
 
 /* A disabled button (faded by Button's opacity-50) keeps its resting colour
-   under the pointer, since it can't be clicked. */
+   under the pointer, since it can't be clicked. In dark mode a disabled main
+   action fades the cool page-text white rather than pearl, because pearl at
+   half strength over forest turns khaki-grey (WEB-359). Scoped like the main
+   site's other dark rules so Spurs Women's buttons keep their own. */
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .button.primary:disabled {
+  background: var(--dark-text);
+}
 
 /* Dark mode: the main action is pearl with dark text, a secondary action a
    leaf-green tint with pale leaf text, and a link plain leaf text. */
