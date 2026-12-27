@@ -311,6 +311,18 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
   - Spurs Women opts out of the template: its layout has its own `%s`
     template, and `src/lib/metadata.ts`'s helpers return `absolute` titles (a
     layout's template doesn't reach the `page.tsx` beside it).
+  - Favicons (WEB-363) are set in each layout's `metadata.icons`, never with
+    an `app/favicon.ico` or `app/icon.*` file: Next.js adds those to every
+    page, so the Spurs Women pages would get the main site's icon as well as
+    their own. The source of each icon is an SVG of the EE mark, drawn on a
+    32-unit grid: `public/icon.svg` (brand green) and
+    `public/spurs-women/icons/icon.svg` (Spurs navy `#132257`). The
+    `favicon.ico` beside each one (16, 32 and 48px) and the main site's
+    `public/apple-touch-icon.png` (180px, full-bleed square because iOS rounds
+    the corners itself) are rendered from the SVG, e.g.
+    `magick -background none -density 1200 icon.svg -resize 32x32 icon-32.png`
+    for each size, then `magick icon-16.png icon-32.png icon-48.png favicon.ico`.
+    Re-render them if the SVG changes.
   - The home page (`src/app/page.tsx`, a server component wrapping the client
     `HomeHero`) has the page's only `<h1>` ("Ellie Matthewman"), a canonical
     URL, and schema.org `Person` + `WebSite` JSON-LD with `sameAs` links to
