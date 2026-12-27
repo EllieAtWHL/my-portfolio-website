@@ -2,6 +2,7 @@
 
 import { useEffect, useId, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '@/components/Button';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import {
   HAND_LIMIT,
@@ -47,7 +48,9 @@ function SuitIcon({ suit }: { suit: Suit }) {
     <span
       aria-hidden="true"
       className={`inline-block w-5 h-5 mt-0.5 flex-shrink-0 bg-current ${
-        red ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-dark-text'
+        red
+          ? 'text-[var(--regicide-card-red)] dark:text-[var(--regicide-card-red-on-dark)]'
+          : 'text-[var(--regicide-card-black)] dark:text-dark-text'
       }`}
       style={{ mask, WebkitMask: mask }}
     />
@@ -64,11 +67,11 @@ function RulesSection({
   children: ReactNode;
 }) {
   return (
-    <details open={defaultOpen} className="group border-t border-gray-200 dark:border-dark-accent/20 first:border-t-0">
+    <details open={defaultOpen} className="group border-t border-light-line dark:border-dark-line first:border-t-0">
       <summary className="flex items-center justify-between gap-3 cursor-pointer list-none py-3 font-semibold text-lg [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
         <svg
-          className="w-4 h-4 flex-shrink-0 text-gray-500 dark:text-gray-400 transition-transform duration-200 group-open:rotate-180"
+          className="w-4 h-4 flex-shrink-0 text-light-text-soft dark:text-dark-text-soft transition-transform duration-200 group-open:rotate-180"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -79,7 +82,7 @@ function RulesSection({
       </summary>
       {/* Same colour tokens as the shared .modal-content p rule, so lists and
           tables read the same as the paragraphs around them */}
-      <div className="pb-4 space-y-3 text-[var(--brand-primary-darkest)] dark:text-[var(--dark-text)]">{children}</div>
+      <div className="pb-4 space-y-3 text-neutral-gray dark:text-dark-text">{children}</div>
     </details>
   );
 }
@@ -122,16 +125,11 @@ export function RulesModal({ onClose }: RulesModalProps) {
           <h2 id={titleId} className="!mt-0 !mb-0 text-2xl font-bold">
             How to play
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close rules"
-            className="p-2 -mt-1 bg-gray-100 dark:bg-dark-bg-2 text-gray-700 dark:text-dark-text rounded-xl hover:bg-gray-200 dark:hover:bg-dark-bg-1 transition-colors duration-200"
-          >
+          <Button variant="ghost" size="xs" type="button" onClick={onClose} aria-label="Close rules" className="-mt-1">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
-          </button>
+          </Button>
         </div>
         <p className="text-sm !mb-2">The solo rules, in short. Tap a section to expand it.</p>
 
@@ -223,7 +221,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
         <RulesSection title="The royals">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-gray-200 dark:border-dark-accent/20">
+              <tr className="border-b border-light-line dark:border-dark-line">
                 <th scope="col" className="py-1 font-semibold">
                   Royal
                 </th>

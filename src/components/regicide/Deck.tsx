@@ -20,8 +20,8 @@ const DECK_LABEL: Record<DeckProps['type'], string> = {
 const LATTICE_STYLE: React.CSSProperties = {
   backgroundColor: 'var(--brand-primary-dark)',
   backgroundImage: `
-    repeating-linear-gradient(45deg, transparent, transparent 7px, rgba(134, 239, 172, 0.35) 7px, rgba(134, 239, 172, 0.35) 8px),
-    repeating-linear-gradient(-45deg, transparent, transparent 7px, rgba(134, 239, 172, 0.35) 7px, rgba(134, 239, 172, 0.35) 8px)
+    repeating-linear-gradient(45deg, transparent, transparent 7px, var(--regicide-card-back-line) 7px, var(--regicide-card-back-line) 8px),
+    repeating-linear-gradient(-45deg, transparent, transparent 7px, var(--regicide-card-back-line) 7px, var(--regicide-card-back-line) 8px)
   `,
 };
 
@@ -36,7 +36,7 @@ export function Deck({ type, count, className = '' }: DeckProps) {
         {[1, 2].map((offset) => (
           <div
             key={offset}
-            className="absolute w-28 h-40 rounded-lg border-2 border-[var(--accent-brand)] transform transition-transform duration-200"
+            className="absolute w-28 h-40 rounded-[var(--card-radius)] border-2 border-[var(--accent-brand)] transform transition-transform duration-200"
             style={{
               ...LATTICE_STYLE,
               top: `${offset * 2}px`,
@@ -50,11 +50,11 @@ export function Deck({ type, count, className = '' }: DeckProps) {
         <div
           role="img"
           aria-label={`${DECK_LABEL[type]}, ${count} cards remaining`}
-          className="relative w-28 h-40 rounded-lg border-2 border-[var(--accent-brand)] flex items-center justify-center cursor-default overflow-hidden"
+          className="relative w-28 h-40 rounded-[var(--card-radius)] border-2 border-[var(--accent-brand)] flex items-center justify-center cursor-default overflow-hidden"
           style={LATTICE_STYLE}
         >
           {/* Inner frame - the double-border look of a traditional card back */}
-          <div className="absolute inset-1.5 rounded border border-[var(--accent-brand)]/60 pointer-events-none" />
+          <div className="absolute inset-1.5 rounded-[var(--corner-sm)] border border-[var(--accent-brand)]/60 pointer-events-none" />
 
           {/* Card Count */}
           <div className="relative bg-[var(--brand-primary-darker)]/80 backdrop-blur-sm rounded-full px-2.5 py-1 border border-[var(--accent-brand)]/40">

@@ -36,7 +36,7 @@ export default function RegicideGame() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-xl text-gray-600 dark:text-gray-300">Loading Regicide...</div>
+        <div className="text-xl text-light-text-soft dark:text-dark-text-soft">Loading Regicide...</div>
       </div>
     );
   }

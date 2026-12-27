@@ -9,9 +9,9 @@ export const MEDAL_LABEL: Record<VictoryMedal, string> = {
 };
 
 const MEDAL_COLOR: Record<VictoryMedal, string> = {
-  gold: 'text-amber-500 dark:text-amber-400',
-  silver: 'text-slate-400 dark:text-slate-300',
-  bronze: 'text-orange-700 dark:text-orange-500',
+  gold: 'text-[var(--regicide-medal-gold)] dark:text-[var(--regicide-medal-gold-on-dark)]',
+  silver: 'text-[var(--regicide-medal-silver)] dark:text-[var(--regicide-medal-silver-on-dark)]',
+  bronze: 'text-[var(--regicide-medal-bronze)] dark:text-[var(--regicide-medal-bronze-on-dark)]',
 };
 
 export function MedalIcon({ medal, className = 'w-6 h-6' }: { medal: VictoryMedal; className?: string }) {
