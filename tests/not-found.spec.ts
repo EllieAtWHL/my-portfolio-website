@@ -54,11 +54,16 @@ test.describe('Main site 404', () => {
     await expect(page.getByTestId('goalpost-aim')).toBeVisible();
     await page.keyboard.press('Space');
     await expect(page.getByTestId('goalpost-balls-left')).toHaveText('9');
+    // Focus stays on the ball, so the next shot is just another Space.
+    await expect(ball).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('goalpost-balls-left')).toHaveText('8');
   });
 });
 
 test.describe('Main site 404 on a touchscreen', () => {
-  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
+  // No isMobile: Firefox doesn't support it, and touch input only needs hasTouch.
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
 
   // Real touch input needs Chrome's DevTools protocol.
   test('a swipe kicks the ball without scrolling the page', async ({ page, browserName }) => {

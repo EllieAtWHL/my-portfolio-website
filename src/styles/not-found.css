@@ -274,6 +274,10 @@
   cursor: grabbing;
 }
 
+.goalpost-game__ball-handle[aria-disabled="true"] {
+  cursor: default;
+}
+
 .goalpost-game__ball-handle:focus-visible {
   outline: 3px solid var(--game-focus);
   outline-offset: -6px;

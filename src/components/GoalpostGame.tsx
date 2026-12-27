@@ -450,13 +450,16 @@ export function GoalpostGame() {
           {!gameOver && !inNet && <Football {...shownBall} clipId={ballClipId} />}
         </svg>
 
-        {!gameOver && !shot && (
+        {/* Stays mounted while the ball is in the air (its handlers ignore
+            input then), so a keyboard player keeps focus between shots. */}
+        {!gameOver && (
           <div
             ref={ballHandleRef}
             className="goalpost-game__ball-handle"
             style={{ left: `${(ball.x / STAGE_WIDTH) * 100}%`, top: `${(ball.y / STAGE_HEIGHT) * 100}%` }}
             role="button"
             tabIndex={0}
+            aria-disabled={shot ? true : undefined}
             aria-label="Football. Pull it back away from the goal and let go to shoot."
             aria-describedby={hintId}
             onPointerDown={handlePointerDown}

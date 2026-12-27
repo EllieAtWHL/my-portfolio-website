@@ -146,13 +146,27 @@ describe('GoalpostGame', () => {
     });
     render(<GoalpostGame />);
     fireEvent.keyDown(ballHandle(), { key: 'Enter' });
-    // No ball handle while the ball is in the air.
-    expect(screen.queryByRole('button', { name: /football/i })).not.toBeInTheDocument();
+    // The ball can't be kicked again while it's in the air.
+    expect(ballHandle()).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.keyDown(ballHandle(), { key: 'Enter' });
     while (frames.length) {
       now += 100;
       act(() => frames.shift()!(now));
     }
     expect(score()).toBe('5');
-    expect(ballHandle()).toBeInTheDocument();
+    expect(ballsLeft()).toBe('9');
+    expect(ballHandle()).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps keyboard focus on the ball between shots', () => {
+    render(<GoalpostGame />);
+    ballHandle().focus();
+    kickWithKeyboard();
+    expect(ballHandle()).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: ' ' });
+    act(() => {
+      jest.advanceTimersByTime(700);
+    });
+    expect(ballsLeft()).toBe('8');
   });
 });
