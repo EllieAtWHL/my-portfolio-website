@@ -47,6 +47,14 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
         run: npx playwright test --project=${{ matrix.browser }}
+      - name: TEMPORARY (WEB-365) repeat the Spurs 404 screenshot test
+        if: needs.changes.outputs.e2e == 'true' && matrix.browser == 'webkit'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: npx playwright test tests/spurs-women/not-found.spec.ts -g "light and on dark" --project=webkit --repeat-each=20 --retries=0 --reporter=line
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && needs.changes.outputs.e2e == 'true' }}
         with:
