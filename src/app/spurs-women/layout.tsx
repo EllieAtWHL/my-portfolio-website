@@ -17,8 +17,12 @@ export const metadata: Metadata = {
   description: 'Latest news, matches, and updates for Tottenham Hotspur Women FC',
   manifest: '/spurs-women/manifest.webmanifest',
   icons: {
-    icon: '/spurs-women/icons/icon-512.png',
-    shortcut: '/spurs-women/icons/icon-512.png',
+    // The navy version of the main site's favicon, sized for a browser tab.
+    // The 512px PNG stays in the manifest for the installed app.
+    icon: [
+      { url: '/spurs-women/icons/icon.svg', type: 'image/svg+xml' },
+      { url: '/spurs-women/icons/favicon.ico', sizes: '48x48' },
+    ],
     apple: '/spurs-women/icons/apple-touch-icon.png',
   },
   // Manifest-driven install covers Android; iOS Safari ignores the manifest
