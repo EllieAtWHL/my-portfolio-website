@@ -3,11 +3,11 @@ import { test, expect, type Page } from '@playwright/test';
 // Spurs pages are the navy theme whatever the site-wide light/dark setting.
 async function expectSpurs404(page: Page) {
   await expect(page.getByRole('heading', { name: 'Page not found', level: 1 })).toBeVisible();
-  // Inside the Spurs Women layout (navbar and footer), not the main site's
-  // goalpost game.
+  // Inside the Spurs Women layout (navbar and footer), with the shared
+  // goalpost game in Spurs colours (WEB-101).
   await expect(page.locator('.spurs-wrapper', { has: page.getByRole('main') })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toBeVisible();
-  await expect(page.locator('.goal-post')).toHaveCount(0);
+  await expect(page.locator('.spurs-wrapper .goalpost-game')).toBeVisible();
   // Next.js serves notFound() renders as its bare error shell, which skips
   // theme-script.js; ThemeProvider has to reveal the page itself, well before
   // the 2s CSS safety net in globals.css (WEB-364).
@@ -54,7 +54,7 @@ test.describe('Spurs Women 404', () => {
   test('other unknown paths keep the main site 404', async ({ page }) => {
     const response = await page.goto('/does-not-exist');
     expect(response?.status()).toBe(404);
-    await expect(page.locator('.goal-post')).toBeVisible();
+    await expect(page.locator('.goalpost-game')).toBeVisible();
     await expect(page.locator('.spurs-wrapper', { has: page.getByRole('main') })).toHaveCount(0);
   });
 });

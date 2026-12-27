@@ -1,415 +1,384 @@
-/* 404 Not Found Page Styles - Main Site (Green Theme with Football Game) */
+/* 404 pages and their football game (GoalpostGame, WEB-101).
+   Both 404s - the main site's (src/app/not-found.tsx) and Spurs Women's
+   (src/app/spurs-women/not-found.tsx) - use these classes. The game's shapes
+   are shared and only its colours differ (decision 0022): every colour is a
+   --game-* variable, set below for the main site in light and dark mode and
+   for Spurs Women, which is navy whatever the site-wide setting. */
 
-.not-found-container {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: var(--bg-light-1);
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.dark .not-found-container {
-  background: var(--dark-bg-1);
-}
-
-.not-found-content {
+.not-found-page {
+  max-width: 48rem;
+  margin: 0 auto;
   text-align: center;
-  position: absolute;
-  top: 5%;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  max-width: 600px;
 }
 
-.not-found-game-info {
-  bottom: 5%;
-  top: auto;
+/* Narrower than the page, so "Page not found" fits on one line above it. */
+.goalpost-game {
+  max-width: 34rem;
+  margin: 0 auto;
 }
 
-/* Goal Post */
-.goal-post {
-  position: absolute;
-  top: 15%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 450px;
-  height: 150px;
-}
-
-.post {
-  position: absolute;
-  width: 12px;
-  background: var(--goalpost-gray);
-  border-radius: 6px;
-  box-shadow: 2px 2px 4px var(--shadow-dark-medium);
-}
-
-.left-post {
-  left: 0;
-  bottom: 0;
-  height: 100%;
-}
-
-.right-post {
-  right: 0;
-  bottom: 0;
-  height: 100%;
-}
-
-.crossbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 12px;
-  background: var(--goalpost-gray);
-  border-radius: 6px;
-  box-shadow: 0 4px 8px var(--shadow-dark-medium);
-}
-
-.net {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  background:
-    linear-gradient(var(--white-opacity-30) 1px, transparent 1px),
-    linear-gradient(90deg, var(--white-opacity-30) 1px, transparent 1px), var(--brand-opacity-10);
-  background-size: 8px 8px;
-  border-radius: 0 0 4px 4px;
-}
-
-.dark .net {
-  background:
-    linear-gradient(var(--white-opacity-20) 1px, transparent 1px),
-    linear-gradient(90deg, var(--white-opacity-20) 1px, transparent 1px), var(--spurs-opacity-15);
-  background-size: 8px 8px;
-}
-
-/* Football */
-.football {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  font-size: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  top: 50%;
-  left: 50%;
-  cursor: grab;
-  transition: transform 0.1s ease;
-  z-index: 20;
-  user-select: none;
-}
-
-.football:active {
-  cursor: grabbing;
-}
-
-.football.dragging {
-  cursor: grabbing;
-  transform: scale(1.1);
-}
-
-.football.flying {
-  cursor: default;
-}
-
-/* Goal message */
-.goal-message {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--brand-primary-dark);
-  text-shadow: 0 0 20px var(--brand-primary-light);
-  animation: goal-pop 0.5s ease-out;
-  z-index: 30;
-}
-
-.dark .goal-message {
-  color: var(--dark-accent);
-  text-shadow: 0 0 20px var(--dark-accent-bright);
-}
-
-/* Miss message */
-.miss-message {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--brand-primary-dark);
-  text-shadow: 0 0 20px var(--brand-primary-light);
-  animation: miss-pop 0.5s ease-out;
-  z-index: 30;
-}
-
-.dark .miss-message {
-  color: var(--dark-accent);
-  text-shadow: 0 0 20px var(--dark-accent-bright);
-}
-
-/* Target in goal */
-.target {
-  position: absolute;
-  width: 20%;
-  height: 10%;
-  border: 3px solid var(--brand-primary-dark);
-  border-radius: 50%;
-  opacity: 0.3;
-  z-index: 5;
-  transition: all 0.3s ease-out;
-}
-
-.target::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 40%;
-  height: 40%;
-  border: 2px solid var(--brand-primary-dark);
-  border-radius: 50%;
-}
-
-.target::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 10%;
-  height: 10%;
-  background: var(--brand-primary-dark);
-  border-radius: 50%;
-}
-
-.dark .target {
-  border-color: var(--dark-accent);
-}
-
-.dark .target::before {
-  border-color: var(--dark-accent);
-}
-
-.dark .target::after {
-  background: var(--dark-accent);
-}
-
-/* Bullseye message */
-.bullseye-message {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--brand-primary-dark);
-  text-shadow: 0 0 20px var(--brand-primary-light);
-  animation: bullseye-pop 0.5s ease-out;
-  z-index: 35;
-}
-
-.dark .bullseye-message {
-  color: var(--dark-accent);
-  text-shadow: 0 0 20px var(--dark-accent-bright);
-}
-
-@keyframes bullseye-pop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.3);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-@keyframes goal-pop {
-  0% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.5;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes miss-pop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.2);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-.football-pattern {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--brand-primary-dark);
-  opacity: 0.2;
-}
-
-@keyframes bounce-ball {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
-  }
-}
-
-@keyframes kick-animation {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.3);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* Typography */
-.not-found-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  margin-bottom: 1rem;
-}
-
-.not-found-title {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 700;
+.not-found-code {
   margin: 0;
-  color: var(--brand-primary-dark);
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-  animation: slide-down 1s ease-out;
-  margin-right: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--light-text-soft);
 }
 
-.dark .not-found-title {
-  color: var(--dark-accent);
-}
-
-.not-found-subtitle {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 600;
-  color: var(--brand-primary-dark);
-  margin: 0;
-  animation: slide-down 1s ease-out 0.2s forwards;
-  opacity: 0;
-}
-
-.dark .not-found-subtitle {
-  color: var(--dark-accent);
+.dark .not-found-code {
+  color: var(--dark-text-soft);
 }
 
 .not-found-message {
+  margin: 0 0 1.5rem;
   font-size: 1.1rem;
-  color: var(--brand-primary-darker);
-  margin: 0 0 2rem;
   line-height: 1.6;
-  animation: slide-down 1s ease-out 0.4s forwards;
-  opacity: 0;
+  color: var(--light-text-soft);
 }
 
 .dark .not-found-message {
-  color: var(--dark-text);
+  color: var(--dark-text-soft);
 }
 
-/* Score display */
-.score-display {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--brand-primary-dark);
-  margin: 0 0 0.5rem;
-  animation: slide-down 1s ease-out 0.5s forwards;
-  opacity: 0;
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
 
-.dark .score-display {
-  color: var(--dark-accent);
+/* Game colours: main site, light mode */
+.goalpost-game {
+  --game-pitch: var(--bg-light-2);
+  --game-stripe: var(--brand-opacity-05);
+  --game-edge: var(--light-line);
+  --game-markings: var(--bg-white);
+  --game-net: var(--brand-opacity-40);
+  --game-net-shade: var(--brand-opacity-10);
+  --game-goal-floor: var(--brand-opacity-10);
+  --game-stanchions: var(--brand-opacity-30);
+  --game-woodwork: var(--bg-white);
+  --game-woodwork-shade: var(--light-line);
+  --game-woodwork-edge: var(--brand-primary-light);
+  --game-target: var(--brand-primary-light);
+  --game-ball: var(--bg-white);
+  --game-ball-shade: var(--light-line);
+  --game-ball-panels: var(--brand-primary-darker);
+  --game-ball-highlight: var(--bg-white);
+  --game-ball-shadow: var(--brand-opacity-30);
+  --game-aim: var(--brand-primary-dark);
+  --game-message: var(--brand-primary-dark);
+  --game-miss: var(--light-text-soft);
+  --game-text: var(--brand-primary-darker);
+  --game-text-soft: var(--light-text-soft);
+  --game-focus: var(--brand-primary-dark);
 }
 
-.score-number {
-  font-size: 1.5rem;
+/* Main site, dark mode */
+.dark .goalpost-game {
+  --game-pitch: var(--dark-panel);
+  --game-stripe: var(--shadow-dark-08);
+  --game-edge: var(--dark-line);
+  --game-markings: var(--dark-line);
+  --game-net: var(--white-opacity-30);
+  --game-net-shade: var(--shadow-dark-15);
+  --game-goal-floor: var(--shadow-dark-15);
+  --game-stanchions: var(--white-opacity-20);
+  --game-woodwork: var(--dark-text);
+  --game-woodwork-shade: var(--dark-text-soft);
+  --game-woodwork-edge: var(--dark-bg-1);
+  --game-target: var(--dark-accent);
+  --game-ball: var(--dark-text);
+  --game-ball-shade: var(--dark-text-soft);
+  --game-ball-panels: var(--dark-bg-1);
+  --game-ball-highlight: var(--white-opacity-70);
+  --game-ball-shadow: var(--shadow-dark-heavy);
+  --game-aim: var(--dark-highlight);
+  --game-message: var(--dark-highlight);
+  --game-miss: var(--dark-text-soft);
+  --game-text: var(--dark-text);
+  --game-text-soft: var(--dark-text-soft);
+  --game-focus: var(--dark-highlight);
+}
+
+/* Spurs Women, in either site-wide mode: the selector list beats `.dark
+   .goalpost-game` above. */
+.spurs-wrapper .goalpost-game,
+.dark .spurs-wrapper .goalpost-game {
+  --game-pitch: var(--spurs-panel);
+  --game-stripe: var(--shadow-dark-08);
+  --game-edge: var(--spurs-line);
+  --game-markings: var(--spurs-line);
+  --game-net: var(--white-opacity-30);
+  --game-net-shade: var(--shadow-dark-15);
+  --game-goal-floor: var(--shadow-dark-15);
+  --game-stanchions: var(--white-opacity-20);
+  --game-woodwork: var(--spurs-text);
+  --game-woodwork-shade: var(--spurs-text-soft);
+  --game-woodwork-edge: var(--spurs-bg);
+  --game-target: var(--spurs-dark-accent);
+  --game-ball: var(--spurs-text);
+  --game-ball-shade: var(--spurs-text-soft);
+  --game-ball-panels: var(--spurs-bg);
+  --game-ball-highlight: var(--white-opacity-70);
+  --game-ball-shadow: var(--shadow-dark-heavy);
+  --game-aim: var(--spurs-highlight);
+  --game-message: var(--spurs-highlight);
+  --game-miss: var(--spurs-text-soft);
+  --game-text: var(--spurs-text);
+  --game-text-soft: var(--spurs-text-soft);
+  --game-focus: var(--spurs-highlight);
+}
+
+.spurs-wrapper .not-found-code,
+.spurs-wrapper .not-found-message,
+.dark .spurs-wrapper .not-found-code,
+.dark .spurs-wrapper .not-found-message {
+  color: var(--spurs-text-soft);
+}
+
+/* The game */
+.goalpost-game__stage {
+  position: relative;
+  background: var(--game-pitch);
+  border: 1px solid var(--game-edge);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.goalpost-game__pitch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.goalpost-game__stripes {
+  fill: var(--game-stripe);
+}
+
+.goalpost-game__markings {
+  fill: none;
+  stroke: var(--game-markings);
+  stroke-width: 0.5;
+}
+
+.goalpost-game__markings circle {
+  fill: var(--game-markings);
+}
+
+.goalpost-game__goal-floor {
+  fill: var(--game-goal-floor);
+}
+
+.goalpost-game__net-line {
+  fill: none;
+  stroke: var(--game-net);
+  stroke-width: 0.18;
+}
+
+/* Each panel of net gets its own tint, so the goal has depth. */
+.goalpost-game__net-back {
+  fill: var(--game-net-shade);
+}
+
+.goalpost-game__net-side,
+.goalpost-game__net-roof {
+  fill: var(--game-net-shade);
+  opacity: 0.6;
+}
+
+.goalpost-game__stanchions {
+  fill: none;
+  stroke: var(--game-stanchions);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+}
+
+.goalpost-game__woodwork > rect {
+  fill: var(--game-woodwork);
+  stroke: var(--game-woodwork-edge);
+  stroke-width: 0.2;
+}
+
+.goalpost-game__woodwork-shade {
+  fill: var(--game-woodwork-shade);
+}
+
+.goalpost-game__target {
+  fill: none;
+  stroke: var(--game-target);
+  stroke-width: 0.5;
+}
+
+.goalpost-game__target-centre {
+  fill: var(--game-target);
+  stroke: none;
+}
+
+.goalpost-game__aim {
+  stroke: var(--game-aim);
+  fill: var(--game-aim);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 1.2;
+  stroke-linecap: round;
+}
+
+.goalpost-game__ball-shadow {
+  fill: var(--game-ball-shadow);
+}
+
+.goalpost-game__ball-shade {
+  fill: var(--game-ball-shade);
+}
+
+.goalpost-game__ball-face {
+  fill: var(--game-ball);
+}
+
+.goalpost-game__ball-panel {
+  fill: var(--game-ball-panels);
+}
+
+.goalpost-game__ball-seam {
+  stroke: var(--game-ball-panels);
+  stroke-width: 0.22;
+}
+
+.goalpost-game__ball-highlight {
+  fill: var(--game-ball-highlight);
+}
+
+.goalpost-game__ball-outline {
+  fill: none;
+  stroke: var(--game-ball-panels);
+  stroke-width: 0.25;
+}
+
+/* An invisible, generous hit area over the resting ball. touch-action stops a
+   swipe from scrolling or refreshing the page mid-shot on touchscreens, and
+   only applies here, so the rest of the page still scrolls normally. */
+.goalpost-game__ball-handle {
+  position: absolute;
+  width: 20%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.goalpost-game__ball-handle:active {
+  cursor: grabbing;
+}
+
+.goalpost-game__ball-handle[aria-disabled="true"] {
+  cursor: default;
+}
+
+.goalpost-game__ball-handle:focus-visible {
+  outline: 3px solid var(--game-focus);
+  outline-offset: -6px;
+}
+
+.goalpost-game__message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
   font-weight: 700;
-  color: var(--brand-primary-darker);
+  color: var(--game-message);
+  pointer-events: none;
 }
 
-.dark .score-number {
-  color: var(--dark-accent-bright);
+.goalpost-game__message[data-outcome="post"],
+.goalpost-game__message[data-outcome="bar"],
+.goalpost-game__message[data-outcome="wide"],
+.goalpost-game__message[data-outcome="over"],
+.goalpost-game__message[data-outcome="short"] {
+  color: var(--game-miss);
 }
 
-.game-hint {
-  font-size: 0.9rem;
-  color: var(--brand-primary-darker);
-  margin: 0 0 1.5rem;
-  animation: slide-down 1s ease-out 0.55s forwards;
-  opacity: 0;
+.goalpost-game__message span {
+  display: inline-block;
+  animation: goalpost-pop 1.6s ease-out forwards;
 }
 
-.dark .game-hint {
-  color: var(--dark-text);
-}
-
-@keyframes slide-down {
-  from {
-    transform: translateY(-20px);
+@keyframes goalpost-pop {
+  0% {
     opacity: 0;
+    transform: scale(0.6);
   }
-  to {
-    transform: translateY(0);
+  15% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  25% {
+    transform: scale(1);
+  }
+  80% {
     opacity: 1;
   }
+  100% {
+    opacity: 0;
+  }
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .goal-post {
-    width: 200px;
-    height: 133px;
-  }
+.goalpost-game__full-time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--game-pitch);
+  color: var(--game-text);
+}
 
-  .not-found-title {
-    font-size: clamp(3rem, 12vw, 5rem);
-  }
+.goalpost-game__full-time p {
+  margin: 0;
+}
 
-  .not-found-subtitle {
-    font-size: clamp(1.2rem, 3vw, 1.5rem);
-  }
+.goalpost-game__full-time-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--game-message);
+}
 
-  .not-found-message {
-    font-size: 1rem;
+.goalpost-game__scores {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.goalpost-game__scores dt {
+  font-size: 0.85rem;
+  color: var(--game-text-soft);
+}
+
+.goalpost-game__scores dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--game-text);
+}
+
+.goalpost-game__hint {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--game-text-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goalpost-game__message span {
+    animation: none;
   }
 }

@@ -23,7 +23,7 @@ src/styles/
 ├── spurs-theme-layer.css # One-line wrapper that gets spurs-theme.css into @layer base - see below
 ├── groundhopper.css      # Groundhopper game (/spurs-women/groundhopper)
 ├── groundhopper-layer.css # Layer wrapper for groundhopper.css + Leaflet's CSS, imported by that page only
-└── not-found.css         # 404 page specific styles
+└── not-found.css         # Both 404 pages and their football game
 ```
 
 ## Cascade Layers
@@ -176,12 +176,12 @@ design, so applying the same rule to them would be a false positive.
 - **Rule:** Only styles used on the home page. The hero's headings and animations still live in `globals.css`.
 
 ### `not-found.css`
-- **Purpose:** 404 Not Found page specific styles (main site, green theme with football game)
+- **Purpose:** Both 404 pages (the main site's and Spurs Women's) and the football game they share, `GoalpostGame` (WEB-101)
 - **Contains:**
-  - `.not-found-container` and related layout/animation classes
-  - Dark mode variants
-  - Responsive breakpoints
-- **Rule:** Only styles used exclusively on the not-found page
+  - `.not-found-page` and its text/actions layout
+  - The `.goalpost-game__*` classes. The pitch, goal and ball are an SVG drawn in stage units, so the game scales without breakpoints
+  - Every game colour as a `--game-*` variable, set three times: main site light, main site dark (`.dark`), and Spurs Women (`.spurs-wrapper`, the same in both modes). A new section's palette is one more block of those variables, never new shapes (decision [0022](decisions/0022-one-look-colours-differ.md))
+- **Rule:** Only styles used on the 404 pages
 
 ### Outside `src/styles/`: Bobbin (`games/bobbin/src/styles.css`)
 - **Purpose:** Styles for the Bobbin puzzle game, a standalone Vite app at `/bobbin/` that can't use the site's React components or Tailwind build (see `reference/bobbin/README.md`)
