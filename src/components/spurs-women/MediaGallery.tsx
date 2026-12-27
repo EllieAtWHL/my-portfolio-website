@@ -137,19 +137,13 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
           <div className={gridClass}>
             {allPhotos.slice(0, 12).map((photo, index) => (
               // Only show first 12 photos initially
-              <div
+              // A raw <button>: a photo tile, not a Button style (reference/BUTTONS.md).
+              <button
                 key={photo.id}
-                className="cursor-pointer group rounded-[var(--card-radius)] overflow-hidden bg-[var(--spurs-surface-dark)] relative"
+                type="button"
+                className="block w-full p-0 border-0 cursor-pointer group rounded-[var(--card-radius)] overflow-hidden bg-[var(--spurs-surface-dark)] relative"
                 onClick={() => openLightbox(index)}
-                role="button"
-                tabIndex={0}
                 aria-label={photo.caption ? `View photo: ${photo.caption}` : 'View photo'}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openLightbox(index);
-                  }
-                }}
                 style={{ paddingBottom: PHOTO_ASPECT_RATIO_PADDING }}
               >
                 {/* Plain img, not next/image: match photos are optimised at source (decision 0004)
@@ -169,13 +163,14 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
                     console.error('Failed to load image:', photo.url);
                   }}
                 />
-                <div
+                {/* A span, not a div: a button may only hold phrasing content. */}
+                <span
                   className="absolute inset-0 pointer-events-auto"
                   style={{ backgroundColor: 'transparent' }}
                   onContextMenu={(e) => e.preventDefault()}
                   onDragStart={(e) => e.preventDefault()}
                 />
-              </div>
+              </button>
             ))}
             {allPhotos.length > 12 && (
               <div className="col-span-full text-center py-4">

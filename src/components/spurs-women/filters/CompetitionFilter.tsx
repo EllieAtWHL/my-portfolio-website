@@ -12,7 +12,7 @@ interface CompetitionFilterProps {
 export function CompetitionFilter({ matches, value, onChange }: CompetitionFilterProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const competitions = useMemo(() => {
     const uniqueCompetitions = [...new Set(matches.map((match) => match.competitions?.name).filter(Boolean))];
@@ -43,9 +43,18 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
     };
   }, [isDropdownOpen]);
 
-  // Handle click outside to close dropdown
+  // Close on a click outside, or on Escape. Escape from inside the options
+  // also returns focus to the button, so keyboard users aren't left on a
+  // hidden checkbox.
   useEffect(() => {
     if (!isDropdownOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const focusWasInOptions = dropdownRef.current?.contains(document.activeElement);
+      setIsDropdownOpen(false);
+      if (focusWasInOptions) triggerRef.current?.focus();
+    };
 
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -59,54 +68,51 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
     };
 
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isDropdownOpen]);
 
   return (
     <div className="lg:col-span-2 xl:col-span-1">
-      {/* Not a <label>: pairs with a role="button" div below, not a native form control - associated via aria-labelledby instead */}
+      {/* Not a <label>: a label would become the button's whole name, hiding the
+          current value. aria-labelledby below names it "Competition" plus the value. */}
       <span id="competition-filter-label" className="block spurs-text text-xs font-medium mb-1">
         Competition
       </span>
       <div className="relative">
-        <div
+        <button
           ref={triggerRef}
-          className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200 cursor-pointer"
-          role="button"
-          tabIndex={0}
-          aria-haspopup="listbox"
+          type="button"
+          className="w-full px-2 py-1.5 text-sm text-left bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200 cursor-pointer"
           aria-expanded={isDropdownOpen}
-          aria-labelledby="competition-filter-label"
+          aria-controls="competition-filter-options"
+          aria-labelledby="competition-filter-label competition-filter-value"
           onClick={(e) => {
-            e.preventDefault();
             e.stopPropagation();
             setIsDropdownOpen(!isDropdownOpen);
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              e.stopPropagation();
-              setIsDropdownOpen(!isDropdownOpen);
-            } else if (e.key === 'Escape' && isDropdownOpen) {
-              setIsDropdownOpen(false);
-            }
-          }}
         >
-          <div className="flex justify-between items-center">
-            <span>{value.length === 0 ? 'All' : value.length === 1 ? value[0] : `${value.length} selected`}</span>
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <span className="flex justify-between items-center">
+            <span id="competition-filter-value">
+              {value.length === 0 ? 'All' : value.length === 1 ? value[0] : `${value.length} selected`}
+            </span>
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path
                 fillRule="evenodd"
                 d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                 clipRule="evenodd"
               />
             </svg>
-          </div>
-        </div>
+          </span>
+        </button>
         <div
           ref={dropdownRef}
+          id="competition-filter-options"
+          role="group"
+          aria-labelledby="competition-filter-label"
           className={`fixed bg-[var(--spurs-input-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] shadow-lg z-50 ${isDropdownOpen ? 'block' : 'hidden'}`}
           style={{
             maxHeight: '200px',

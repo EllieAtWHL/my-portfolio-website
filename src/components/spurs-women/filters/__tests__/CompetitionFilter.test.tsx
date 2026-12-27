@@ -38,7 +38,7 @@ describe('CompetitionFilter', () => {
     render(<CompetitionFilter matches={matches} value={[]} onChange={onChange} />);
 
     fireEvent.click(screen.getByRole('button', { name: /competition/i }));
-    fireEvent.click(screen.getByLabelText('WSL'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'WSL' }));
 
     expect(onChange).toHaveBeenCalledWith(['WSL']);
   });
@@ -48,7 +48,7 @@ describe('CompetitionFilter', () => {
     render(<CompetitionFilter matches={matches} value={['WSL']} onChange={onChange} />);
 
     fireEvent.click(screen.getByRole('button', { name: /competition/i }));
-    fireEvent.click(screen.getByLabelText('WSL'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'WSL' }));
 
     expect(onChange).toHaveBeenCalledWith([]);
   });
@@ -58,8 +58,41 @@ describe('CompetitionFilter', () => {
     render(<CompetitionFilter matches={matches} value={['WSL']} onChange={onChange} />);
 
     fireEvent.click(screen.getByRole('button', { name: /competition/i }));
-    fireEvent.click(screen.getByLabelText('All'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'All' }));
 
     expect(onChange).toHaveBeenCalledWith([]);
+  });
+
+  it('is a native button named by its label and current value', () => {
+    render(<CompetitionFilter matches={matches} value={['WSL']} onChange={jest.fn()} />);
+
+    const trigger = screen.getByRole('button', { name: 'Competition WSL' });
+    expect(trigger.tagName).toBe('BUTTON');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes on Escape from inside the options and returns focus to the button', () => {
+    render(<CompetitionFilter matches={matches} value={[]} onChange={jest.fn()} />);
+
+    const trigger = screen.getByRole('button', { name: /competition/i });
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    const option = screen.getByRole('checkbox', { name: 'WSL' });
+    option.focus();
+    fireEvent.keyDown(option, { key: 'Escape' });
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes on Escape from the button itself', () => {
+    render(<CompetitionFilter matches={matches} value={[]} onChange={jest.fn()} />);
+
+    const trigger = screen.getByRole('button', { name: /competition/i });
+    fireEvent.click(trigger);
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 });

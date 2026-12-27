@@ -377,7 +377,7 @@ describe('PlayerClient', () => {
     expect(statValue('Goals')).toBe('8'); // total goals before filtering (3 + 5)
 
     fireEvent.click(screen.getByRole('button', { name: 'Expand filters' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Competition' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Competition All' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'FA Cup' }));
 
     expect(screen.queryByRole('link', { name: 'Chelsea (H)' })).not.toBeInTheDocument();
