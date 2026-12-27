@@ -24,19 +24,26 @@ const HEIGHT_UNIT = 28; // vertical distance per unit of slotHeight (half a slot
 // Flat-topped hexagon, matching the printed tokens.
 const HEX_POINTS = '12,1 36,1 47,21 36,41 12,41 1,21';
 
+// The printed tokens' colours, from the --microbrew-* variables (variables.css).
 const TOKEN_FILL: Record<TokenType, string> = {
-  yellow: 'fill-yellow-300 stroke-yellow-600',
-  orange: 'fill-orange-400 stroke-orange-700',
-  brown: 'fill-amber-800 stroke-amber-500',
-  hops: 'fill-green-600 stroke-green-900',
+  yellow: 'fill-[var(--microbrew-malt-light)] stroke-[var(--microbrew-malt-light-edge)]',
+  orange: 'fill-[var(--microbrew-malt-medium)] stroke-[var(--microbrew-malt-medium-edge)]',
+  brown: 'fill-[var(--microbrew-malt-dark)] stroke-[var(--microbrew-malt-dark-edge)]',
+  hops: 'fill-[var(--microbrew-hops)] stroke-[var(--microbrew-hops-edge)]',
 };
 
 const TOKEN_LETTER_FILL: Record<TokenType, string> = {
-  yellow: 'fill-yellow-950',
-  orange: 'fill-orange-950',
-  brown: 'fill-amber-50',
-  hops: 'fill-green-50',
+  yellow: 'fill-[var(--microbrew-malt-light-on)]',
+  orange: 'fill-[var(--microbrew-malt-medium-on)]',
+  brown: 'fill-[var(--microbrew-malt-dark-on)]',
+  hops: 'fill-[var(--microbrew-hops-on)]',
 };
+
+// The board's lines and empty slots, and the picked token and its targets:
+// soft text for the board, and the active-state colour (brand green, pearl in
+// dark mode) for the pick, as everywhere else on the site.
+const BOARD_STROKE = 'stroke-light-text-soft dark:stroke-dark-text-soft';
+const ACTIVE_STROKE = 'stroke-brand-dark dark:stroke-dark-highlight';
 
 // A letter on each token so they don't rely on colour alone.
 const TOKEN_LETTER: Record<TokenType, string> = { yellow: 'Y', orange: 'O', brown: 'B', hops: 'H' };
@@ -86,14 +93,14 @@ function HexToken({ token, selected, target }: { token: CopperToken; selected: b
           points={HEX_POINTS}
           strokeWidth={2}
           strokeDasharray="4 3"
-          className="fill-transparent stroke-gray-400 dark:stroke-gray-500"
+          className={cn('fill-transparent', BOARD_STROKE)}
         />
       )}
       {selected && (
         <polygon
           points={HEX_POINTS}
           strokeWidth={4}
-          className="fill-transparent stroke-sky-500"
+          className={cn('fill-transparent', ACTIVE_STROKE)}
           transform="scale(1.12) translate(-2.6 -2.2)"
         />
       )}
@@ -102,7 +109,7 @@ function HexToken({ token, selected, target }: { token: CopperToken; selected: b
           points={HEX_POINTS}
           strokeWidth={3}
           strokeDasharray="6 4"
-          className="fill-transparent stroke-sky-500 motion-safe:animate-pulse"
+          className={cn('fill-transparent motion-safe:animate-pulse', ACTIVE_STROKE)}
           transform="scale(1.12) translate(-2.6 -2.2)"
         />
       )}
@@ -151,7 +158,7 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
             y2={to.y}
             strokeWidth={3}
             strokeLinecap="round"
-            className="stroke-gray-400 dark:stroke-gray-500"
+            className={BOARD_STROKE}
           />
         ))}
       </svg>
@@ -181,7 +188,8 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
             disabled={!enabled}
             onClick={() => onSlotClick(slot)}
             className={cn(
-              'absolute p-0 bg-transparent border-0 rounded-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500',
+              // The site's focus ring: 2px brand green, or 3px pearl with a 3px gap in dark mode.
+              'absolute p-0 bg-transparent border-0 rounded-[var(--corner-md)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark dark:focus-visible:outline-3 dark:focus-visible:outline-offset-3 dark:focus-visible:outline-dark-highlight',
               enabled ? 'cursor-pointer hover:scale-110' : 'cursor-default',
               // While a token is picked, mute everything it can't swap with so the targets stand out
               // (muted tokens may still be clickable, e.g. to change the pick). A filter, not

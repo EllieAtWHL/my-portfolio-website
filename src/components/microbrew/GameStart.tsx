@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/Button';
+import { cn } from '@/lib/utils';
 
 interface GameStartProps {
   /**
@@ -11,9 +12,11 @@ interface GameStartProps {
   onStartGame?: (playerOneName: string, playerTwoName: string) => void;
 }
 
-const linkClassName = 'text-green-600 dark:text-green-400 hover:underline';
+// The site's inline link, and its form field (as on Contact Me): a 3:1 edge, and the focus ring in the active colour.
+const linkClassName = 'highlight-link';
 const inputClassName =
-  'w-full px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-600';
+  'w-full px-3 py-2 rounded-[var(--corner-md)] border border-brand-light dark:border-dark-text-soft bg-light-panel dark:bg-dark-bg-1 text-neutral-gray dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-brand-dark dark:focus:ring-dark-highlight focus:border-transparent';
+const softTextClassName = 'text-light-text-soft dark:text-dark-text-soft';
 
 const DEFAULT_NAMES = ['Player One', 'Player Two'] as const;
 
@@ -30,14 +33,14 @@ export function GameStart({ onStartGame }: GameStartProps) {
       {/* Title Section */}
       <div className="mb-12">
         <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight">MICROBREW</h1>
-        <div className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4 font-light">
+        <div className={cn('text-xl md:text-2xl mb-4 font-light', softTextClassName)}>
           A Game of Crafting and Brewing
         </div>
-        <p className="max-w-2xl mx-auto mb-4 text-gray-600 dark:text-gray-400">
+        <p className={cn('max-w-2xl mx-auto mb-4', softTextClassName)}>
           Microbrew is a medium-weight worker placement / puzzle game hybrid for two players. Run rival breweries: mash
           malt, arrange your Copper, bottle and ferment your beer, then serve it to customers for cash and reputation.
         </p>
-        <p className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
+        <p className={cn('max-w-2xl mx-auto', softTextClassName)}>
           Microbrew was designed by Nigel and Sarah Kennington and Kickstarted by{' '}
           <a
             href="https://www.onefreeelephant.co.uk/"
@@ -68,7 +71,7 @@ export function GameStart({ onStartGame }: GameStartProps) {
               <div key={placeholder}>
                 <label
                   htmlFor={`microbrew-player-${index + 1}`}
-                  className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300"
+                  className="block text-sm font-semibold mb-1 form-label"
                 >
                   {placeholder}&apos;s name
                 </label>
@@ -103,7 +106,7 @@ export function GameStart({ onStartGame }: GameStartProps) {
         >
           Play Game
         </Button>
-        {!onStartGame && <p className="text-sm text-gray-600 dark:text-gray-400">Coming soon</p>}
+        {!onStartGame && <p className={cn('text-sm', softTextClassName)}>Coming soon</p>}
       </form>
     </div>
   );

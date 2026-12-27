@@ -110,6 +110,29 @@
   --button-radius: var(--corner-md);
   --card-radius: var(--corner-lg);
 
+  /* Microbrew game pieces (WEB-359). These are the colours of the printed
+     malt and hop tokens and the beer-colour badges, so they're game content,
+     the same in light and dark mode, not part of the site's colour roles.
+     Each "-on" colour is the letter or text on top of its fill. */
+  --microbrew-malt-light: #fde047;
+  --microbrew-malt-light-edge: #ca8a04;
+  --microbrew-malt-light-on: #422006;
+  --microbrew-malt-medium: #fb923c;
+  --microbrew-malt-medium-edge: #c2410c;
+  --microbrew-malt-medium-on: #431407;
+  --microbrew-malt-dark: #92400e;
+  --microbrew-malt-dark-edge: #f59e0b;
+  --microbrew-malt-dark-on: #fffbeb;
+  --microbrew-hops: #16a34a;
+  --microbrew-hops-edge: #14532d;
+  --microbrew-hops-on: #f0fdf4;
+  --microbrew-beer-light: #fef08a;
+  --microbrew-beer-light-on: #422006;
+  --microbrew-beer-medium: #fdba74;
+  --microbrew-beer-medium-on: #431407;
+  --microbrew-beer-dark: #78350f;
+  --microbrew-beer-dark-on: #fffbeb;
+
   /* Navbar (WEB-354). Anything that clears the fixed navbar uses
      --navbar-height rather than a copy of the number. The main site's navbar
      and footer are the same forest green in light and dark mode; in light
