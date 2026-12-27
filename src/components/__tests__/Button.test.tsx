@@ -27,10 +27,6 @@ describe('Button Component', () => {
     // keeps the button height but drops the side padding
     expect(button).toHaveClass('!px-1', '!py-2');
     expect(button).not.toHaveClass('!px-4');
-
-    rerender(<Button variant="spurs">Spurs</Button>);
-    button = screen.getByRole('button');
-    expect(button).toHaveClass('spurs-button');
   });
 
   it('applies size classes correctly', () => {

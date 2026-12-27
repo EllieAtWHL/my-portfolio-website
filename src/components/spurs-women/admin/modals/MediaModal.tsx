@@ -20,14 +20,14 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
       submitLabel={editingMediaId ? 'Update' : 'Create'}
     >
       <div>
-        <label htmlFor="media-type" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="media-type" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Type
         </label>
         <select
           id="media-type"
           value={form.type}
           onChange={(e) => onChange({ ...form, type: e.target.value as Media['type'] })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         >
           <option value="photo">Photo</option>
           <option value="photo album">Photo Album</option>
@@ -37,7 +37,7 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
         </select>
       </div>
       <div>
-        <label htmlFor="media-title" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="media-title" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Title
         </label>
         <input
@@ -45,11 +45,11 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
           type="text"
           value={form.title || ''}
           onChange={(e) => onChange({ ...form, title: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
       <div>
-        <label htmlFor="media-url" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="media-url" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           URL
         </label>
         <input
@@ -57,23 +57,23 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
           type="text"
           value={form.url || ''}
           onChange={(e) => onChange({ ...form, url: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
       <div>
-        <label htmlFor="media-caption" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="media-caption" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Caption
         </label>
         <textarea
           id="media-caption"
           value={form.caption || ''}
           onChange={(e) => onChange({ ...form, caption: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
           rows={3}
         />
       </div>
       <div>
-        <label htmlFor="media-sort-order" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="media-sort-order" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Sort Order
         </label>
         <input
@@ -81,7 +81,7 @@ export function MediaModal({ editingMediaId, form, onChange, onCancel, onDelete,
           type="number"
           value={form.sort_order}
           onChange={(e) => onChange({ ...form, sort_order: parseInt(e.target.value) || 0 })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
     </FormModal>

@@ -27,7 +27,7 @@ export function FormWrapper({
   editSubmitButtonText,
 }: FormWrapperProps) {
   return (
-    <div className="spurs-accent-card rounded-lg p-6">
+    <div className="spurs-accent-card p-6">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-semibold spurs-text">
           {isEditMode && editingId ? `Edit ${title}` : `Add New ${title}`}
@@ -35,12 +35,12 @@ export function FormWrapper({
         {isEditMode && editingId && (
           <div className="flex gap-2">
             {onDelete && (
-              <Button variant="spurs" size="sm" onClick={onDelete}>
+              <Button variant="secondary" size="sm" onClick={onDelete}>
                 Delete
               </Button>
             )}
             {onCancel && (
-              <Button variant="spurs" size="sm" onClick={onCancel}>
+              <Button variant="secondary" size="sm" onClick={onCancel}>
                 Cancel
               </Button>
             )}
@@ -50,7 +50,7 @@ export function FormWrapper({
 
       <form onSubmit={onSubmit} className="space-y-6">
         {children}
-        <Button type="submit" variant="spurs" disabled={loading} loading={loading} fullWidth>
+        <Button type="submit" variant="primary" disabled={loading} loading={loading} fullWidth>
           {loading
             ? isEditMode
               ? 'Updating...'

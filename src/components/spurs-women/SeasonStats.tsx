@@ -29,9 +29,9 @@ function sumGoals(matches: Match[], side: 'spurs' | 'opponent') {
 
 // Colours from variables.css. Wins, goals scored and a positive goal difference
 // share the win colour; losses, goals conceded and a negative one the loss colour.
-const POSITIVE = 'text-[var(--spurs-result-win)] dark:text-[var(--spurs-result-win-dark)]';
-const NEUTRAL = 'text-[var(--spurs-result-draw)] dark:text-[var(--spurs-result-draw-dark)]';
-const NEGATIVE = 'text-[var(--spurs-result-loss)] dark:text-[var(--spurs-result-loss-dark)]';
+const POSITIVE = 'text-[var(--spurs-result-win)]';
+const NEUTRAL = 'text-[var(--spurs-result-draw)]';
+const NEGATIVE = 'text-[var(--spurs-result-loss)]';
 
 // One label/value line. tabular-nums keeps the digits the same width, so the
 // values line up down each column.
@@ -46,7 +46,7 @@ function StatRow({
 }) {
   return (
     <div className="flex justify-between gap-2">
-      <span className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)]">{label}</span>
+      <span className="text-[var(--spurs-text-muted)]">{label}</span>
       <span className={`font-medium tabular-nums ${valueClassName}`}>{value}</span>
     </div>
   );
@@ -333,7 +333,7 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
       <div className="flex justify-between items-center mb-4">
         <h2 className="spurs-text font-bold">Season Statistics</h2>
         <Button
-          variant="spurs"
+          variant="secondary"
           size="xs"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-label={isExpanded ? 'Collapse statistics' : 'Expand statistics'}

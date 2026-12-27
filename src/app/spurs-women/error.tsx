@@ -21,12 +21,12 @@ export default function SpursWomenError({ error, reset }: { error: Error & { dig
             We couldn&apos;t load this page. Please try again, or head back to the homepage.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Button variant="spurs" onClick={reset}>
+            <Button variant="primary" onClick={reset}>
               Try Again
             </Button>
-            <Link href="/spurs-women">
-              <Button variant="spurs">Back to Home</Button>
-            </Link>
+            <Button variant="secondary" asChild>
+              <Link href="/spurs-women">Back to Home</Link>
+            </Button>
           </div>
         </Card>
       </div>

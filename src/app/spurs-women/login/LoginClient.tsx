@@ -41,21 +41,24 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
 
   return (
     <div className="flex-grow flex items-center justify-center p-4">
-      <div className="spurs-accent-card rounded-lg p-8 max-w-md w-full">
+      <div className="spurs-accent-card p-8 max-w-md w-full">
         <h1 className="spurs-text font-bold mb-6 text-center">Admin Login</h1>
 
         {error && (
-          <div role="alert" className="mb-4 p-4 bg-red-600 text-white rounded">
+          <div
+            role="alert"
+            className="mb-4 p-4 bg-[var(--spurs-alert-bg)] text-[var(--spurs-alert)] rounded-[var(--corner-md)]"
+          >
             {error}
           </div>
         )}
 
-        <p className="text-[var(--spurs-text-body-dark)] mb-6 text-center">
+        <p className="text-[var(--spurs-text-body)] mb-6 text-center">
           Sign in with your Google account to access your profile.
         </p>
 
         <div className="flex justify-center">
-          <Button variant="spurs" onClick={handleGoogleLogin} disabled={loading} loading={loading}>
+          <Button variant="primary" onClick={handleGoogleLogin} disabled={loading} loading={loading}>
             <span className="flex items-center gap-2">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
@@ -80,7 +83,7 @@ export default function LoginClient({ next, initialError = null }: LoginClientPr
           </Button>
         </div>
 
-        <p className="text-[var(--spurs-text-subtle-dark)] text-sm mt-6 text-center">
+        <p className="text-[var(--spurs-text-subtle)] text-sm mt-6 text-center">
           Sign in to access your profile and admin features.
         </p>
       </div>

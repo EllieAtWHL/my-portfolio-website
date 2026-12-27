@@ -79,10 +79,10 @@ export default function VideoGrid({ videos }: VideoGridProps) {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => (
             <div key={video.id} className="animate-pulse motion-reduce:animate-none">
-              <div className="w-full h-48 bg-[var(--spurs-placeholder-bg)] rounded-t-lg"></div>
-              <div className="p-4 bg-white dark:bg-[var(--spurs-surface-dark)] rounded-b-lg">
-                <div className="h-4 bg-[var(--spurs-placeholder-bg)] rounded mb-2"></div>
-                <div className="h-3 bg-[var(--spurs-placeholder-bg-subtle)] rounded w-3/4"></div>
+              <div className="w-full h-48 bg-[var(--spurs-placeholder-bg)] rounded-t-[var(--card-radius)]"></div>
+              <div className="p-4 bg-[var(--spurs-surface-dark)] rounded-b-[var(--card-radius)]">
+                <div className="h-4 bg-[var(--spurs-placeholder-bg)] rounded-[var(--corner-sm)] mb-2"></div>
+                <div className="h-3 bg-[var(--spurs-placeholder-bg-subtle)] rounded-[var(--corner-sm)] w-3/4"></div>
               </div>
             </div>
           ))}

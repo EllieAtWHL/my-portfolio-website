@@ -15,7 +15,7 @@ import AdminPage from '../page';
 // Scoped to the modal card itself, since several of these labels (e.g. "Player",
 // "Title", "Name") collide with unrelated table column headers rendered behind the modal.
 function getModal(headingText: string): HTMLElement {
-  return screen.getByText(headingText).closest('div.bg-gray-800') as HTMLElement;
+  return screen.getByText(headingText).closest('[role="dialog"]') as HTMLElement;
 }
 
 function getFieldInModal(modal: HTMLElement, labelText: string | RegExp): HTMLElement {

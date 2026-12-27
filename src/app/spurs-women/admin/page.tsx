@@ -285,7 +285,7 @@ export default function AdminPage() {
                 {user.email}
               </Link>
               <Button
-                variant="spurs"
+                variant="secondary"
                 size="sm"
                 onClick={handleInvalidateCache}
                 loading={invalidatingCache}
@@ -293,7 +293,7 @@ export default function AdminPage() {
               >
                 Invalidate Cache
               </Button>
-              <Button variant="spurs" size="sm" onClick={handleLogout}>
+              <Button variant="secondary" size="sm" onClick={handleLogout}>
                 Sign Out
               </Button>
             </div>
@@ -306,8 +306,11 @@ export default function AdminPage() {
         {message && (
           <div
             role={message.type === 'success' ? 'status' : 'alert'}
-            className={`fixed top-4 left-1/2 -translate-x-1/2 z-[60] p-4 rounded shadow-lg ${
-              message.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+            // Solid, as it floats over the page: a panel with a coloured edge.
+            className={`fixed top-4 left-1/2 -translate-x-1/2 z-[60] p-4 rounded-[var(--corner-md)] shadow-lg border bg-[var(--spurs-panel)] ${
+              message.type === 'success'
+                ? 'border-[var(--spurs-result-win)] text-[var(--spurs-text)]'
+                : 'border-[var(--spurs-alert)] text-[var(--spurs-alert)]'
             }`}
           >
             {message.text}
@@ -315,7 +318,7 @@ export default function AdminPage() {
         )}
 
         {/* Tab Navigation */}
-        <div className="flex flex-wrap justify-between items-center border-b border-gray-600 mb-8 gap-2">
+        <div className="flex flex-wrap justify-between items-center border-b border-[var(--spurs-line)] mb-8 gap-2">
           <TabNav
             tabs={[
               { key: 'matches', label: 'Matches' },
@@ -330,7 +333,7 @@ export default function AdminPage() {
           {!initialLoading && activeTab === 'matches' && !isEditMode && (
             <Button
               className="mb-2"
-              variant="spurs"
+              variant="secondary"
               size="sm"
               onClick={() => (showMatchForm ? handleCancelEdit() : setShowMatchForm(true))}
             >
@@ -340,7 +343,7 @@ export default function AdminPage() {
           {!initialLoading && activeTab === 'teams' && !isTeamEditMode && (
             <Button
               className="mb-2"
-              variant="spurs"
+              variant="secondary"
               size="sm"
               onClick={() => (showTeamForm ? handleCancelEditTeam() : setShowTeamForm(true))}
             >
@@ -350,7 +353,7 @@ export default function AdminPage() {
           {!initialLoading && activeTab === 'players' && !isPlayerEditMode && (
             <Button
               className="mb-2"
-              variant="spurs"
+              variant="secondary"
               size="sm"
               onClick={() => (showPlayerForm ? handleCancelEditPlayer() : setShowPlayerForm(true))}
             >
@@ -360,7 +363,7 @@ export default function AdminPage() {
           {!initialLoading && activeTab === 'stadiums' && !isStadiumEditMode && (
             <Button
               className="mb-2"
-              variant="spurs"
+              variant="secondary"
               size="sm"
               onClick={() => (showStadiumForm ? handleCancelEditStadium() : setShowStadiumForm(true))}
             >

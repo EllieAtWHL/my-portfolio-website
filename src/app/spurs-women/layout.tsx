@@ -48,13 +48,14 @@ export default function SpursWomenLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
+    // The header sits inside SpursWrapper (it's position: fixed, so this
+    // doesn't move it) so the Spurs colour scope in spurs-theme.css, including
+    // the focus ring, covers the navbar too.
+    <SpursWrapper>
       <SkipLink />
       <SpursHeader />
-      <SpursWrapper>
-        {children}
-        <SpursFooter />
-      </SpursWrapper>
-    </>
+      {children}
+      <SpursFooter />
+    </SpursWrapper>
   );
 }

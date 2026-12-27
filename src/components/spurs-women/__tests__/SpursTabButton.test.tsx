@@ -21,11 +21,8 @@ describe('SpursTabButton', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Active tab' });
-    expect(button).toHaveClass(
-      'text-[var(--spurs-dark-accent)]',
-      'bg-[var(--spurs-dark-bg-1)]',
-      'border-[var(--spurs-dark-accent)]'
-    );
+    expect(button).toHaveClass('spurs-tab', 'is-active');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('applies inactive styling when isActive is false', () => {
@@ -36,11 +33,9 @@ describe('SpursTabButton', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Inactive tab' });
-    expect(button).toHaveClass(
-      'text-[var(--spurs-text-body-dark)]',
-      'bg-[var(--spurs-dark-opacity-30)]',
-      'border-transparent'
-    );
+    expect(button).toHaveClass('spurs-tab');
+    expect(button).not.toHaveClass('is-active');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('calls onClick when clicked', () => {
@@ -73,6 +68,6 @@ describe('SpursTabButton', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Custom tab' });
-    expect(button).toHaveClass('custom-test-class', 'text-[var(--spurs-text-body-dark)]', 'border-transparent');
+    expect(button).toHaveClass('custom-test-class', 'spurs-tab');
   });
 });

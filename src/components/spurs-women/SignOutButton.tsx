@@ -14,7 +14,7 @@ export default function SignOutButton() {
   };
 
   return (
-    <Button variant="spurs" onClick={handleSignOut}>
+    <Button variant="secondary" onClick={handleSignOut}>
       Sign Out
     </Button>
   );

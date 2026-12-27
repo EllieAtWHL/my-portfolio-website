@@ -43,42 +43,42 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
     <div className="relative">
       {label && (
         <label className="block text-sm font-medium mb-2">
-          {label} <span className="text-gray-400">(optional)</span>
+          {label} <span className="text-[var(--spurs-text-soft)]">(optional)</span>
         </label>
       )}
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-10 h-10 rounded border border-gray-600 flex items-center justify-center hover:border-gray-500 transition-colors"
+          className="w-10 h-10 rounded-[var(--corner-sm)] border border-[var(--spurs-control-edge)] flex items-center justify-center hover:border-[var(--spurs-text-soft)] transition-colors"
           style={{ backgroundColor: getTeamColor(value || undefined) }}
         >
-          {!value && <span className="text-gray-400 text-xs">None</span>}
+          {!value && <span className="text-[var(--spurs-text-soft)] text-xs">None</span>}
         </button>
         <input
           type="text"
           value={value || ''}
           onChange={(e) => onChange(e.target.value || null)}
           placeholder="e.g., blue-500"
-          className="flex-1 p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)] text-sm"
+          className="flex-1 p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)] text-sm"
         />
       </div>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--spurs-scrim)] p-4">
           <div
             ref={containerRef}
-            className="bg-gray-800 border border-gray-600 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+            className="bg-[var(--spurs-panel)] border border-[var(--spurs-line)] rounded-[var(--card-radius)] shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
           >
-            <div className="flex justify-between items-center p-4 border-b border-gray-600">
+            <div className="flex justify-between items-center p-4 border-b border-[var(--spurs-line)]">
               <span id={titleId} className="text-lg font-medium spurs-text">
                 Select a Color
               </span>
-              <Button variant="spurs" size="sm" onClick={() => setIsOpen(false)}>
+              <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>
                 ✕
               </Button>
             </div>
@@ -86,7 +86,7 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
               <div className="grid grid-cols-1 gap-4">
                 {TAILWIND_COLORS.map(({ name, colors }) => (
                   <div key={name}>
-                    <div className="text-sm font-medium text-gray-300 mb-2 capitalize">{name}</div>
+                    <div className="text-sm font-medium text-[var(--spurs-text-soft)] mb-2 capitalize">{name}</div>
                     <div className="flex flex-wrap gap-2">
                       {colors.map((shade) => {
                         const colorValue = `${name}-${shade}`;
@@ -98,12 +98,12 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
                               onChange(colorValue);
                               setIsOpen(false);
                             }}
-                            className="w-10 h-10 rounded border border-gray-600 hover:scale-110 transition-transform flex items-center justify-center"
+                            className="w-10 h-10 rounded-[var(--corner-sm)] border border-[var(--spurs-control-edge)] hover:border-[var(--spurs-text)] transition-colors flex items-center justify-center"
                             style={{ backgroundColor: getTeamColor(colorValue) }}
                             title={colorValue}
                             aria-label={`${name.charAt(0).toUpperCase()}${name.slice(1)} ${shade}`}
                           >
-                            <span className="text-xs text-gray-900/50">{shade}</span>
+                            <span className="text-xs text-[var(--spurs-dark-opacity-70)]">{shade}</span>
                           </button>
                         );
                       })}
@@ -112,9 +112,9 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
                 ))}
               </div>
             </div>
-            <div className="p-4 border-t border-gray-600 flex justify-between gap-4">
+            <div className="p-4 border-t border-[var(--spurs-line)] flex justify-between gap-4">
               <Button
-                variant="spurs"
+                variant="secondary"
                 onClick={() => {
                   onChange(null);
                   setIsOpen(false);
@@ -122,7 +122,7 @@ export function ColorPicker({ value, onChange, label }: ColorPickerProps) {
               >
                 Clear Selection
               </Button>
-              <Button variant="spurs" onClick={() => setIsOpen(false)}>
+              <Button variant="secondary" onClick={() => setIsOpen(false)}>
                 Cancel
               </Button>
             </div>

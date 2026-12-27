@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'link' | 'ghost' | 'spurs';
+  variant?: 'primary' | 'secondary' | 'link' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   loading?: boolean;
   icon?: React.ReactNode;
@@ -36,6 +36,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     // primary = the main action (solid), secondary = other actions (tonal),
     // link = the least important ones, as text. See VISUAL_LANGUAGE.md "Buttons".
+    // Spurs Women uses the same levels: spurs-theme.css gives them its colours
+    // inside .spurs-wrapper (WEB-358).
     const variantClasses = {
       primary: 'button primary',
       secondary: 'button secondary',
@@ -43,7 +45,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // Icon-only and quiet buttons (dismiss, close, the footer's cookie
       // settings, game hints): no fill until hovered. Styled in main-theme.css.
       ghost: 'button ghost',
-      spurs: 'spurs-button',
     };
 
     const sizeClasses = {

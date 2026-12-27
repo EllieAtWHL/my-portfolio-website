@@ -32,7 +32,7 @@
 
 .groundhopper-skeleton {
   background: var(--spurs-opacity-15);
-  border-radius: 16px;
+  border-radius: var(--card-radius);
 }
 
 .groundhopper-eyebrow {
@@ -51,17 +51,6 @@
   font-weight: 700;
   line-height: 1.2;
   margin: 0.35rem 0 0.75rem;
-}
-
-.spurs-wrapper .button.groundhopper-hint-button {
-  color: var(--spurs-dark-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.spurs-wrapper .button.groundhopper-hint-button:not(:disabled):hover {
-  background: transparent;
-  color: var(--spurs-dark-accent-bright);
 }
 
 .groundhopper-result {
@@ -100,7 +89,7 @@
 .groundhopper-pip {
   align-items: center;
   border: 1px solid var(--spurs-opacity-40);
-  border-radius: 999px;
+  border-radius: var(--corner-sm);
   color: var(--spurs-dark-text);
   display: flex;
   flex: 1;
@@ -116,16 +105,17 @@
   opacity: 1;
 }
 
+/* The current round is the active state, so it takes the highlight colour. */
 .groundhopper-pip.is-current {
-  border-color: var(--spurs-dark-accent);
+  border-color: var(--spurs-highlight);
   border-width: 2px;
   opacity: 1;
 }
 
 /* Map */
 .groundhopper-map-frame {
-  border-radius: 16px;
-  box-shadow: 0 2px 16px var(--shadow-dark);
+  border: 1px solid var(--spurs-line);
+  border-radius: var(--card-radius);
   height: min(60svh, 36rem);
   min-height: 18rem;
   overflow: hidden;
@@ -145,8 +135,8 @@
 /* On the frame, not the map: an inset outline on the map itself is painted
    underneath Leaflet's tile pane. */
 .groundhopper-map-frame:has(.groundhopper-map[data-keyboard]:focus) {
-  outline: 3px solid var(--spurs-dark-accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--spurs-highlight);
+  outline-offset: 3px;
 }
 
 /* Centre crosshair - only while the map is being driven by keyboard
@@ -243,8 +233,8 @@
 }
 
 .groundhopper-share-fallback {
-  background: var(--spurs-dark-bg-2);
-  border-radius: 8px;
+  background: var(--spurs-bg);
+  border-radius: var(--corner-md);
   color: var(--spurs-dark-text);
   font-size: 0.85rem;
   margin-top: 0.75rem;
@@ -264,7 +254,7 @@
 /* "Spurs Women ground" - one of each day's five, marked once revealed. */
 .groundhopper-badge {
   border: 1px solid var(--spurs-dark-accent);
-  border-radius: 999px;
+  border-radius: var(--corner-sm);
   color: var(--spurs-dark-accent);
   display: inline-block;
   font-size: 0.7rem;

@@ -37,7 +37,7 @@ export default function Footer() {
 
       <div className="floatRight">
         <Button
-          variant="spurs"
+          variant="ghost"
           size="xs"
           onClick={openPreferences}
           aria-label="Cookie preferences"

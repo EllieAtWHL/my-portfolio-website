@@ -33,15 +33,8 @@ export function TabNav<K extends string>({
             aria-selected={isActive}
             aria-controls={tab.panelId}
             onClick={() => onChange(tab.key)}
-            className={`px-3 py-2 font-medium transition-all duration-200 rounded-t-lg text-sm ${
-              isActive ? 'spurs-text' : 'text-gray-300 hover:text-spurs-accent'
-            }`}
-            style={{
-              backgroundColor: isActive ? 'var(--spurs-dark-bg-1)' : 'var(--spurs-dark-opacity-30)',
-              borderBottomColor: isActive ? 'var(--spurs-dark-accent)' : 'transparent',
-              borderBottomWidth: isActive ? '2px' : '0',
-              color: isActive ? 'var(--spurs-dark-accent)' : '#d1d5db',
-            }}
+            // Styled in spurs-theme.css (.spurs-tab), like the main site's tabs.
+            className={isActive ? 'spurs-tab is-active' : 'spurs-tab'}
           >
             {tab.label}
           </button>

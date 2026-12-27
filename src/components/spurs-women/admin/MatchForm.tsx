@@ -318,12 +318,18 @@ export function MatchForm({
       {(scoreCheck.errors.length > 0 || scoreCheck.warnings.length > 0) && (
         <div aria-live="polite" className="space-y-2 text-sm">
           {scoreCheck.errors.map((error) => (
-            <p key={error} className="p-3 rounded bg-red-600 text-white">
+            <p
+              key={error}
+              className="p-3 rounded-[var(--corner-md)] bg-[var(--spurs-alert-bg)] text-[var(--spurs-alert)]"
+            >
               {error}
             </p>
           ))}
           {scoreCheck.warnings.map((warning) => (
-            <p key={warning} className="p-3 rounded bg-yellow-100 text-yellow-900">
+            <p
+              key={warning}
+              className="p-3 rounded-[var(--corner-md)] bg-[var(--spurs-warning-bg)] text-[var(--spurs-warning)]"
+            >
               {warning}
             </p>
           ))}

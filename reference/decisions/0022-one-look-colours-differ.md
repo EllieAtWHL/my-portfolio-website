@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
-- **Jira:** [WEB-354](https://eleanormatthewman.atlassian.net/browse/WEB-354), [WEB-358](https://eleanormatthewman.atlassian.net/browse/WEB-358), [WEB-359](https://eleanormatthewman.atlassian.net/browse/WEB-359)
+- **Jira:** [WEB-354](https://eleanormatthewman.atlassian.net/browse/WEB-354), [WEB-358](https://eleanormatthewman.atlassian.net/browse/WEB-358), [WEB-141](https://eleanormatthewman.atlassian.net/browse/WEB-141), [WEB-359](https://eleanormatthewman.atlassian.net/browse/WEB-359)
 
 ## Context
 
@@ -74,20 +74,43 @@ pair (600 and 500), and a 150px minimum width on the outline button.
   the end of the bar. In light mode the accents are white, in dark mode the
   underline and Contact Me are pearl. Spurs Women's navbar shares the shapes
   in its own colours.
+- **Spurs Women's highlight is butter (`#f0d68c`), on a `#112a40` panel**
+  (WEB-358, Ellie, 2026-12-27). It plays pearl's role on the navy page, and
+  had to differ from the sky-blue brand colour (`#78bee8`) and avoid anything
+  that reads as official club branding. Ellie chose from options rendered on
+  a real match page: first marigold, coral, lilac and seafoam, then four
+  marigold variations (marigold, butter, honey, apricot), choosing the softest.
+  Butter is 12.9:1 on the page and 10.3:1 on the panel. She chose the subtler
+  of three panel shades (1.25:1 against the page, over 1.40:1 and 1.57:1).
+  Page titles are white (`--spurs-text`), not sky blue: she chose that on
+  2026-12-27 over ice blue, silver, periwinkle, seafoam and cream, rendered
+  on the home page. Sky blue stays for links.
+- **The Seasons chart is two charts with two shared colours** (WEB-358,
+  Ellie, 2026-12-27). The old single chart put percentages and goals on two
+  y-scales with four pale blues that failed a colour-blind check. It's now
+  "Goals per game" (scored, conceded) and "Win % and games I attended", each
+  with one scale, both in a deeper sky (`#54a8da`) and gold (`#ba9938`). Ellie
+  chose that pair over the exact link and butter colours, so chart lines don't
+  read as links or buttons. "Attendance %" became "Games I attended": it's
+  the share of matches Ellie went to, not the crowd.
+- **Spurs Women uses the shared button levels, with no variant of its own.**
+  Its `spurs` variant was removed. `primary`/`secondary`/`link`/`ghost` take
+  Spurs colours inside `.spurs-wrapper`, so a shared component such as the
+  cookie banner needs no Spurs-specific prop. Spurs cards are flat panels
+  like the main site's, and, as on the main site, only a clickable card lifts
+  on hover.
 
 ## Consequences
 
 - Restyling a shape or surface happens once, in the shared tokens, `.button`
-  and `Card`, and reaches every section. Spurs Women and the games still carry
-  their own Tailwind `rounded-*` and palette classes until WEB-358 and WEB-359
-  move them onto the tokens.
+  and `Card`, and reaches every section. The games still carry their own
+  Tailwind `rounded-*` and palette classes until WEB-359 moves them onto the
+  tokens (Spurs Women was moved in WEB-358).
 - Each section needs the same set of colour roles (background, panel, line,
   text, soft text, highlight, alert), each with at least 5:1 text contrast on
-  its background and panel. Spurs Women's highlight colour is still to be
-  chosen (WEB-358).
+  its background and panel. Spurs Women's are in `VISUAL_LANGUAGE.md`,
+  "Spurs Women".
 - A page with two equal actions shows only one as primary. The other is
   secondary.
-- Spurs Women's `spurs` button variant still has its gradient, glow and hover
-  jump until WEB-358 gives it the same three levels in Spurs colours.
 - Worth revisiting if a section's content genuinely needs a different shape
   language. That's a new decision, not a quiet exception.

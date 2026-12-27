@@ -35,8 +35,8 @@ export default function NewsCard({ article }: NewsCardProps) {
         </div>
         {/* No dark: variant needed - NewsCard only renders inside .spurs-accent-card,
             which is always dark regardless of the site-wide light/dark toggle. */}
-        <p className="text-sm text-[var(--spurs-text-subtle-dark)] mb-3">{formatDateForCard(article.isoDate)}</p>
-        <p className="text-[var(--spurs-text-body-dark)] line-clamp-3">{article.contentSnippet}</p>
+        <p className="text-sm text-[var(--spurs-text-subtle)] mb-3">{formatDateForCard(article.isoDate)}</p>
+        <p className="text-[var(--spurs-text-body)] line-clamp-3">{article.contentSnippet}</p>
         <span className="inline-block mt-4 spurs-text text-sm font-medium">Read more →</span>
       </Card>
     </a>

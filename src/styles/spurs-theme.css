@@ -1,15 +1,11 @@
 /* Spurs Women Theme Styles */
 
+/* Spurs Women shares the main site's shapes, surfaces, buttons and focus
+   treatment, and differs only in colour (decision 0022, WEB-358). It has one
+   fixed navy theme: nothing here depends on the site-wide .dark class. */
 .spurs-wrapper {
-  background: linear-gradient(
-    90deg,
-    var(--spurs-dark-bg-2) 0%,
-    var(--spurs-dark-bg-1) 25%,
-    var(--spurs-bg-med) 50%,
-    var(--spurs-dark-bg-1) 75%,
-    var(--spurs-dark-bg-2) 100%
-  );
-  color: var(--spurs-dark-text);
+  background: var(--spurs-bg);
+  color: var(--spurs-text);
   padding-top: var(--navbar-height);
 }
 
@@ -27,14 +23,48 @@
    2. This rule stays as a defensive fallback (no !important - it only
       matters when nothing more specific claims padding-bottom) for any
       future <main> that forgets its own pb-footer-clearance. */
+/* The main site's dark-mode rules for bare links and buttons (globals.css
+   .dark a, .dark button) and the menu toggle aren't scoped to the main site.
+   Inside Spurs Women these keep them at their light-mode values, so the
+   section looks the same whatever the site-wide setting. A Spurs class that
+   gives a bare <button> its own fill (.spurs-tab, .lightbox-nav-button) is
+   written under the same :is() scope, so it beats the button reset below. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) :where(a) {
+  color: var(--spurs-dark-accent);
+}
+
+/* Not in :where(): .dark a:hover outranks .dark a. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) a:hover {
+  color: var(--spurs-dark-accent-bright);
+}
+
+.dark .spurs-wrapper :where(button:not(.button)) {
+  background: transparent;
+  color: inherit;
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .toggle-button {
+  color: var(--spurs-text);
+}
+
 .spurs-wrapper main {
   padding-bottom: var(--spacing-footer-clearance);
 }
 
 .spurs.navbar,
 .spurs.footer {
-  background: linear-gradient(135deg, var(--spurs-primary-dark) 0%, var(--spurs-primary-darkest) 100%);
-  color: var(--spurs-dark-text);
+  background: var(--spurs-panel);
+  color: var(--spurs-text);
+}
+
+/* The panel's 1px line, on the edge that meets the page (as the main site's
+   .main-wrapper .navbar/.footer have). */
+.spurs.navbar {
+  border-bottom: 1px solid var(--spurs-line);
+}
+
+.spurs.footer {
+  border-top: 1px solid var(--spurs-line);
 }
 
 .spurs.navbar .navbar-links.spurs-links li a {
@@ -43,9 +73,11 @@
 
 /* The underline shapes come from main-theme.css's .navbar-links (WEB-354);
    these are only the Spurs colours, the same whatever the site-wide theme. */
+/* As on the main site, the current page's underline is the highlight colour
+   and a hover gets a fainter one. */
 .spurs.navbar .navbar-links.spurs-links li a:hover,
 .spurs.navbar .navbar-links.spurs-links li a[aria-current="page"] {
-  color: var(--spurs-dark-accent);
+  color: var(--spurs-text);
 }
 
 .spurs.navbar .navbar-links.spurs-links li a:hover::after {
@@ -53,14 +85,11 @@
 }
 
 .spurs.navbar .navbar-links.spurs-links li a[aria-current="page"]::after {
-  background: var(--spurs-dark-accent);
+  background: var(--spurs-highlight);
 }
 
 .spurs-wrapper h1.spurs-text {
-  background: linear-gradient(135deg, var(--spurs-dark-accent) 0%, var(--spurs-dark-accent-bright) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--spurs-text);
   font-size: clamp(1.5rem, 8vw, 3rem);
   text-shadow: none;
 }
@@ -105,13 +134,18 @@
   text-decoration: none;
 }
 
+/* A flat panel, like the main site's cards in dark mode: lighter than the
+   page, a 1px line, no edge strip or resting shadow. Padding comes from Card's
+   padding prop. Only a clickable card lifts, the same 4px as the main site's
+   Projects cards. */
 .spurs-accent-card {
-  background: var(--spurs-dark-bg-1);
-  border-left: 4px solid var(--spurs-primary-light);
-  padding: 1.5rem;
-  border-radius: 16px;
-  box-shadow: 0 2px 16px var(--shadow-dark);
-  transition: all 0.3s ease;
+  background: var(--spurs-panel);
+  border: 1px solid var(--spurs-line);
+  border-radius: var(--card-radius);
+  box-shadow: none;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   width: 100%;
   max-width: 100%;
   position: relative;
@@ -130,13 +164,13 @@
 }
 
 .spurs-accent-card h3 {
-  color: var(--spurs-primary-light);
+  color: var(--spurs-text);
   font-size: 1.3rem;
   margin-bottom: 1rem;
 }
 
 .spurs-accent-card p {
-  color: var(--spurs-primary-light);
+  color: var(--spurs-text);
   line-height: 1.7;
   margin-bottom: 1rem;
 }
@@ -150,51 +184,118 @@
 }
 
 /* Lightbox navigation buttons */
-button.lightbox-nav-button {
+:is(.spurs-wrapper, .dark .spurs-wrapper) button.lightbox-nav-button {
   background: var(--light-gray-opacity-80);
   color: var(--spurs-primary-dark);
 }
 
-button.lightbox-nav-button:hover {
+:is(.spurs-wrapper, .dark .spurs-wrapper) button.lightbox-nav-button:hover {
   background: var(--light-gray-opacity-100);
 }
 
-.spurs-wrapper button.spurs-button,
-.spurs-wrapper a.spurs-button {
-  background: linear-gradient(135deg, var(--spurs-primary-dark) 0%, var(--spurs-primary-darker) 100%);
-  color: var(--spurs-primary-light);
-  border: 1px solid var(--spurs-primary-dark);
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--shadow-spurs);
+/* Buttons: the main site's three flat levels (main-theme.css .button) in
+   Spurs colours. primary = the one main action (solid butter), secondary =
+   other actions (a see-through tint of the brand blue, so one style works on
+   the page and on panels), link = the least important (text, underlined on
+   hover). Only the colour changes on hover. Each selector is repeated under
+   .dark so these beat the main site's .dark .button rules: Spurs Women looks
+   the same whatever the site-wide setting. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.primary {
+  background: var(--spurs-highlight);
+  color: var(--spurs-on-highlight);
 }
 
-.spurs-wrapper button.spurs-button:hover,
-.spurs-wrapper a.spurs-button:hover {
-  background: linear-gradient(135deg, var(--spurs-primary-darker) 0%, var(--spurs-primary-darkest) 100%);
-  color: var(--spurs-primary-light);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--spurs-opacity-40);
-  text-decoration: none;
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.primary:not(:disabled):hover {
+  background: var(--spurs-highlight-hover);
+  color: var(--spurs-on-highlight);
 }
 
-/* Every shared Button in Spurs Women, not only the spurs variant (e.g.
-   Groundhopper's ghost hint button), gets the Spurs ring rather than the
-   main site's brand-green one, which barely shows on navy. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.secondary {
+  background: var(--spurs-opacity-15);
+  color: var(--spurs-dark-accent-bright);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.secondary:not(:disabled):hover {
+  background: var(--spurs-opacity-25);
+  color: var(--spurs-text);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.link {
+  background: transparent;
+  color: var(--spurs-dark-accent);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.link:not(:disabled):hover {
+  background: transparent;
+  color: var(--spurs-dark-accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.ghost {
+  background: transparent;
+  color: var(--spurs-text-soft);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.ghost:not(:disabled):hover {
+  background: var(--spurs-opacity-15);
+  color: var(--spurs-text);
+}
+
+/* Focus: the main site's ring shape (3px, 3px offset) in the highlight
+   colour, on everything in the section. */
+.spurs-wrapper :focus-visible,
 .spurs-wrapper .button:focus-visible,
-.spurs-wrapper button.spurs-button:focus-visible,
-.spurs-wrapper a.spurs-button:focus-visible {
-  outline: 2px solid var(--spurs-dark-accent);
-  outline-offset: 2px;
+.spurs-wrapper .card-focusable:focus-visible,
+.spurs-wrapper a:focus-visible .card-link-target,
+.spurs-wrapper .card-link-target:has(.stretched-link:focus-visible) {
+  outline: 3px solid var(--spurs-highlight);
+  outline-offset: 3px;
 }
 
-.spurs-wrapper .admin-row-focusable:focus-visible {
-  outline: 2px solid var(--spurs-dark-accent);
-  outline-offset: -2px;
+/* Tabs (SpursTabButton and the admin TabNav): the main site's flat tabs
+   (main-theme.css .tab-navigation) in Spurs colours. The selected tab is the
+   view's active state, so it takes the highlight colour. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-tab {
+  padding: 0.5rem 0.875rem;
+  background: var(--spurs-panel);
+  color: var(--spurs-text-soft);
+  border: 1px solid var(--spurs-line);
+  border-radius: var(--corner-md);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
-/* Link-wrapped Spurs cards: the main-theme ring colour is too faint on navy. */
-.spurs-wrapper a:focus-visible .card-link-target.spurs-accent-card {
-  outline-color: var(--spurs-dark-accent);
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-tab:not(:disabled):hover {
+  color: var(--spurs-text);
+  border-color: var(--spurs-text-soft);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-tab.is-active,
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-tab.is-active:not(:disabled):hover {
+  color: var(--spurs-highlight);
+  border-color: var(--spurs-highlight);
+}
+
+/* A tab with nothing in it (e.g. no former players) can't be picked, so it
+   mustn't look like it can. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Rows and full-width toggles sit edge to edge inside a clipped box
+   (overflow: hidden), where an outside ring would be cut off, so their ring
+   goes inside them. */
+.spurs-wrapper .admin-row-focusable:focus-visible,
+.spurs-wrapper .spurs-inset-focus:focus-visible {
+  outline: 3px solid var(--spurs-highlight);
+  outline-offset: -3px;
 }
 
 /* Ensure venue link in MatchInfo has underline */
@@ -214,7 +315,7 @@ button.lightbox-nav-button:hover {
 /* Spurs mobile navigation specific styles */
 @media (max-width: 768px) {
   .spurs.navbar .navbar-links.spurs-links {
-    background: linear-gradient(135deg, var(--spurs-primary-dark) 0%, var(--spurs-primary-darker) 100%);
+    background: var(--spurs-panel);
   }
 }
 

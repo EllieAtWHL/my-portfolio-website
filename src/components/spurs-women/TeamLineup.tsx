@@ -60,7 +60,7 @@ export default function TeamLineup({ lineup }: TeamLineupProps) {
       {!hasNoStats && (
         <>
           {/* Tabs */}
-          <div className="flex gap-4 mb-4">
+          <div className="flex flex-wrap gap-2 mb-4">
             {tabs.map((tab) => (
               <SpursTabButton
                 key={tab.key}
@@ -74,11 +74,11 @@ export default function TeamLineup({ lineup }: TeamLineupProps) {
           </div>
 
           {/* Tab Content */}
-          <div className="bg-[var(--spurs-dark-bg-1)] rounded-lg border border-slate-200 overflow-hidden">
+          <div className="bg-[var(--spurs-panel)] rounded-[var(--card-radius)] border border-[var(--spurs-line)] overflow-hidden">
             {displayedPlayers.length > 0 ? (
               displayedPlayers.map((player) => <PlayerRow key={player.id} player={player} />)
             ) : (
-              <div className="p-4 text-center text-[var(--spurs-text-subtle-dark)]">No players in this category</div>
+              <div className="p-4 text-center text-[var(--spurs-text-subtle)]">No players in this category</div>
             )}
           </div>
         </>
@@ -86,7 +86,7 @@ export default function TeamLineup({ lineup }: TeamLineupProps) {
 
       {/* Players without stats (fallback) */}
       {hasNoStats && (
-        <div className="bg-[var(--spurs-dark-bg-1)] rounded-lg border border-slate-200 overflow-hidden">
+        <div className="bg-[var(--spurs-panel)] rounded-[var(--card-radius)] border border-[var(--spurs-line)] overflow-hidden">
           {sortByPosition(lineup.players).map((player) => (
             <PlayerRow key={player.id} player={player} />
           ))}

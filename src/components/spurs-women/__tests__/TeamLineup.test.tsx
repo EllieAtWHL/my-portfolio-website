@@ -66,7 +66,7 @@ describe('TeamLineup', () => {
   it('defaults to the Starting XI tab and shows starters', () => {
     render(<TeamLineup lineup={lineupWithAllTabs} />);
 
-    expect(screen.getByRole('button', { name: 'Starting XI (2)' })).toHaveClass('text-[var(--spurs-dark-accent)]');
+    expect(screen.getByRole('button', { name: 'Starting XI (2)' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('First Player1')).toBeInTheDocument();
     expect(screen.getByText('First Player2')).toBeInTheDocument();
     expect(screen.queryByText('First Player3')).not.toBeInTheDocument();
@@ -77,8 +77,8 @@ describe('TeamLineup', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Substitutes (1)' }));
 
-    expect(screen.getByRole('button', { name: 'Substitutes (1)' })).toHaveClass('text-[var(--spurs-dark-accent)]');
-    expect(screen.getByRole('button', { name: 'Starting XI (2)' })).not.toHaveClass('text-[var(--spurs-dark-accent)]');
+    expect(screen.getByRole('button', { name: 'Substitutes (1)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Starting XI (2)' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText('First Player3')).toBeInTheDocument();
     expect(screen.queryByText('First Player1')).not.toBeInTheDocument();
   });
@@ -88,7 +88,7 @@ describe('TeamLineup', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Unused (1)' }));
 
-    expect(screen.getByRole('button', { name: 'Unused (1)' })).toHaveClass('text-[var(--spurs-dark-accent)]');
+    expect(screen.getByRole('button', { name: 'Unused (1)' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('First Player4')).toBeInTheDocument();
   });
 

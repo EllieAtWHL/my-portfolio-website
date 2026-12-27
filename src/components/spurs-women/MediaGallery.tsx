@@ -72,7 +72,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton
               key={index}
-              className="rounded-lg overflow-hidden bg-[var(--spurs-surface-dark)] relative"
+              className="rounded-[var(--card-radius)] overflow-hidden bg-[var(--spurs-surface-dark)] relative"
               style={{ paddingBottom: PHOTO_ASPECT_RATIO_PADDING }}
             />
           ))}
@@ -127,7 +127,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold media-title mb-4">Photos</h2>
           {allPhotos.length > 0 && (
-            <Button onClick={openGalleryFromStart} variant="spurs" size="sm">
+            <Button onClick={openGalleryFromStart} variant="secondary" size="sm">
               View in Gallery
             </Button>
           )}
@@ -139,7 +139,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
               // Only show first 12 photos initially
               <div
                 key={photo.id}
-                className="cursor-pointer group rounded-lg overflow-hidden bg-[var(--spurs-surface-dark)] relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--spurs-focus-ring-offset)]"
+                className="cursor-pointer group rounded-[var(--card-radius)] overflow-hidden bg-[var(--spurs-surface-dark)] relative"
                 onClick={() => openLightbox(index)}
                 role="button"
                 tabIndex={0}
@@ -179,7 +179,7 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
             ))}
             {allPhotos.length > 12 && (
               <div className="col-span-full text-center py-4">
-                <Button onClick={openGalleryFromStart} variant="spurs">
+                <Button onClick={openGalleryFromStart} variant="primary">
                   View All {allPhotos.length} Photos in Gallery
                 </Button>
               </div>
@@ -190,7 +190,6 @@ export default function MediaGallery({ photos, fullWidth = false }: MediaGallery
             message="Couldn't load photos for this match. Please try again."
             onRetry={retryLoadPhotoData}
             cardVariant="spursAccent"
-            buttonVariant="spurs"
           />
         ) : (
           <p className="text-[var(--spurs-text-subtle)] italic">No photos available for this match.</p>

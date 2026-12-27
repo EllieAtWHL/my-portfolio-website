@@ -26,7 +26,7 @@ export default async function ProfilePage() {
   return (
     <div className="flex-grow p-4">
       <div className="max-w-4xl mx-auto">
-        <div className="spurs-accent-card rounded-lg p-8">
+        <div className="spurs-accent-card p-8">
           <div className="flex justify-between items-center mb-6">
             <h1 className="spurs-text font-bold">Profile</h1>
             <SignOutButton />
@@ -35,29 +35,31 @@ export default async function ProfilePage() {
           <div className="space-y-6">
             <div>
               {/* Not a <label>: this pairs with a plain read-only display div below, not a form control */}
-              <div className="block text-sm font-medium mb-2 text-[var(--spurs-text-body-dark)]">Email</div>
-              <div className="p-3 bg-[var(--spurs-field-bg)] rounded text-[var(--spurs-input-text)]">{user.email}</div>
+              <div className="block text-sm font-medium mb-2 text-[var(--spurs-text-body)]">Email</div>
+              <div className="p-3 bg-[var(--spurs-field-bg)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]">
+                {user.email}
+              </div>
             </div>
 
             <div>
-              <div className="block text-sm font-medium mb-2 text-[var(--spurs-text-body-dark)]">Role</div>
-              <div className="p-3 bg-[var(--spurs-field-bg)] rounded text-[var(--spurs-input-text)]">
+              <div className="block text-sm font-medium mb-2 text-[var(--spurs-text-body)]">Role</div>
+              <div className="p-3 bg-[var(--spurs-field-bg)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]">
                 {isAdmin ? 'Admin' : 'User'}
               </div>
             </div>
 
             {isAdmin && (
-              <div className="pt-4 border-t border-[var(--spurs-divider-dark)]">
+              <div className="pt-4 border-t border-[var(--spurs-divider)]">
                 <h2 className="spurs-text font-semibold mb-4">Admin Access</h2>
-                <Button variant="spurs" asChild>
+                <Button variant="primary" asChild>
                   <Link href="/spurs-women/admin">Go to Admin Panel</Link>
                 </Button>
               </div>
             )}
 
-            <div className="pt-4 border-t border-[var(--spurs-divider-dark)]">
+            <div className="pt-4 border-t border-[var(--spurs-divider)]">
               <h2 className="spurs-text font-semibold mb-4">Account Settings</h2>
-              <p className="text-[var(--spurs-text-subtle-dark)] text-sm">More profile features coming soon...</p>
+              <p className="text-[var(--spurs-text-subtle)] text-sm">More profile features coming soon...</p>
             </div>
           </div>
         </div>

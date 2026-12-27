@@ -17,7 +17,7 @@ export function FormField({ label, required, htmlFor, children }: FormFieldProps
             *
           </span>
         ) : (
-          <span className="text-gray-400">(optional)</span>
+          <span className="text-[var(--spurs-text-soft)]">(optional)</span>
         )}
       </label>
       {children}
@@ -56,7 +56,7 @@ export function TextInput({
       required={required}
       aria-required={required}
       placeholder={placeholder}
-      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)] spurs-text ${className}`}
+      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)] spurs-text ${className}`}
     />
   );
 }
@@ -87,7 +87,7 @@ export function NumberInput({ id, name, value, onChange, min, max, step, classNa
           e.target.value !== '' ? (step === 'any' ? parseFloat(e.target.value) : parseInt(e.target.value)) : null
         )
       }
-      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)] spurs-text ${className}`}
+      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)] spurs-text ${className}`}
     />
   );
 }
@@ -121,7 +121,7 @@ export function SelectInput({
       onChange={(e) => onChange(e.target.value)}
       required={required}
       aria-required={required}
-      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)] spurs-text ${className}`}
+      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)] spurs-text ${className}`}
     >
       <option value="">{placeholder}</option>
       {options.map((option) => (
@@ -205,7 +205,7 @@ export function TextArea({ id, name, value, onChange, rows = 4, className = '' }
       value={value || ''}
       onChange={(e) => onChange(e.target.value || null)}
       rows={rows}
-      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)] spurs-text ${className}`}
+      className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)] spurs-text ${className}`}
     />
   );
 }

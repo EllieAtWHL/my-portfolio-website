@@ -39,10 +39,11 @@ export function CookieConsentBanner() {
   const pathname = usePathname();
   // This banner is rendered once at the root layout (consent must be shared
   // across both site sections), so it sits outside the per-route
-  // <SpursWrapper> that normally scopes the spurs-button/navy-gradient CSS
-  // in spurs-theme.css - reusing the same "spurs-wrapper" class here (with
-  // its page-background padding-top reset for this bottom-fixed context)
-  // opts back into that exact styling instead of duplicating it.
+  // <SpursWrapper> that scopes the Spurs colours in spurs-theme.css (navy
+  // surfaces, Spurs button colours, the butter focus ring) - reusing the same
+  // "spurs-wrapper" class here (with its page-background padding-top reset
+  // for this bottom-fixed context) opts back into them instead of
+  // duplicating them.
   const isSpursSection = pathname?.startsWith('/spurs-women') ?? false;
 
   // When the visitor opened the banner on purpose ("Cookie preferences" in
@@ -93,7 +94,7 @@ export function CookieConsentBanner() {
       // phone screens rather than pushing the buttons off-screen.
       className={`fixed bottom-0 inset-x-0 z-[200] px-4 py-4 shadow-lg border-t max-h-[85vh] overflow-y-auto focus:outline-none ${
         isSpursSection
-          ? 'spurs-wrapper pt-4 border-[var(--white-opacity-10)]'
+          ? 'spurs-wrapper pt-4 bg-[var(--spurs-panel)] border-[var(--spurs-line)]'
           : // Site tokens, as on a Card: a flat panel with a decorative top edge.
             // main-site-scope: it renders outside .main-wrapper, and this gives
             // its buttons the main site's dark-mode focus ring.
@@ -116,20 +117,16 @@ function BannerContent({ isSpursSection }: { isSpursSection: boolean }) {
   const [draft, setDraft] = useState<ConsentChoices>(choices ?? allChoices(false));
   const idPrefix = useId();
 
-  // Main-theme .button.secondary carries an explicit min-width:150px that
-  // .button.primary doesn't, so the buttons would render at different widths
-  // here (unlike the spurs variant, where they all share one CSS class) - pin
-  // them to the same width AND min-width explicitly (main-theme.css is
-  // imported layer(base) in globals.css, so plain Tailwind utilities here
-  // already win without needing !important).
+  // The buttons size to their text, so pin them to the same width AND
+  // min-width explicitly (main-theme.css is imported layer(base) in
+  // globals.css, so plain Tailwind utilities here already win without needing
+  // !important).
   // Reject all / Accept all share one width so declining is never the
   // smaller target; the middle button (Manage/Save choices) needs w-36 to
   // fit "Manage choices" on one line. Kept as narrow as that allows, so the
   // one-row summary view leaves the text enough width to stay short.
   const buttonWidth = 'w-28 min-w-28 whitespace-nowrap';
   const middleButtonWidth = 'w-36 min-w-36 whitespace-nowrap';
-  const secondaryVariant = isSpursSection ? 'spurs' : 'secondary';
-  const primaryVariant = isSpursSection ? 'spurs' : 'primary';
 
   return (
     // The summary view sits on one row from sm up (text beside the buttons),
@@ -189,24 +186,19 @@ function BannerContent({ isSpursSection }: { isSpursSection: boolean }) {
       <div className={`flex flex-wrap justify-center gap-2 ${showDetails ? 'sm:justify-end' : 'flex-shrink-0'}`}>
         {/* Reject all and Accept all stay the same size and always visible
             in both views, so declining is never harder than accepting. */}
-        <Button variant={secondaryVariant} size="sm" className={buttonWidth} onClick={rejectAll}>
+        <Button variant="secondary" size="sm" className={buttonWidth} onClick={rejectAll}>
           Reject all
         </Button>
         {showDetails ? (
-          <Button variant={secondaryVariant} size="sm" className={middleButtonWidth} onClick={() => saveChoices(draft)}>
+          <Button variant="secondary" size="sm" className={middleButtonWidth} onClick={() => saveChoices(draft)}>
             Save choices
           </Button>
         ) : (
-          <Button
-            variant={secondaryVariant}
-            size="sm"
-            className={middleButtonWidth}
-            onClick={() => setShowDetails(true)}
-          >
+          <Button variant="secondary" size="sm" className={middleButtonWidth} onClick={() => setShowDetails(true)}>
             Manage choices
           </Button>
         )}
-        <Button variant={primaryVariant} size="sm" className={buttonWidth} onClick={acceptAll}>
+        <Button variant="primary" size="sm" className={buttonWidth} onClick={acceptAll}>
           Accept all
         </Button>
       </div>

@@ -89,7 +89,7 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- click-outside-to-close; Escape (handled by useFocusTrap) is the keyboard equivalent, not a key event on this div
     <div
       ref={containerRef}
-      className="fixed inset-0 bg-black bg-opacity-95 z-50 flex items-center justify-center"
+      className="fixed inset-0 bg-[var(--spurs-dark-opacity-95)] z-50 flex items-center justify-center"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -104,7 +104,7 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center z-10">
           <div
-            className="h-12 w-12 rounded-full bg-white/40 animate-pulse motion-reduce:animate-none"
+            className="h-12 w-12 rounded-full bg-[var(--spurs-opacity-40)] animate-pulse motion-reduce:animate-none"
             role="status"
             aria-label="Loading image"
           />
@@ -147,8 +147,8 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
         }`}
       >
         {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/70 to-transparent p-4">
-          <div className="flex items-center justify-between text-white">
+        <div className="absolute top-0 left-0 right-0 bg-[var(--spurs-dark-opacity-70)] p-4">
+          <div className="flex items-center justify-between text-[var(--spurs-text)]">
             <div className="text-sm">
               {currentIndex + 1} / {photos.length}
             </div>
@@ -181,10 +181,12 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
         </button>
 
         {/* Bottom controls */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+        <div className="absolute bottom-0 left-0 right-0 bg-[var(--spurs-dark-opacity-70)] p-4">
           <div className="flex items-center justify-between">
             {/* Caption */}
-            {currentPhoto.caption && <div className="text-white text-sm flex-1 mr-4">{currentPhoto.caption}</div>}
+            {currentPhoto.caption && (
+              <div className="text-[var(--spurs-text)] text-sm flex-1 mr-4">{currentPhoto.caption}</div>
+            )}
 
             {/* Close button */}
             <button
@@ -202,14 +204,17 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
             </button>
           </div>
 
-          {/* Thumbnail strip */}
+          {/* Thumbnail strip. The scroll box clips, so the padding leaves room for
+              the 3px focus ring and its 3px offset. */}
           {photos.length > 1 && (
-            <div className="flex gap-2 mt-4 overflow-x-auto pb-8">
+            <div className="flex gap-2 mt-4 overflow-x-auto px-1.5 pt-1.5 pb-8">
               {photos.map((photo, index) => (
                 <button
                   key={photo.id}
-                  className={`flex-shrink-0 w-16 h-16 rounded overflow-hidden border-2 transition-colors ${
-                    index === currentIndex ? 'border-white' : 'border-transparent hover:border-white/50'
+                  className={`flex-shrink-0 w-16 h-16 rounded-[var(--corner-sm)] overflow-hidden border-2 transition-colors ${
+                    index === currentIndex
+                      ? 'border-[var(--spurs-highlight)]'
+                      : 'border-transparent hover:border-[var(--spurs-opacity-40)]'
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();

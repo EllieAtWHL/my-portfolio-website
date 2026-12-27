@@ -129,7 +129,7 @@ describe('TeamClient', () => {
       expect(screen.getByRole('button', { name: 'Current (1)' })).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('button', { name: 'Current (1)' })).toHaveClass('text-[var(--spurs-dark-accent)]');
+    expect(screen.getByRole('button', { name: 'Current (1)' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('First Current-Player')).toBeInTheDocument();
     expect(screen.queryByText('First Former-Player-A')).not.toBeInTheDocument();
   });
@@ -143,8 +143,8 @@ describe('TeamClient', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Former (2)' }));
 
-    expect(screen.getByRole('button', { name: 'Former (2)' })).toHaveClass('text-[var(--spurs-dark-accent)]');
-    expect(screen.getByRole('button', { name: 'Current (1)' })).not.toHaveClass('text-[var(--spurs-dark-accent)]');
+    expect(screen.getByRole('button', { name: 'Former (2)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Current (1)' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText('First Former-Player-A')).toBeInTheDocument();
     expect(screen.getByText('First Former-Player-B')).toBeInTheDocument();
     expect(screen.queryByText('First Current-Player')).not.toBeInTheDocument();

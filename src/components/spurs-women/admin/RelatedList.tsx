@@ -61,19 +61,19 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
   } = useSearchPagination(records, search?.filterFn ?? alwaysMatch, search?.perPage);
 
   return (
-    <div className="mb-6 border border-gray-600 rounded-lg overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 bg-gray-800">
-        <h3 className="font-semibold text-white">
+    <div className="mb-6 border border-[var(--spurs-line)] rounded-[var(--card-radius)] overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 bg-[var(--spurs-bg)]">
+        <h3 className="font-semibold text-[var(--spurs-text)]">
           {title} ({search ? filteredCount : records.length})
         </h3>
         {onNew && (
-          <Button variant="spurs" size="sm" onClick={onNew}>
+          <Button variant="secondary" size="sm" onClick={onNew}>
             New
           </Button>
         )}
       </div>
       {search && records.length > 0 && (
-        <div className="px-4 py-3 bg-gray-800/50 border-t border-gray-600">
+        <div className="px-4 py-3 border-t border-[var(--spurs-line)]">
           <SearchInput
             id={`${search.id}-search`}
             label={`Search ${title}`}
@@ -85,16 +85,16 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
         </div>
       )}
       {records.length === 0 ? (
-        <div className="p-4 text-center text-gray-400">{emptyMessage}</div>
+        <div className="p-4 text-center text-[var(--spurs-text-soft)]">{emptyMessage}</div>
       ) : paginatedItems.length === 0 ? (
-        <div className="p-4 text-center text-gray-400">No {title.toLowerCase()} match your search</div>
+        <div className="p-4 text-center text-[var(--spurs-text-soft)]">No {title.toLowerCase()} match your search</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-600 bg-gray-800/50">
+              <tr className="border-b border-[var(--spurs-line)] ">
                 {columns.map((column) => (
-                  <th key={column.id ?? String(column.key)} className="text-left p-2 text-gray-300">
+                  <th key={column.id ?? String(column.key)} className="text-left p-2 text-[var(--spurs-text-soft)]">
                     {column.label}
                   </th>
                 ))}
@@ -104,8 +104,8 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
               {paginatedItems.map((record, index) => (
                 <tr
                   key={(record.id as string) || index}
-                  className={`border-b border-gray-600 ${
-                    onRecordClick ? 'admin-row-focusable cursor-pointer hover:bg-gray-700/50' : ''
+                  className={`border-b border-[var(--spurs-line)] ${
+                    onRecordClick ? 'admin-row-focusable cursor-pointer hover:bg-[var(--spurs-opacity-15)]' : ''
                   } transition-colors`}
                   onClick={() => onRecordClick?.(record)}
                   tabIndex={onRecordClick ? 0 : undefined}
@@ -121,7 +121,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
                   }
                 >
                   {columns.map((column) => (
-                    <td key={column.id ?? String(column.key)} className="p-2 text-gray-300">
+                    <td key={column.id ?? String(column.key)} className="p-2 text-[var(--spurs-text-soft)]">
                       {column.render
                         ? column.render(record[column.key], record)
                         : ((record[column.key] as string | number | null) ?? '-')}
