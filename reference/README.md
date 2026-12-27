@@ -15,7 +15,7 @@ AI agents working in this codebase.
 | [`ellieatwhl-design-system/README.md`](./ellieatwhl-design-system/README.md) | Design philosophy, visual language, and component library conventions |
 | [`CSS_ARCHITECTURE.md`](./CSS_ARCHITECTURE.md) | Modular CSS file structure and conventions |
 | [`TAILWIND_MIGRATION_PLAN.md`](./TAILWIND_MIGRATION_PLAN.md) | Tailwind/hand-written-CSS coexistence, cascade-layers fix, open next steps |
-| [`BUTTON_MIGRATION.md`](./BUTTON_MIGRATION.md) | Shared `Button` component usage and migration status |
+| [`BUTTONS.md`](./BUTTONS.md) | Shared `Button` component usage, and the documented exceptions to it |
 | [`UPDATE_BANNER_MANAGEMENT.md`](./UPDATE_BANNER_MANAGEMENT.md) | The reusable `UpdateBanner` notification component |
 | [`RELATED_LISTS_CONFIGURATION.md`](./RELATED_LISTS_CONFIGURATION.md) | Configuring related-record tables in the admin UI |
 | [`testing/README.md`](./testing/README.md) | Testing requirements, patterns, and current coverage |

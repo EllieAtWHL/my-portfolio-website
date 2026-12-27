@@ -17,7 +17,7 @@ interface IconButtonProps {
 // triggers so they always look identical side by side.
 // Deliberately a raw <button>, not the shared Button component: Button always
 // carries filled background/padding styling, which is exactly what this
-// control is meant to avoid. Noted as intentional in reference/BUTTON_MIGRATION.md.
+// control is meant to avoid. Listed as an exception in reference/BUTTONS.md.
 export function IconButton({ onClick, label, children, className = '' }: IconButtonProps) {
   return (
     <button

@@ -52,5 +52,5 @@ Before making styling decisions, read these reference docs (paths are relative t
 - `reference/ellieatwhl-design-system/VISUAL_LANGUAGE.md` for colour, typography, spacing, and motion principles.
 - `reference/ellieatwhl-design-system/COMPONENT_LIBRARY.md` for the shared component library's conventions and usage guidelines.
 - `reference/CSS_ARCHITECTURE.md` for the CSS architecture and best practices.
-- `reference/BUTTON_MIGRATION.md` for the shared `Button` component and migration status.
+- `reference/BUTTONS.md` for the shared `Button` component and its documented exceptions.
 - `reference/TAILWIND_MIGRATION_PLAN.md` for the TailwindCSS migration plan and best practices.

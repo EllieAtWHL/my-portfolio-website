@@ -126,7 +126,7 @@ const BUCKETS = [
       /^scripts\/(vercel-ignore-build|detect-code-changes|pr-labels)\./,
       /^scripts\/lib\/preview-build-filter\./,
       // Docs about the whole repo
-      /^reference\/(README|PROJECT_CONTEXT|CSS_ARCHITECTURE|BUTTON_MIGRATION|COOKIE_CONSENT|TAILWIND_MIGRATION_PLAN)\.md$/,
+      /^reference\/(README|PROJECT_CONTEXT|CSS_ARCHITECTURE|BUTTONS|COOKIE_CONSENT|TAILWIND_MIGRATION_PLAN)\.md$/,
       /^reference\/(decisions|testing|ellieatwhl-design-system|fullstory)\//,
     ],
   },

@@ -806,7 +806,7 @@ This document covers architecture, technical decisions, and project boundaries.
 For implementation detail on specific systems, see:
 
 - **CSS conventions**: `reference/CSS_ARCHITECTURE.md`
-- **Button component migration status**: `reference/BUTTON_MIGRATION.md`
+- **Button component and its exceptions**: `reference/BUTTONS.md`
 - **Update banner component**: `reference/UPDATE_BANNER_MANAGEMENT.md`
 - **Admin related-lists config**: `reference/RELATED_LISTS_CONFIGURATION.md`
 - **Testing**: `reference/testing/README.md`
@@ -819,9 +819,7 @@ For implementation detail on specific systems, see:
 
 The backlog/TODO list lives in Jira, not in this repo - see the "Jira is the source of truth" section in CLAUDE.md. The `WEB` project covers both the core site (`core-site` label) and Spurs Women (`spurs-women` label); every issue (not just epics) carries the label(s) for the section(s) it touches, both where work spans the whole site. The board's quick filters are built on these labels and on epic parenting - see "Labels and board filters" in CLAUDE.md.
 
-Known open tech debt at time of writing: Button migration is incomplete (15
-files still render raw `<button>` elements outside the shared component - see
-BUTTON_MIGRATION.md for the current list), and cache hit-rate monitoring/
+Known open tech debt at time of writing: cache hit-rate monitoring/
 metrics collection has not been implemented (see the Technical Debt & Performance epic in Jira).
 
 This document should be used by both humans and AI as the source of truth for architectural intent. If code and documentation disagree, the documentation should be updated deliberately rather than ignored.
