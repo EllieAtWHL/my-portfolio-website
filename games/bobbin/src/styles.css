@@ -44,6 +44,7 @@
   --bobbin-primary-bg: var(--brand-primary-dark);
   --bobbin-primary-hover-bg: var(--brand-primary-darker);
   --bobbin-primary-text: var(--bg-light-1);
+  --bobbin-primary-disabled-bg: var(--bobbin-primary-bg);
   --bobbin-secondary-bg: var(--brand-opacity-10);
   --bobbin-secondary-hover-bg: var(--brand-opacity-20);
   --bobbin-secondary-text: var(--brand-primary-darker);
@@ -84,6 +85,9 @@
   --bobbin-primary-bg: var(--dark-highlight);
   --bobbin-primary-hover-bg: var(--dark-highlight-hover);
   --bobbin-primary-text: var(--dark-on-highlight);
+  /* A disabled main action fades the cool page-text white, not pearl, which
+     turns khaki-grey at half strength (the main site's .button, WEB-359) */
+  --bobbin-primary-disabled-bg: var(--dark-text);
   --bobbin-secondary-bg: var(--accent-bright-opacity-15);
   --bobbin-secondary-hover-bg: var(--accent-bright-opacity-25);
   --bobbin-secondary-text: var(--dark-accent-bright);
@@ -328,6 +332,10 @@ h1 {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-primary:disabled {
+  background: var(--bobbin-primary-disabled-bg);
 }
 
 /* ---------- difficulty ---------- */
