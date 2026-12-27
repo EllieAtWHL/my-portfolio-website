@@ -89,7 +89,7 @@
 }
 
 .spurs-wrapper h1.spurs-text {
-  color: var(--spurs-dark-accent);
+  color: var(--spurs-text);
   font-size: clamp(1.5rem, 8vw, 3rem);
   text-shadow: none;
 }

@@ -82,6 +82,9 @@ pair (600 and 500), and a 150px minimum width on the outline button.
   marigold variations (marigold, butter, honey, apricot), choosing the softest.
   Butter is 12.9:1 on the page and 10.3:1 on the panel. She chose the subtler
   of three panel shades (1.25:1 against the page, over 1.40:1 and 1.57:1).
+  Page titles are white (`--spurs-text`), not sky blue: she chose that on
+  2026-12-27 over ice blue, silver, periwinkle, seafoam and cream, rendered
+  on the home page. Sky blue stays for links.
 - **Spurs Women uses the shared button levels, with no variant of its own.**
   Its `spurs` variant was removed. `primary`/`secondary`/`link`/`ghost` take
   Spurs colours inside `.spurs-wrapper`, so a shared component such as the

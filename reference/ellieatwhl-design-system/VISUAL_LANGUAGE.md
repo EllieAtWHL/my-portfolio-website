@@ -114,12 +114,12 @@ It shares the main site's shapes, flat surfaces, three button levels, tabs and f
 | Panel (cards, navbar, footer, modals) | `--spurs-panel` | `#112a40` |
 | Decorative line | `--spurs-line` | `#1f4060` |
 | Control edge (form fields, swatches) | `--spurs-control-edge` | `#6b89a5` (4:1 on the panel) |
-| Text / soft text | `--spurs-text` / `--spurs-text-soft` | `#f5f7fa` / `#b8c4d0` |
-| Brand: headings and links | `--spurs-dark-accent` | `#78bee8` sky blue |
+| Text (including page titles) / soft text | `--spurs-text` / `--spurs-text-soft` | `#f5f7fa` / `#b8c4d0` |
+| Brand: links and eyebrows | `--spurs-dark-accent` | `#78bee8` sky blue |
 | Highlight: the main action, active state, focus ring | `--spurs-highlight` | `#f0d68c` butter, text on it `--spurs-on-highlight` |
 | Alert / admin warning | `--spurs-alert` / `--spurs-warning` | `#ff9a8a` / `#ffb36b` |
 
-Every text colour is at least 5:1 on the page and the panel (checked by script). Butter plays pearl's role: Ellie chose it on 2026-12-27 from marigold variations rendered on a real match page. In Spurs Women, `primary` is solid butter, `secondary` a see-through tint of the sky blue and `link` sky-blue text.
+Every text colour is at least 5:1 on the page and the panel (checked by script). Butter plays pearl's role: Ellie chose it on 2026-12-27 from marigold variations rendered on a real match page. In Spurs Women, `primary` is solid butter, `secondary` a see-through tint of the sky blue and `link` sky-blue text. Page titles are white, not sky blue: Ellie chose that on 2026-12-27 from six options rendered on the home page.
 
 The section looks the same whatever the site-wide setting. Components don't use `dark:` classes (WEB-141 removed the last of them), and `spurs-theme.css` resets the main site's unscoped dark rules for bare links, bare buttons and `.button` levels inside `.spurs-wrapper`. Don't add a `dark:` class or a light/dark token pair here.
 

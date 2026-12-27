@@ -69,7 +69,7 @@ export default async function HomePage() {
 
       {/* Link to Seasons page */}
       <div className="mt-12 text-center">
-        <Button variant="secondary" asChild>
+        <Button variant="primary" asChild>
           <Link href="/spurs-women/seasons">View All Seasons</Link>
         </Button>
       </div>
