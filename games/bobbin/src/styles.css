@@ -33,8 +33,9 @@
   --bobbin-surface: var(--bg-white);
   --bobbin-slot: var(--bg-light-1);
   --bobbin-border: var(--light-line);
-  /* A form field's edge: 3:1 against the panel (WCAG 1.4.11) */
-  --bobbin-field-edge: var(--brand-primary-light);
+  /* The edge of a control (the code input, a filled rack slot): 3:1 against
+     the panel (WCAG 1.4.11). --bobbin-border is decorative only. */
+  --bobbin-control-edge: var(--brand-primary-light);
   --bobbin-field-bg: var(--bg-white);
   --bobbin-field-text: var(--neutral-gray);
   --bobbin-hover-tint: var(--brand-opacity-10);
@@ -74,7 +75,7 @@
   --bobbin-surface: var(--dark-panel);
   --bobbin-slot: var(--dark-bg-1);
   --bobbin-border: var(--dark-line);
-  --bobbin-field-edge: var(--dark-text-soft);
+  --bobbin-control-edge: var(--dark-text-soft);
   --bobbin-field-bg: var(--dark-bg-1);
   --bobbin-field-text: var(--dark-text);
   --bobbin-hover-tint: var(--accent-bright-opacity-15);
@@ -465,6 +466,7 @@ canvas {
 
 .slot.filled {
   border-style: solid;
+  border-color: var(--bobbin-control-edge);
   cursor: pointer;
 }
 
@@ -571,7 +573,7 @@ canvas {
   flex: 1;
   min-width: 0;
   padding: 8px 14px;
-  border: 1px solid var(--bobbin-field-edge);
+  border: 1px solid var(--bobbin-control-edge);
   border-radius: var(--corner-md);
   background: var(--bobbin-field-bg);
   color: var(--bobbin-field-text);
