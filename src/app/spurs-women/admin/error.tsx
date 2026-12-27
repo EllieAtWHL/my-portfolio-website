@@ -21,12 +21,12 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
             The admin dashboard hit an error. Your unsaved changes may be lost - please try again.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Button variant="spurs" onClick={reset}>
+            <Button variant="primary" onClick={reset}>
               Try Again
             </Button>
-            <Link href="/spurs-women/admin">
-              <Button variant="spurs">Back to Admin Dashboard</Button>
-            </Link>
+            <Button variant="secondary" asChild>
+              <Link href="/spurs-women/admin">Back to Admin Dashboard</Link>
+            </Button>
           </div>
         </Card>
       </div>

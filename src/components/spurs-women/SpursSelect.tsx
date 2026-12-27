@@ -13,8 +13,8 @@ const SpursSelect = forwardRef<HTMLSelectElement, SpursSelectProps>(({ className
       className={`
           w-full px-2 py-1.5 text-sm
           bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)]
-          rounded-md focus:outline-none focus:ring-2
-          focus:ring-[var(--spurs-input-focus-ring)] focus:border-[var(--spurs-input-focus-ring)]
+          rounded-[var(--corner-md)]
+         
           hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200
           ${className}
         `}

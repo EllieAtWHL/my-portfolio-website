@@ -49,9 +49,9 @@ export default function MatchesClient() {
 
       {/* Back to seasons link */}
       <div className="mt-12 text-center">
-        <Link href="/spurs-women/seasons">
-          <Button variant="spurs">Back to Seasons</Button>
-        </Link>
+        <Button variant="secondary" asChild>
+          <Link href="/spurs-women/seasons">Back to Seasons</Link>
+        </Button>
       </div>
     </AsyncPageShell>
   );

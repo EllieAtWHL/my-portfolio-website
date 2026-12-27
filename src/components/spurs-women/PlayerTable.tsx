@@ -142,8 +142,8 @@ export default function PlayerTable({
   return (
     <div className={constrainHeight ? 'overflow-x-auto max-h-96 overflow-y-auto' : 'overflow-x-auto'}>
       <table className="w-full">
-        <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--spurs-dark-bg-1)' }}>
-          <tr className="border-b border-[var(--spurs-table-border)] dark:border-[var(--spurs-table-border-dark)]">
+        <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--spurs-panel)' }}>
+          <tr className="border-b border-[var(--spurs-table-border)]">
             <th
               className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
               onClick={() => handleSort('squad_number')}
@@ -230,7 +230,7 @@ export default function PlayerTable({
           {sortedPlayers.map((player) => (
             <tr
               key={player.id}
-              className="border-b border-[var(--spurs-table-row-border)] dark:border-[var(--spurs-table-row-border-dark)] hover:bg-[var(--spurs-opacity-20)]"
+              className="border-b border-[var(--spurs-table-row-border)] hover:bg-[var(--spurs-opacity-20)]"
             >
               <td className="py-3 px-4 text-center spurs-text font-bold">
                 {/* `||` rather than `!= null`: a genuine squad_number of 0 would show '-' too -

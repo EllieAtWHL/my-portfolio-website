@@ -90,6 +90,6 @@ describe('EmbedConsentFallback', () => {
     );
 
     expect(screen.getByRole('link', { name: 'View this post on Instagram' })).toHaveClass('spurs-text', 'venue-link');
-    expect(screen.getByRole('button', { name: 'Cookie preferences' })).toHaveClass('spurs-button');
+    expect(screen.getByRole('button', { name: 'Cookie preferences' })).toHaveClass('button', 'secondary');
   });
 });

@@ -178,7 +178,9 @@ describe('CookieConsentBanner', () => {
     expect(screen.getByRole('button', { name: 'Manage choices' })).toHaveClass('secondary');
   });
 
-  it.each(['/spurs-women', '/spurs-women/matches'])('uses the spurs button styling under %s', (pathname) => {
+  // The same button levels as the main site; .spurs-wrapper gives them the
+  // Spurs colours (spurs-theme.css).
+  it.each(['/spurs-women', '/spurs-women/matches'])('uses the Spurs colour scope under %s', (pathname) => {
     mockUsePathname.mockReturnValue(pathname);
     mockConsent();
 
@@ -186,8 +188,8 @@ describe('CookieConsentBanner', () => {
 
     const region = screen.getByRole('region', { name: 'Cookie consent' });
     expect(region).toHaveClass('spurs-wrapper');
-    for (const name of ['Accept all', 'Reject all', 'Manage choices']) {
-      expect(screen.getByRole('button', { name })).toHaveClass('spurs-button');
-    }
+    expect(screen.getByRole('button', { name: 'Accept all' })).toHaveClass('primary');
+    expect(screen.getByRole('button', { name: 'Reject all' })).toHaveClass('secondary');
+    expect(screen.getByRole('button', { name: 'Manage choices' })).toHaveClass('secondary');
   });
 });

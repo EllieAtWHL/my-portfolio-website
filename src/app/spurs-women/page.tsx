@@ -69,7 +69,7 @@ export default async function HomePage() {
 
       {/* Link to Seasons page */}
       <div className="mt-12 text-center">
-        <Button variant="spurs" asChild>
+        <Button variant="secondary" asChild>
           <Link href="/spurs-women/seasons">View All Seasons</Link>
         </Button>
       </div>
@@ -80,7 +80,7 @@ export default async function HomePage() {
         <section>
           <h2 className="font-semibold mb-6 text-center">Latest Spurs Women News</h2>
           <div className="mt-6 mb-8 text-center">
-            <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
+            <p className="text-[var(--spurs-text-muted)] text-sm mb-4">
               Curated feed from selected sources bringing you the latest Spurs Women news and updates
             </p>
           </div>
@@ -101,7 +101,7 @@ export default async function HomePage() {
         <section>
           <h2 className="font-semibold mb-6 text-center">Latest Podcast Episodes</h2>
           <div className="mt-6 mb-8 text-center">
-            <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
+            <p className="text-[var(--spurs-text-muted)] text-sm mb-4">
               Featuring {describePodcastFeeds()}. These are independent podcasts and are not affiliated with this
               website or Tottenham Hotspur.
             </p>
@@ -123,7 +123,7 @@ export default async function HomePage() {
         <section>
           <h2 className="font-semibold mb-6 text-center">Latest Videos</h2>
           <div className="mt-6 mb-8 text-center">
-            <p className="text-[var(--spurs-text-muted)] dark:text-[var(--spurs-text-muted-dark)] text-sm mb-4">
+            <p className="text-[var(--spurs-text-muted)] text-sm mb-4">
               Official videos from the Spurs Women YouTube channel
             </p>
             <a

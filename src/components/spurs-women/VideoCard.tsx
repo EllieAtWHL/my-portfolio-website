@@ -29,8 +29,8 @@ export default function VideoCard({ video, showDate = true }: VideoCardProps) {
                   target.style.display = 'none';
                 }}
               />
-              <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 rounded p-1">
-                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <div className="absolute bottom-2 right-2 bg-[var(--spurs-dark-opacity-70)] rounded-[var(--corner-sm)] p-1">
+                <svg className="w-4 h-4 text-[var(--spurs-text)]" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                 </svg>
               </div>
@@ -46,16 +46,14 @@ export default function VideoCard({ video, showDate = true }: VideoCardProps) {
         <div className="p-4">
           <div className="flex items-start justify-between mb-3" style={{ minHeight: '3rem' }}>
             <h3 className="font-semibold spurs-text line-clamp-2 flex-1">{video.title}</h3>
-            <ExternalLinkIcon className="w-4 h-4 text-[var(--spurs-text-subtle-dark)] ml-2 flex-shrink-0" />
+            <ExternalLinkIcon className="w-4 h-4 text-[var(--spurs-text-subtle)] ml-2 flex-shrink-0" />
           </div>
           {/* The -dark subtle shade (gray-400), not the light one (gray-500): VideoCard only renders inside .spurs-accent-card,
               which is always dark regardless of the site-wide light/dark toggle - gray-500
               (previously used unconditionally, with no dark: variant) fails 4.5:1 against it. */}
           <div className="flex items-center justify-between">
-            {showDate && (
-              <p className="text-xs text-[var(--spurs-text-subtle-dark)]">{formatDateForCard(video.pubDate)}</p>
-            )}
-            <span className="text-xs text-[var(--spurs-text-subtle-dark)] font-medium flex items-center">
+            {showDate && <p className="text-xs text-[var(--spurs-text-subtle)]">{formatDateForCard(video.pubDate)}</p>}
+            <span className="text-xs text-[var(--spurs-text-subtle)] font-medium flex items-center">
               <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
               </svg>

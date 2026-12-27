@@ -12,12 +12,15 @@ function ColorSwatch({ color }: { color: string | null }) {
     <div className="flex items-center space-x-2">
       {color ? (
         <div
-          className="w-6 h-6 rounded border border-gray-400"
+          className="w-6 h-6 rounded-[var(--corner-sm)] border border-[var(--spurs-control-edge)]"
           style={{ backgroundColor: getTeamColor(color) }}
           title={color}
         />
       ) : (
-        <div className="w-6 h-6 rounded border border-gray-400 bg-gray-600" title="No color" />
+        <div
+          className="w-6 h-6 rounded-[var(--corner-sm)] border border-[var(--spurs-control-edge)] bg-[var(--spurs-line)]"
+          title="No color"
+        />
       )}
       <span className="text-xs">{color || '-'}</span>
     </div>

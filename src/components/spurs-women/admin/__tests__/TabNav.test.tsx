@@ -29,8 +29,9 @@ describe('TabNav', () => {
     const active = screen.getByText('Related Records');
     const inactive = screen.getByText('Details');
 
-    expect(active.style.color).toBe('var(--spurs-dark-accent)');
-    expect(inactive.style.color).toBe('rgb(209, 213, 219)');
+    expect(active).toHaveClass('spurs-tab', 'is-active');
+    expect(inactive).toHaveClass('spurs-tab');
+    expect(inactive).not.toHaveClass('is-active');
   });
 
   it('exposes tablist/tab roles and aria-selected state', () => {

@@ -24,10 +24,7 @@ export default function SeasonStatsChart({ stats }: SeasonStatsChartProps) {
       <div className="w-full h-96">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={validStats} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              className="stroke-[var(--spurs-chart-grid)] dark:stroke-[var(--spurs-chart-grid-dark)]"
-            />
+            <CartesianGrid strokeDasharray="3 3" className="stroke-[var(--spurs-chart-grid)]" />
             <XAxis dataKey="seasonName" className="text-sm" tick={{ fill: 'currentColor' }} />
             <YAxis
               yAxisId="left"

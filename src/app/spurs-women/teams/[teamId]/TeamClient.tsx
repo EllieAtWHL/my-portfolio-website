@@ -133,7 +133,7 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
               </div>
               <div className="space-y-2">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton key={index} className="h-10 rounded bg-[var(--spurs-surface-dark)]" />
+                  <Skeleton key={index} className="h-10 rounded-[var(--corner-sm)] bg-[var(--spurs-surface-dark)]" />
                 ))}
               </div>
             </Card>
@@ -188,12 +188,11 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
                 message="Couldn't load matches for this team. Please try again."
                 onRetry={retryFetchData}
                 cardVariant="spursAccent"
-                buttonVariant="spurs"
               />
             ) : isLoading ? (
               <div className="grid gap-4 md:grid-cols-2" role="status" aria-label="Loading matches">
                 {Array.from({ length: 4 }).map((_, index) => (
-                  <Skeleton key={index} className="rounded-xl bg-[var(--spurs-surface-dark)] h-32" />
+                  <Skeleton key={index} className="rounded-[var(--card-radius)] bg-[var(--spurs-surface-dark)] h-32" />
                 ))}
               </div>
             ) : matches.length === 0 && !team.is_tottenham ? (

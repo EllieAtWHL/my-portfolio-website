@@ -73,7 +73,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
       <div className="relative">
         <div
           ref={triggerRef}
-          className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--spurs-input-focus-ring)] focus:border-[var(--spurs-input-focus-ring)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200 cursor-pointer"
+          className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200 cursor-pointer"
           role="button"
           tabIndex={0}
           aria-haspopup="listbox"
@@ -107,7 +107,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
         </div>
         <div
           ref={dropdownRef}
-          className={`fixed bg-[var(--spurs-input-bg)] border border-[var(--spurs-input-border)] rounded-md shadow-lg z-50 ${isDropdownOpen ? 'block' : 'hidden'}`}
+          className={`fixed bg-[var(--spurs-input-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] shadow-lg z-50 ${isDropdownOpen ? 'block' : 'hidden'}`}
           style={{
             maxHeight: '200px',
             overflowY: 'auto',
@@ -115,7 +115,7 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
           }}
         >
           <div className="p-2">
-            <label className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded cursor-pointer">
+            <label className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded-[var(--corner-sm)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={value.length === 0}
@@ -125,14 +125,14 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
                     onChange([]);
                   }
                 }}
-                className="rounded text-[var(--spurs-input-focus-ring)] focus:ring-[var(--spurs-input-focus-ring)]"
+                className="rounded-[var(--corner-sm)] accent-[var(--spurs-highlight)]"
               />
-              <span className="text-sm text-white">All</span>
+              <span className="text-sm text-[var(--spurs-text)]">All</span>
             </label>
             {competitions.map((competition) => (
               <label
                 key={competition || 'unknown'}
-                className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded cursor-pointer"
+                className="flex items-center gap-2 p-1 hover:bg-[var(--spurs-input-hover-bg)] rounded-[var(--corner-sm)] cursor-pointer"
               >
                 <input
                   type="checkbox"
@@ -146,9 +146,9 @@ export function CompetitionFilter({ matches, value, onChange }: CompetitionFilte
                       onChange(value.filter((c) => c !== checkboxValue));
                     }
                   }}
-                  className="rounded text-[var(--spurs-input-focus-ring)] focus:ring-[var(--spurs-input-focus-ring)]"
+                  className="rounded-[var(--corner-sm)] accent-[var(--spurs-highlight)]"
                 />
-                <span className="text-sm text-white">
+                <span className="text-sm text-[var(--spurs-text)]">
                   {competition && competition.length > 20
                     ? competition.substring(0, 17) + '...'
                     : competition || 'Unknown'}

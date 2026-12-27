@@ -142,7 +142,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
               {player.history.map((entry, index) => (
                 <li
                   key={entry.id ?? index}
-                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 border-b border-[var(--spurs-table-border-dark)] last:border-b-0 last:pb-0 first:pt-0"
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 border-b border-[var(--spurs-table-border)] last:border-b-0 last:pb-0 first:pt-0"
                 >
                   <div>
                     {entry.team ? (
@@ -213,8 +213,8 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
               {filteredAppearances.length > 0 ? (
                 <div className="overflow-x-auto max-h-96 overflow-y-auto">
                   <table className="w-full">
-                    <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--spurs-dark-bg-1)' }}>
-                      <tr className="border-b border-[var(--spurs-table-border)] dark:border-[var(--spurs-table-border-dark)]">
+                    <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--spurs-panel)' }}>
+                      <tr className="border-b border-[var(--spurs-table-border)]">
                         <th className="text-left py-3 px-4 spurs-text font-semibold">Date</th>
                         <th className="text-left py-3 px-4 spurs-text font-semibold">Opponent</th>
                         <th className="text-left py-3 px-4 spurs-text font-semibold">Competition</th>
@@ -234,7 +234,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                         return (
                           <tr
                             key={match.id}
-                            className="border-b border-[var(--spurs-table-row-border)] dark:border-[var(--spurs-table-row-border-dark)] hover:bg-[var(--spurs-opacity-20)]"
+                            className="border-b border-[var(--spurs-table-row-border)] hover:bg-[var(--spurs-opacity-20)]"
                           >
                             <td className="py-3 px-4 spurs-text opacity-75 whitespace-nowrap">
                               {formatDateForCard(match.date)}

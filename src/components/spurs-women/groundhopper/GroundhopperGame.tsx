@@ -88,7 +88,7 @@ export default function GroundhopperGame({ stadiums }: GroundhopperGameProps) {
           </p>
           <RoundPips total={game.rounds.length} scores={scores} current={-1} />
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button variant="spurs" size="sm" onClick={copyResult}>
+            <Button variant="secondary" size="sm" onClick={copyResult}>
               Copy result
             </Button>
             <span className="text-sm spurs-text" role="status">
@@ -167,7 +167,7 @@ export default function GroundhopperGame({ stadiums }: GroundhopperGameProps) {
             </p>
           ) : (
             stadium.city && (
-              <Button variant="ghost" size="xs" className="groundhopper-hint-button" onClick={game.revealHint}>
+              <Button variant="link" size="xs" onClick={game.revealHint}>
                 Show the city (max {HINT_SCORE_CAP} points)
               </Button>
             )
@@ -205,12 +205,18 @@ export default function GroundhopperGame({ stadiums }: GroundhopperGameProps) {
                 ? 'Pin dropped. Tap again to move it, or lock it in.'
                 : 'Tap the map where you think it is.'}
             </p>
-            <Button variant="spurs" fullWidth className="mt-2" disabled={!game.pendingGuess} onClick={game.submitGuess}>
+            <Button
+              variant="primary"
+              fullWidth
+              className="mt-2"
+              disabled={!game.pendingGuess}
+              onClick={game.submitGuess}
+            >
               Lock in guess
             </Button>
           </>
         ) : (
-          <Button variant="spurs" fullWidth onClick={game.nextRound}>
+          <Button variant="primary" fullWidth onClick={game.nextRound}>
             {isLastRound ? 'See today\u2019s results' : 'Next ground'}
           </Button>
         )}

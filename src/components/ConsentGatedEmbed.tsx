@@ -39,7 +39,7 @@ export function EmbedConsentFallback({ service, href, linkLabel, theme = 'main' 
             Jest render (textContent "YouTubesets cookies"). */}
         {`${service} sets cookies, so this only shows here once you allow "Embedded content" cookies.`}
       </p>
-      <CookiePreferencesButton theme={theme} className="mt-2" />
+      <CookiePreferencesButton className="mt-2" />
     </div>
   );
 }

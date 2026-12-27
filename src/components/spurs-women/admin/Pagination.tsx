@@ -17,18 +17,23 @@ export function Pagination({ currentPage, totalPages, totalItems, perPage, itemL
 
   return (
     <div className="mt-4 flex items-center justify-between">
-      <div className="text-sm text-gray-400">
+      <div className="text-sm text-[var(--spurs-text-soft)]">
         Showing {start} to {end} of {totalItems} {itemLabel}
       </div>
       <div className="flex space-x-2">
-        <Button variant="spurs" size="sm" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
           Previous
         </Button>
-        <span className="px-3 py-1 text-sm text-gray-300">
+        <span className="px-3 py-1 text-sm text-[var(--spurs-text-soft)]">
           Page {currentPage} of {totalPages}
         </span>
         <Button
-          variant="spurs"
+          variant="secondary"
           size="sm"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}

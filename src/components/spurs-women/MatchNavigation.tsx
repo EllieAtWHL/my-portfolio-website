@@ -105,7 +105,7 @@ export default function MatchNavigation({
       <div className="flex flex-col gap-2 sm:hidden mb-4 items-center">
         {/* Previous match button */}
         <Button
-          variant="spurs"
+          variant="link"
           onClick={() => navigateToMatch(previousMatch?.id, 'previous')}
           disabled={!previousMatch || isPending}
           className="text-sm !px-4 !py-3 w-11/12 justify-start"
@@ -120,7 +120,7 @@ export default function MatchNavigation({
 
         {/* Next match button */}
         <Button
-          variant="spurs"
+          variant="link"
           onClick={() => navigateToMatch(nextMatch?.id, 'next')}
           disabled={!nextMatch || isPending}
           className="text-sm !px-4 !py-3 w-11/12 justify-end"
@@ -138,7 +138,7 @@ export default function MatchNavigation({
       <div className="hidden sm:flex justify-between items-center gap-4 mb-1">
         {/* Left navigation button */}
         <Button
-          variant="spurs"
+          variant="link"
           onClick={() => navigateToMatch(previousMatch?.id, 'previous')}
           disabled={!previousMatch || isPending}
           size="sm"
@@ -163,7 +163,7 @@ export default function MatchNavigation({
           />
           <div className="flex flex-col items-center">
             <span className="text-[var(--spurs-text-subtle)]">{scoreDisplay}</span>
-            {scoreLabel && <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>}
+            {scoreLabel && <span className="text-xs text-[var(--spurs-text-subtle)] mt-1">{scoreLabel}</span>}
           </div>
           <TeamPill
             teamName={currentMatch.away_team?.name || 'Unknown Team'}
@@ -174,7 +174,7 @@ export default function MatchNavigation({
 
         {/* Right navigation button */}
         <Button
-          variant="spurs"
+          variant="link"
           onClick={() => navigateToMatch(nextMatch?.id, 'next')}
           disabled={!nextMatch || isPending}
           size="sm"
@@ -197,7 +197,7 @@ export default function MatchNavigation({
           <span>{currentMatch.home_team?.name}</span>
           <div className="flex flex-col items-center">
             <span className="text-[var(--spurs-text-subtle)]">{scoreDisplay}</span>
-            {scoreLabel && <span className="text-xs text-[var(--spurs-text-subtle-dark)] mt-1">{scoreLabel}</span>}
+            {scoreLabel && <span className="text-xs text-[var(--spurs-text-subtle)] mt-1">{scoreLabel}</span>}
           </div>
           <span>{currentMatch.away_team?.name}</span>
         </h1>

@@ -15,13 +15,9 @@ export default function SpursTabButton({ isActive, onClick, disabled, children, 
     <button
       onClick={onClick}
       disabled={disabled}
-      className={cn(
-        'px-3 py-2 font-medium transition-all duration-200 rounded-t-lg text-sm border-b-2',
-        isActive
-          ? 'text-[var(--spurs-dark-accent)] bg-[var(--spurs-dark-bg-1)] border-[var(--spurs-dark-accent)]'
-          : 'text-[var(--spurs-text-body-dark)] hover:text-[var(--spurs-dark-accent)] bg-[var(--spurs-dark-opacity-30)] border-transparent',
-        className
-      )}
+      aria-pressed={isActive}
+      // Styled in spurs-theme.css (.spurs-tab), like the main site's tabs.
+      className={cn('spurs-tab', isActive && 'is-active', className)}
     >
       {children}
     </button>

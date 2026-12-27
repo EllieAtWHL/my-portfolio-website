@@ -152,7 +152,7 @@ export default function MatchFilterControls({
         </div>
         <div className="flex items-center gap-2">
           {hasActiveFilters && (
-            <Button variant="spurs" size="xs" onClick={clearFilters} aria-label="Clear filters">
+            <Button variant="secondary" size="xs" onClick={clearFilters} aria-label="Clear filters">
               <svg
                 className="w-4 h-4"
                 viewBox="-3.2 -3.2 38.4 38.4"
@@ -167,7 +167,7 @@ export default function MatchFilterControls({
             </Button>
           )}
           <Button
-            variant="spurs"
+            variant="secondary"
             size="xs"
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
             aria-label={`Sort by date ${sortOrder === 'asc' ? 'descending' : 'ascending'}`}
@@ -186,7 +186,7 @@ export default function MatchFilterControls({
             </svg>
           </Button>
           <Button
-            variant="spurs"
+            variant="secondary"
             size="xs"
             onClick={() => setIsExpanded(!isExpanded)}
             aria-label={isExpanded ? 'Collapse filters' : 'Expand filters'}

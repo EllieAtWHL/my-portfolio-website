@@ -37,7 +37,7 @@ export default function FilteredMatchList({
         <Card variant="spursAccent" padding="lg" className="col-span-full text-center">
           <p className="spurs-text text-lg mb-4">{emptyMessage}</p>
           {onClear && (
-            <Button variant="spurs" onClick={onClear}>
+            <Button variant="primary" onClick={onClear}>
               Clear Filters
             </Button>
           )}

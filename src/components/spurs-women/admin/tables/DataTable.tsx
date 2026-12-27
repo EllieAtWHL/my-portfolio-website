@@ -19,7 +19,7 @@ export function DataTable<T>({ columns, records, getRowKey, onRowClick, emptyMes
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-600">
+          <tr className="border-b border-[var(--spurs-line)]">
             {columns.map((column) => (
               <th key={column.key} className="text-left p-2 spurs-text">
                 {column.label}
@@ -30,7 +30,7 @@ export function DataTable<T>({ columns, records, getRowKey, onRowClick, emptyMes
         <tbody>
           {records.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="p-2 text-center text-gray-400">
+              <td colSpan={columns.length} className="p-2 text-center text-[var(--spurs-text-soft)]">
                 {emptyMessage}
               </td>
             </tr>
@@ -38,7 +38,7 @@ export function DataTable<T>({ columns, records, getRowKey, onRowClick, emptyMes
             records.map((record) => (
               <tr
                 key={getRowKey(record)}
-                className="admin-row-focusable border-b border-gray-600 cursor-pointer hover:bg-gray-700/50 transition-colors"
+                className="admin-row-focusable border-b border-[var(--spurs-line)] cursor-pointer hover:bg-[var(--spurs-opacity-15)] transition-colors"
                 onClick={() => onRowClick(record)}
                 tabIndex={0}
                 onKeyDown={(event) => {

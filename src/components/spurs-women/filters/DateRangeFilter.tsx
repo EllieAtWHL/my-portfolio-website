@@ -20,7 +20,7 @@ export function DateRangeFilter({ fromValue, toValue, onFromChange, onToChange }
             type="date"
             value={fromValue}
             onChange={(e) => onFromChange(e.target.value)}
-            className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--spurs-input-focus-ring)] focus:border-[var(--spurs-input-focus-ring)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200"
+            className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200"
             style={{
               WebkitTextFillColor: 'var(--spurs-input-text)',
               color: 'var(--spurs-input-text)',
@@ -36,7 +36,7 @@ export function DateRangeFilter({ fromValue, toValue, onFromChange, onToChange }
             type="date"
             value={toValue}
             onChange={(e) => onToChange(e.target.value)}
-            className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--spurs-input-focus-ring)] focus:border-[var(--spurs-input-focus-ring)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200"
+            className="w-full px-2 py-1.5 text-sm bg-[var(--spurs-input-bg)] text-[var(--spurs-input-text)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] hover:bg-[var(--spurs-input-hover-bg)] transition-colors duration-200"
             style={{
               WebkitTextFillColor: 'var(--spurs-input-text)',
               color: 'var(--spurs-input-text)',

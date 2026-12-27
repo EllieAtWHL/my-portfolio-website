@@ -30,7 +30,7 @@ export function StadiumNameModal({
       submitLabel={editingStadiumNameId ? 'Update' : 'Create'}
     >
       <div>
-        <label htmlFor="stadium-name" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="stadium-name" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Name
         </label>
         <input
@@ -38,11 +38,11 @@ export function StadiumNameModal({
           type="text"
           value={form.name}
           onChange={(e) => onChange({ ...form, name: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
       <div>
-        <label htmlFor="stadium-valid-from" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="stadium-valid-from" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Valid From
         </label>
         <input
@@ -50,12 +50,12 @@ export function StadiumNameModal({
           type="date"
           value={form.valid_from || ''}
           onChange={(e) => onChange({ ...form, valid_from: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
           required
         />
       </div>
       <div>
-        <label htmlFor="stadium-valid-to" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="stadium-valid-to" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Valid To
         </label>
         <input
@@ -63,7 +63,7 @@ export function StadiumNameModal({
           type="date"
           value={form.valid_to || ''}
           onChange={(e) => onChange({ ...form, valid_to: e.target.value || null })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
     </FormModal>

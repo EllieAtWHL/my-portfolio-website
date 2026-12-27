@@ -20,34 +20,37 @@ export function FormModal({ title, error, onCancel, onDelete, onSubmit, submitLa
   const containerRef = useFocusTrap<HTMLDivElement>(true, onCancel);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-[var(--spurs-scrim)] flex items-center justify-center z-50">
       <div
         ref={containerRef}
-        className="bg-gray-800 rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-[var(--spurs-panel)] rounded-[var(--card-radius)] p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <h3 id={titleId} className="text-xl font-bold text-white mb-4">
+        <h3 id={titleId} className="text-xl font-bold text-[var(--spurs-text)] mb-4">
           {title}
         </h3>
         {error && (
-          <div role="alert" className="mb-4 p-3 rounded bg-red-600 text-white text-sm">
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded-[var(--corner-md)] bg-[var(--spurs-alert-bg)] text-[var(--spurs-alert)] text-sm"
+          >
             {error}
           </div>
         )}
         <div className="space-y-4">{children}</div>
         <div className="flex justify-end space-x-2 mt-6">
           {onDelete && (
-            <Button variant="spurs" onClick={onDelete}>
+            <Button variant="secondary" onClick={onDelete}>
               Delete
             </Button>
           )}
-          <Button variant="spurs" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             Cancel
           </Button>
-          <Button variant="spurs" onClick={onSubmit}>
+          <Button variant="primary" onClick={onSubmit}>
             {submitLabel}
           </Button>
         </div>

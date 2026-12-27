@@ -44,21 +44,24 @@ export function PlayerHistoryModal({
       submitLabel={editingPlayerHistoryId ? 'Update' : 'Create'}
     >
       <div>
-        <label htmlFor="player-history-team" className="block text-sm font-medium text-gray-300 mb-1">
+        <label htmlFor="player-history-team" className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1">
           Team
         </label>
         <select
           id="player-history-team"
           value={form.team_id}
           onChange={(e) => onChange({ ...form, team_id: parseInt(e.target.value) })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         >
           <option value="">Select a team</option>
           {teamOptions}
         </select>
       </div>
       <div>
-        <label htmlFor="player-history-loan-from" className="block text-sm font-medium text-gray-300 mb-1">
+        <label
+          htmlFor="player-history-loan-from"
+          className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1"
+        >
           Loan From
         </label>
         <select
@@ -67,14 +70,17 @@ export function PlayerHistoryModal({
           onChange={(e) =>
             onChange({ ...form, on_loan_from_team_id: e.target.value ? parseInt(e.target.value) : null })
           }
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         >
           <option value="">Not a loan</option>
           {loanFromOptions}
         </select>
       </div>
       <div>
-        <label htmlFor="player-history-joined-on" className="block text-sm font-medium text-gray-300 mb-1">
+        <label
+          htmlFor="player-history-joined-on"
+          className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1"
+        >
           Joined On
         </label>
         <input
@@ -82,12 +88,15 @@ export function PlayerHistoryModal({
           type="date"
           value={form.joined_on || ''}
           onChange={(e) => onChange({ ...form, joined_on: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
           required
         />
       </div>
       <div>
-        <label htmlFor="player-history-left-on" className="block text-sm font-medium text-gray-300 mb-1">
+        <label
+          htmlFor="player-history-left-on"
+          className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1"
+        >
           Left On
         </label>
         <input
@@ -95,11 +104,14 @@ export function PlayerHistoryModal({
           type="date"
           value={form.left_on || ''}
           onChange={(e) => onChange({ ...form, left_on: e.target.value })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
       <div>
-        <label htmlFor="player-history-squad-number" className="block text-sm font-medium text-gray-300 mb-1">
+        <label
+          htmlFor="player-history-squad-number"
+          className="block text-sm font-medium text-[var(--spurs-text-soft)] mb-1"
+        >
           Squad Number
         </label>
         <input
@@ -107,7 +119,7 @@ export function PlayerHistoryModal({
           type="number"
           value={form.squad_number || ''}
           onChange={(e) => onChange({ ...form, squad_number: e.target.value ? parseInt(e.target.value) : null })}
-          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded text-[var(--spurs-input-text)]"
+          className="w-full px-3 py-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)]"
         />
       </div>
     </FormModal>

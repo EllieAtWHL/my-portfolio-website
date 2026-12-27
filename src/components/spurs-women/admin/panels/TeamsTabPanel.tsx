@@ -52,7 +52,7 @@ export function TeamsTabPanel({ teamsAdmin, loading }: TeamsTabPanelProps) {
       )}
 
       {/* Recent Records Preview */}
-      <div className="mt-8 spurs-accent-card rounded-lg p-6">
+      <div className="mt-8 spurs-accent-card p-6">
         <div className="flex justify-between items-center mb-4">
           <h3 className="font-semibold spurs-text">
             {teamSearch ? `All Teams (${filteredTeamsCount} filtered)` : 'All Teams'}

@@ -62,26 +62,29 @@ export function PhotoUploadModal({
     photoQueue.some((item) => IN_PROGRESS_STATUSES.includes(item.status)) || finalizeStatus === 'publishing';
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-[var(--spurs-scrim)] flex items-center justify-center z-50">
       <div
         ref={containerRef}
-        className="bg-gray-800 rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-[var(--spurs-panel)] rounded-[var(--card-radius)] p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <h3 id={titleId} className="text-xl font-bold text-white mb-4">
+        <h3 id={titleId} className="text-xl font-bold text-[var(--spurs-text)] mb-4">
           Upload Photos
         </h3>
 
-        <p className="text-sm text-gray-300 mb-4">
+        <p className="text-sm text-[var(--spurs-text-soft)] mb-4">
           Pick photos from this device. Each is compressed and uploaded one at a time, so a dropped connection only
           affects the photo in progress - failed photos can be retried individually without re-uploading the rest.
         </p>
 
         {showBrowserWarning && (
-          <p role="note" className="text-sm mb-4 p-3 rounded bg-amber-950 text-amber-200">
+          <p
+            role="note"
+            className="text-sm mb-4 p-3 rounded-[var(--corner-md)] bg-[var(--spurs-warning-bg)] text-[var(--spurs-warning)]"
+          >
             This browser can&apos;t use the memory-saving photo processing, so a large batch on a phone may fail partway
             through. Upload around 5 photos at a time, or switch to Chrome (or another Chromium browser such as Edge)
             for bigger albums.
@@ -101,24 +104,28 @@ export function PhotoUploadModal({
             e.target.value = '';
           }}
         />
-        <Button variant="spurs" onClick={() => inputRef.current?.click()} className="mb-4">
+        <Button variant="primary" onClick={() => inputRef.current?.click()} className="mb-4">
           Choose Photos
         </Button>
 
         {photoQueue.length > 0 && (
           <>
-            <p className="text-sm text-gray-400 mb-2">
+            <p className="text-sm text-[var(--spurs-text-soft)] mb-2">
               {doneCount} of {photoQueue.length} uploaded{errorCount > 0 ? `, ${errorCount} failed` : ''}
             </p>
             <ul className="space-y-2 mb-4">
               {photoQueue.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-2 text-sm bg-gray-900 rounded px-3 py-2"
+                  className="flex items-center justify-between gap-2 text-sm bg-[var(--spurs-bg)] rounded-[var(--corner-sm)] px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <div className="text-white truncate">{item.name}</div>
-                    <div className={item.status === 'error' ? 'text-red-400' : 'text-gray-400'}>
+                    <div className="text-[var(--spurs-text)] truncate">{item.name}</div>
+                    <div
+                      className={
+                        item.status === 'error' ? 'text-[var(--spurs-alert)]' : 'text-[var(--spurs-text-soft)]'
+                      }
+                    >
                       {statusLabel(item)}
                       {item.status === 'done' && item.optimisedSizeBytes !== undefined && (
                         <>
@@ -129,7 +136,7 @@ export function PhotoUploadModal({
                     </div>
                   </div>
                   {item.status === 'error' && (
-                    <Button variant="spurs" size="sm" onClick={() => onRetry(item.id)}>
+                    <Button variant="secondary" size="sm" onClick={() => onRetry(item.id)}>
                       Retry
                     </Button>
                   )}
@@ -140,20 +147,20 @@ export function PhotoUploadModal({
         )}
 
         {finalizeStatus === 'publishing' && (
-          <p className="text-sm text-gray-400 mb-4">Publishing photos to the gallery...</p>
+          <p className="text-sm text-[var(--spurs-text-soft)] mb-4">Publishing photos to the gallery...</p>
         )}
 
         {finalizeStatus === 'error' && (
-          <div className="flex items-center justify-between gap-2 mb-4 p-3 rounded bg-red-950 text-red-300 text-sm">
+          <div className="flex items-center justify-between gap-2 mb-4 p-3 rounded-[var(--corner-md)] bg-[var(--spurs-alert-bg)] text-[var(--spurs-alert)] text-sm">
             <span>Photos uploaded, but publishing failed: {finalizeError}</span>
-            <Button variant="spurs" size="sm" onClick={onRetryFinalize}>
+            <Button variant="secondary" size="sm" onClick={onRetryFinalize}>
               Retry Publish
             </Button>
           </div>
         )}
 
         <div className="flex justify-end space-x-2 mt-6">
-          <Button variant="spurs" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {isBusy ? 'Close (continues in background)' : 'Done'}
           </Button>
         </div>

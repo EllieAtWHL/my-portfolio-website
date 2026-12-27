@@ -139,7 +139,6 @@ export default function StadiumClient({ stadium, stadiumSlug }: StadiumClientPro
                 message="Couldn't load matches for this stadium. Please try again."
                 onRetry={retry}
                 cardVariant="spursAccent"
-                buttonVariant="spurs"
               />
             ) : (
               <>
