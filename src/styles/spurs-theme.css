@@ -27,7 +27,7 @@
    .dark a, .dark button) and the menu toggle aren't scoped to the main site.
    Inside Spurs Women these keep them at their light-mode values, so the
    section looks the same whatever the site-wide setting. A Spurs class that
-   gives a bare <button> its own fill (.spurs-tab, .lightbox-nav-button) is
+   gives a bare <button> its own fill (.spurs-tab) is
    written under the same :is() scope, so it beats the button reset below. */
 :is(.spurs-wrapper, .dark .spurs-wrapper) :where(a) {
   color: var(--spurs-dark-accent);
@@ -184,15 +184,6 @@
 }
 
 /* Lightbox navigation buttons */
-:is(.spurs-wrapper, .dark .spurs-wrapper) button.lightbox-nav-button {
-  background: var(--light-gray-opacity-80);
-  color: var(--spurs-primary-dark);
-}
-
-:is(.spurs-wrapper, .dark .spurs-wrapper) button.lightbox-nav-button:hover {
-  background: var(--light-gray-opacity-100);
-}
-
 /* Buttons: the main site's three flat levels (main-theme.css .button) in
    Spurs colours. primary = the one main action (solid butter), secondary =
    other actions (a see-through tint of the brand blue, so one style works on
@@ -240,6 +231,19 @@
 :is(.spurs-wrapper, .dark .spurs-wrapper) .button.ghost:not(:disabled):hover {
   background: var(--spurs-opacity-15);
   color: var(--spurs-text);
+}
+
+/* Lightbox navigation: ghost buttons on a solid pill, so they stay visible
+   over any photo. After .button.ghost, which they'd otherwise lose to at
+   equal specificity. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.ghost.lightbox-nav-button {
+  background: var(--light-gray-opacity-80);
+  color: var(--spurs-primary-dark);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .button.ghost.lightbox-nav-button:not(:disabled):hover {
+  background: var(--light-gray-opacity-100);
+  color: var(--spurs-primary-dark);
 }
 
 /* Focus: the main site's ring shape (3px, 3px offset) in the highlight

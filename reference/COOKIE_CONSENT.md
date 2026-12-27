@@ -346,15 +346,12 @@ Both footers render a small icon-only button (`CookieIcon`, no visible text,
   `ghost` button as the main site's footer, in Spurs colours from
   `spurs-theme.css`.
 
-While building this, `Button`'s `ghost` variant turned out to have never
-actually been exercised in production before (only in an unused
-`ButtonExamples.tsx` demo) - it rendered with a solid background instead of
-being text-only, because the shared `button` class in `Button.tsx`'s
-`baseClasses` also picks up `main-theme.css`'s gradient `.button` background,
-and in dark mode a separate global `.dark button, .dark .button` rule, with
-nothing in the `ghost` variant to beat either. Fixed at the source
-(`bg-transparent dark:bg-transparent` added to `ghost`) so any future use of
-that variant gets a real transparent background, not just this button.
+While building this, `Button`'s `ghost` variant turned out never to have been
+used in production before (only in an unused `ButtonExamples.tsx` demo, since
+deleted in WEB-51). It rendered with a solid background, because nothing in the
+variant beat the shared `.button` fill. `ghost` now has its own
+`.button.ghost` rules (`main-theme.css`, and `spurs-theme.css` for Spurs
+Women), so every use of it is transparent until hovered.
 
 ## Accessibility
 

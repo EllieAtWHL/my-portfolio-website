@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { isCurrentPage } from '@/lib/utils/current-page';
+import { MenuToggle } from '@/components/MenuToggle';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -36,18 +37,7 @@ export default function Header() {
         </Link>
       </div>
 
-      <button
-        type="button"
-        className="toggle-button"
-        onClick={toggleMenu}
-        aria-label="Toggle menu"
-        aria-expanded={isMenuOpen}
-        aria-controls="spurs-navbar-links"
-      >
-        <span className="bar"></span>
-        <span className="bar"></span>
-        <span className="bar"></span>
-      </button>
+      <MenuToggle isOpen={isMenuOpen} onToggle={toggleMenu} controls="spurs-navbar-links" />
 
       <nav id="spurs-navbar-links" className={`navbar-links spurs-links ${isMenuOpen ? 'active' : ''}`}>
         <ul>

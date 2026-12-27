@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useId } from 'react';
 import { PhotoMedia } from '../../types/media';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { ChevronIcon } from '@/components/ChevronIcon';
+import { Button } from '@/components/Button';
 
 type LightboxGalleryProps = {
   photos: PhotoMedia[];
@@ -16,6 +17,15 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isLoading, setIsLoading] = useState(true);
   const [showControls, setShowControls] = useState(true);
+
+  // Start at initialIndex each time the lightbox opens, not just on first
+  // mount: it stays mounted while closed, so otherwise it reopens wherever it
+  // was left (WEB-51). Adjusted during render, like the loading reset below.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setCurrentIndex(initialIndex);
+  }
 
   const currentPhoto = photos[currentIndex];
 
@@ -156,8 +166,12 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
         </div>
 
         {/* Navigation buttons */}
-        <button
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 lightbox-nav-button p-3 rounded-full pointer-events-auto transition-colors"
+        {/* Ghost buttons on a solid pill (.lightbox-nav-button in spurs-theme.css),
+            so they stay visible over any photo. */}
+        <Button
+          type="button"
+          variant="ghost"
+          className="absolute left-4 top-1/2 -translate-y-1/2 lightbox-nav-button !p-3 rounded-full pointer-events-auto"
           onClick={(e) => {
             e.stopPropagation();
             navigatePrevious();
@@ -166,10 +180,12 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
           aria-label="Previous photo"
         >
           <ChevronIcon direction="left" />
-        </button>
+        </Button>
 
-        <button
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 lightbox-nav-button p-3 rounded-full pointer-events-auto transition-colors"
+        <Button
+          type="button"
+          variant="ghost"
+          className="absolute right-4 top-1/2 -translate-y-1/2 lightbox-nav-button !p-3 rounded-full pointer-events-auto"
           onClick={(e) => {
             e.stopPropagation();
             navigateNext();
@@ -178,7 +194,7 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
           aria-label="Next photo"
         >
           <ChevronIcon direction="right" />
-        </button>
+        </Button>
 
         {/* Bottom controls */}
         <div className="absolute bottom-0 left-0 right-0 bg-[var(--spurs-dark-opacity-70)] p-4">
@@ -189,8 +205,10 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
             )}
 
             {/* Close button */}
-            <button
-              className="lightbox-nav-button p-2 rounded-full pointer-events-auto transition-colors"
+            <Button
+              type="button"
+              variant="ghost"
+              className="lightbox-nav-button !p-2 rounded-full pointer-events-auto"
               onClick={(e) => {
                 e.stopPropagation();
                 onClose();
@@ -201,7 +219,7 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Button>
           </div>
 
           {/* Thumbnail strip. The scroll box clips, so the padding leaves room for
@@ -209,8 +227,12 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
           {photos.length > 1 && (
             <div className="flex gap-2 mt-4 overflow-x-auto px-1.5 pt-1.5 pb-8">
               {photos.map((photo, index) => (
+                // A raw <button>: an image tile, not a Button style (reference/BUTTONS.md).
                 <button
                   key={photo.id}
+                  type="button"
+                  aria-label={`Show photo ${index + 1} of ${photos.length}`}
+                  aria-current={index === currentIndex ? 'true' : undefined}
                   className={`flex-shrink-0 w-16 h-16 rounded-[var(--corner-sm)] overflow-hidden border-2 transition-colors ${
                     index === currentIndex
                       ? 'border-[var(--spurs-highlight)]'
@@ -225,14 +247,14 @@ export default function LightboxGallery({ photos, initialIndex = 0, isOpen, onCl
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.url}
-                    alt={`Thumbnail ${index + 1}`}
+                    alt=""
                     className="w-full h-full object-cover"
                     onContextMenu={(e) => e.preventDefault()}
                     onDragStart={(e) => e.preventDefault()}
                     draggable={false}
                   />
-                  {/* Thumbnail protection overlay */}
-                  <div
+                  {/* Thumbnail protection overlay. A span: a button may only hold phrasing content. */}
+                  <span
                     className="absolute inset-0 pointer-events-auto"
                     style={{ backgroundColor: 'transparent' }}
                     onContextMenu={(e) => e.preventDefault()}

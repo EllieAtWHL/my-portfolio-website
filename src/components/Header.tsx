@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { isCurrentPage } from '@/lib/utils/current-page';
+import { MenuToggle } from './MenuToggle';
 import { useTheme } from './ThemeProvider';
 
 export default function Header() {
@@ -39,18 +40,7 @@ export default function Header() {
         </Link>
       </div>
 
-      <button
-        type="button"
-        className="toggle-button"
-        onClick={toggleMenu}
-        aria-label="Toggle menu"
-        aria-expanded={isMenuOpen}
-        aria-controls="main-navbar-links"
-      >
-        <span className="bar"></span>
-        <span className="bar"></span>
-        <span className="bar"></span>
-      </button>
+      <MenuToggle isOpen={isMenuOpen} onToggle={toggleMenu} controls="main-navbar-links" />
 
       <nav id="main-navbar-links" className={`navbar-links ${isMenuOpen ? 'active' : ''}`}>
         <ul>

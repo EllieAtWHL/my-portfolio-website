@@ -61,6 +61,20 @@ describe('MediaGallery', () => {
     expect(screen.queryByRole('status', { name: /loading photos/i })).not.toBeInTheDocument();
   });
 
+  it('renders each photo tile as a native button that opens the lightbox', async () => {
+    mockFetchPhotoManifest.mockResolvedValue({});
+
+    render(<MediaGallery photos={[photo({ id: 1, caption: 'Kick-off' })]} />);
+
+    const tile = await screen.findByRole('button', { name: 'View photo: Kick-off' });
+    expect(tile.tagName).toBe('BUTTON');
+    expect(tile).toHaveAttribute('type', 'button');
+
+    fireEvent.click(tile);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('renders nothing when there are no photos', () => {
     mockFetchPhotoManifest.mockResolvedValue({});
 

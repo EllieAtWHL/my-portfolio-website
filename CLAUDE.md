@@ -212,7 +212,7 @@ Modular CSS under `src/styles/` (not one monolithic `globals.css`) — `variable
 
 Rules worth internalizing: colors always via CSS variables (never hardcoded hex — note `rgba()` can't consume a CSS variable, so transparent variants need their own variable or plain `opacity`), no `!important` unless unavoidable, page-specific styles never go in `main-theme.css` and vice versa.
 
-There's also a shared `Button` component; some raw `<button>` elements remain unmigrated — check `reference/BUTTON_MIGRATION.md` for the current list before assuming a bare `<button>` is intentional.
+Every button uses the shared `Button` component, apart from a short list of documented exceptions in `reference/BUTTONS.md` (tabs, image tiles, board slots and the like). `src/__tests__/raw-buttons.test.ts` fails on any other raw `<button>` or `role="button"`. Never make a clickable `<div>`; use a `<button>`.
 
 ### Testing
 Jest + React Testing Library for unit/component tests (`__tests__/` directories colocated with source, `ComponentName.test.tsx` / `utilityName.test.ts`), Playwright for E2E (`tests/*.spec.ts` and `tests/spurs-women/*`). New components/utilities are expected to include tests. `jest.config.js` enforces coverage floors via `test:coverage` (not plain `npm test`) — set a bit below the current baseline so they catch real regressions without being fragile; raise them as coverage improves, never lower them to unblock a PR. API routes are not covered by Jest (Next.js App Router server-side fetch/Request mocking is impractical here) — they're exercised by the Playwright suite and manual testing instead. Full current coverage breakdown and known gaps: `reference/testing/README.md`.
