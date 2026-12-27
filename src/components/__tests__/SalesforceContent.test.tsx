@@ -19,6 +19,15 @@ describe('SalesforceContent', () => {
     );
   });
 
+  // WEB-362: the title link is stretched over a `clickable` card, so the whole
+  // card lifts on hover and shows the link's focus ring.
+  it('makes each project card one stretched link that lifts on hover', () => {
+    render(<SalesforceContent />);
+    const link = screen.getByRole('link', { name: 'Lightning Rollout' });
+    expect(link).toHaveClass('stretched-link');
+    expect(link.closest('.salesforce-project-card')).toHaveClass('hover-enabled', 'card-link-target');
+  });
+
   it('does not link the unfinished Free and Trial Orgs page', () => {
     render(<SalesforceContent />);
     expect(screen.queryByRole('link', { name: /Free and Trial Orgs/ })).not.toBeInTheDocument();

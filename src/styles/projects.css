@@ -46,9 +46,11 @@
 }
 
 /* Beats the global a / a:hover rules in globals.css, which would otherwise
-   underline and embolden every line of text on the card. */
+   underline, embolden and recolour every line of text on the card. The lift
+   is the card's only hover change (WEB-362). */
 a.project-card,
 a.project-card:hover {
+  color: var(--brand-primary-darkest);
   text-decoration: none;
   font-weight: inherit;
 }
@@ -140,6 +142,11 @@ a.project-card:focus-visible {
   background: var(--dark-panel);
   border-color: var(--dark-line);
   box-shadow: none;
+  color: var(--dark-text);
+}
+
+.dark a.project-card,
+.dark a.project-card:hover {
   color: var(--dark-text);
 }
 

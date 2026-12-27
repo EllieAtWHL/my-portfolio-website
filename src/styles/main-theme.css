@@ -166,6 +166,40 @@ a:focus-visible:has(.card-link-target),
   outline: none;
 }
 
+/* A card whose title link is stretched over the whole card (Card `clickable`
+   plus a `.stretched-link` title, e.g. the Lightning Rollout series and the
+   Salesforce projects): the card is one link, named by its title alone. The
+   card lifts on hover, so the title gets no text-link underline, and the
+   focus ring goes on the card instead of the title. globals.css gives every
+   <a> position: relative, which would trap the ::after in the title, so the
+   link opts back out. */
+.stretched-link,
+.stretched-link:hover {
+  position: static;
+  text-decoration: none;
+}
+
+.stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.stretched-link:focus-visible,
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .stretched-link:focus-visible {
+  outline: none;
+}
+
+.card-link-target:has(.stretched-link:focus-visible) {
+  outline: 2px solid var(--brand-primary-dark);
+  outline-offset: 2px;
+}
+
+.dark :is(.main-wrapper, .modal-overlay, .main-site-scope) .card-link-target:has(.stretched-link:focus-visible) {
+  outline: 3px solid var(--dark-highlight);
+  outline-offset: 3px;
+}
+
 .button.primary {
   background: var(--brand-primary-dark);
   color: var(--bg-light-1);

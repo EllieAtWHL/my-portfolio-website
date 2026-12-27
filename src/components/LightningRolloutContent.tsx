@@ -58,7 +58,7 @@ export default function LightningRolloutContent() {
 
       <div className="blog-posts-grid">
         {blogPosts.map((post, index) => (
-          <Card key={post.id} variant="accent" padding="md" className="blog-post-card">
+          <Card key={post.id} variant="accent" padding="md" clickable className="blog-post-card">
             <div className="post-image-container">
               <Image
                 src={post.image}
@@ -78,11 +78,11 @@ export default function LightningRolloutContent() {
                 <span className="post-subtitle">{post.subtitle}</span>
               </div>
 
-              {/* The title link stretches over the whole card (see blog.css), the
-                  same pattern as the Salesforce project cards, so the card has one
-                  link and "Read Part N" below is text. */}
+              {/* The title link stretches over the whole card (.stretched-link,
+                  main-theme.css), so the card has one link, named by its title,
+                  and "Read Part N" below is text. */}
               <h2 className="post-title">
-                <a href={`/salesforce/lightning-rollout/${post.slug}`} className="post-link">
+                <a href={`/salesforce/lightning-rollout/${post.slug}`} className="post-link stretched-link">
                   {post.title}
                 </a>
               </h2>

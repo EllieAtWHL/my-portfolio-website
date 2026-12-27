@@ -31,17 +31,6 @@
   }
 }
 
-.salesforce-project-card {
-  /* Card component handles the base styling, this is just for layout overrides */
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.salesforce-project-card:hover {
-  transform: translateY(-4px);
-}
-
 .salesforce-project-image-container {
   /* next/image's fill mode sizes the image to this box */
   position: relative;
@@ -66,29 +55,13 @@
   font-weight: 700;
 }
 
+/* The title is a .stretched-link over the whole card (main-theme.css). The
+   card's lift is its only hover change, like the Projects cards, so :hover
+   keeps the colour against globals.css's a:hover (WEB-362). */
 .salesforce-project-link,
+.salesforce-project-link:hover,
 .salesforce-project-cta {
   color: var(--brand-primary-dark);
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-
-/* Stretch the title link over the whole card, so the card is one link.
-   globals.css gives every <a> position: relative, which would trap the
-   ::after inside the title, so this link opts back out. */
-.salesforce-project-link {
-  position: static;
-}
-
-.salesforce-project-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.salesforce-project-card:hover .salesforce-project-link,
-.salesforce-project-card:hover .salesforce-project-cta {
-  color: var(--brand-primary-darker);
 }
 
 .salesforce-project-description {
@@ -103,13 +76,9 @@
 
 /* Dark mode */
 .dark .salesforce-project-link,
+.dark .salesforce-project-link:hover,
 .dark .salesforce-project-cta {
   color: var(--dark-accent);
-}
-
-.dark .salesforce-project-card:hover .salesforce-project-link,
-.dark .salesforce-project-card:hover .salesforce-project-cta {
-  color: var(--dark-accent-bright);
 }
 
 .dark .salesforce-project-description {
