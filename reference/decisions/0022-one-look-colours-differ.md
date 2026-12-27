@@ -105,11 +105,12 @@ pair (600 and 500), and a 150px minimum width on the outline button.
 - Restyling a shape or surface happens once, in the shared tokens, `.button`
   and `Card`, and reaches every section. Spurs Women was moved onto the
   tokens in WEB-358, and Microbrew, Bobbin and Regicide in WEB-359.
-- A game's own art (Regicide's playing cards and medals, Microbrew's malt
+- A game's own art (Regicide's card faces and medals, Microbrew's malt
   and hop tokens) is content, not interface, so it keeps its colours. They
   live in named `--regicide-*`/`--microbrew-*` variables in `variables.css`
   rather than Tailwind palette classes, the same in both modes unless a
-  colour would vanish on the dark panel (WEB-359).
+  colour would vanish on the dark panel. Regicide's card backs are the
+  exception: they follow the site's theme, like the navbar (WEB-359).
 - Each section needs the same set of colour roles (background, panel, line,
   text, soft text, highlight, alert), each with at least 5:1 text contrast on
   its background and panel. Spurs Women's are in `VISUAL_LANGUAGE.md`,

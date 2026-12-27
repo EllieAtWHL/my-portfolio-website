@@ -110,7 +110,8 @@
   --button-radius: var(--corner-md);
   --card-radius: var(--corner-lg);
 
-  /* Regicide game art (WEB-359): the playing cards, card backs and medals.
+  /* Regicide game art (WEB-359): the playing card faces and medals. (The
+     card backs follow the site's theme, from its own roles: Deck.tsx.)
      They're pictures of physical things, so they look the same in light and
      dark mode, except where a "-on-dark" copy keeps a colour visible on the
      dark panel. Red card text is 4.8:1 on the white card face. */
@@ -121,7 +122,6 @@
   --regicide-card-black: #111827;
   --regicide-card-badge: #f3f4f6;
   --regicide-card-badge-text: #374151;
-  --regicide-card-back-line: rgba(134, 239, 172, 0.35);
   --regicide-medal-gold: #f59e0b;
   --regicide-medal-gold-on-dark: #fbbf24;
   --regicide-medal-silver: #94a3b8;

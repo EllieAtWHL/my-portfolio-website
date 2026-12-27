@@ -168,8 +168,10 @@ original's smaller cards for on-screen legibility at this component's fixed
 size - not yet responsive/viewport-relative (see WEB-106).
 
 Both deck types (`Deck.tsx`) share one traditional diamond-lattice card
-back in the site's green brand palette rather than a colour per pile, since
-Regicide is played with one physical 52-card deck.
+back rather than a colour per pile, since Regicide is played with one
+physical 52-card deck. It follows the site's theme, like the navbar: the
+brand green with pale lines in light mode, the forest panel with leaf-green
+lines and edge in dark mode (WEB-359).
 
 ## Toasts
 
@@ -199,7 +201,7 @@ string - the hook's contract didn't need to change for this.
   is tonal while off and solid while on). A selected card gets the active
   colour's ring (brand green, pearl in dark mode). The royal and tavern
   boards keep the deeper `--dark-bg-2` inset in dark mode
-- The playing cards, card backs and medals are game art: their colours are
+- The playing card faces and medals are game art: their colours are
   the `--regicide-*` variables in `variables.css`, the same in both modes
   apart from a few `-on-dark` copies for the dark panel
 - The desktop play area was deliberately tightened to fit a common laptop
