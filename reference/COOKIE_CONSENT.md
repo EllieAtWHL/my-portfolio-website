@@ -180,30 +180,26 @@ these scripts on a future render once their category is turned off.
 ## Per-section theming
 
 `CookieConsentBanner` is rendered once at the root layout, so it sits outside
-the per-route `<SpursWrapper>` that normally scopes Spurs Women's
-`spurs-button`/navy-gradient CSS (`spurs-theme.css`). It uses
-`usePathname()` to detect `/spurs-women/*` routes and switches both the
-container styling and the `Button` `variant` prop accordingly:
+the per-route `<SpursWrapper>` that normally scopes Spurs Women's colours
+(`spurs-theme.css`). It uses `usePathname()` to detect `/spurs-women/*`
+routes and switches the container styling accordingly. The buttons are the
+same everywhere: Reject all and Manage/Save choices are `secondary`, Accept
+all is `primary`.
 
 - **Main site**: `variant="secondary"`/`"primary"`, background/border/text
   colors pulled from the same `--dark-bg-1`/`--dark-accent`/`--dark-text`
   CSS variables `main-theme.css` uses for other dark-mode surfaces (not
   Tailwind's generic `gray-900`, which reads with a blue cast against this
   site's green dark theme).
-- **Spurs Women**: `variant="spurs"` for both buttons (there's no separate
-  "spurs secondary" style in the codebase - `FormModal.tsx`'s
-  Cancel/Delete/Submit buttons follow the same one-variant-for-everything
-  pattern), and the container reuses the `spurs-wrapper` CSS class directly
-  (with its `padding-top: var(--navbar-height)` reset to `pt-4` for this bottom-fixed
-  context) rather than duplicating spurs-theme.css's navy gradient.
+- **Spurs Women**: the container reuses the `spurs-wrapper` CSS class
+  directly (with its `padding-top: var(--navbar-height)` reset to `pt-4`
+  for this bottom-fixed context), on the Spurs panel colour with a
+  `--spurs-line` top edge. Inside it, `spurs-theme.css` gives the
+  `primary`/`secondary` buttons their Spurs colours (WEB-358).
 
-Every banner button is pinned to an explicit `w-36 min-w-36` because
-`main-theme.css`'s `.button.secondary` carries an explicit `min-width: 150px`
-that `.button.primary` doesn't - without the override they'd render at
-different widths on the main site (the spurs variant doesn't have this
-problem since all its buttons already share one CSS class there). Reject
-all, Manage choices and Save choices use `secondary`; Accept all uses
-`primary`. The checkboxes are native inputs tinted with `accent-color`:
+The banner buttons size to their text, so they're pinned to explicit
+widths: Reject all and Accept all share `w-28 min-w-28` (so declining is
+never the smaller target), and Manage/Save choices gets `w-36 min-w-36`. The checkboxes are native inputs tinted with `accent-color`:
 `--brand-primary-light` (`--dark-accent` in dark mode) on the main site,
 `--accent-spurs` on Spurs Women. No
 `!important`/Tailwind `!` prefix is needed anywhere in this component:
@@ -346,9 +342,9 @@ Both footers render a small icon-only button (`CookieIcon`, no visible text,
   sun/moon icons - the shared `Button` `ghost` variant's default
   `text-gray-*` classes assume a plain page background, not the footer's
   always-colored one.
-- **Spurs Women** (`SpursFooter.tsx`): next to the Bluesky link, using
-  `variant="spurs"` (it's rendered inside `<SpursWrapper>`, so the
-  `spurs-button` styling applies normally here, unlike the banner above).
+- **Spurs Women** (`SpursFooter.tsx`): next to the Bluesky link, the same
+  `ghost` button as the main site's footer, in Spurs colours from
+  `spurs-theme.css`.
 
 While building this, `Button`'s `ghost` variant turned out to have never
 actually been exercised in production before (only in an unused

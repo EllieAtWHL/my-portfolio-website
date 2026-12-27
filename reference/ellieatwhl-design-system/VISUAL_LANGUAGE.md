@@ -106,7 +106,22 @@ The Spurs Women section is designed around a single fixed navy theme, not a ligh
 
 This simplifies visual consistency while allowing greater focus on football content and data presentation.
 
-In practice this isn't fully watertight: `ThemeProvider` wraps the whole app, including `/spurs-women`, and a handful of components (e.g. `src/app/spurs-women/page.tsx`, `PlayerTable.tsx`, `NewsCard.tsx`) ship stray `dark:` Tailwind classes that do respond to the site-wide toggle on those specific elements - see `reference/spurs-women/README.md`'s "Styling and Theming" section. Treat this as unintentional leftover, not a pattern to build on; the section's design intent is still a single theme, and all other aspects of the EllieAtWHL design language remain applicable.
+It shares the main site's shapes, flat surfaces, three button levels, tabs and focus ring, in its own colours (WEB-358). Its colour roles mirror the main site's dark-mode roles and live in `variables.css`:
+
+| Role | Variable | Value |
+|---|---|---|
+| Page | `--spurs-bg` | `#081521` navy |
+| Panel (cards, navbar, footer, modals) | `--spurs-panel` | `#112a40` |
+| Decorative line | `--spurs-line` | `#1f4060` |
+| Control edge (form fields, swatches) | `--spurs-control-edge` | `#6b89a5` (4:1 on the panel) |
+| Text / soft text | `--spurs-text` / `--spurs-text-soft` | `#f5f7fa` / `#b8c4d0` |
+| Brand: headings and links | `--spurs-dark-accent` | `#78bee8` sky blue |
+| Highlight: the main action, active state, focus ring | `--spurs-highlight` | `#f0d68c` butter, text on it `--spurs-on-highlight` |
+| Alert / admin warning | `--spurs-alert` / `--spurs-warning` | `#ff9a8a` / `#ffb36b` |
+
+Every text colour is at least 5:1 on the page and the panel (checked by script). Butter plays pearl's role: Ellie chose it on 2026-12-27 from marigold variations rendered on a real match page. In Spurs Women, `primary` is solid butter, `secondary` a see-through tint of the sky blue and `link` sky-blue text.
+
+The section looks the same whatever the site-wide setting. Components don't use `dark:` classes (WEB-141 removed the last of them), and `spurs-theme.css` resets the main site's unscoped dark rules for bare links, bare buttons and `.button` levels inside `.spurs-wrapper`. Don't add a `dark:` class or a light/dark token pair here.
 
 Future theme support should only be introduced if it can achieve parity with the quality of the main site's implementation.
 

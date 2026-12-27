@@ -29,11 +29,12 @@ How each one looks, and when to use it: "Buttons" in `ellieatwhl-design-system/C
 <Button variant="primary">Click me</Button>
 ```
 
-### Spurs Branded Buttons (Common in Spurs Women)
+### Spurs Women Buttons
 ```tsx
-// Used throughout Spurs Women sections
-<Button variant="spurs">Back to Seasons</Button>
-<Button variant="spurs" fullWidth>View Match Details</Button>
+// The same levels as the main site; spurs-theme.css gives them Spurs
+// colours inside .spurs-wrapper (WEB-358). There's no spurs variant.
+<Button variant="primary">Lock in guess</Button>
+<Button variant="secondary">Back to Seasons</Button>
 ```
 
 ### Icon Buttons
@@ -75,9 +76,9 @@ How each one looks, and when to use it: "Buttons" in `ellieatwhl-design-system/C
 
 ### Spurs Women Sections
 ```tsx
-// Navigation and actions
-<Button variant="spurs">Back to Seasons</Button>
-<Button variant="spurs">View Match Details</Button>
+// Navigation and actions: one primary per view, secondary for the rest
+<Button variant="secondary">Back to Seasons</Button>
+<Button variant="primary">View All Photos</Button>
 
 // Filters and secondary actions
 <Button variant="secondary" icon="→" iconPosition="right">
