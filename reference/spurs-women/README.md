@@ -23,6 +23,7 @@ The backlog/TODO list lives in Jira (`WEB` project, `spurs-women` label), not in
 src/
 ├── app/spurs-women/
 │   ├── layout.tsx              # Root layout for the section
+│   ├── not-found.tsx, [...missing]/  # The section's 404, for notFound() and unknown paths
 │   ├── page.tsx                 # Homepage with aggregated content
 │   ├── matches/                 # All matches (filterable) + [matchId] detail pages
 │   ├── seasons/                 # All seasons + [seasonId] detail pages
@@ -58,6 +59,7 @@ src/
 | `/spurs-women/auth/callback` | Route handler, not a page: Google OAuth returns here to swap its one-time code for a session, then redirects to `next` (see `admin/ADMIN_SYSTEM_DOCUMENTATION.md`, "Sign-in flow") |
 | `/spurs-women/profile` | Signed-in user's email, role (Admin/User) + log out, and a link to the admin panel for the admin; redirects to `/spurs-women/login` if not signed in |
 | `/spurs-women/unauthorised` | Shown when a signed-in user isn't the admin email; offers log out |
+| Any unknown `/spurs-women/*` URL | The Spurs 404, `spurs-women/not-found.tsx`, inside the section's layout, with a 404 status. Spurs pages that call `notFound()` (an unknown match, player, team, stadium or season) show it too. Unknown paths reach it through the `[...missing]` catch-all, which only calls `notFound()`: Next.js renders a nested `not-found.tsx` only for `notFound()`, so without it an unmatched URL would get the main site's 404 (WEB-364) |
 | `/spurs-women/mcp`, `/spurs-women/mcp/admin` | MCP server route handlers (public read-only, and Ellie-only read/write respectively) - not pages, see `mcp/README.md` |
 
 ## Components
@@ -121,7 +123,7 @@ See `admin/ADMIN_SYSTEM_DOCUMENTATION.md` for the full field-level breakdown use
 - The main site's look (shapes, flat panels, the three button levels, tabs and the 3px focus ring) in Spurs colours: navy page, lighter navy panels, white page titles, sky-blue links, and butter (`--spurs-highlight`) for the one main action, the active state and the focus ring. The colour roles and their contrast are in `reference/ellieatwhl-design-system/VISUAL_LANGUAGE.md`, "Spurs Women", and the reasoning in decision [0022](../decisions/0022-one-look-colours-differ.md) (WEB-358)
 - Buttons use the shared `Button` levels (`primary`, `secondary`, `link`, `ghost`). There's no Spurs variant: inside `.spurs-wrapper`, `spurs-theme.css` gives each level its Spurs colours. Tabs use `.spurs-tab` (`SpursTabButton` and the admin `TabNav`), cards `Card variant="spursAccent"` (`.spurs-accent-card`: a flat panel, and only a clickable card lifts on hover). Corners come from the tokens (`rounded-[var(--card-radius)]`, `rounded-[var(--corner-md)]`, `rounded-[var(--corner-sm)]`), and colours from `--spurs-*` variables, never Tailwind palette classes
 - Utility classes: `.spurs-text`, `.spurs-wrapper`, `.spurs-accent`
-- **One fixed navy theme, no dark mode**: the section looks the same whatever the site-wide light/dark setting. `.spurs-wrapper` (in `spurs-theme.css`) wraps the whole section, header included, and resets the main site's unscoped dark-mode rules inside it (bare links and buttons, the `.button` levels, the menu toggle). No component uses a `dark:` class (WEB-141): per the cascade-layers rules in `CSS_ARCHITECTURE.md`, a `dark:` utility wins over `spurs-theme.css` whatever its specificity, so one would make that element change with the setting. Don't add one, or a light/dark token pair. The 404 for an unknown `/spurs-women/*` URL is the main site's root `not-found.tsx`, so it still follows the setting
+- **One fixed navy theme, no dark mode**: the section looks the same whatever the site-wide light/dark setting. `.spurs-wrapper` (in `spurs-theme.css`) wraps the whole section, header included, and resets the main site's unscoped dark-mode rules inside it (bare links and buttons, the `.button` levels, the menu toggle). No component uses a `dark:` class (WEB-141): per the cascade-layers rules in `CSS_ARCHITECTURE.md`, a `dark:` utility wins over `spurs-theme.css` whatever its specificity, so one would make that element change with the setting. Don't add one, or a light/dark token pair. The section has its own 404 too (see Pages and Routes), so an unknown URL doesn't fall through to the main site's, which does follow the setting.
 - Team colors are data-driven (`primary_color`/`secondary_color` columns) - see `TeamPill` and `getTeamColor` in `match-stats.md`
 - See `reference/CSS_ARCHITECTURE.md` for the site-wide CSS conventions this section follows
 
