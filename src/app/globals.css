@@ -211,7 +211,9 @@
      page - including the error.tsx fallback UI rendered underneath - stays
      invisible forever. Force a reveal shortly after load so a real error
      page is never silently blank; theme-script.js normally wins this race
-     by a wide margin, so this has no visible effect on a working page load. */
+     by a wide margin, so this has no visible effect on a working page load.
+     notFound() renders get the same shell, but ThemeProvider reveals those
+     (WEB-364). */
     animation: force-reveal 0s 2s forwards;
   }
 
