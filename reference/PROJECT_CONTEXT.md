@@ -315,8 +315,7 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     an `app/favicon.ico` or `app/icon.*` file: Next.js adds those to every
     page, so the Spurs Women pages would get the main site's icon as well as
     their own. The source of each icon is an SVG of the EE mark, drawn on a
-    32-unit grid as coloured letters on a white tile, like the original logo:
-    `public/icon.svg` (brand green `#2d5a45`) and
+    32-unit grid: `public/icon.svg` (brand green) and
     `public/spurs-women/icons/icon.svg` (Spurs navy `#132257`). The
     `favicon.ico` beside each one (16, 32 and 48px) and the main site's
     `public/apple-touch-icon.png` (180px, full-bleed square because iOS rounds
