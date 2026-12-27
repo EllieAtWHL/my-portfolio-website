@@ -64,12 +64,12 @@ A guided tutorial for new players is tracked separately in
 | `regicide/Card.tsx` | A single playing card face - traditional pip layout for 2-10, dedicated face art for J/Q/K, big suit icon for A (see "Card faces" below) |
 | `regicide/Deck.tsx` | A card-back pile (royal deck / tavern draw pile), shows a count badge |
 | `regicide/GameControls.tsx` | Attack / Use Jester / Undo buttons |
-| `regicide/GameOverModal.tsx` | The win/lose overlay shown when `gameData.gameOver` is true - a portal-rendered dialog (not a card in the page flow, to avoid reintroducing forced scroll) offering Play Again / View Stats, dismissible via its close button, backdrop click, or Escape. Shows the medal earned on a win |
+| `regicide/GameOverModal.tsx` | The win/lose overlay shown when `gameData.gameOver` is true - a dialog on the shared `ModalShell` (not a card in the page flow, to avoid reintroducing forced scroll) offering Play Again / View Stats, dismissible via its close button, backdrop click, or Escape. Shows the medal earned on a win |
 | `regicide/RulesModal.tsx` | The in-app solo rules reference (see "Rules reference" above) |
 | `regicide/IconButton.tsx` | Shared base for the small icon-only header triggers (deliberately not the shared `Button` component - keeps the original site's quiet outlined-circle look, in soft text with the site's focus ring) |
 | `regicide/StatsIconButton.tsx` / `regicide/RulesIconButton.tsx` | The stats and rules triggers, both thin wrappers around `IconButton` so they always match side by side |
 | `regicide/Medal.tsx` | Medal label, colour and icon (`MEDAL_LABEL`, `MEDAL_ORDER`, `MedalIcon`), shared by the win screen, stats screen and rules |
-| `regicide/StatsScreen.tsx` | Modal showing games started/won/lost, win rate, wins per medal, last played |
+| `regicide/StatsScreen.tsx` | Modal (on the shared `ModalShell`, like `GameOverModal` and `RulesModal`) showing games started/won/lost, win rate, wins per medal, last played |
 | `regicide/Toast.tsx` / `regicide/ToastContainer.tsx` | The stacking, auto-dismissing notification system (see "Toasts" below) |
 
 ## Game engine (`src/hooks/useRegicideGame.ts`)

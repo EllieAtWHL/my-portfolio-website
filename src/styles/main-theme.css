@@ -339,6 +339,116 @@ a:focus-visible:has(.card-link-target),
   color: var(--dark-text);
 }
 
+/* Modals - pair with the ModalShell component (WEB-112), used by the
+   Experience award modal and Regicide's dialogs. After the ghost button rules
+   above: .dark .modal-overlay .button.modal-close ties with their specificity
+   and has to come later to win. */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--shadow-black-80);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background: var(--bg-white);
+  border-radius: var(--corner-lg);
+  padding: 2rem;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px var(--shadow-dark-heavy);
+  border: 1px solid var(--brand-opacity-10);
+  animation: modal-slide-in 0.3s ease-out;
+}
+
+.button.modal-close,
+.dark .modal-overlay .button.modal-close {
+  /* A ghost Button that sits over the award photo, so like the London 2012
+     gallery arrows it has a dark scrim and a white cross in both modes. The
+     .dark copy beats the dark ghost rules above. */
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--photo-scrim);
+  color: var(--bg-white);
+}
+
+.button.modal-close:not(:disabled):hover,
+.dark .modal-overlay .button.modal-close:not(:disabled):hover {
+  background: var(--photo-scrim-strong);
+  color: var(--bg-white);
+}
+
+.modal-content h2 {
+  margin: 1.5rem 0 1rem 0;
+  color: var(--brand-primary-dark);
+  font-size: 1.5rem;
+}
+
+.modal-content p {
+  color: var(--brand-primary-darkest);
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+}
+
+.modal-content img {
+  border-radius: var(--corner-sm);
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 20px var(--shadow-dark);
+}
+
+/* Dark mode for modals */
+.dark .modal-overlay {
+  background: var(--shadow-black-90);
+}
+
+.dark .modal-content {
+  background: var(--dark-panel);
+  border-color: var(--dark-line);
+  color: var(--dark-text);
+}
+
+.dark .modal-content h2 {
+  color: var(--dark-accent);
+}
+
+.dark .modal-content p {
+  color: var(--dark-text);
+}
+
+/* Modal animation */
+@keyframes modal-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-content {
+    padding: 1.5rem;
+    max-width: 95vw;
+  }
+}
+
 /* Ensure primary button with w-full spans full width */
 .button.primary.w-full {
   width: 100%;
