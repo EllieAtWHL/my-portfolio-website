@@ -95,6 +95,7 @@ design, so applying the same rule to them would be a false positive.
   - Breadcrumb trail (`.breadcrumbs`, `.breadcrumbs-separator`, `.breadcrumbs-chevron`), rendered by the shared `Breadcrumbs` component, first used on talk pages (WEB-306). Under 768px the current page (the last step) is visually hidden, since it repeats the page heading, but stays readable by screen readers. In this file because any page can use the component, like `TabNavigation` below
   - Tab buttons (`.tab-navigation`, `.tab-button`, `.active`), rendered by the shared `TabNavigation` component on Experience and Projects. Only two pages, but shared by a component rather than copied, so they live here instead of in either page's file
   - Card focus rings (`.card-focusable` for a `Card` with an `onClick`; `.card-link-target` for a link-wrapped `Card` with `clickable` and no `onClick`, which shows the surrounding link's focus ring on the card, or the focus ring of a `.stretched-link` title stretched over the card with `::after`). `spurs-theme.css` recolours the link-wrapped ring for Spurs cards. See decision [0017](./decisions/0017-single-destination-cards-are-one-link.md)
+  - Modals (`.modal-overlay`, `.modal-content`, and `.modal-close`, the round close button over the award photo), rendered by the shared `ModalShell` component (WEB-112) for the Experience award modal and Regicide's game-over, rules and stats dialogs. Kept after the dark ghost-button rules, which `.dark .modal-overlay .button.modal-close` ties with on specificity
   - Dark mode variants for all global styles
 - **Rule:** Only add styles that are used on 3+ pages
 
@@ -113,7 +114,6 @@ design, so applying the same rule to them would be a false positive.
 - **Contains:**
   - `.experience-container`, `.tab-content`, `.experience-grid`
   - Inner layout for the shared `Card` component: `.card-header`, `.company-logo` (plus `.photo-thumbnail` for photo crops), `.company-name`, `.role-*`
-  - Modal styles (`.modal-overlay`, `.modal-content`)
   - Dark mode variants
   - Responsive breakpoints
 - **Rule:** Only styles used exclusively on the experience page
@@ -403,7 +403,7 @@ Always verify styles work correctly in both themes before committing.
 ## Future Considerations
 
 ### Potential Further Improvements
-1. **Component-specific CSS files:** Consider creating files for reusable components (e.g., `card.css`, `modal.css`)
+1. **Component-specific CSS files:** Consider creating files for reusable components (e.g., `card.css`)
 2. **Utility CSS file:** Extract utility classes to a separate `utilities.css` file
 3. **CSS Modules:** Consider using CSS Modules for component-scoped styles
 4. **CSS-in-JS:** Evaluate if a CSS-in-JS solution would be beneficial for the project

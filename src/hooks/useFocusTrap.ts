@@ -11,10 +11,19 @@ const FOCUSABLE_SELECTOR =
  * to whatever was focused before it opened when it closes/unmounts. Pass a
  * constant `true` for `isOpen` from components that are only ever mounted
  * while open (e.g. modals rendered via `{show && <Modal />}`).
+ *
+ * `onClose` is read through a ref, so callers can pass an inline arrow: if it
+ * were an effect dependency, every parent re-render would re-run the effect,
+ * pulling focus back to the first control and losing the element to restore.
  */
 export function useFocusTrap<T extends HTMLElement>(isOpen: boolean, onClose: () => void) {
   const containerRef = useRef<T>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -27,7 +36,7 @@ export function useFocusTrap<T extends HTMLElement>(isOpen: boolean, onClose: ()
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -57,7 +66,7 @@ export function useFocusTrap<T extends HTMLElement>(isOpen: boolean, onClose: ()
       document.removeEventListener('keydown', handleKeyDown);
       previouslyFocusedRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return containerRef;
 }
