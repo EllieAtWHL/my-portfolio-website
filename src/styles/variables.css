@@ -281,13 +281,13 @@
   /* Season chart grid lines. */
   --spurs-chart-grid: var(--spurs-line);
 
-  /* Season chart lines, in series order (win %, goals/game, goals
-     conceded/game, attendance %). Kept separate from the button and
-     background variables that share these values. */
-  --spurs-chart-series-1: var(--spurs-dark-accent);
-  --spurs-chart-series-2: var(--spurs-dark-accent-bright);
-  --spurs-chart-series-3: #b9cfff;
-  --spurs-chart-series-4: #e8ecf1;
+  /* Season chart lines. The Seasons page has two charts with two lines each:
+     series 1 is scored and win %, series 2 is conceded and games I attended.
+     A deeper sky blue and gold than the link and highlight colours, so the
+     lines don't look like links or buttons. Checked for colour-blind
+     separation and 3:1 contrast on the panel (WEB-358). */
+  --spurs-chart-series-1: #54a8da;
+  --spurs-chart-series-2: #ba9938;
 }
 
 @media (max-width: 768px) {

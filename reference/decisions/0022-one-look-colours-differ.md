@@ -85,6 +85,14 @@ pair (600 and 500), and a 150px minimum width on the outline button.
   Page titles are white (`--spurs-text`), not sky blue: she chose that on
   2026-12-27 over ice blue, silver, periwinkle, seafoam and cream, rendered
   on the home page. Sky blue stays for links.
+- **The Seasons chart is two charts with two shared colours** (WEB-358,
+  Ellie, 2026-12-27). The old single chart put percentages and goals on two
+  y-scales with four pale blues that failed a colour-blind check. It's now
+  "Goals per game" (scored, conceded) and "Win % and games I attended", each
+  with one scale, both in a deeper sky (`#54a8da`) and gold (`#ba9938`). Ellie
+  chose that pair over the exact link and butter colours, so chart lines don't
+  read as links or buttons. "Attendance %" became "Games I attended": it's
+  the share of matches Ellie went to, not the crowd.
 - **Spurs Women uses the shared button levels, with no variant of its own.**
   Its `spurs` variant was removed. `primary`/`secondary`/`link`/`ghost` take
   Spurs colours inside `.spurs-wrapper`, so a shared component such as the

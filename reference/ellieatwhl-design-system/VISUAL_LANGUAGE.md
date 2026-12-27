@@ -119,7 +119,7 @@ It shares the main site's shapes, flat surfaces, three button levels, tabs and f
 | Highlight: the main action, active state, focus ring | `--spurs-highlight` | `#f0d68c` butter, text on it `--spurs-on-highlight` |
 | Alert / admin warning | `--spurs-alert` / `--spurs-warning` | `#ff9a8a` / `#ffb36b` |
 
-Every text colour is at least 5:1 on the page and the panel (checked by script). Butter plays pearl's role: Ellie chose it on 2026-12-27 from marigold variations rendered on a real match page. In Spurs Women, `primary` is solid butter, `secondary` a see-through tint of the sky blue and `link` sky-blue text. Page titles are white, not sky blue: Ellie chose that on 2026-12-27 from six options rendered on the home page.
+Every text colour is at least 5:1 on the page and the panel (checked by script). Butter plays pearl's role: Ellie chose it on 2026-12-27 from marigold variations rendered on a real match page. In Spurs Women, `primary` is solid butter, `secondary` a see-through tint of the sky blue and `link` sky-blue text. Page titles are white, not sky blue: Ellie chose that on 2026-12-27 from six options rendered on the home page. The Seasons page's two charts use `--spurs-chart-series-1` (`#54a8da`, a deeper sky) and `-2` (`#ba9938`, gold), the same pair in both charts, deeper than the link and highlight colours so a line never looks like a link or button.
 
 The section looks the same whatever the site-wide setting. Components don't use `dark:` classes (WEB-141 removed the last of them), and `spurs-theme.css` resets the main site's unscoped dark rules for bare links, bare buttons and `.button` levels inside `.spurs-wrapper`. Don't add a `dark:` class or a light/dark token pair here.
 
