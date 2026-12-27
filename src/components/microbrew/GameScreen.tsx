@@ -29,18 +29,26 @@ type CopperInteraction = Pick<
   'onSlotClick' | 'isSlotEnabled' | 'selectedSlot' | 'targetSlots'
 >;
 
-const panelClassName = 'rounded-lg border border-gray-300 dark:border-gray-700 p-4 text-left';
-const mutedClassName = 'text-sm text-gray-600 dark:text-gray-400';
+// The site's flat panel (Card's surface): white or --dark-panel, a 1px line, card corners.
+const panelClassName =
+  'rounded-[var(--card-radius)] border border-light-line dark:border-dark-line bg-light-panel dark:bg-dark-panel p-4 text-left';
+const mutedClassName = 'text-sm text-light-text-soft dark:text-dark-text-soft';
 
+// The printed beer colours, from the --microbrew-* variables (variables.css).
 const BEER_COLOUR_STYLES: Record<BeerColour, string> = {
-  light: 'bg-yellow-200 text-yellow-950',
-  medium: 'bg-orange-300 text-orange-950',
-  dark: 'bg-amber-900 text-amber-50',
+  light: 'bg-[var(--microbrew-beer-light)] text-[var(--microbrew-beer-light-on)]',
+  medium: 'bg-[var(--microbrew-beer-medium)] text-[var(--microbrew-beer-medium-on)]',
+  dark: 'bg-[var(--microbrew-beer-dark)] text-[var(--microbrew-beer-dark-on)]',
 };
 
 function BeerColourBadge({ colour }: { colour: BeerColour }) {
   return (
-    <span className={cn('inline-block rounded px-2 py-0.5 text-xs font-medium capitalize', BEER_COLOUR_STYLES[colour])}>
+    <span
+      className={cn(
+        'inline-block rounded-[var(--corner-sm)] px-2 py-0.5 text-xs font-medium capitalize',
+        BEER_COLOUR_STYLES[colour]
+      )}
+    >
       {colour}
     </span>
   );
@@ -122,7 +130,13 @@ function PlayerPanel({ game, index, recipeBacks, interaction }: PlayerPanelProps
           <BeerColourBadge key={i} colour={colour} />
         ))}
       </div>
-      <div className={cn('py-2 rounded-lg', interaction && 'bg-sky-500/10 ring-2 ring-sky-500/40')}>
+      {/* The board you're playing on: a soft see-through tint of the brand colour, like a secondary button. */}
+      <div
+        className={cn(
+          'py-2 rounded-[var(--corner-md)]',
+          interaction && 'bg-[var(--brand-opacity-10)] dark:bg-[var(--accent-bright-opacity-15)]'
+        )}
+      >
         <Copper copper={player.copper} label={`${player.name}'s Copper`} {...interaction} />
       </div>
       <div>
