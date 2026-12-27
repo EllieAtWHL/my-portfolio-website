@@ -122,7 +122,10 @@ export function PlayArea({
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto">
+      {/* The board is a game surface, not text to copy: no text selection, so
+          clicking or double-clicking cards and piles doesn't highlight labels
+          like "Discard Pile" or "No Cards Played". Screen readers are unaffected. */}
+      <div className="max-w-7xl mx-auto select-none">
         {gameOver && (
           <GameOverModal
             victory={victory}
