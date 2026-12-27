@@ -75,4 +75,30 @@ describe('useFocusTrap', () => {
 
     expect(trigger).toHaveFocus();
   });
+
+  it('keeps focus where it is, and still restores it on close, when the parent re-renders with a new inline onClose', () => {
+    function Wrapper() {
+      const [isOpen, setIsOpen] = useState(false);
+      const [renders, setRenders] = useState(0);
+      return (
+        <>
+          <button onClick={() => setIsOpen(true)}>Trigger</button>
+          <button onClick={() => setRenders(renders + 1)}>Re-render</button>
+          <TestDialog isOpen={isOpen} onClose={() => setIsOpen(false)} />
+        </>
+      );
+    }
+
+    render(<Wrapper />);
+    const trigger = screen.getByText('Trigger');
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    screen.getByText('Middle').focus();
+    fireEvent.click(screen.getByText('Re-render'));
+    expect(screen.getByText('Middle')).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+  });
 });
