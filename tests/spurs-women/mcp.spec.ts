@@ -121,6 +121,7 @@ test.describe('Spurs Women admin MCP server', () => {
         'add_player_stats',
         'create_stadium',
         'update_stadium',
+        'update_stadium_name',
         'search_all_stadiums',
       ])
     );

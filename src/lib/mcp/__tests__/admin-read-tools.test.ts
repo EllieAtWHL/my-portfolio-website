@@ -36,6 +36,10 @@ const grounds = [
     country: 'England',
     spurs_women: true,
     other_names: ['Breyer Group Stadium'],
+    name_history: [
+      { name_id: 'n1', name: 'Breyer Group Stadium', valid_from: '2015-08-01', valid_to: null, is_primary: true },
+      { name_id: 'n2', name: 'Brisbane Road', valid_from: '1937-01-01', valid_to: '2015-07-31', is_primary: false },
+    ],
   },
   {
     id: 'b',
@@ -45,6 +49,7 @@ const grounds = [
     country: 'England',
     spurs_women: false,
     other_names: [],
+    name_history: [],
   },
   {
     id: 'c',
@@ -54,6 +59,7 @@ const grounds = [
     country: 'England',
     spurs_women: false,
     other_names: [],
+    name_history: [],
   },
 ];
 
@@ -63,6 +69,12 @@ beforeEach(() => {
 });
 
 describe('search_all_stadiums (WEB-370)', () => {
+  it('returns name history with the ids update_stadium_name takes', async () => {
+    const [brisbane] = (await call({ query: 'leyton' })).items;
+
+    expect(brisbane.name_history.map((n: { name_id: string }) => n.name_id)).toEqual(['n1', 'n2']);
+  });
+
   it('finds Groundhopper-only grounds, with their ids and spurs_women flag', async () => {
     const output = await call({ query: 'hive' });
 

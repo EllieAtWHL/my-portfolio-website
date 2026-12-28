@@ -80,6 +80,16 @@ export const createStadium = stadiumService.create;
 export const updateStadium = stadiumService.update;
 export const deleteStadium = stadiumService.remove;
 
+/** One stadium_names row, as the admin MCP lookup returns it (WEB-370). */
+export interface AdminStadiumName {
+  /** The stadium_names row's id, which update_stadium_name takes. */
+  name_id: string;
+  name: string;
+  valid_from: string | null;
+  valid_to: string | null;
+  is_primary: boolean | null;
+}
+
 export interface AdminStadiumSummary {
   id: string;
   name: string;
@@ -89,18 +99,23 @@ export interface AdminStadiumSummary {
   spurs_women: boolean;
   /** Sponsor and former names from stadium_names, other than the current name. */
   other_names: string[];
+  /** Every stadium_names row for the ground, most recent valid_from first. */
+  name_history: AdminStadiumName[];
 }
 
 /**
- * Every ground, Spurs Women and Groundhopper-only alike, with its other names,
- * for the admin MCP lookup (WEB-370). Read uncached with the service-role
- * client, unlike the data layer's getAllStadiums (Spurs Women grounds only,
- * cached), so a ground added earlier in the same session is found too and
- * isn't added twice. Both tables grow every season, so both are paginated.
+ * Every ground, Spurs Women and Groundhopper-only alike, with its name
+ * history, for the admin MCP lookup (WEB-370). Read uncached with the
+ * service-role client, unlike the data layer's getAllStadiums (Spurs Women
+ * grounds only, cached), so a ground or name added earlier in the same
+ * session is found too and isn't added twice. Both tables grow every season,
+ * so both are paginated.
  */
 export async function findAllStadiums(): Promise<AdminStadiumSummary[]> {
+  type StadiumRow = Omit<AdminStadiumSummary, 'other_names' | 'name_history'>;
+  type NameRow = Omit<AdminStadiumName, 'name_id'> & { id: string; stadium_id: string };
   const [stadia, names] = await Promise.all([
-    fetchAllPaginated<Omit<AdminStadiumSummary, 'other_names'>>((from, to) =>
+    fetchAllPaginated<StadiumRow>((from, to) =>
       supabaseAdmin
         .from('stadia')
         .select('id, name, slug, city, country, spurs_women')
@@ -108,10 +123,10 @@ export async function findAllStadiums(): Promise<AdminStadiumSummary[]> {
         .order('id', { ascending: true })
         .range(from, to)
     ),
-    fetchAllPaginated<{ stadium_id: string; name: string }>((from, to) =>
+    fetchAllPaginated<NameRow>((from, to) =>
       supabaseAdmin
         .from('stadium_names')
-        .select('stadium_id, name')
+        .select('id, stadium_id, name, valid_from, valid_to, is_primary')
         .order('valid_from', { ascending: false })
         .order('id', { ascending: true })
         .range(from, to)
@@ -120,13 +135,17 @@ export async function findAllStadiums(): Promise<AdminStadiumSummary[]> {
   if (stadia.error) throw fromDatabaseError(stadia.error);
   if (names.error) throw fromDatabaseError(names.error);
 
-  const namesByStadium = new Map<string, Set<string>>();
-  for (const { stadium_id, name } of names.data) {
-    if (!namesByStadium.has(stadium_id)) namesByStadium.set(stadium_id, new Set());
-    namesByStadium.get(stadium_id)!.add(name);
+  const namesByStadium = new Map<string, AdminStadiumName[]>();
+  for (const { id, stadium_id, name, valid_from, valid_to, is_primary } of names.data) {
+    if (!namesByStadium.has(stadium_id)) namesByStadium.set(stadium_id, []);
+    namesByStadium.get(stadium_id)!.push({ name_id: id, name, valid_from, valid_to, is_primary });
   }
-  return stadia.data.map((stadium) => ({
-    ...stadium,
-    other_names: [...(namesByStadium.get(stadium.id) ?? [])].filter((name) => name !== stadium.name),
-  }));
+  return stadia.data.map((stadium) => {
+    const nameHistory = namesByStadium.get(stadium.id) ?? [];
+    return {
+      ...stadium,
+      other_names: [...new Set(nameHistory.map((row) => row.name))].filter((name) => name !== stadium.name),
+      name_history: nameHistory,
+    };
+  });
 }

@@ -21,6 +21,7 @@ jest.mock('@/lib/admin/services', () => {
     createStadium: jest.fn(),
     updateStadium: jest.fn(),
     createStadiumName: jest.fn(),
+    updateStadiumName: jest.fn(),
     createMedia: jest.fn(),
     findMediaIdsByUrl: jest.fn(),
     findMediaRow: jest.fn(),
@@ -120,6 +121,7 @@ describe('tool registry', () => {
       'update_player_history',
       'update_player_stats',
       'update_stadium',
+      'update_stadium_name',
       'update_team',
     ]);
     const readNames = new Set(readTools.map((t) => t.name));
@@ -161,6 +163,7 @@ describe('tool registry', () => {
       'update_player_history',
       'update_player_stats',
       'update_stadium',
+      'update_stadium_name',
       'update_team',
     ]);
   });
@@ -541,6 +544,34 @@ describe('player, team and stadium name tools', () => {
     await call('add_stadium_name', name);
 
     expect(mocked.createStadiumName).toHaveBeenCalledWith(name);
+  });
+
+  it('update_stadium_name ends a name by its id, changing only the fields passed (WEB-370)', async () => {
+    const NAME_ID = '5e6f7a8b-4444-4555-8666-777788889999';
+    await call('update_stadium_name', { name_id: NAME_ID, valid_to: '2026-07-31' });
+    expect(mocked.updateStadiumName).toHaveBeenLastCalledWith({ id: NAME_ID, valid_to: '2026-07-31' });
+
+    await call('update_stadium_name', { name_id: NAME_ID, valid_to: null, is_primary: true });
+    expect(mocked.updateStadiumName).toHaveBeenLastCalledWith({ id: NAME_ID, valid_to: null, is_primary: true });
+  });
+
+  it('update_stadium_name never moves a name to another ground', async () => {
+    const NAME_ID = '5e6f7a8b-4444-4555-8666-777788889999';
+    await call('update_stadium_name', { name_id: NAME_ID, stadium_id: STADIUM_ID, name: 'Breyer Group Stadium' });
+
+    expect(mocked.updateStadiumName).toHaveBeenCalledWith({ id: NAME_ID, name: 'Breyer Group Stadium' });
+  });
+
+  it("update_stadium_name returns the service's refusal as a tool error", async () => {
+    mocked.updateStadiumName.mockRejectedValue(new AdminServiceError("Valid To can't be before Valid From."));
+
+    const result: ToolOutput = await callWriteTool(tool('update_stadium_name'), {
+      name_id: '5e6f7a8b-4444-4555-8666-777788889999',
+      valid_to: '1999-01-01',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe("Valid To can't be before Valid From. Nothing was saved.");
   });
 });
 

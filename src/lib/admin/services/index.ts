@@ -19,6 +19,7 @@ export {
   deleteStadium,
   findAllStadiums,
   stadiumFields,
+  type AdminStadiumName,
   type AdminStadiumSummary,
 } from './stadia';
 export { createStadiumName, updateStadiumName, deleteStadiumName, stadiumNameFields } from './stadium-names';

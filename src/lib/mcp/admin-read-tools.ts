@@ -25,7 +25,8 @@ const searchAllStadiumsTool = defineTool({
   description:
     'Find any ground on record by name (including sponsored and former names) or city: the Spurs Women grounds ' +
     'and the Groundhopper-only ones (spurs_women: false) that search_stadiums leaves out. ' +
-    "Returns each ground's id (for create_match's stadium_id, update_stadium and add_stadium_name). " +
+    "Returns each ground's id (for create_match's stadium_id, update_stadium and add_stadium_name) and its " +
+    'name_history: every recorded name with its dates and name_id (for update_stadium_name). ' +
     'Reads the live data, so it also finds a ground created earlier in this session. Search here before ' +
     "create_stadium so you don't add a duplicate. get_stadium only works for Spurs Women grounds.",
   inputSchema: z.object({ query: searchQuery, ...pagingShape }),

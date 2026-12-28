@@ -38,6 +38,7 @@ import {
   updatePlayerHistory,
   updatePlayerStats,
   updateStadium,
+  updateStadiumName,
   updateTeam,
   type ServiceResult,
 } from '@/lib/admin/services';
@@ -591,22 +592,45 @@ const updateStadiumTool = defineTool({
   handler: async ({ stadium_id, ...changes }) => saved(await updateStadium({ id: stadium_id, ...changes })),
 });
 
+const stadiumNameShape = {
+  valid_to: nullableText('Date the name stopped being used (YYYY-MM-DD). Leave out or null while it is still in use.'),
+  is_primary: flag('Whether this is the name to show by default.'),
+};
+
 const addStadiumNameTool = defineTool({
   name: 'add_stadium_name',
   title: 'Add a stadium name',
   description:
-    'Record a new name for an existing ground, e.g. a new sponsored name. Get stadium_id from search_all_stadiums ' +
-    '(its other_names shows the names already recorded). Set valid_from to the date the name took effect. ' +
-    'Ending the previous name (its valid_to) is done in the admin UI.',
+    'Record a new name for an existing ground, e.g. a new sponsored name. Get stadium_id from search_all_stadiums: ' +
+    "its name_history shows the names already recorded, so you don't add one twice. Set valid_from to the date " +
+    'the name took effect. If it replaces a name still in use, end that one with update_stadium_name (its ' +
+    'valid_to). Then call refresh_cache with "stadium-names", "stadiums" and "matches".',
   annotations: CREATES,
   inputSchema: z.object({
     stadium_id: recordId('Ground'),
     name: z.string().describe("The ground's name."),
     valid_from: date('Date the name took effect'),
-    valid_to: nullableText('Date the name stopped being used (YYYY-MM-DD). Leave out if it is still current.'),
-    is_primary: flag('Whether this is the name to show by default.'),
+    ...stadiumNameShape,
   }),
   handler: async (stadiumName) => saved(await createStadiumName(stadiumName)),
+});
+
+const updateStadiumNameTool = defineTool({
+  name: 'update_stadium_name',
+  title: 'Update a stadium name',
+  description:
+    "Correct an existing name of a ground by its id: name_id on each entry in search_all_stadiums' name_history. " +
+    'Use it to end a name when a new one takes over (set valid_to), or to fix a spelling or date. Only the fields ' +
+    'you pass change; pass null to clear valid_to (the name is in use again). The name stays on its ground. ' +
+    'Then call refresh_cache with "stadium-names", "stadiums" and "matches".',
+  annotations: OVERWRITES,
+  inputSchema: z.object({
+    name_id: recordId('The stadium_names row'),
+    name: z.string().optional().describe("The ground's name."),
+    valid_from: date('Date the name took effect').optional(),
+    ...stadiumNameShape,
+  }),
+  handler: async ({ name_id, ...changes }) => saved(await updateStadiumName({ id: name_id, ...changes })),
 });
 
 // --- media ---------------------------------------------------------------
@@ -730,6 +754,7 @@ export const writeTools: WriteTool[] = [
   createStadiumTool,
   updateStadiumTool,
   addStadiumNameTool,
+  updateStadiumNameTool,
   addMediaTool,
   updateMediaTool,
   refreshCacheTool,

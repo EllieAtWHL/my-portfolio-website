@@ -388,15 +388,24 @@ describe('findAllStadiums (WEB-370)', () => {
           }
         : {
             data: [
-              { stadium_id: UUID_A, name: 'Breyer Group Stadium' },
-              { stadium_id: UUID_A, name: 'Brisbane Road' },
-              { stadium_id: UUID_A, name: 'Breyer Group Stadium' },
+              { id: 'n1', stadium_id: UUID_A, name: 'Breyer Group Stadium', valid_from: '2023-08-01' },
+              { id: 'n2', stadium_id: UUID_A, name: 'Brisbane Road', valid_from: '1937-01-01' },
+              { id: 'n3', stadium_id: UUID_A, name: 'Breyer Group Stadium', valid_from: '2015-08-01' },
             ],
           };
 
     expect(await services.findAllStadiums()).toEqual([
-      expect.objectContaining({ id: UUID_A, spurs_women: true, other_names: ['Breyer Group Stadium'] }),
-      expect.objectContaining({ id: UUID_B, spurs_women: false, other_names: [] }),
+      expect.objectContaining({
+        id: UUID_A,
+        spurs_women: true,
+        other_names: ['Breyer Group Stadium'],
+        name_history: [
+          expect.objectContaining({ name_id: 'n1', name: 'Breyer Group Stadium', valid_from: '2023-08-01' }),
+          expect.objectContaining({ name_id: 'n2', name: 'Brisbane Road' }),
+          expect.objectContaining({ name_id: 'n3', name: 'Breyer Group Stadium' }),
+        ],
+      }),
+      expect.objectContaining({ id: UUID_B, spurs_women: false, other_names: [], name_history: [] }),
     ]);
     // Not filtered to Spurs Women grounds.
     expect(queries.find((q) => q.table === 'stadia')?.filters).toEqual([]);
