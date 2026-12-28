@@ -184,16 +184,17 @@ describe('matchBarColors', () => {
     ).toBe('#000000');
   });
 
-  it('keeps the away primary when its secondary clashes even more', () => {
+  it('falls back to white or black when both away colours clash', () => {
     expect(
       matchBarColors(
         { primary_color: 'white', secondary_color: 'black' },
         { primary_color: 'gray-100', secondary_color: 'white' }
       ).away
-    ).toBe('#f3f4f6');
+    ).toBe('#000000');
   });
 
   it('copes with a missing team', () => {
-    expect(matchBarColors(null, undefined)).toEqual({ home: '#6b7280', away: '#6b7280' });
+    // Both default to grey, so the away bar falls back to white.
+    expect(matchBarColors(null, undefined)).toEqual({ home: '#6b7280', away: '#ffffff' });
   });
 });

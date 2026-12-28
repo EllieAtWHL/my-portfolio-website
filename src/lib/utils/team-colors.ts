@@ -326,6 +326,13 @@ export function contrastRatio(a: string, b: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+// Whichever of white or black contrasts more with a colour.
+function contrastingNeutral(color: string): string {
+  const white = '#ffffff';
+  const black = '#000000';
+  return contrastRatio(color, white) >= contrastRatio(color, black) ? white : black;
+}
+
 // WCAG AA for normal-size text, which the pills are (WEB-69).
 const MIN_TEXT_CONTRAST = 4.5;
 
@@ -337,9 +344,7 @@ export function teamPillTextColor(primaryColor?: string | null, secondaryColor?:
   const background = getTeamColor(primaryColor || undefined);
   const text = getTeamColor(secondaryColor || undefined);
   if (contrastRatio(background, text) >= MIN_TEXT_CONTRAST) return text;
-  const white = '#ffffff';
-  const black = '#000000';
-  return contrastRatio(background, white) >= contrastRatio(background, black) ? white : black;
+  return contrastingNeutral(background);
 }
 
 // Below this, two bars side by side read as the same colour: white against
@@ -355,15 +360,16 @@ export interface TeamColors {
 /**
  * The two teams' colours for side-by-side match stat bars. Each team uses its
  * primary colour, unless the two clash, when the away team changes to its
- * secondary colour, as an away team changes kit (WEB-69).
+ * secondary colour, as an away team changes kit, or to white or black if that
+ * clashes too (WEB-69).
  */
 export function matchBarColors(home?: TeamColors | null, away?: TeamColors | null): { home: string; away: string } {
   const homeColor = getTeamColor(home?.primary_color || undefined);
   const awayPrimary = getTeamColor(away?.primary_color || undefined);
   if (contrastRatio(homeColor, awayPrimary) >= MIN_BAR_CONTRAST) return { home: homeColor, away: awayPrimary };
   const awaySecondary = getTeamColor(away?.secondary_color || undefined);
-  return {
-    home: homeColor,
-    away: contrastRatio(homeColor, awaySecondary) > contrastRatio(homeColor, awayPrimary) ? awaySecondary : awayPrimary,
-  };
+  if (contrastRatio(homeColor, awaySecondary) >= MIN_BAR_CONTRAST) return { home: homeColor, away: awaySecondary };
+  // Both away colours clash (or are missing), so use whichever of white or
+  // black stands out more against the home colour.
+  return { home: homeColor, away: contrastingNeutral(homeColor) };
 }
