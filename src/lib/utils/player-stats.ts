@@ -26,6 +26,8 @@ import { getFinalScore, getMatchResult, type MatchScoreFields } from './match-re
 
 export const MIN_MINUTES_FOR_RATES = 270;
 
+export const HAT_TRICK_GOALS = 3;
+
 export interface PlayerStatInput {
   started?: boolean | null;
   was_unused_substitute?: boolean | null;
@@ -55,6 +57,8 @@ export interface PlayerStatsSummary {
   // Appearances with no minutes_played, left out of the minute-based figures.
   minutes_missing: number;
   goals: number;
+  // Matches she scored 3 or more in (4 goals is still one hat-trick).
+  hat_tricks: number;
   assists: number;
   // Goals and assists from the appearances counted in `minutes`, the
   // numerators for the per-90 rates.
@@ -82,6 +86,7 @@ export function emptySummary(): PlayerStatsSummary {
     minutes_appearances: 0,
     minutes_missing: 0,
     goals: 0,
+    hat_tricks: 0,
     assists: 0,
     minutes_goals: 0,
     minutes_assists: 0,
@@ -126,6 +131,7 @@ export function addToSummary(summary: PlayerStatsSummary, row: PlayerStatInput):
   }
 
   summary.goals += goals;
+  if (goals >= HAT_TRICK_GOALS) summary.hat_tricks++;
   summary.assists += assists;
   summary.yellow_cards += row.yellow_cards || 0;
   summary.red_cards += redCards;
@@ -281,8 +287,8 @@ export interface Milestone<T> {
 export const APPEARANCE_MILESTONE_STEP = 50;
 
 /**
- * Her debut, first goal and every 50th appearance, oldest first, each with the
- * row it happened in (so the page can link to the match).
+ * Her debut, first goal, first hat-trick and every 50th appearance, oldest
+ * first, each with the row it happened in (so the page can link to the match).
  */
 export function playerMilestones<
   T extends PlayerStatInput & { match: { date: string; kickoff_time?: string | null; cancelled?: boolean | null } },
@@ -297,12 +303,18 @@ export function playerMilestones<
 
   const milestones: Milestone<T>[] = [];
   let firstGoalFound = false;
+  let firstHatTrickFound = false;
   appearances.forEach((row, index) => {
     const count = index + 1;
+    const goals = row.goals || 0;
     if (count === 1) milestones.push({ label: 'Debut', row });
-    if (!firstGoalFound && (row.goals || 0) > 0) {
+    if (!firstGoalFound && goals > 0) {
       firstGoalFound = true;
       milestones.push({ label: 'First goal', row });
+    }
+    if (!firstHatTrickFound && goals >= HAT_TRICK_GOALS) {
+      firstHatTrickFound = true;
+      milestones.push({ label: 'First hat-trick', row });
     }
     if (count % APPEARANCE_MILESTONE_STEP === 0) milestones.push({ label: `${count}th appearance`, row });
   });

@@ -131,6 +131,19 @@ describe('summarisePlayerStats', () => {
     expect(summary.clean_sheets).toBe(2);
   });
 
+  it('counts a hat-trick for each appearance with 3 or more goals', () => {
+    const summary = summarisePlayerStats([
+      start({ goals: 3 }),
+      start({ goals: 4 }),
+      start({ goals: 2 }),
+      sub({ goals: 3, minutes_played: null }),
+      start({ goals: 3, match: { cancelled: true } }),
+    ]);
+
+    expect(summary.hat_tricks).toBe(3);
+    expect(summary.goals).toBe(12);
+  });
+
   it('sums saves', () => {
     expect(summarisePlayerStats([start({ saves: 3 }), start({ saves: null }), start({ saves: 2 })]).saves).toBe(5);
   });
@@ -305,6 +318,27 @@ describe('playerMilestones', () => {
       ['Debut', '2020-01-03'],
       ['First goal', '2020-01-03'],
     ]);
+  });
+
+  it('finds her first hat-trick, after her first goal, and only the first one', () => {
+    const milestones = playerMilestones([
+      on('2020-01-01'),
+      on('2020-01-02', { goals: 1 }),
+      on('2020-01-03', { goals: 4 }),
+      on('2020-01-04', { goals: 3 }),
+    ]);
+
+    expect(milestones.map(({ label, row }) => [label, row.match.date])).toEqual([
+      ['Debut', '2020-01-01'],
+      ['First goal', '2020-01-02'],
+      ['First hat-trick', '2020-01-03'],
+    ]);
+  });
+
+  it('lists first goal and first hat-trick on the same match when her first goals are a hat-trick', () => {
+    const milestones = playerMilestones([on('2020-01-01'), on('2020-01-02', { goals: 3 })]);
+
+    expect(milestones.map(({ label }) => label)).toEqual(['Debut', 'First goal', 'First hat-trick']);
   });
 
   it('orders matches on the same day by kickoff time', () => {

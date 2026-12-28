@@ -120,7 +120,15 @@ export function FilteredPlayerStats({ appearances }: { appearances: PlayerMatchA
         <div className={TILE_GRID}>
           <StatTile value={summary.appearances} label="Appearances" detail={unusedDetail} />
           <StatTile value={summary.minutes} label="Minutes" />
-          <StatTile value={summary.goals} label="Goals" />
+          <StatTile
+            value={summary.goals}
+            label="Goals"
+            detail={
+              summary.hat_tricks > 0
+                ? `incl. ${summary.hat_tricks} hat-trick${summary.hat_tricks === 1 ? '' : 's'}`
+                : undefined
+            }
+          />
           <StatTile value={summary.assists} label="Assists" />
           <StatTile value={summary.player_of_the_match} label="Player of the Match" />
           <StatTile value={summary.full_matches} label="Full Matches" detail="Started, not taken off" />

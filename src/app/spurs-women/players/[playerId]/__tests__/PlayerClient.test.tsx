@@ -517,6 +517,30 @@ describe('PlayerClient', () => {
       expect(tableRow('Season by Season', '2025/26')).toEqual(['1', '1', '0', '90', '1', '0']);
     });
 
+    it('shows her hat-tricks under Goals, and her first hat-trick as a milestone', () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'one', date: '2025-09-01' }), goals: 1 }),
+        makeAppearance({
+          match: makeMatch({ id: 'hat-trick', date: '2025-09-08', away_team: opponent(5, 'Everton') }),
+          goals: 3,
+        }),
+        makeAppearance({ match: makeMatch({ id: 'four', date: '2025-09-15' }), goals: 4 }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={seasons} />);
+
+      expect(statValue('Goals')).toBe('8');
+      expect(region('Overview').getByText('incl. 2 hat-tricks')).toBeInTheDocument();
+      const firstHatTrick = region('Milestones').getByText('First hat-trick').closest('li')!;
+      expect(firstHatTrick).toHaveTextContent('Everton (H)');
+      expect(firstHatTrick.querySelector('a')).toHaveAttribute('href', '/spurs-women/matches/hat-trick');
+    });
+
+    it('says nothing about hat-tricks when she has none', () => {
+      render(<PlayerClient player={basePlayer} matchHistory={[makeAppearance({ goals: 2 })]} seasons={seasons} />);
+
+      expect(screen.queryByText(/hat-trick/)).not.toBeInTheDocument();
+    });
+
     it('lists a season-by-season breakdown and milestones linked to their matches', () => {
       const matchHistory = [
         makeAppearance({ match: makeMatch({ id: 'debut', date: '2024-09-01', season_id: 'season-0' }), goals: 0 }),

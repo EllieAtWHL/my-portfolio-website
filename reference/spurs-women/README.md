@@ -51,7 +51,7 @@ src/
 | `/spurs-women/teams` | Grid of teams Spurs have played, with match counts. Clubs that are only in players' club histories are left off (WEB-337) |
 | `/spurs-women/teams/[teamId]` | Team detail: match history, head-to-head vs Spurs (a club Spurs haven't played says so), Current/Former player tabs. Tottenham's own tabs show career stats; any other club's show each player's Spurs spell(s) instead, plus her current club on the Former tab, since `player_stats` only counts matches against Spurs (WEB-344) |
 | `/spurs-women/players` | Searchable, sortable table of every player on file (name, position, squad/legacy number, current club, career Tottenham stats: apps, starts, sub apps, minutes, goals, assists, minutes per goal, G+A per 90, POTM, cards) |
-| `/spurs-women/players/[playerId]` | Player profile: club history, then stats that follow the match filters (overview, per-minute rates, League/Cup/Friendly split, team record and clean sheets when she played) and the match list, then career-wide season-by-season figures and milestones (debut, first goal, every 50th appearance). See "Player stats" below |
+| `/spurs-women/players/[playerId]` | Player profile: club history, then stats that follow the match filters (overview, per-minute rates, League/Cup/Friendly split, team record and clean sheets when she played) and the match list, then career-wide season-by-season figures and milestones (debut, first goal, first hat-trick, every 50th appearance). See "Player stats" below |
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |
 | `/spurs-women/stadiums/[stadiumSlug]` | Stadium detail: historical names, match history, capacity/location |
 | `/spurs-women/groundhopper` | Groundhopper, a daily map game on the `stadia` data (see `groundhopper/README.md`) |
@@ -116,6 +116,7 @@ See `admin/ADMIN_SYSTEM_DOCUMENTATION.md` for the full field-level breakdown use
   - An appearance with `minutes_played` missing is left out of the minute-based figures, and the player page says how many.
   - Per-90 rates and minutes per goal need at least 270 minutes (`MIN_MINUTES_FOR_RATES`), and show a dash below that or with nothing to divide by. On the list, dashes sort last both ways.
   - Clean sheets are worked out from the score (the opponent didn't score, so not while she was on the pitch either), as `player_stats.clean_sheet` is barely recorded. The stored flag only counts for a match with no score.
+  - A hat-trick is an appearance with 3 or more goals (4 is still one hat-trick). The player page shows the count under Goals.
   - Full matches are starts with no `minute_off` and at least 90 minutes. A red card sets `minute_off` too, but isn't counted as being subbed off.
   - Only her Tottenham rows count. A match she played for another club against Spurs still shows in her match list.
   - League/Cup/Friendly comes from `competitions.type`.
