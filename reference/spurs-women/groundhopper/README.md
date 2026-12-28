@@ -60,8 +60,9 @@ than a separate table):
   match form's dropdown keeps showing the old "Groundhopper only" label until
   the admin page is reloaded.
 - **Demotion is guarded:** the stadia admin route refuses to untick "Spurs
-  Women ground" on a ground that has matches, since every match's stadium link
-  would 404.
+  Women ground" on a ground that has played matches, since every match's
+  stadium link would 404. Cancelled fixtures don't count, as they never promote
+  a ground (WEB-117).
 - **Admin:** the stadium form has the checkbox, and the stadiums list has a
   "Show" filter (Spurs Women grounds by default). The match form's stadium field
   has a type-to-filter box, lists Spurs Women grounds first, and marks the

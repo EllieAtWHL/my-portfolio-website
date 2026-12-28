@@ -343,8 +343,23 @@ describe('stadium service', () => {
       'This ground has 3 matches, so it has to stay a Spurs Women ground.'
     );
     const matchCount = queries.find((q) => q.table === 'matches');
-    expect(matchCount?.filters).toEqual([['stadium_id', UUID_A]]);
+    expect(matchCount?.filters).toEqual([
+      ['stadium_id', UUID_A],
+      ['cancelled', false],
+    ]);
     expect(writes()).toEqual([]);
+  });
+
+  it('allows editing a Groundhopper-only ground whose only fixtures were cancelled (WEB-370)', async () => {
+    // The count only covers played matches, so a ground with just cancelled
+    // fixtures (which never promote it) counts none.
+    respond = (q) => {
+      if (q.table === 'matches') return { count: q.filters.some(([column]) => column === 'cancelled') ? 0 : 1 };
+      return q.op === 'select' ? { data: { ...stadium, spurs_women: false, id: UUID_A } } : { data: [{ id: UUID_A }] };
+    };
+
+    await services.updateStadium({ id: UUID_A, latitude: 51.39 });
+    expect(writes()).toEqual([expect.objectContaining({ table: 'stadia', op: 'update', values: { latitude: 51.39 } })]);
   });
 
   it('allows un-ticking it on a ground with no matches', async () => {

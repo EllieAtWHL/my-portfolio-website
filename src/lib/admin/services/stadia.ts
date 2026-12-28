@@ -45,14 +45,18 @@ async function checkStadium(row: Row, context: CheckContext): Promise<string[]> 
     throw new AdminServiceError("The closed date can't be before the opened date.");
   }
 
-  // Every match's ground has to be a Spurs Women ground (the WEB-224 trigger
-  // promotes one when a match is saved there), so un-ticking "Spurs Women
-  // ground" is refused while any match is still linked to it.
+  // Every played match's ground has to be a Spurs Women ground (the WEB-224
+  // trigger promotes one when a match is saved there), so un-ticking "Spurs
+  // Women ground" is refused while any played match is still linked to it.
+  // Cancelled fixtures don't count: the trigger doesn't promote a ground for
+  // one (WEB-117), so a Groundhopper-only ground can have them, and counting
+  // them would refuse every edit to that ground (WEB-370).
   if (context.mode === 'update' && row.spurs_women === false) {
     const { count: matchCount, error } = await supabaseAdmin
       .from('matches')
       .select('id', { count: 'exact', head: true })
-      .eq('stadium_id', context.id as string);
+      .eq('stadium_id', context.id as string)
+      .eq('cancelled', false);
     if (error) throw fromDatabaseError(error);
     if (matchCount) {
       throw new AdminServiceError(
