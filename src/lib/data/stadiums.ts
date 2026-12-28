@@ -2,6 +2,7 @@ import { supabase } from '@/utils/supabase';
 import { createCachedFunction, CACHE_TAGS, CACHE_TTL } from './cache-utils';
 import { fetchAllFromDB, fetchWithSingleMatchCountFromDB, isMalformedIdError } from './generic-fetchers';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
+import type { KitPattern } from '@/lib/utils/kit-patterns';
 
 export interface Team {
   id: number;
@@ -9,6 +10,8 @@ export interface Team {
   short_name: string;
   primary_color: string | null;
   secondary_color: string | null;
+  // WEB-378: drawn on TeamShirt. Only the full team reads (select '*') carry it.
+  kit_pattern: KitPattern;
   is_tottenham: boolean;
 }
 

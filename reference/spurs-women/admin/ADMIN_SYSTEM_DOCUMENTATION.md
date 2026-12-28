@@ -145,6 +145,7 @@ constraint, and index, not just the ones the admin UI touches - see
   - `is_tottenham` (boolean)
   - `primary_color` (string, nullable)
   - `secondary_color` (string, nullable)
+  - `kit_pattern` (string, default `plain`): one of `plain`, `stripes`, `hoops`, `halves`, `sleeves` (contrasting sleeves) or `sash`, enforced by the `teams_kit_pattern_check` constraint. Drawn on the team's shirt icon in the secondary colour over the primary ([WEB-378](https://eleanormatthewman.atlassian.net/browse/WEB-378)). Set in the admin Team form's Kit Pattern select or with the admin MCP `create_team`/`update_team`; the teams service refuses any other value with a 400. The allowed list lives in `src/lib/utils/kit-patterns.ts`
 
 ### Player
 - **Table**: `players`

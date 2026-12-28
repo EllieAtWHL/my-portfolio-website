@@ -57,4 +57,74 @@ describe('TeamShirt', () => {
     expect(ids[0]).toBeTruthy();
     expect(ids[0]).not.toEqual(ids[1]);
   });
+
+  describe('kit patterns (WEB-378)', () => {
+    const shapes = (pattern: Element | null) =>
+      Array.from(pattern?.children ?? []).map((shape) =>
+        shape.tagName === 'path'
+          ? shape.getAttribute('d')
+          : ['x', 'y', 'width', 'height'].map((attr) => Number(shape.getAttribute(attr)))
+      );
+
+    it.each([
+      [
+        'stripes',
+        [
+          [9, 0, 2.75, 32],
+          [14.5, 0, 2.75, 32],
+          [20, 0, 2.75, 32],
+        ],
+      ],
+      [
+        'hoops',
+        [
+          [0, 10, 32, 2.75],
+          [0, 15.5, 32, 2.75],
+          [0, 21, 32, 2.75],
+        ],
+      ],
+      ['halves', [[16, 0, 16, 32]]],
+      [
+        'sleeves',
+        [
+          [0, 0, 9.5, 32],
+          [22.5, 0, 9.5, 32],
+        ],
+      ],
+      ['sash', ['M6 4h6l16 24h-6Z']],
+    ] as const)(
+      'draws %s in the secondary colour over the body, inside the clip, with a faint light outline',
+      (pattern, expected) => {
+        render(<TeamShirt primaryColor="gray-900" secondaryColor="white" kitPattern={pattern} />);
+
+        const shirt = screen.getByTestId('team-shirt');
+        expect(shirt).toHaveAttribute('data-kit-pattern', pattern);
+        const drawn = screen.getByTestId('team-shirt-pattern');
+        expect(drawn).toHaveAttribute('fill', getTeamColor('white'));
+        expect(shapes(drawn)).toEqual(expected);
+        // In the clipped group, after the body, so it paints over it and stays in the shirt.
+        expect(drawn.parentElement).toBe(shirt.querySelector('g[clip-path]'));
+        expect(drawn.previousElementSibling).toBe(body(shirt));
+        expect(body(shirt)).toHaveAttribute('fill', getTeamColor('gray-900'));
+
+        const outline = screen.getByTestId('team-shirt-outline');
+        expect(outline).not.toHaveAttribute('stroke');
+        expect(outline.style.stroke).toBe('var(--spurs-text)');
+        expect(outline.style.strokeOpacity).toBe('0.45');
+      }
+    );
+
+    it.each([['plain'], [null], [undefined], ['checks']])(
+      'draws %p as a plain shirt outlined in the secondary colour',
+      (pattern) => {
+        render(<TeamShirt primaryColor="gray-900" secondaryColor="white" kitPattern={pattern as never} />);
+
+        expect(screen.getByTestId('team-shirt')).toHaveAttribute('data-kit-pattern', 'plain');
+        expect(screen.queryByTestId('team-shirt-pattern')).not.toBeInTheDocument();
+        const outline = screen.getByTestId('team-shirt-outline');
+        expect(outline).toHaveAttribute('stroke', getTeamColor('white'));
+        expect(outline.style.stroke).toBe('');
+      }
+    );
+  });
 });

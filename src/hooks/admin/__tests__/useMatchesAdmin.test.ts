@@ -17,6 +17,7 @@ const spurs: Team = {
   is_tottenham: true,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 const arsenal: Team = {
   id: 2,
@@ -25,6 +26,7 @@ const arsenal: Team = {
   is_tottenham: false,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 const chelsea: Team = {
   id: 3,
@@ -33,6 +35,7 @@ const chelsea: Team = {
   is_tottenham: false,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 const manCity: Team = {
   id: 4,
@@ -41,6 +44,7 @@ const manCity: Team = {
   is_tottenham: false,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 
 const stadiumA: Stadium = {

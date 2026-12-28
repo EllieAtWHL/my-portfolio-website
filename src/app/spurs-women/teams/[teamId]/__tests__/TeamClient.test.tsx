@@ -37,6 +37,7 @@ const team: Team = {
   short_name: 'Spurs',
   primary_color: '#132257',
   secondary_color: '#ffffff',
+  kit_pattern: 'plain',
   is_tottenham: true,
 };
 
@@ -100,6 +101,18 @@ describe('TeamClient', () => {
     expect(shirt.compareDocumentPosition(screen.getAllByText('Tottenham Hotspur')[0])).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
+  });
+
+  it('draws the header shirt in the kit pattern (WEB-378)', () => {
+    render(
+      <TeamClient
+        team={{ ...team, primary_color: 'gray-900', secondary_color: 'white', kit_pattern: 'hoops' }}
+        teamId="1"
+      />
+    );
+
+    expect(screen.getByTestId('team-shirt')).toHaveAttribute('data-kit-pattern', 'hoops');
+    expect(screen.getByTestId('team-shirt-pattern')).toHaveAttribute('fill', getTeamColor('white'));
   });
 
   it("shows the shirt for a club only in players' club histories", async () => {

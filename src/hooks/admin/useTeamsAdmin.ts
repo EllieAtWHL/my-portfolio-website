@@ -10,6 +10,7 @@ const emptyTeamForm: Partial<Team> = {
   short_name: '',
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
   is_tottenham: false,
 };
 
@@ -49,6 +50,7 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
       short_name: team.short_name,
       primary_color: team.primary_color,
       secondary_color: team.secondary_color,
+      kit_pattern: team.kit_pattern || 'plain',
       is_tottenham: team.is_tottenham,
     });
   }, []);
@@ -87,6 +89,7 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
           short_name: teamForm.short_name,
           primary_color: teamForm.primary_color || null,
           secondary_color: teamForm.secondary_color || null,
+          kit_pattern: teamForm.kit_pattern || 'plain',
           is_tottenham: teamForm.is_tottenham || false,
         };
 

@@ -9,6 +9,7 @@ const team: Team = {
   is_tottenham: true,
   primary_color: '#132257',
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 
 describe('TeamsTable', () => {

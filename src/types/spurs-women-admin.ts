@@ -1,3 +1,5 @@
+import type { KitPattern } from '@/lib/utils/kit-patterns';
+
 export interface Team {
   id: number;
   name: string;
@@ -5,6 +7,7 @@ export interface Team {
   is_tottenham: boolean;
   primary_color: string | null;
   secondary_color: string | null;
+  kit_pattern: KitPattern;
 }
 
 export interface Competition {

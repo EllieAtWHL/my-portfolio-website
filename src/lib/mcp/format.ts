@@ -166,6 +166,18 @@ export function summariseTeam(team: Team) {
   };
 }
 
+// get_team's fuller summary: the kit too, which the Teams pages draw and the
+// admin MCP's update_team changes (WEB-378). Kept out of summariseTeam, which
+// search_teams uses for every team.
+export function summariseTeamWithKit(team: Team) {
+  return {
+    ...summariseTeam(team),
+    primary_color: team.primary_color,
+    secondary_color: team.secondary_color,
+    kit_pattern: team.kit_pattern ?? 'plain',
+  };
+}
+
 export function summariseStadium(stadium: Stadium) {
   return {
     // The id is what matches and stadium_names reference (the admin write

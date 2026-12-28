@@ -18,6 +18,7 @@
 // cross-field checks), so those aren't repeated here and can't drift apart.
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/server';
+import { KIT_PATTERNS } from '@/lib/utils/kit-patterns';
 import {
   AdminServiceError,
   createMatch,
@@ -491,6 +492,13 @@ const teamShape = {
   short_name: nullableText('Short name shown in fixtures, e.g. "Arsenal".'),
   primary_color: nullableText('Primary colour as a Tailwind colour name, e.g. "red-600" or "white".'),
   secondary_color: nullableText('Secondary colour as a Tailwind colour name.'),
+  kit_pattern: z
+    .enum(KIT_PATTERNS)
+    .optional()
+    .describe(
+      'Pattern of the home kit, drawn in the secondary colour over the primary: plain (the default), stripes ' +
+        '(vertical), hoops (horizontal), halves, sleeves (contrasting sleeves) or sash (diagonal).'
+    ),
 };
 
 const createTeamTool = defineTool({
@@ -512,7 +520,7 @@ const updateTeamTool = defineTool({
   name: 'update_team',
   title: 'Update a team',
   description:
-    "Change an existing team's name, short name or colours by its integer id. Call search_teams or get_team " +
+    "Change an existing team's name, short name, colours or kit pattern by its integer id. Call search_teams or get_team " +
     'first to check the current values. Only the fields you pass change; pass null to clear the short name or a ' +
     "colour. Whether a team is Tottenham (is_tottenham) can't be changed here: that is done in the admin UI.",
   annotations: OVERWRITES,
