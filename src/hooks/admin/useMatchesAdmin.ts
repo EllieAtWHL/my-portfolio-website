@@ -224,20 +224,13 @@ export function useMatchesAdmin({
 
       try {
         const [mediaRes, playerStatsRes] = await Promise.all([
-          callAdminApi('media', 'GET'),
-          callAdminApi('player-stats', 'GET'),
+          callAdminApi('media', 'GET', undefined, { match_id: match.id }),
+          callAdminApi('player-stats', 'GET', undefined, { match_id: match.id }),
         ]);
         if (request !== relatedRequest.current) return;
 
-        if (mediaRes.data) {
-          const allMedia = mediaRes.data as Media[];
-          setRelatedMedia(allMedia.filter((m) => m.match_id === match.id));
-        }
-
-        if (playerStatsRes.data) {
-          const allPlayerStats = playerStatsRes.data as PlayerStats[];
-          setRelatedPlayerStats(allPlayerStats.filter((ps) => ps.match_id === match.id));
-        }
+        if (mediaRes.data) setRelatedMedia(mediaRes.data as Media[]);
+        if (playerStatsRes.data) setRelatedPlayerStats(playerStatsRes.data as PlayerStats[]);
       } catch (error) {
         console.error('Error fetching related records:', error);
       }
@@ -376,11 +369,9 @@ export function useMatchesAdmin({
   }, []);
 
   const refreshRelatedMedia = useCallback(async () => {
-    const mediaRes = await callAdminApi('media', 'GET');
-    if (mediaRes.data) {
-      const allMedia = mediaRes.data as Media[];
-      setRelatedMedia(allMedia.filter((m) => m.match_id === editingMatchId));
-    }
+    if (!editingMatchId) return;
+    const mediaRes = await callAdminApi('media', 'GET', undefined, { match_id: editingMatchId });
+    if (mediaRes.data) setRelatedMedia(mediaRes.data as Media[]);
   }, [editingMatchId]);
 
   const handleDeleteMedia = useCallback(

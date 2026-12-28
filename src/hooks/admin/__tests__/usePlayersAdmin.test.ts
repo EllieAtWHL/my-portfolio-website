@@ -68,16 +68,6 @@ const history: PlayerHistory = {
   on_loan_from_team_id: null,
 };
 
-const historyOther: PlayerHistory = {
-  id: 'history-2',
-  player_id: 'player-2',
-  team_id: 1,
-  joined_on: '2022-01-01',
-  left_on: null,
-  squad_number: 4,
-  on_loan_from_team_id: null,
-};
-
 function statsFor(player_id: string, id: string): PlayerStats {
   return {
     id,
@@ -114,7 +104,6 @@ function statsFor(player_id: string, id: string): PlayerStats {
 }
 
 const statsAlice = statsFor('player-1', 'ps-1');
-const statsBob = statsFor('player-2', 'ps-2');
 
 function fetchOk(body: unknown) {
   return { ok: true, json: async () => body } as Response;
@@ -192,18 +181,21 @@ describe('usePlayersAdmin', () => {
   });
 
   describe('handleEditPlayer', () => {
-    it('populates the form, scrolls, and fetches only the matching related records', async () => {
+    it("populates the form, scrolls, and fetches just this player's related records", async () => {
       mockCallAdminApi
-        .mockResolvedValueOnce({ data: [statsAlice, statsBob] }) // player-stats
-        .mockResolvedValueOnce({ data: [history, historyOther] }); // player-history
+        .mockResolvedValueOnce({ data: [statsAlice] }) // player-stats
+        .mockResolvedValueOnce({ data: [history] }); // player-history
       const { result } = setup();
 
       await act(async () => {
         await result.current.handleEditPlayer(alice);
       });
 
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(1, 'player-stats', 'GET');
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(2, 'player-history', 'GET');
+      // Filtered by the server (WEB-380), not fetched whole and filtered here.
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(1, 'player-stats', 'GET', undefined, { player_id: 'player-1' });
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(2, 'player-history', 'GET', undefined, {
+        player_id: 'player-1',
+      });
       expect(window.scrollTo).toHaveBeenCalledWith({ top: 250, left: 0, behavior: 'smooth' });
       expect(result.current.isPlayerEditMode).toBe(true);
       expect(result.current.showPlayerForm).toBe(true);
@@ -220,7 +212,6 @@ describe('usePlayersAdmin', () => {
         legacy_number: null,
         retired_on: null,
       });
-      // Disambiguating fixtures: only alice's records should survive the filter.
       expect(result.current.relatedPlayerStatsForPlayer).toEqual([statsAlice]);
       expect(result.current.relatedPlayerHistory).toEqual([history]);
     });
@@ -672,7 +663,9 @@ describe('usePlayersAdmin', () => {
         squad_number: null,
         on_loan_from_team_id: null,
       });
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(4, 'player-history', 'GET');
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(4, 'player-history', 'GET', undefined, {
+        player_id: 'player-1',
+      });
       expect(showMessage).toHaveBeenCalledWith('Player history created successfully', 'success');
       expect(result.current.showPlayerHistoryModal).toBe(false);
     });
@@ -766,12 +759,12 @@ describe('usePlayersAdmin', () => {
       expect(mockCallAdminApi).toHaveBeenCalledTimes(1);
     });
 
-    it('reloads related history filtered to the currently editing player only', async () => {
+    it("reloads the currently editing player's history into the related list", async () => {
       mockCallAdminApi
         .mockResolvedValueOnce({ data: [] }) // player-stats (handleEditPlayer)
         .mockResolvedValueOnce({ data: [] }) // player-history (handleEditPlayer)
         .mockResolvedValueOnce({ data: { id: 'history-3' } }) // POST
-        .mockResolvedValueOnce({ data: [history, historyOther] }); // reload GET
+        .mockResolvedValueOnce({ data: [history] }); // reload GET
       const { result } = setup();
 
       await act(async () => {
@@ -819,27 +812,34 @@ describe('usePlayersAdmin', () => {
   describe('handleDeletePlayerHistory', () => {
     it('deletes a history record with the exact endpoint and payload, then reloads', async () => {
       mockCallAdminApi
+        .mockResolvedValueOnce({ data: [] }) // player-stats (handleEditPlayer)
+        .mockResolvedValueOnce({ data: [] }) // player-history (handleEditPlayer)
         .mockResolvedValueOnce({}) // DELETE
-        .mockResolvedValueOnce({ data: [history, historyOther] }); // reload GET
+        .mockResolvedValueOnce({ data: [history] }); // reload GET
       const { result, showMessage, setLoading } = setup();
 
+      await act(async () => {
+        await result.current.handleEditPlayer(alice);
+      });
       await act(async () => {
         await result.current.handleDeletePlayerHistory('history-1');
       });
 
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(1, 'player-history', 'DELETE', { id: 'history-1' });
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(2, 'player-history', 'GET');
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(3, 'player-history', 'DELETE', { id: 'history-1' });
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(4, 'player-history', 'GET', undefined, {
+        player_id: 'player-1',
+      });
       expect(showMessage).toHaveBeenCalledWith('Player history deleted successfully', 'success');
       expect(setLoading).toHaveBeenNthCalledWith(1, true);
       expect(setLoading).toHaveBeenLastCalledWith(false);
     });
 
-    it('filters the reloaded history down to the currently editing player', async () => {
+    it("puts the currently editing player's reloaded history in the related list", async () => {
       mockCallAdminApi
         .mockResolvedValueOnce({ data: [] }) // player-stats (handleEditPlayer)
         .mockResolvedValueOnce({ data: [] }) // player-history (handleEditPlayer)
         .mockResolvedValueOnce({}) // DELETE
-        .mockResolvedValueOnce({ data: [history, historyOther] }); // reload GET
+        .mockResolvedValueOnce({ data: [history] }); // reload GET
       const { result } = setup();
 
       await act(async () => {
@@ -854,24 +854,42 @@ describe('usePlayersAdmin', () => {
     });
 
     it('does not overwrite related history when the reload response has no data', async () => {
-      mockCallAdminApi.mockResolvedValueOnce({}).mockResolvedValueOnce({});
+      mockCallAdminApi
+        .mockResolvedValueOnce({ data: [] }) // player-stats (handleEditPlayer)
+        .mockResolvedValueOnce({ data: [history] }) // player-history (handleEditPlayer)
+        .mockResolvedValueOnce({}) // DELETE
+        .mockResolvedValueOnce({}); // reload GET, no data
       const { result } = setup();
 
       await act(async () => {
-        await result.current.handleDeletePlayerHistory('history-1');
+        await result.current.handleEditPlayer(alice);
       });
-
-      expect(result.current.relatedPlayerHistory).toEqual([]);
-    });
-
-    it('shows a success message even when the reload fetch fails', async () => {
-      mockCallAdminApi.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('reload failed'));
-      const { result, showMessage } = setup();
-
       await act(async () => {
         await result.current.handleDeletePlayerHistory('history-1');
       });
 
+      expect(mockCallAdminApi).toHaveBeenCalledTimes(4);
+      expect(result.current.relatedPlayerHistory).toEqual([history]);
+    });
+
+    it('shows a success message even when the reload fetch fails', async () => {
+      mockCallAdminApi
+        .mockResolvedValueOnce({ data: [] }) // player-stats (handleEditPlayer)
+        .mockResolvedValueOnce({ data: [] }) // player-history (handleEditPlayer)
+        .mockResolvedValueOnce({}) // DELETE
+        .mockRejectedValueOnce(new Error('reload failed')); // reload GET
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const { result, showMessage } = setup();
+
+      await act(async () => {
+        await result.current.handleEditPlayer(alice);
+      });
+      await act(async () => {
+        await result.current.handleDeletePlayerHistory('history-1');
+      });
+
+      expect(consoleError).toHaveBeenCalledWith('Error reloading player history:', expect.any(Error));
+      consoleError.mockRestore();
       expect(showMessage).toHaveBeenCalledWith('Player history deleted successfully', 'success');
     });
 
@@ -975,8 +993,8 @@ describe('usePlayersAdmin', () => {
       expect(result.current.relatedLoading).toBe(true);
 
       await act(async () => {
-        resolveStats({ data: [statsAlice, statsBob] });
-        resolveHistory({ data: [history, historyOther] });
+        resolveStats({ data: [statsAlice] });
+        resolveHistory({ data: [history] });
         await editing;
       });
 

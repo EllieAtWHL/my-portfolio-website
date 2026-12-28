@@ -321,10 +321,10 @@ describe('usePlayerStatsModal', () => {
       expect(setLoading.mock.calls[setLoading.mock.calls.length - 1]).toEqual([false]);
     });
 
-    it('refreshes the match-scoped related list, filtering out stats from other matches, after a successful submit in match context', async () => {
+    it("refreshes the match-scoped related list with just the match's stats after a successful submit in match context", async () => {
       mockCallAdminApi
         .mockResolvedValueOnce({ data: { id: 'stat-2' } }) // POST
-        .mockResolvedValueOnce({ data: [stat, otherStat] }); // reload GET, two matches present
+        .mockResolvedValueOnce({ data: [stat] }); // reload GET
       const { result, setRelatedPlayerStats, setRelatedPlayerStatsForPlayer, showMessage } = setup();
 
       act(() => result.current.openNew('match'));
@@ -335,15 +335,17 @@ describe('usePlayerStatsModal', () => {
       });
 
       expect(showMessage).toHaveBeenCalledWith('Player stats created successfully', 'success');
+      // Filtered by the server (WEB-380), not fetched whole and filtered here.
+      expect(mockCallAdminApi).toHaveBeenLastCalledWith('player-stats', 'GET', undefined, { match_id: 'match-1' });
       expect(setRelatedPlayerStats).toHaveBeenCalledWith([stat]);
       expect(setRelatedPlayerStatsForPlayer).not.toHaveBeenCalled();
       expect(result.current.showPlayerStatsModal).toBe(false);
     });
 
-    it('refreshes the player-scoped related list, filtering out stats from other players, after a successful submit in player context', async () => {
+    it("refreshes the player-scoped related list with just the player's stats after a successful submit in player context", async () => {
       mockCallAdminApi
         .mockResolvedValueOnce({ data: { id: 'stat-2' } }) // POST
-        .mockResolvedValueOnce({ data: [stat, otherStat] }); // reload GET, two players present
+        .mockResolvedValueOnce({ data: [stat] }); // reload GET
       const { result, setRelatedPlayerStats, setRelatedPlayerStatsForPlayer } = setup();
 
       act(() => result.current.openNew('player'));
@@ -353,6 +355,7 @@ describe('usePlayerStatsModal', () => {
         await result.current.handleSubmit();
       });
 
+      expect(mockCallAdminApi).toHaveBeenLastCalledWith('player-stats', 'GET', undefined, { player_id: 'player-1' });
       expect(setRelatedPlayerStatsForPlayer).toHaveBeenCalledWith([stat]);
       expect(setRelatedPlayerStats).not.toHaveBeenCalled();
     });
@@ -372,6 +375,8 @@ describe('usePlayerStatsModal', () => {
         await result.current.handleSubmit();
       });
 
+      // No open player, so there's nothing to reload: just the save.
+      expect(mockCallAdminApi).toHaveBeenCalledTimes(1);
       expect(setRelatedPlayerStats).not.toHaveBeenCalled();
       expect(setRelatedPlayerStatsForPlayer).not.toHaveBeenCalled();
     });
@@ -388,6 +393,7 @@ describe('usePlayerStatsModal', () => {
         await result.current.handleSubmit();
       });
 
+      expect(mockCallAdminApi).toHaveBeenCalledTimes(1);
       expect(setRelatedPlayerStats).not.toHaveBeenCalled();
       expect(setRelatedPlayerStatsForPlayer).not.toHaveBeenCalled();
     });
@@ -524,10 +530,10 @@ describe('usePlayerStatsModal', () => {
       expect(showMessage).toHaveBeenCalledWith('Player stats deleted successfully', 'success');
     });
 
-    it('refreshes the match-scoped related list, excluding stats from other matches, after delete', async () => {
+    it("refreshes the match-scoped related list with just the match's stats after delete", async () => {
       mockCallAdminApi
         .mockResolvedValueOnce({}) // DELETE
-        .mockResolvedValueOnce({ data: [stat, otherStat] }); // reload GET
+        .mockResolvedValueOnce({ data: [stat] }); // reload GET
       const { result, setRelatedPlayerStats } = setup();
 
       act(() => result.current.openEdit(stat, 'match'));

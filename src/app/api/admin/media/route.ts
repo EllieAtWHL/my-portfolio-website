@@ -1,14 +1,19 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseAdmin, handleApiError } from '@/lib/admin-api';
 import { createMedia, updateMedia, deleteMedia } from '@/lib/admin/services';
-import { adminWriteRoute } from '@/lib/admin/services/route-handler';
+import { adminWriteRoute, parseIdFilters } from '@/lib/admin/services/route-handler';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
 
 export const POST = adminWriteRoute(createMedia, 'Media created successfully');
 export const PUT = adminWriteRoute(updateMedia, 'Media updated successfully');
 export const DELETE = adminWriteRoute(deleteMedia, 'Media deleted successfully');
 
-export async function GET() {
+// Optional ?match_id= filter (WEB-380): the admin's Related Records
+// fetch only the open record's rows. Without one, the whole table, as before.
+export async function GET(request: NextRequest) {
+  const { filters, errorResponse } = parseIdFilters(request, ['match_id']);
+  if (errorResponse) return errorResponse;
+
   try {
     // Paginated so this list can't be silently truncated at PostgREST's 1000-row
     // response cap once the table grows past it (WEB-168) - see fetchAllPaginated.
@@ -16,6 +21,7 @@ export async function GET() {
       supabaseAdmin
         .from('media')
         .select('*')
+        .match(filters)
         .order('created_at', { ascending: false })
         .order('id', { ascending: true })
         .range(from, to)

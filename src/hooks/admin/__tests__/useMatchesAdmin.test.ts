@@ -453,7 +453,7 @@ describe('useMatchesAdmin', () => {
       expect(window.scrollTo).toHaveBeenCalledWith({ top: 250, left: 0, behavior: 'smooth' });
     });
 
-    it('fetches related media and player-stats from the exact endpoints', async () => {
+    it("fetches just this match's media and player-stats, filtered by the server (WEB-380)", async () => {
       mockCallAdminApi.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [] });
       const { result } = setup();
 
@@ -461,19 +461,17 @@ describe('useMatchesAdmin', () => {
         await result.current.handleEditMatch(match);
       });
 
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(1, 'media', 'GET');
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(2, 'player-stats', 'GET');
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(1, 'media', 'GET', undefined, { match_id: 'match-1' });
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(2, 'player-stats', 'GET', undefined, { match_id: 'match-1' });
     });
 
-    it('filters related media and player-stats down to just this match, from a mixed list', async () => {
+    it("puts this match's media and player-stats in the related lists", async () => {
       const forThisMatch = makeMedia({ id: 'media-1', match_id: 'match-1' });
-      const forOtherMatch = makeMedia({ id: 'media-2', match_id: 'match-2' });
       const statForThisMatch = makeStat({ id: 'stat-1', match_id: 'match-1' });
-      const statForOtherMatch = makeStat({ id: 'stat-2', match_id: 'match-2' });
 
       mockCallAdminApi
-        .mockResolvedValueOnce({ data: [forThisMatch, forOtherMatch] })
-        .mockResolvedValueOnce({ data: [statForThisMatch, statForOtherMatch] });
+        .mockResolvedValueOnce({ data: [forThisMatch] })
+        .mockResolvedValueOnce({ data: [statForThisMatch] });
       const { result } = setup();
 
       await act(async () => {
@@ -1083,40 +1081,49 @@ describe('useMatchesAdmin', () => {
         expect(mockCallAdminApi).toHaveBeenNthCalledWith(1, 'media', 'DELETE', { id: 'media-1' });
       });
 
-      it('reloads related media from the exact endpoint, filtered to the editing match, on success', async () => {
+      it("reloads just the editing match's media on success", async () => {
         mockCallAdminApi.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [] }); // handleEditMatch prefetch
         const { result, showMessage } = setup();
         await act(async () => {
           await result.current.handleEditMatch(match); // sets editingMatchId to 'match-1'
         });
 
-        const forThisMatch = makeMedia({ id: 'media-1', match_id: 'match-1' });
-        const forOtherMatch = makeMedia({ id: 'media-2', match_id: 'match-2' });
-        mockCallAdminApi.mockResolvedValueOnce({}).mockResolvedValueOnce({ data: [forThisMatch, forOtherMatch] });
+        const forThisMatch = makeMedia({ id: 'media-3', match_id: 'match-1' });
+        mockCallAdminApi.mockResolvedValueOnce({}).mockResolvedValueOnce({ data: [forThisMatch] });
 
         await act(async () => {
           await result.current.handleDeleteMedia('media-1');
         });
 
         expect(showMessage).toHaveBeenCalledWith('Media deleted successfully', 'success');
-        expect(mockCallAdminApi).toHaveBeenLastCalledWith('media', 'GET');
+        expect(mockCallAdminApi).toHaveBeenLastCalledWith('media', 'GET', undefined, { match_id: 'match-1' });
         expect(result.current.relatedMedia).toEqual([forThisMatch]);
       });
 
       it('does not update related media when the reload has no data', async () => {
-        mockCallAdminApi.mockResolvedValueOnce({}).mockResolvedValueOnce({});
+        const existing = makeMedia({ id: 'media-1', match_id: 'match-1' });
+        mockCallAdminApi.mockResolvedValueOnce({ data: [existing] }).mockResolvedValueOnce({ data: [] }); // handleEditMatch prefetch
         const { result } = setup();
+        await act(async () => {
+          await result.current.handleEditMatch(match);
+        });
+        mockCallAdminApi.mockResolvedValueOnce({}).mockResolvedValueOnce({});
 
         await act(async () => {
           await result.current.handleDeleteMedia('media-1');
         });
 
-        expect(result.current.relatedMedia).toEqual([]);
+        expect(mockCallAdminApi).toHaveBeenCalledTimes(4);
+        expect(result.current.relatedMedia).toEqual([existing]);
       });
 
       it('swallows a reload failure after a successful delete', async () => {
-        mockCallAdminApi.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('reload boom'));
+        mockCallAdminApi.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [] }); // handleEditMatch prefetch
         const { result, showMessage } = setup();
+        await act(async () => {
+          await result.current.handleEditMatch(match);
+        });
+        mockCallAdminApi.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('reload boom'));
 
         await act(async () => {
           await result.current.handleDeleteMedia('media-1');
@@ -1183,9 +1190,8 @@ describe('useMatchesAdmin', () => {
         expect(result.current.showMediaModal).toBe(true); // modal was not closed
       });
 
-      it('shows the create-mode success message, closes the modal, and reloads filtered media', async () => {
+      it("shows the create-mode success message, closes the modal, and reloads the match's media", async () => {
         const forThisMatch = makeMedia({ id: 'media-new', match_id: 'match-1' });
-        const forOtherMatch = makeMedia({ id: 'media-other', match_id: 'match-2' });
         mockCallAdminApi.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [] }); // handleEditMatch prefetch
         const { result, showMessage } = setup();
         await act(async () => {
@@ -1193,7 +1199,7 @@ describe('useMatchesAdmin', () => {
         });
         mockCallAdminApi
           .mockResolvedValueOnce({ data: { id: 'media-new' } }) // POST
-          .mockResolvedValueOnce({ data: [forThisMatch, forOtherMatch] }); // reload GET
+          .mockResolvedValueOnce({ data: [forThisMatch] }); // reload GET
         act(() => result.current.openNewMedia('photo'));
 
         await act(async () => {
@@ -1202,7 +1208,7 @@ describe('useMatchesAdmin', () => {
 
         expect(showMessage).toHaveBeenCalledWith('Media created successfully', 'success');
         expect(result.current.showMediaModal).toBe(false);
-        expect(mockCallAdminApi).toHaveBeenLastCalledWith('media', 'GET');
+        expect(mockCallAdminApi).toHaveBeenLastCalledWith('media', 'GET', undefined, { match_id: 'match-1' });
         expect(result.current.relatedMedia).toEqual([forThisMatch]);
       });
 

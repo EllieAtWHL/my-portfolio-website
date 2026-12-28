@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
 import { callAdminApi, createEntityAndReload, describeAdminError } from '@/lib/api-client';
 import type { Stadium, StadiumName } from '@/types/spurs-women-admin';
@@ -33,7 +33,7 @@ interface UseStadiumsAdminArgs {
   recentStadiums: Stadium[];
   setStadiums: (stadiums: Stadium[]) => void;
   setRecentStadiums: (stadiums: Stadium[]) => void;
-  setStadiumNames: (stadiumNames: StadiumName[]) => void;
+  setStadiumNames: Dispatch<SetStateAction<StadiumName[]>>;
   setLoading: (loading: boolean) => void;
   showMessage: (text: string, type: 'success' | 'error') => void;
 }
@@ -145,12 +145,9 @@ export function useStadiumsAdmin({
     setRelatedLoading(true);
 
     try {
-      const stadiumNamesRes = await callAdminApi('stadium-names', 'GET');
+      const stadiumNamesRes = await callAdminApi('stadium-names', 'GET', undefined, { stadium_id: stadium.id });
       if (request !== relatedRequest.current) return;
-      if (stadiumNamesRes.data) {
-        const allStadiumNames = stadiumNamesRes.data as StadiumName[];
-        setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === stadium.id));
-      }
+      if (stadiumNamesRes.data) setRelatedStadiumNames(stadiumNamesRes.data as StadiumName[]);
     } catch (error) {
       console.error('Error fetching related records:', error);
     }
@@ -288,6 +285,19 @@ export function useStadiumsAdmin({
     setShowStadiumNameModal(true);
   }, []);
 
+  // After a stadium-name save or delete: refetches just the open stadium's
+  // names for its Related Records (WEB-380), and swaps them into the page-wide
+  // list the matches tab resolves stadium names from, so that list doesn't go
+  // stale until the next page load.
+  const reloadStadiumNames = useCallback(async () => {
+    if (!editingStadiumId) return;
+    const stadiumNamesRes = await callAdminApi('stadium-names', 'GET', undefined, { stadium_id: editingStadiumId });
+    if (!stadiumNamesRes.data) return;
+    const stadiumNamesForStadium = stadiumNamesRes.data as StadiumName[];
+    setRelatedStadiumNames(stadiumNamesForStadium);
+    setStadiumNames((all) => [...all.filter((sn) => sn.stadium_id !== editingStadiumId), ...stadiumNamesForStadium]);
+  }, [editingStadiumId, setStadiumNames]);
+
   const handleDeleteStadiumName = useCallback(
     async (stadiumNameId: string) => {
       setLoading(true);
@@ -296,12 +306,7 @@ export function useStadiumsAdmin({
         showMessage('Stadium name deleted successfully', 'success');
 
         try {
-          const stadiumNamesResponse = await callAdminApi('stadium-names', 'GET');
-          if (stadiumNamesResponse.data) {
-            const allStadiumNames = stadiumNamesResponse.data as StadiumName[];
-            setStadiumNames(allStadiumNames);
-            setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === editingStadiumId));
-          }
+          await reloadStadiumNames();
         } catch (error) {
           console.error('Error reloading stadium names:', error);
         }
@@ -312,7 +317,7 @@ export function useStadiumsAdmin({
         setLoading(false);
       }
     },
-    [setLoading, showMessage, setStadiumNames, editingStadiumId]
+    [setLoading, showMessage, reloadStadiumNames]
   );
 
   const handleStadiumNameSubmit = useCallback(async () => {
@@ -337,11 +342,7 @@ export function useStadiumsAdmin({
         'success'
       );
       closeStadiumNameModal();
-      const stadiumNamesRes = await callAdminApi('stadium-names', 'GET');
-      if (stadiumNamesRes.data) {
-        const allStadiumNames = stadiumNamesRes.data as StadiumName[];
-        setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === editingStadiumId));
-      }
+      await reloadStadiumNames();
     } catch (error) {
       setStadiumNameFormError(
         describeAdminError(editingStadiumNameId ? 'Error updating stadium name' : 'Error creating stadium name', error)
@@ -350,7 +351,7 @@ export function useStadiumsAdmin({
     } finally {
       setLoading(false);
     }
-  }, [stadiumNameForm, editingStadiumNameId, editingStadiumId, setLoading, showMessage, closeStadiumNameModal]);
+  }, [stadiumNameForm, editingStadiumNameId, setLoading, showMessage, closeStadiumNameModal, reloadStadiumNames]);
 
   const resetTabState = useCallback(() => {
     handleCancelEditStadium();

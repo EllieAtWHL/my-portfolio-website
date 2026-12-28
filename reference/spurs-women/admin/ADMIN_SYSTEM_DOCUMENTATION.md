@@ -246,6 +246,22 @@ The centralized middleware described above protects every `/api/admin/*` route f
 
 All entity routes below also implement `PUT` (update by `id`) and `DELETE` (delete by `id`), both requiring authentication and admin authorization, except Seasons/Competitions (read-only, see bottom).
 
+### Filtering a related-records GET
+
+The `GET`s behind a record's "Related Records" tab take an optional id filter, so opening a stadium, player or match fetches only that record's rows rather than the whole table (WEB-380):
+
+| Endpoint | Filter parameters |
+| --- | --- |
+| `/api/admin/stadium-names` | `stadium_id` |
+| `/api/admin/player-stats` | `player_id`, `match_id` |
+| `/api/admin/player-history` | `player_id` |
+| `/api/admin/media` | `match_id` |
+
+- Without a filter parameter the `GET` returns the whole table, as before. The page's initial load still needs the whole of `stadium-names` to resolve match stadium names.
+- Each filter must be a single uuid. A blank, malformed or repeated one gets a 400 `{ error: '<param> must be a single valid id', code: 'VALIDATION_ERROR' }` instead of the whole table. Other query parameters are ignored.
+- The filters are applied with `.match(...)` before the ordering, and the filtered `player_stats` / `player_history` / `media` selects still go through `fetchAllPaginated` with the `id` tiebreaker, because one player's career stats keep growing too (WEB-167/168).
+- `parseIdFilters` in `src/lib/admin/services/route-handler.ts` reads and validates them. The hooks pass them through `callAdminApi`'s `query` argument (see "Utility Functions"), and don't filter in the browser.
+
 ### Input validation
 
 Since WEB-83, every `POST`/`PUT`/`DELETE` body is validated before anything is written. The route handlers are thin wrappers (`adminWriteRoute` in `src/lib/admin/services/route-handler.ts`) around service functions in `src/lib/admin/services/` - `createMatch`, `updateMatch`, `deleteMatch`, and the same three for players, teams, stadia, stadium names, media, player history and player stats (plus uncached lookups for the MCP tools: `findPlayerStatsId`, a player's stats row for a match, used by `add_player_stats`; and, since WEB-324, `findMediaIdsByUrl` and `findMediaRow`, which `add_media` and `update_media` use to refuse a duplicate link and to leave photos alone; and, since WEB-337, `findPlayerHistoryIds`, which `add_player_history` uses to refuse a duplicate spell; and, since WEB-370, `findAllStadiums`, every ground including the Groundhopper-only ones with its name history, which the admin MCP's `search_all_stadiums` uses so a session can find a ground's or name's id and not add one twice). The admin MCP write tools (WEB-251, `src/lib/mcp/write-tools.ts`) call the same services, so both share one validated code path (see `reference/spurs-women/mcp/README.md`, "Write tools").
@@ -307,7 +323,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires admin authorization
 - Returns created media data
 
-**GET** - Fetch all media
+**GET** - Fetch all media, or one match's with `?match_id=` (see "Filtering a related-records GET")
 - Requires authentication
 - Requires admin authorization
 - Returns media ordered by `created_at` (descending)
@@ -357,7 +373,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Uses `upsert` with conflict resolution on `player_id, match_id`
 - Returns created/updated stats data
 
-**GET** - Fetch all player stats
+**GET** - Fetch all player stats, or one player's or match's with `?player_id=` / `?match_id=` (see "Filtering a related-records GET")
 - Requires authentication and admin authorization
 - Returns stats ordered by `created_at` (descending)
 
@@ -373,7 +389,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires admin authorization
 - Returns created history data
 
-**GET** - Fetch all player history
+**GET** - Fetch all player history, or one player's with `?player_id=` (see "Filtering a related-records GET")
 - Requires authentication and admin authorization
 - Returns history ordered by `created_at` (descending)
 
@@ -406,7 +422,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires admin authorization
 - Returns created stadium name data
 
-**GET** - Fetch all stadium names
+**GET** - Fetch all stadium names, or one stadium's with `?stadium_id=` (see "Filtering a related-records GET")
 - Requires authentication and admin authorization
 
 **PUT** / **DELETE** - Update / delete a stadium name entry by `id`
@@ -493,13 +509,14 @@ Related-record lists (Media, Player Stats, Player History, Stadium Name) render 
 ## Utility Functions
 
 ### `callAdminApi`
-Generic function for making API calls to admin endpoints.
+Generic function for making API calls to admin endpoints. `query` becomes the URL's query string, e.g. `callAdminApi('player-stats', 'GET', undefined, { player_id })`, so callers never build URLs inline.
 
 ```typescript
 async function callAdminApi(
   endpoint: string,
   method: 'POST' | 'GET' | 'PUT' | 'DELETE' = 'POST',
-  payload?: unknown
+  payload?: unknown,
+  query?: Record<string, string>
 ): Promise<ApiResponse>
 ```
 

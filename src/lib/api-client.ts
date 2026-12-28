@@ -5,14 +5,21 @@ interface ApiResponse {
   success?: boolean;
 }
 
-// Generic API call function for admin operations
+/**
+ * Generic API call function for admin operations. `query` becomes the URL's
+ * query string, e.g. `callAdminApi('player-stats', 'GET', undefined,
+ * { player_id })` fetches one player's rows rather than the whole table
+ * (WEB-380), so callers never build URLs inline.
+ */
 export async function callAdminApi(
   endpoint: string,
   method: 'POST' | 'GET' | 'DELETE' | 'PUT' = 'POST',
-  payload?: unknown
+  payload?: unknown,
+  query?: Record<string, string>
 ): Promise<ApiResponse> {
+  const queryString = query ? new URLSearchParams(query).toString() : '';
   try {
-    const response = await fetch(`/api/admin/${endpoint}`, {
+    const response = await fetch(`/api/admin/${endpoint}${queryString ? `?${queryString}` : ''}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
