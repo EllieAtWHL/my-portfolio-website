@@ -1,4 +1,4 @@
-import { getTeamColor } from '@/lib/utils/team-colors';
+import { getTeamColor, teamPillTextColor } from '@/lib/utils/team-colors';
 
 interface TeamPillProps {
   teamName: string;
@@ -13,13 +13,14 @@ export default function TeamPill({
   secondaryColor,
   className = 'inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-medium transition-colors',
 }: TeamPillProps) {
+  const textColor = teamPillTextColor(primaryColor, secondaryColor);
   return (
     <span
       className={className}
       style={{
         backgroundColor: getTeamColor(primaryColor || undefined),
-        color: getTeamColor(secondaryColor || undefined) || '#ffffff',
-        WebkitTextFillColor: getTeamColor(secondaryColor || undefined) || '#ffffff',
+        color: textColor,
+        WebkitTextFillColor: textColor,
       }}
     >
       {teamName}
