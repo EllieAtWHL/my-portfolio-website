@@ -156,7 +156,9 @@ browser-automation connector, see above) and manual lookups:
 3. **tottenhamhotspur.com** and other outlets (Sky, ESPN) - last resort.
    The club site is a client-rendered app that often crashes or comes back
    empty in headless browsers and plain fetches, and ESPN's pages have
-   returned garbled event lists through fetch-and-summarise tools.
+   returned garbled event lists through fetch-and-summarise tools. To find
+   the club's match report, use its results tab or news sitemap (see
+   "Finding and checking items" under Media), not its search page.
 
 **Match stats** (WEB-262): BBC Sport's match stats section first (the same
 match page as the line-ups, so no extra page load in the usual case), with
@@ -531,10 +533,29 @@ whose egress allowlist doesn't include these hosts (see "History" under
   `https://bsky.app/profile/<handle>/post/<rkey>`, where `rkey` is the last
   part of the post's `at://` uri. Always use the handle, never the `did:`.
 - **Articles**: the BBC match report is usually the page the match stats
-  came from. For the club site, search `tottenhamhotspur.com` for the
-  opponent. For the news-feed sources, read the RSS feed URLs in
+  came from. For the news-feed sources, read the RSS feed URLs in
   `src/lib/news-sources.ts` and keep items from the match day to a week
-  after that name the opponent.
+  after that name the opponent. For the club site, don't use its search
+  page: it's client-rendered and comes back empty, which is how WEB-369
+  reported no article for Ipswich (16 Dec 2026) when the club had one
+  (WEB-379). Instead:
+  1. **Results tab** (Ellie's method, first choice): in the Kernel browser,
+     open
+     `https://www.tottenhamhotspur.com/teams/womens/matches?season=<season start year>&competition=-1`
+     (e.g. `season=2026` for 2026/27), select the Results tab, find the
+     match and follow its match report link. It needs a real browser,
+     because a plain fetch of this page gets only the navigation.
+  2. **News sitemap** (fallback): `https://www.tottenhamhotspur.com/sitemap/news_1.xml`
+     (listed in `/sitemap/index.xml`, with older items in `news_2.xml`
+     onwards) has the newest news pages, each with `news:title` and
+     `news:publication_date`. Keep items from the match day to a week
+     after whose title names the opponent. In late December 2026 it went
+     back to about 20 October.
+  3. `https://www.tottenhamhotspur.com/rss/` has only the latest ~20 items,
+     so it helps only in the few days after a match.
+
+  Report the club site as checked only once the results tab or the
+  sitemap has been read.
 
 **Older matches (backfill, WEB-325).** Channel search and RSS feeds favour
 recent items, so for past seasons go to each source's full archive instead:
