@@ -7,6 +7,7 @@ import { ChevronIcon } from '@/components/ChevronIcon';
 import { Match, MatchNavSummary } from '@/lib/data/matches';
 import TeamPill from '@/components/spurs-women/TeamPill';
 import { getTeamDisplayName } from '@/lib/utils/team-display';
+import { getScoreline } from '@/lib/utils/match-result';
 
 // Tiers, not Tailwind classes: these are opaque lookup keys into
 // HEADER_SIZE_CLASSES below, matching Button.tsx's sm/md/lg size-prop
@@ -61,41 +62,7 @@ export default function MatchNavigation({
     );
   };
 
-  const homeScore = currentMatch.is_home_match ? (currentMatch.spurs_score ?? '') : (currentMatch.opponent_score ?? '');
-  const awayScore = currentMatch.is_home_match ? (currentMatch.opponent_score ?? '') : (currentMatch.spurs_score ?? '');
-  const homeScoreAet = currentMatch.is_home_match
-    ? (currentMatch.spurs_score_aet ?? null)
-    : (currentMatch.opponent_score_aet ?? null);
-  const awayScoreAet = currentMatch.is_home_match
-    ? (currentMatch.opponent_score_aet ?? null)
-    : (currentMatch.spurs_score_aet ?? null);
-  const homeScorePens = currentMatch.is_home_match
-    ? (currentMatch.spurs_score_pens ?? null)
-    : (currentMatch.opponent_score_pens ?? null);
-  const awayScorePens = currentMatch.is_home_match
-    ? (currentMatch.opponent_score_pens ?? null)
-    : (currentMatch.spurs_score_pens ?? null);
-
-  // Determine if we need to show AET/PENS bracket scores
-  const hasAetScores = homeScoreAet !== null && awayScoreAet !== null;
-  const hasPensScores = homeScorePens !== null && awayScorePens !== null;
-
-  // Build the score display string with individual brackets
-  let homeDisplay = homeScore;
-  let awayDisplay = awayScore;
-
-  if (hasPensScores) {
-    homeDisplay = `(${homeScorePens}) ${homeScore}`;
-    awayDisplay = `${awayScore} (${awayScorePens})`;
-  } else if (hasAetScores) {
-    homeDisplay = `(${homeScoreAet}) ${homeScore}`;
-    awayDisplay = `${awayScore} (${awayScoreAet})`;
-  }
-
-  const scoreDisplay = `${homeDisplay} - ${awayDisplay}`;
-
-  // Determine the label to show under the score
-  const scoreLabel = hasPensScores ? 'PENS' : hasAetScores ? 'AET' : null;
+  const { score: scoreDisplay, label: scoreLabel } = getScoreline(currentMatch);
 
   const { desktop: desktopHeaderSizeClass, mobile: mobileHeaderSizeClass } = HEADER_SIZE_CLASSES[headerSizeTier];
 

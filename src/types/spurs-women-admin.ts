@@ -37,6 +37,7 @@ export interface Match {
   stadium_id: string;
   stadium_display_name: string | null;
   attended: boolean;
+  cancelled: boolean;
   notes: string | null;
   home_team_id: number;
   away_team_id: number;

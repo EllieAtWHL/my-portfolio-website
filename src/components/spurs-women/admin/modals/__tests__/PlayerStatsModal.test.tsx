@@ -52,6 +52,7 @@ const match: Match = {
   stadium_id: 'stadium-1',
   stadium_display_name: null,
   attended: false,
+  cancelled: false,
   notes: null,
   home_team_id: 1,
   away_team_id: 2,

@@ -27,6 +27,7 @@ export const matchFields = z.object({
   away_team_id: teamId,
   stadium_id: blankable(uuid).optional(),
   attended: z.boolean({ error: 'must be true or false' }).optional(),
+  cancelled: z.boolean({ error: 'must be true or false' }).optional(),
   notes: optionalText(5000).optional(),
   spurs_score: score,
   opponent_score: score,
@@ -47,9 +48,38 @@ export const matchFields = z.object({
 
 const num = (value: unknown) => (typeof value === 'number' ? value : null);
 
+// What a cancelled fixture can't have, as it was never played. The
+// matches_cancelled_has_no_result check constraint enforces the same list in
+// the database; this gives the readable message.
+const RESULT_FIELDS = [
+  'spurs_score',
+  'opponent_score',
+  'spurs_score_aet',
+  'opponent_score_aet',
+  'spurs_score_pens',
+  'opponent_score_pens',
+  'attendance',
+  'home_possession',
+  'away_possession',
+  'home_total_shots',
+  'away_total_shots',
+  'home_shots_on_target',
+  'away_shots_on_target',
+  'home_corners',
+  'away_corners',
+] as const;
+
 function checkMatch(row: Row): string[] {
   const errors: string[] = [];
 
+  if (row.cancelled === true) {
+    const filled = RESULT_FIELDS.filter((field) => row[field] !== null && row[field] !== undefined);
+    if (filled.length > 0) {
+      errors.push(
+        `A cancelled match was never played, so it can't have a score, stats or attendance (clear ${filled.join(', ')}).`
+      );
+    }
+  }
   if (row.home_team_id === row.away_team_id) {
     errors.push('The home and away teams must be different.');
   }

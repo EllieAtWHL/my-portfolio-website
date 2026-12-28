@@ -211,6 +211,23 @@ describe('MatchNavigation', () => {
       expect(screen.getAllByText('(5) 1 - 1 (4)').length).toBeGreaterThan(0);
       expect(screen.getAllByText('PENS').length).toBeGreaterThan(0);
     });
+
+    it('shows a cancelled fixture as "v" with a Cancelled label (WEB-117)', () => {
+      const cancelledMatch: Match = { ...baseMatch, spurs_score: null, opponent_score: null, cancelled: true };
+
+      render(
+        <MatchNavigation
+          previousMatch={previousMatch}
+          nextMatch={nextMatch}
+          currentMatch={cancelledMatch}
+          headerSizeTier="lg"
+        />
+      );
+
+      expect(screen.getAllByText('v').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Cancelled').length).toBeGreaterThan(0);
+      expect(screen.queryByText(' - ')).not.toBeInTheDocument();
+    });
   });
 
   describe('pending navigation state', () => {

@@ -52,6 +52,22 @@ describe('data/matches', () => {
       expect(result).toEqual([{ id: 'today-1' }, { id: 'future-1' }, { id: 'future-2' }]);
     });
 
+    it('leaves out cancelled fixtures, which are unscored but never coming up (WEB-117)', async () => {
+      currentMockFrom = mockSupabaseFrom({
+        [TABLE]: [
+          { data: [{ id: 'today-1', cancelled: true }], error: null },
+          {
+            data: [{ id: 'future-1' }, { id: 'future-2', cancelled: true }, { id: 'future-3', cancelled: false }],
+            error: null,
+          },
+        ],
+      });
+
+      const result = await getUpcomingMatches(3);
+
+      expect(result.map((match) => match.id)).toEqual(['future-1', 'future-3']);
+    });
+
     it('caps the combined result at the limit even when today + future exceed it', async () => {
       currentMockFrom = mockSupabaseFrom({
         [TABLE]: [

@@ -112,6 +112,11 @@ describe('buildMatchPayload', () => {
     expect(payload.attended).toBe(false);
   });
 
+  it('passes cancelled through, defaulting a missing one to false (WEB-117)', () => {
+    expect(buildMatchPayload({ ...baseForm, cancelled: true }, spursTeam).cancelled).toBe(true);
+    expect(buildMatchPayload({ ...baseForm, cancelled: undefined }, spursTeam).cancelled).toBe(false);
+  });
+
   it('preserves non-empty notes text unchanged', () => {
     const payload = buildMatchPayload({ ...baseForm, notes: 'Great atmosphere' }, spursTeam);
     expect(payload.notes).toBe('Great atmosphere');

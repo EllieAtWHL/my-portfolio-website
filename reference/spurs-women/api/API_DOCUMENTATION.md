@@ -117,7 +117,7 @@ Fetches the latest episode from each Spurs Women related podcast.
 ### 4. Upcoming Matches
 **GET** `/cache/matches/upcoming`
 
-Fetches upcoming Tottenham Hotspur Women matches. Despite the `/cache/` path segment (shared with the internal cache-management routes), this endpoint itself is public and unauthenticated.
+Fetches upcoming Tottenham Hotspur Women matches. Despite the `/cache/` path segment (shared with the internal cache-management routes), this endpoint itself is public and unauthenticated. Cancelled fixtures (`cancelled: true`, called off and never played) are left out.
 
 #### Parameters
 - `limit` (optional): Number of matches to return (default: `3`)
@@ -153,6 +153,7 @@ Fetches upcoming Tottenham Hotspur Women matches. Despite the `/cache/` path seg
       "spurs_score_pens": null,
       "opponent_score_pens": null,
       "attended": false,
+      "cancelled": false,
       "is_home_match": true,
       "is_neutral_venue": false,
       "stadium_id": "5b1e0c2a-7d3f-4e8a-9c61-2f4d8a7b3e10",

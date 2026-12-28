@@ -9,6 +9,8 @@
 // - a penalty shootout does NOT change the result: a match still level after
 //   extra time is a draw in the record, with the shootout reported separately
 //   by getShootoutWinner.
+// - a cancelled fixture (called off, never played) has null scores too, and
+//   so also has no result.
 export type MatchResult = 'W' | 'D' | 'L';
 
 export interface MatchScoreFields {
@@ -18,6 +20,11 @@ export interface MatchScoreFields {
   opponent_score_aet?: number | null;
   spurs_score_pens?: number | null;
   opponent_score_pens?: number | null;
+}
+
+export interface ScorelineFields extends MatchScoreFields {
+  is_home_match: boolean;
+  cancelled?: boolean | null;
 }
 
 /** The deciding score: after extra time when it was played, else 90 minutes. */
@@ -48,4 +55,40 @@ export function getShootoutWinner(match: MatchScoreFields): 'spurs' | 'opponent'
     return null;
   }
   return match.spurs_score_pens > match.opponent_score_pens ? 'spurs' : 'opponent';
+}
+
+/**
+ * The scoreline as a match card or header shows it, home side first: the
+ * 90-minute score with the extra-time or shootout score in brackets beside
+ * each side, and a label for under it ('PENS', 'AET' or 'Cancelled').
+ * A cancelled fixture shows "v" rather than a blank " - ", so it doesn't
+ * look like a result that's still to be filled in.
+ */
+export function getScoreline(match: ScorelineFields): {
+  score: string;
+  label: 'PENS' | 'AET' | 'Cancelled' | null;
+} {
+  if (match.cancelled) {
+    return { score: 'v', label: 'Cancelled' };
+  }
+
+  const side = (spurs: number | null | undefined, opponent: number | null | undefined) =>
+    match.is_home_match
+      ? { home: spurs ?? null, away: opponent ?? null }
+      : { home: opponent ?? null, away: spurs ?? null };
+  const ninety = side(match.spurs_score, match.opponent_score);
+  const aet = side(match.spurs_score_aet, match.opponent_score_aet);
+  const pens = side(match.spurs_score_pens, match.opponent_score_pens);
+
+  const home = ninety.home ?? '';
+  const away = ninety.away ?? '';
+
+  // A shootout score wins over an extra-time one, as only one bracket fits.
+  if (pens.home !== null && pens.away !== null) {
+    return { score: `(${pens.home}) ${home} - ${away} (${pens.away})`, label: 'PENS' };
+  }
+  if (aet.home !== null && aet.away !== null) {
+    return { score: `(${aet.home}) ${home} - ${away} (${aet.away})`, label: 'AET' };
+  }
+  return { score: `${home} - ${away}`, label: null };
 }

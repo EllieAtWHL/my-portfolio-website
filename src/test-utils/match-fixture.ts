@@ -32,6 +32,7 @@ export const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   spurs_score_pens: null,
   opponent_score_pens: null,
   attended: false,
+  cancelled: false,
   is_home_match: true,
   is_neutral_venue: false,
   stadium_id: 'stadium-1',
