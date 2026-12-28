@@ -38,6 +38,7 @@ function from(table: string) {
       return builder;
     },
     order: () => builder,
+    range: () => builder,
     maybeSingle: answer,
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
       answer().then(resolve, reject),
@@ -357,6 +358,39 @@ describe('stadium service', () => {
       expect.objectContaining({ table: 'stadia', op: 'update', values: { spurs_women: false } }),
     ]);
     expect(invalidation.invalidateStadiumCache).toHaveBeenCalled();
+  });
+});
+
+describe('findAllStadiums (WEB-370)', () => {
+  it('returns every ground, Groundhopper-only ones included, with its other names', async () => {
+    respond = (q) =>
+      q.table === 'stadia'
+        ? {
+            data: [
+              { id: UUID_A, name: 'Brisbane Road', slug: 'brisbane-road', city: 'Leyton', spurs_women: true },
+              { id: UUID_B, name: 'Adams Park', slug: 'adams-park', city: 'High Wycombe', spurs_women: false },
+            ],
+          }
+        : {
+            data: [
+              { stadium_id: UUID_A, name: 'Breyer Group Stadium' },
+              { stadium_id: UUID_A, name: 'Brisbane Road' },
+              { stadium_id: UUID_A, name: 'Breyer Group Stadium' },
+            ],
+          };
+
+    expect(await services.findAllStadiums()).toEqual([
+      expect.objectContaining({ id: UUID_A, spurs_women: true, other_names: ['Breyer Group Stadium'] }),
+      expect.objectContaining({ id: UUID_B, spurs_women: false, other_names: [] }),
+    ]);
+    // Not filtered to Spurs Women grounds.
+    expect(queries.find((q) => q.table === 'stadia')?.filters).toEqual([]);
+  });
+
+  it('throws when the read fails, rather than reporting no grounds', async () => {
+    respond = (q) => (q.table === 'stadia' ? { error: { message: 'boom' } } : { data: [] });
+
+    await expect(services.findAllStadiums()).rejects.toThrow();
   });
 });
 

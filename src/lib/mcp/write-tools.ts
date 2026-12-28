@@ -25,6 +25,7 @@ import {
   createPlayerHistory,
   createPlayerStats,
   findPlayerStatsId,
+  createStadium,
   createStadiumName,
   createTeam,
   createMedia,
@@ -36,6 +37,7 @@ import {
   updatePlayer,
   updatePlayerHistory,
   updatePlayerStats,
+  updateStadium,
   updateTeam,
   type ServiceResult,
 } from '@/lib/admin/services';
@@ -157,7 +159,10 @@ const matchStatsShape = {
 const matchDetailsShape = {
   kickoff_time: nullableText('Kick-off time, HH:MM (UK time).'),
   is_neutral_venue: z.boolean().nullable().optional().describe('True for a neutral ground (e.g. a cup final).'),
-  stadium_id: nullableText('Ground id (UUID): the id from search_stadiums, or stadium_id from get_match.'),
+  stadium_id: nullableText(
+    'Ground id (UUID): the id from search_all_stadiums, or stadium_id from get_match. A Groundhopper-only ground ' +
+      'becomes a Spurs Women ground when the match is saved.'
+  ),
   attended: flag('Whether Ellie (the site owner) was at the match. Not the crowd size.'),
   cancelled: flag(
     'True for a fixture that was called off and never played (e.g. one left when 2019/20 was curtailed). ' +
@@ -174,7 +179,7 @@ const createMatchTool = defineTool({
     'Add a Tottenham Hotspur Women fixture or result. ' +
     READ_FIRST +
     ' ' +
-    'Get season_id from list_seasons, opponent_team_id from search_teams, stadium_id from search_stadiums, and ' +
+    'Get season_id from list_seasons, opponent_team_id from search_teams, stadium_id from search_all_stadiums, and ' +
     'competition_id from get_match on an earlier match in the same competition. ' +
     "Check get_upcoming_matches / get_matches_v_team first so you don't add a duplicate. " +
     "Leave scores out for a fixture that hasn't been played: missing scores and stats are saved as null (not 0). " +
@@ -518,11 +523,79 @@ const updateTeamTool = defineTool({
   handler: async ({ team_id, ...changes }) => saved(await updateTeam({ id: team_id, ...changes })),
 });
 
+// Coordinates and the Wikidata id come from the caller's own research (e.g.
+// Wikidata): the tools don't look anything up (WEB-370).
+const stadiumShape = {
+  city: nullableText('Town or city, e.g. "Leyton".'),
+  country: nullableText('Country, e.g. "England".'),
+  address_line_1: nullableText('First line of the address.'),
+  postcode: nullableText('Postcode.'),
+  latitude: z.number().nullable().optional().describe('Latitude in decimal degrees (-90 to 90).'),
+  longitude: z.number().nullable().optional().describe('Longitude in decimal degrees (-180 to 180).'),
+  capacity: nullableCount('Capacity'),
+  opened_date: nullableText('Date the ground opened (YYYY-MM-DD).'),
+  closed_date: nullableText('Date the ground closed (YYYY-MM-DD). Leave out if it is still open.'),
+  home_team_id: z
+    .number()
+    .int()
+    .nullable()
+    .optional()
+    .describe("The club whose home ground it is (integer team id, from search_teams). null = nobody's."),
+  wikidata_qid: nullableText('Wikidata id, e.g. "Q19542".'),
+};
+const STADIUM_SLUG = z
+  .string()
+  .describe('URL slug: lowercase letters, numbers and single hyphens, e.g. "brisbane-road". Must be unique.');
+const SPURS_WOMEN_GROUND =
+  'Whether it is a Spurs Women ground. Leave it out: the ground becomes one by itself when its first match is ' +
+  'saved, and a Spurs Women ground with no matches would show on the stadium pages.';
+
+const createStadiumTool = defineTool({
+  name: 'create_stadium',
+  title: 'Create a ground',
+  description:
+    "Add a new ground. Call search_all_stadiums first (try the town and any sponsor's name) so you don't add a " +
+    'duplicate: it also finds the Groundhopper-only grounds that search_stadiums leaves out. ' +
+    "Returns the new ground's id, for create_match's stadium_id. Leave spurs_women out: the ground stays " +
+    'Groundhopper-only until a match is saved there, then becomes a Spurs Women ground automatically. ' +
+    'Add sponsor or former names afterwards with add_stadium_name. ' +
+    'Then call refresh_cache with "stadiums" and "matches" so the site shows it.',
+  annotations: CREATES,
+  inputSchema: z.object({
+    name: z.string().describe('Current name, e.g. "Brisbane Road".'),
+    slug: STADIUM_SLUG,
+    ...stadiumShape,
+    spurs_women: z.boolean().optional().describe(`${SPURS_WOMEN_GROUND} Default false.`),
+  }),
+  handler: async ({ spurs_women, ...stadium }) =>
+    saved(await createStadium({ ...stadium, spurs_women: spurs_women ?? false })),
+});
+
+const updateStadiumTool = defineTool({
+  name: 'update_stadium',
+  title: 'Update a ground',
+  description:
+    'Correct an existing ground by its id (from search_all_stadiums): coordinates, capacity, address and so on. ' +
+    'Only the fields you pass change; pass null to clear an optional field. ' +
+    'A new sponsored name is a stadium name: use add_stadium_name rather than renaming the ground. ' +
+    "A ground with matches can't stop being a Spurs Women ground. " +
+    'Then call refresh_cache with "stadiums" and "matches".',
+  annotations: OVERWRITES,
+  inputSchema: z.object({
+    stadium_id: recordId('Ground'),
+    name: z.string().optional().describe('Name.'),
+    slug: STADIUM_SLUG.optional(),
+    ...stadiumShape,
+    spurs_women: z.boolean().optional().describe(SPURS_WOMEN_GROUND),
+  }),
+  handler: async ({ stadium_id, ...changes }) => saved(await updateStadium({ id: stadium_id, ...changes })),
+});
+
 const addStadiumNameTool = defineTool({
   name: 'add_stadium_name',
   title: 'Add a stadium name',
   description:
-    'Record a new name for an existing ground, e.g. a new sponsored name. Get stadium_id from search_stadiums ' +
+    'Record a new name for an existing ground, e.g. a new sponsored name. Get stadium_id from search_all_stadiums ' +
     '(its other_names shows the names already recorded). Set valid_from to the date the name took effect. ' +
     'Ending the previous name (its valid_to) is done in the admin UI.',
   annotations: CREATES,
@@ -619,7 +692,8 @@ const refreshCacheTool = defineTool({
     "Clear the site's cached data so pages show the latest saves. Call it once after a batch of writes " +
     "(for example after adding all of a research ticket's media links), not after every write. " +
     'Pass the tags to clear, or leave tags out to clear everything. Writes to media need "media", match ' +
-    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams", team names and colours "teams", "matches", "players" and "stadiums".',
+    'details and scores "matches", player stats "players" and "matches", club history "players" and "teams", team names and colours "teams", "matches", "players" and "stadiums", grounds "stadiums" and "matches", ' +
+    'stadium names "stadium-names", "stadiums" and "matches".',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   inputSchema: z.object({
     tags: z.array(z.enum(CACHE_TAG_VALUES)).min(1).optional().describe('Cache tags to clear. Default: all of them.'),
@@ -653,6 +727,8 @@ export const writeTools: WriteTool[] = [
   updatePlayerHistoryTool,
   createTeamTool,
   updateTeamTool,
+  createStadiumTool,
+  updateStadiumTool,
   addStadiumNameTool,
   addMediaTool,
   updateMediaTool,

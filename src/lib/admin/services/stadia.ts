@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/admin-api';
+import { fetchAllPaginated } from '@/lib/utils/paginate';
 import { invalidateStadiumCache } from '@/lib/data/cache-invalidation';
 import { createCrudService, type CheckContext, type Row } from './crud';
 import { AdminServiceError, fromDatabaseError } from './errors';
@@ -74,3 +75,54 @@ const stadiumService = createCrudService({
 export const createStadium = stadiumService.create;
 export const updateStadium = stadiumService.update;
 export const deleteStadium = stadiumService.remove;
+
+export interface AdminStadiumSummary {
+  id: string;
+  name: string;
+  slug: string;
+  city: string | null;
+  country: string | null;
+  spurs_women: boolean;
+  /** Sponsor and former names from stadium_names, other than the current name. */
+  other_names: string[];
+}
+
+/**
+ * Every ground, Spurs Women and Groundhopper-only alike, with its other names,
+ * for the admin MCP lookup (WEB-370). Read uncached with the service-role
+ * client, unlike the data layer's getAllStadiums (Spurs Women grounds only,
+ * cached), so a ground added earlier in the same session is found too and
+ * isn't added twice. Both tables grow every season, so both are paginated.
+ */
+export async function findAllStadiums(): Promise<AdminStadiumSummary[]> {
+  const [stadia, names] = await Promise.all([
+    fetchAllPaginated<Omit<AdminStadiumSummary, 'other_names'>>((from, to) =>
+      supabaseAdmin
+        .from('stadia')
+        .select('id, name, slug, city, country, spurs_women')
+        .order('name')
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPaginated<{ stadium_id: string; name: string }>((from, to) =>
+      supabaseAdmin
+        .from('stadium_names')
+        .select('stadium_id, name')
+        .order('valid_from', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+  ]);
+  if (stadia.error) throw fromDatabaseError(stadia.error);
+  if (names.error) throw fromDatabaseError(names.error);
+
+  const namesByStadium = new Map<string, Set<string>>();
+  for (const { stadium_id, name } of names.data) {
+    if (!namesByStadium.has(stadium_id)) namesByStadium.set(stadium_id, new Set());
+    namesByStadium.get(stadium_id)!.add(name);
+  }
+  return stadia.data.map((stadium) => ({
+    ...stadium,
+    other_names: [...(namesByStadium.get(stadium.id) ?? [])].filter((name) => name !== stadium.name),
+  }));
+}
