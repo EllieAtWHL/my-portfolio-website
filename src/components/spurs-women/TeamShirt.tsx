@@ -10,7 +10,8 @@ const VIEWBOX_SIZE = 32;
 const BAND = 2.75;
 
 // Each pattern's shapes in the 32x32 box, filled with the secondary colour and
-// clipped to the shirt (WEB-378). Plain has none.
+// clipped to the shirt (WEB-378, WEB-381). Plain has none. The body runs from
+// x 9.5 to 22.5, between the sleeves.
 const PATTERN_SHAPES: Record<Exclude<KitPattern, 'plain'>, ReactNode> = {
   stripes: [9, 14.5, 20].map((x) => <rect key={x} x={x} y={0} width={BAND} height={VIEWBOX_SIZE} />),
   hoops: [10, 15.5, 21].map((y) => <rect key={y} x={0} y={y} width={VIEWBOX_SIZE} height={BAND} />),
@@ -22,6 +23,9 @@ const PATTERN_SHAPES: Record<Exclude<KitPattern, 'plain'>, ReactNode> = {
     </>
   ),
   sash: <path d="M6 4h6l16 24h-6Z" />,
+  centre_band: <rect x={12.5} y={0} width={7} height={VIEWBOX_SIZE} />,
+  centre_stripe: <rect x={14.5} y={0} width={3} height={VIEWBOX_SIZE} />,
+  chest_band: <rect x={0} y={11} width={VIEWBOX_SIZE} height={4.5} />,
 };
 
 interface TeamShirtProps {
