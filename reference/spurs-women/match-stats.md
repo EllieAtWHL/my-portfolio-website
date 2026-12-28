@@ -88,6 +88,16 @@ interface TeamPillProps {
 />
 ```
 
+### TeamShirt Component
+**Location:** `src/components/spurs-women/TeamShirt.tsx`
+
+A generic kit shirt drawn in SVG, standing in for a club crest, which the fan site can't use (WEB-377). Filled with the team's primary colour and outlined in its secondary, both through `getTeamColor`, so a team with no colours gets the same grey as its pill. It's `aria-hidden`, since the team name is always shown beside it.
+
+- `size` is in px (default 32). The outline is 1.5px at 32px and never under one viewBox unit (3px at 96px), so it reads at both sizes.
+- The body is filled inside a `clipPath` with a per-instance id (`useId`), so a kit pattern drawn in the same group stays inside the shirt (patterns: WEB-378).
+
+Used before each pill on the Teams page (32px) and above the pill in the team page header (96px).
+
 ## Utilities
 
 ### Team Color Utility
@@ -179,6 +189,9 @@ The TeamPill component is used in:
 - `src/components/spurs-women/MatchCard.tsx` (match cards)
 - `src/app/spurs-women/teams/[teamId]/TeamClient.tsx`
 - `src/app/spurs-women/teams/page.tsx`
+
+### Teams Page Colour Stripe
+Each card on `/spurs-women/teams` has a 6px stripe down its left edge, primary colour over secondary (white included). The page sets `--team-stripe-top`/`--team-stripe-bottom` on the `Card` (via its `style` prop) from `getTeamColor`, and `.team-card::before` in `spurs-theme.css` draws it, so it lifts with the card on hover and is clipped to its rounded corners. Never put a raw `primary_color` value into CSS: they're Tailwind names like `blue-700`, which the browser drops (the bug WEB-377 fixed).
 
 ## Troubleshooting
 

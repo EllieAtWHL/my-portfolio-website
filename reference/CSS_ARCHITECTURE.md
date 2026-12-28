@@ -152,6 +152,7 @@ design, so applying the same rule to them would be a false positive.
 - **Purpose:** Spurs Women section theme styles
 - **Contains:**
   - `.spurs-wrapper` and other Spurs Women-specific theme classes
+  - `.team-card` (WEB-377): the Teams page cards' two-tone left stripe, a `::before` coloured from the `--team-stripe-top`/`-bottom` custom properties the page sets from `getTeamColor`
   - `.football-loader` (WEB-346): the bouncing-ball page loading state rendered by `FootballLoader` via `AsyncPageShell`. Pure CSS keyframes, tuned through the `--football-loader-*` custom properties on `.football-loader`, and held still under `prefers-reduced-motion`. It has no dark-mode variant because the Spurs Women wrapper is dark in both themes
   - Imported by `src/app/spurs-women/layout.tsx` via `spurs-theme-layer.css` (not `globals.css`, and not directly - see "Cascade Layers" below for why the extra file exists), so it only loads for the `/spurs-women` route tree
 - **Rule:** Only styles used exclusively within the Spurs Women section. Never import this file directly from a `.tsx` file - always go through `spurs-theme-layer.css`.

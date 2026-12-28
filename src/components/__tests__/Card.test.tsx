@@ -250,4 +250,15 @@ describe('Card Component', () => {
     expect(screen.getByText('Card description')).toBeInTheDocument();
     expect(screen.getByText('Card Button')).toBeInTheDocument();
   });
+
+  it('passes inline styles through, e.g. custom properties a variant reads', () => {
+    render(
+      <Card variant="spursAccent" style={{ '--team-stripe-top': '#1d4ed8' } as React.CSSProperties}>
+        <p>Styled card</p>
+      </Card>
+    );
+
+    const card = screen.getByText('Styled card').closest('[class*="--card-radius"]') as HTMLElement;
+    expect(card.style.getPropertyValue('--team-stripe-top')).toBe('#1d4ed8');
+  });
 });

@@ -1,16 +1,23 @@
 import { render, screen } from '@testing-library/react';
 import TeamsPage from '../page';
 import { getTeamsWithMatchCounts } from '@/lib/data';
+import { getTeamColor } from '@/lib/utils/team-colors';
 
 jest.mock('@/lib/data', () => ({ getTeamsWithMatchCounts: jest.fn() }));
 jest.mock('@/lib/metadata', () => ({ generatePageMetadata: jest.fn() }));
 
-const team = (id: number, name: string, match_count: number) => ({
+const team = (
+  id: number,
+  name: string,
+  match_count: number,
+  primary_color: string | null = null,
+  secondary_color: string | null = null
+) => ({
   id,
   name,
   short_name: null,
-  primary_color: null,
-  secondary_color: null,
+  primary_color,
+  secondary_color,
   is_tottenham: false,
   match_count,
 });
@@ -32,6 +39,40 @@ describe('TeamsPage', () => {
     expect(screen.queryByText('No matches')).not.toBeInTheDocument();
     expect(screen.getByText('1 match')).toBeInTheDocument();
     expect(screen.getByText('30 matches')).toBeInTheDocument();
+  });
+
+  it("draws each card's stripe and shirt in its own colours, resolved through getTeamColor, white included", async () => {
+    (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue([
+      team(2, 'Chelsea', 30, 'blue-700', 'white'),
+      team(4, 'Arsenal', 1, 'white', 'red-600'),
+      // No colours stored: the same fallback as TeamPill.
+      team(5, 'Brighton', 2),
+    ]);
+
+    render(await TeamsPage());
+
+    const cards = screen.getAllByRole('link').map((link) => link.firstElementChild as HTMLElement);
+    const stripes = cards.map((card) => [
+      card.style.getPropertyValue('--team-stripe-top'),
+      card.style.getPropertyValue('--team-stripe-bottom'),
+    ]);
+    expect(stripes).toEqual([
+      [getTeamColor('white'), getTeamColor('red-600')],
+      [getTeamColor(undefined), getTeamColor(undefined)],
+      [getTeamColor('blue-700'), getTeamColor('white')],
+    ]);
+    cards.forEach((card) => {
+      // The stripe is the card's own ::before, so it lifts with it on hover.
+      expect(card).toHaveClass('spurs-accent-card', 'team-card', 'hover-enabled');
+      expect(card.style.borderTop).toBe('');
+      expect(card.parentElement?.style.borderTop).toBe('');
+    });
+
+    // The shirt sits before the pill.
+    const arsenalCard = cards[0];
+    const shirt = arsenalCard.querySelector('[data-testid="team-shirt"]');
+    expect(shirt?.querySelector('g rect')).toHaveAttribute('fill', getTeamColor('white'));
+    expect(shirt?.compareDocumentPosition(screen.getByText('Arsenal'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('shows the empty message when no team has played Spurs', async () => {
