@@ -310,3 +310,66 @@ export function getTeamColor(colorName?: string): string {
 
   return colorMap[colorName] || '#6b7280'; // Default to gray if not found
 }
+
+// Relative luminance of a #rrggbb colour, per WCAG 2.
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two #rrggbb colours, from 1 to 21. */
+export function contrastRatio(a: string, b: string): number {
+  const [darker, lighter] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// Whichever of white or black contrasts more with a colour.
+function contrastingNeutral(color: string): string {
+  const white = '#ffffff';
+  const black = '#000000';
+  return contrastRatio(color, white) >= contrastRatio(color, black) ? white : black;
+}
+
+// WCAG AA for normal-size text, which the pills are (WEB-69).
+const MIN_TEXT_CONTRAST = 4.5;
+
+/**
+ * The text colour for a team pill: the team's secondary colour when it reads
+ * on the primary, otherwise whichever of white or black reads better (WEB-69).
+ */
+export function teamPillTextColor(primaryColor?: string | null, secondaryColor?: string | null): string {
+  const background = getTeamColor(primaryColor || undefined);
+  const text = getTeamColor(secondaryColor || undefined);
+  if (contrastRatio(background, text) >= MIN_TEXT_CONTRAST) return text;
+  return contrastingNeutral(background);
+}
+
+// Below this, two bars side by side read as the same colour: white against
+// white is 1, red-600 against red-700 is about 1.3 (WEB-69).
+const MIN_BAR_CONTRAST = 1.5;
+
+/** The colour fields of a `teams` row. */
+export interface TeamColors {
+  primary_color?: string | null;
+  secondary_color?: string | null;
+}
+
+/**
+ * The two teams' colours for side-by-side match stat bars. Each team uses its
+ * primary colour, unless the two clash, when the away team changes to its
+ * secondary colour, as an away team changes kit, or to white or black if that
+ * clashes too (WEB-69).
+ */
+export function matchBarColors(home?: TeamColors | null, away?: TeamColors | null): { home: string; away: string } {
+  const homeColor = getTeamColor(home?.primary_color || undefined);
+  const awayPrimary = getTeamColor(away?.primary_color || undefined);
+  if (contrastRatio(homeColor, awayPrimary) >= MIN_BAR_CONTRAST) return { home: homeColor, away: awayPrimary };
+  const awaySecondary = getTeamColor(away?.secondary_color || undefined);
+  if (contrastRatio(homeColor, awaySecondary) >= MIN_BAR_CONTRAST) return { home: homeColor, away: awaySecondary };
+  // Both away colours clash (or are missing), so use whichever of white or
+  // black stands out more against the home colour.
+  return { home: homeColor, away: contrastingNeutral(homeColor) };
+}

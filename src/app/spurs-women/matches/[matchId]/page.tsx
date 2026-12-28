@@ -148,8 +148,8 @@ export default async function MatchDetailPage({ params }: PageProps) {
         <MatchStats
           homeTeam={match.home_team?.name}
           awayTeam={match.away_team?.name}
-          homeTeamColor={match.home_team?.primary_color || 'blue'}
-          awayTeamColor={match.away_team?.primary_color || 'gray'}
+          homeTeamColors={match.home_team}
+          awayTeamColors={match.away_team}
           possession={
             match.home_possession !== null && match.away_possession !== null
               ? { home: match.home_possession, away: match.away_possession }

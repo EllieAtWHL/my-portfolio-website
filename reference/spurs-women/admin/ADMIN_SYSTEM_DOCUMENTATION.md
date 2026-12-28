@@ -146,6 +146,12 @@ constraint, and index, not just the ones the admin UI touches - see
   - `primary_color` (string, nullable)
   - `secondary_color` (string, nullable)
   - `kit_pattern` (string, default `plain`): one of `plain`, `stripes`, `hoops`, `halves`, `sleeves` (contrasting sleeves), `sash`, `centre_band` (one broad vertical panel), `centre_stripe` (one narrow vertical stripe) or `chest_band` (one horizontal band across the chest), enforced by the `teams_kit_pattern_check` constraint. Drawn on the team's shirt icon in the secondary colour over the primary ([WEB-378](https://eleanormatthewman.atlassian.net/browse/WEB-378), [WEB-381](https://eleanormatthewman.atlassian.net/browse/WEB-381)). Set in the admin Team form's Kit Pattern select or with the admin MCP `create_team`/`update_team`; the teams service refuses any other value with a 400. The allowed list lives in `src/lib/utils/kit-patterns.ts`
+- **Choosing a team's colours and kit** ([WEB-69](https://eleanormatthewman.atlassian.net/browse/WEB-69)):
+  - Describe the club's current **home** kit. The site has no away kits, and no crests either: club badges are official branding, which this unofficial fan site doesn't use.
+  - `primary_color` is the shirt's main colour, filling the shirt icon, the team pill and the match stat bars. `secondary_color` is its main contrasting colour (stripes, sleeves, trim), used for the kit pattern, the pill text and the second half of the Teams page side stripe.
+  - Pick values from the admin colour picker (a Tailwind name like `red-600`, or `white`/`black`). Anything else isn't in `getTeamColor`'s map (`src/lib/utils/team-colors.ts`) and quietly draws the default grey. The one deliberate exception is `gray` / `white`, the marker for "colours not found yet": leave a team on it rather than guess, so it's easy to spot and revisit (Linderud-Grei, Shanghai Shengli and Union TSV Kirchberg, as of WEB-69). For a club's red, `red-600` is the usual choice, and `red-700` for a darker one. For navy, use `blue-900`.
+  - Set `kit_pattern` only when the pattern is what people recognise the kit by (Sunderland's stripes, Arsenal's white sleeves). Otherwise leave it `plain`.
+  - You don't need to check contrast by hand. A team pill falls back to white or black text when the secondary colour doesn't reach 4.5:1 on the primary (`teamPillTextColor`). When both teams' primaries clash in the match stat bars (e.g. both in white), the away team's bar switches to its secondary colour (`matchBarColors`).
 
 ### Player
 - **Table**: `players`

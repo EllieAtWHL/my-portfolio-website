@@ -1,5 +1,5 @@
 import { Card } from '@/components/Card';
-import { getTeamColor } from '@/lib/utils/team-colors';
+import { matchBarColors, type TeamColors } from '@/lib/utils/team-colors';
 
 interface MatchStatsProps {
   possession?: {
@@ -22,8 +22,8 @@ interface MatchStatsProps {
   };
   homeTeam?: string;
   awayTeam?: string;
-  homeTeamColor?: string;
-  awayTeamColor?: string;
+  homeTeamColors?: TeamColors | null;
+  awayTeamColors?: TeamColors | null;
 }
 
 const StatCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -33,11 +33,15 @@ const StatCard = ({ title, children }: { title: string; children: React.ReactNod
   </Card>
 );
 
-export default function MatchStats({ possession, shots, corners, homeTeamColor, awayTeamColor }: MatchStatsProps) {
+export default function MatchStats({ possession, shots, corners, homeTeamColors, awayTeamColors }: MatchStatsProps) {
   // If no stats data, don't render
   if (!possession && !shots && !corners) {
     return null;
   }
+
+  // Clashing colours (e.g. both teams in white) would make the two bars look
+  // the same, so the away team changes colour (WEB-69).
+  const barColors = matchBarColors(homeTeamColors, awayTeamColors);
 
   return (
     <div className="mb-6">
@@ -59,14 +63,14 @@ export default function MatchStats({ possession, shots, corners, homeTeamColor, 
                   className="rounded-full h-3 transition-colors"
                   style={{
                     width: `${possession.home}%`,
-                    backgroundColor: getTeamColor(homeTeamColor),
+                    backgroundColor: barColors.home,
                   }}
                 />
                 <div
                   className="rounded-full h-3 transition-colors"
                   style={{
                     width: `${possession.away}%`,
-                    backgroundColor: getTeamColor(awayTeamColor),
+                    backgroundColor: barColors.away,
                   }}
                 />
               </div>
@@ -93,14 +97,14 @@ export default function MatchStats({ possession, shots, corners, homeTeamColor, 
                   className="rounded-full h-3 transition-colors"
                   style={{
                     width: `${(shots.home.onTarget / Math.max(shots.home.onTarget, shots.away.onTarget)) * 100}%`,
-                    backgroundColor: getTeamColor(homeTeamColor),
+                    backgroundColor: barColors.home,
                   }}
                 />
                 <div
                   className="rounded-full h-3 transition-colors"
                   style={{
                     width: `${(shots.away.onTarget / Math.max(shots.home.onTarget, shots.away.onTarget)) * 100}%`,
-                    backgroundColor: getTeamColor(awayTeamColor),
+                    backgroundColor: barColors.away,
                   }}
                 />
               </div>
@@ -122,14 +126,14 @@ export default function MatchStats({ possession, shots, corners, homeTeamColor, 
                   className="rounded-full h-3 transition-colors"
                   style={{
                     width: `${(corners.home / Math.max(corners.home, corners.away)) * 100}%`,
-                    backgroundColor: getTeamColor(homeTeamColor),
+                    backgroundColor: barColors.home,
                   }}
                 />
                 <div
                   className="rounded-full h-3 transition-colors"
                   style={{
                     width: `${(corners.away / Math.max(corners.home, corners.away)) * 100}%`,
-                    backgroundColor: getTeamColor(awayTeamColor),
+                    backgroundColor: barColors.away,
                   }}
                 />
               </div>

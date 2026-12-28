@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { getTeamColor } from '../team-colors';
+import { contrastRatio, getTeamColor, matchBarColors, teamPillTextColor } from '../team-colors';
 
 describe('Team Colors Utils', () => {
   describe('getTeamColor', () => {
@@ -116,5 +116,85 @@ describe('Team Colors Utils', () => {
       expect(getTeamColor('blue-600')).toBe('#2563eb');
       expect(getTeamColor('green-700')).toBe('#15803d');
     });
+  });
+});
+
+describe('contrastRatio', () => {
+  it('is 21 for black on white and 1 for a colour on itself', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#ef4444', '#ef4444')).toBe(1);
+  });
+});
+
+describe('teamPillTextColor', () => {
+  it("keeps the team's secondary colour when it reads on the primary", () => {
+    // Tottenham: blue-900 on white.
+    expect(teamPillTextColor('white', 'blue-900')).toBe('#1e3a8a');
+  });
+
+  it('falls back to white when the secondary is too faint on a dark primary', () => {
+    // Black on red-700 is 3.25:1; white on red-700 reads.
+    expect(teamPillTextColor('red-700', 'black')).toBe('#ffffff');
+  });
+
+  it('falls back to black when that reads better', () => {
+    // Red-700 on yellow-400 is under 4.5:1; black on yellow reads.
+    expect(teamPillTextColor('yellow-400', 'red-700')).toBe('#000000');
+  });
+
+  it('meets 4.5:1 for every mapped pair it changes', () => {
+    for (const [primary, secondary] of [
+      ['red-600', 'white'],
+      ['sky-600', 'white'],
+      ['blue-900', 'red-400'],
+      ['purple-900', 'orange-500'],
+    ]) {
+      expect(contrastRatio(getTeamColor(primary), teamPillTextColor(primary, secondary))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('copes with missing colours', () => {
+    expect(teamPillTextColor(null, undefined)).toMatch(/^#(ffffff|000000)$/);
+  });
+});
+
+describe('matchBarColors', () => {
+  const spurs = { primary_color: 'white', secondary_color: 'blue-900' };
+
+  it("uses each team's primary colour when they don't clash", () => {
+    expect(matchBarColors(spurs, { primary_color: 'red-600', secondary_color: 'white' })).toEqual({
+      home: '#f3f4f6',
+      away: '#dc2626',
+    });
+  });
+
+  it('changes the away team to its secondary colour when the primaries clash', () => {
+    const fulham = { primary_color: 'white', secondary_color: 'black' };
+    expect(matchBarColors(fulham, spurs)).toEqual({ home: '#f3f4f6', away: '#1e3a8a' });
+    expect(matchBarColors(spurs, fulham)).toEqual({ home: '#f3f4f6', away: '#000000' });
+  });
+
+  it('treats close shades as a clash', () => {
+    expect(
+      matchBarColors(
+        { primary_color: 'red-600', secondary_color: 'white' },
+        { primary_color: 'red-700', secondary_color: 'black' }
+      ).away
+    ).toBe('#000000');
+  });
+
+  it('falls back to white or black when both away colours clash', () => {
+    expect(
+      matchBarColors(
+        { primary_color: 'white', secondary_color: 'black' },
+        { primary_color: 'gray-100', secondary_color: 'white' }
+      ).away
+    ).toBe('#000000');
+  });
+
+  it('copes with a missing team', () => {
+    // Both default to grey, so the away bar falls back to white.
+    expect(matchBarColors(null, undefined)).toEqual({ home: '#6b7280', away: '#ffffff' });
   });
 });
