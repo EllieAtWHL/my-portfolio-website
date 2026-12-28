@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { StadiumForm } from '../StadiumForm';
 
@@ -50,7 +51,7 @@ describe('StadiumForm', () => {
 
     fireEvent.change(screen.getByLabelText(/Stadium Name/i), { target: { value: 'New Name' } });
 
-    expect(setStadiumForm).toHaveBeenCalledWith({ ...baseForm, name: 'New Name' });
+    expect(setStadiumForm).toHaveBeenCalledWith({ ...baseForm, name: 'New Name', slug: 'new-name' });
   });
 
   it('calls setStadiumForm when capacity changes', () => {
@@ -119,5 +120,100 @@ describe('StadiumForm', () => {
     fireEvent.click(checkbox);
 
     expect(setStadiumForm).toHaveBeenCalledWith(expect.objectContaining({ spurs_women: false }));
+  });
+
+  describe('slug auto-fill (WEB-371)', () => {
+    const emptyForm = { ...baseForm, name: '', slug: '' };
+
+    // Holds the form state the way useStadiumsAdmin does, so typing is followed
+    // through several changes.
+    function StatefulForm(props: Partial<React.ComponentProps<typeof StadiumForm>>) {
+      const [form, setForm] = useState<React.ComponentProps<typeof StadiumForm>['stadiumForm']>(
+        props.stadiumForm ?? emptyForm
+      );
+      return <StadiumForm {...baseProps} {...props} stadiumForm={form} setStadiumForm={setForm} />;
+    }
+
+    const typeName = (value: string) => fireEvent.change(screen.getByLabelText(/Stadium Name/i), { target: { value } });
+    const typeSlug = (value: string) => fireEvent.change(screen.getByLabelText(/^Slug/i), { target: { value } });
+    const slugField = () => screen.getByLabelText(/^Slug/i);
+
+    it('fills the slug from the name while adding a stadium', () => {
+      render(<StatefulForm />);
+
+      typeName('Twerton');
+      expect(slugField()).toHaveValue('twerton');
+      typeName('Twerton Park');
+      expect(slugField()).toHaveValue('twerton-park');
+      typeName("St Andrew's Stadium");
+      expect(slugField()).toHaveValue('st-andrews-stadium');
+    });
+
+    it('stops following the name once the slug is edited by hand', () => {
+      render(<StatefulForm />);
+
+      typeName('Memorial Stadium');
+      typeSlug('memorial-stadium-bristol');
+      typeName('The Memorial Stadium');
+
+      expect(slugField()).toHaveValue('memorial-stadium-bristol');
+      expect(screen.getByLabelText(/Stadium Name/i)).toHaveValue('The Memorial Stadium');
+    });
+
+    it('follows the name again after the slug is cleared', () => {
+      render(<StatefulForm />);
+
+      typeName('Memorial Stadium');
+      typeSlug('custom');
+      typeSlug('');
+      typeName('Memorial Ground');
+
+      expect(slugField()).toHaveValue('memorial-ground');
+    });
+
+    it('never changes the slug when editing an existing stadium', () => {
+      render(<StatefulForm isStadiumEditMode editingStadiumId="stadium-1" stadiumForm={baseForm} />);
+
+      typeName('Tottenham Hotspur Stadium London');
+      expect(slugField()).toHaveValue('tottenham-hotspur-stadium');
+
+      typeSlug('');
+      typeName('Renamed Ground');
+      expect(slugField()).toHaveValue('');
+    });
+
+    it('keeps the slug editable', () => {
+      render(<StatefulForm />);
+
+      typeSlug('anything-i-like');
+
+      expect(slugField()).toHaveValue('anything-i-like');
+    });
+
+    const existing = [
+      { id: 'stadium-1', name: 'Tottenham Hotspur Stadium', slug: 'tottenham-hotspur-stadium' },
+      { id: 'stadium-2', name: 'Twerton Park', slug: 'twerton-park' },
+    ];
+
+    it('says when the slug is already used by another ground', () => {
+      render(<StatefulForm stadiums={existing} />);
+
+      typeName('Twerton Park');
+
+      expect(screen.getByText(/Already used by Twerton Park/)).toBeInTheDocument();
+      expect(slugField()).toHaveAttribute('aria-describedby', 'stadium-slug-taken');
+
+      typeSlug('twerton-park-bath');
+      expect(screen.queryByText(/Already used by/)).not.toBeInTheDocument();
+      expect(slugField()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it("doesn't flag the stadium being edited as using its own slug", () => {
+      render(
+        <StatefulForm stadiums={existing} isStadiumEditMode editingStadiumId="stadium-1" stadiumForm={baseForm} />
+      );
+
+      expect(screen.queryByText(/Already used by/)).not.toBeInTheDocument();
+    });
   });
 });

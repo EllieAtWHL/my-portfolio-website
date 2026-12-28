@@ -34,6 +34,7 @@ interface TextInputProps {
   required?: boolean;
   className?: string;
   placeholder?: string;
+  describedBy?: string;
 }
 
 export function TextInput({
@@ -45,6 +46,7 @@ export function TextInput({
   required = false,
   className = '',
   placeholder,
+  describedBy,
 }: TextInputProps) {
   return (
     <input
@@ -55,6 +57,7 @@ export function TextInput({
       onChange={(e) => onChange(e.target.value || undefined)}
       required={required}
       aria-required={required}
+      aria-describedby={describedBy}
       placeholder={placeholder}
       className={`w-full p-2 bg-[var(--spurs-field-bg)] border border-[var(--spurs-input-border)] rounded-[var(--corner-md)] text-[var(--spurs-input-text)] spurs-text ${className}`}
     />

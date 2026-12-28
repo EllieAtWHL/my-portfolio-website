@@ -9,6 +9,13 @@
  * whether it's new or already in `stadia` - never overwriting existing data.
  */
 
+const path = require('path');
+const { createJiti } = require('jiti');
+
+// The same slug helper the admin stadium form uses (WEB-371), not a copy. It's
+// TypeScript, so jiti compiles it; the sync call keeps planImport synchronous.
+const { slugify } = createJiti(__filename)(path.join(__dirname, '../../src/lib/utils/slug.ts'));
+
 const LINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/;
 
 function stripRefs(text) {
@@ -121,17 +128,6 @@ function parseStadiumTable(wikitext) {
 // "Memorial Stadium". The disambiguator is Wikipedia's, not the ground's name.
 function cleanStadiumName(title) {
   return title.replace(/\s*\([^)]*\)\s*$/, '').trim();
-}
-
-function slugify(name) {
-  return name
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }
 
 function distanceKm(a, b) {
