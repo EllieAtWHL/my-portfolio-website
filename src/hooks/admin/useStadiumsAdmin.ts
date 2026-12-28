@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
 import { callAdminApi, createEntityAndReload, describeAdminError } from '@/lib/api-client';
 import type { Stadium, StadiumName } from '@/types/spurs-women-admin';
@@ -17,7 +17,9 @@ const emptyStadiumForm: Partial<Stadium> = {
   latitude: null,
   longitude: null,
   home_team_id: null,
-  spurs_women: true,
+  // Unticked: a ground added ahead of its matches shouldn't show on the public
+  // stadium pages yet. Saving its first match ticks it (WEB-224 trigger).
+  spurs_women: false,
 };
 
 const emptyStadiumNameForm: Partial<StadiumName> = {
@@ -88,29 +90,43 @@ export function useStadiumsAdmin({
   const [stadiumNameForm, setStadiumNameForm] = useState<Partial<StadiumName>>(emptyStadiumNameForm);
   const [stadiumNameFormError, setStadiumNameFormError] = useState<string | null>(null);
 
-  const handleCancelEditStadium = useCallback(() => {
+  const [relatedLoading, setRelatedLoading] = useState(false);
+  // Bumped on every open/close, so a related-records fetch for a stadium
+  // that's no longer open can't overwrite the one that is.
+  const relatedRequest = useRef(0);
+
+  // Leaves edit mode and empties the form. Shared by Cancel, "+ New Stadium"
+  // and the tab-change reset, so none of them carry the last record's values
+  // into a new one (WEB-372).
+  const clearStadiumForm = useCallback(() => {
+    relatedRequest.current += 1;
     setIsStadiumEditMode(false);
-    setShowStadiumForm(false);
     setEditingStadiumId(null);
     setStadiumForm(emptyStadiumForm);
+    setStadiumEditTab('details');
+    setRelatedStadiumNames([]);
+    setRelatedLoading(false);
   }, []);
 
+  const handleCancelEditStadium = useCallback(() => {
+    clearStadiumForm();
+    setShowStadiumForm(false);
+  }, [clearStadiumForm]);
+
+  const openNewStadium = useCallback(() => {
+    clearStadiumForm();
+    setShowStadiumForm(true);
+  }, [clearStadiumForm]);
+
   const handleEditStadium = useCallback(async (stadium: Stadium) => {
+    const request = ++relatedRequest.current;
     setIsStadiumEditMode(true);
     setShowStadiumForm(true);
     setEditingStadiumId(stadium.id);
     setStadiumEditTab('details');
     window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
-
-    try {
-      const stadiumNamesRes = await callAdminApi('stadium-names', 'GET');
-      if (stadiumNamesRes.data) {
-        const allStadiumNames = stadiumNamesRes.data as StadiumName[];
-        setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === stadium.id));
-      }
-    } catch (error) {
-      console.error('Error fetching related records:', error);
-    }
+    // Filled from the table's row straight away, not after the related-records
+    // fetch below, so the form never shows empty fields while it loads (WEB-373).
     setStadiumForm({
       name: stadium.name,
       slug: stadium.slug,
@@ -125,6 +141,20 @@ export function useStadiumsAdmin({
       home_team_id: stadium.home_team_id,
       spurs_women: stadium.spurs_women !== false,
     });
+    setRelatedStadiumNames([]);
+    setRelatedLoading(true);
+
+    try {
+      const stadiumNamesRes = await callAdminApi('stadium-names', 'GET');
+      if (request !== relatedRequest.current) return;
+      if (stadiumNamesRes.data) {
+        const allStadiumNames = stadiumNamesRes.data as StadiumName[];
+        setRelatedStadiumNames(allStadiumNames.filter((sn) => sn.stadium_id === stadium.id));
+      }
+    } catch (error) {
+      console.error('Error fetching related records:', error);
+    }
+    if (request === relatedRequest.current) setRelatedLoading(false);
   }, []);
 
   const handleDeleteStadium = useCallback(
@@ -323,12 +353,9 @@ export function useStadiumsAdmin({
   }, [stadiumNameForm, editingStadiumNameId, editingStadiumId, setLoading, showMessage, closeStadiumNameModal]);
 
   const resetTabState = useCallback(() => {
-    setIsStadiumEditMode(false);
-    setEditingStadiumId(null);
-    setShowStadiumForm(false);
-    search.setCurrentPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    handleCancelEditStadium();
+    setCurrentPage(1);
+  }, [handleCancelEditStadium, setCurrentPage]);
 
   return {
     ...search,
@@ -344,6 +371,8 @@ export function useStadiumsAdmin({
     stadiumEditTab,
     setStadiumEditTab,
     relatedStadiumNames,
+    relatedLoading,
+    openNewStadium,
     handleEditStadium,
     handleCancelEditStadium,
     handleDeleteStadium,

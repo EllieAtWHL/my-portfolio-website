@@ -154,6 +154,41 @@ describe('useTeamsAdmin', () => {
     expect(result.current.editingTeamId).toBeNull();
     expect(result.current.showTeamForm).toBe(false);
     expect(result.current.currentPage).toBe(1);
+    // The opened team's values don't carry over into the next "+ New" (WEB-372).
+    expect(result.current.teamForm).toEqual(EMPTY_TEAM_FORM);
+  });
+
+  describe('openNewTeam (WEB-372)', () => {
+    it('leaves edit mode and opens an empty form while a team is open', () => {
+      const { result } = setup();
+
+      act(() => result.current.handleEditTeam(spurs));
+      act(() => result.current.openNewTeam());
+
+      expect(result.current.isTeamEditMode).toBe(false);
+      expect(result.current.editingTeamId).toBeNull();
+      expect(result.current.showTeamForm).toBe(true);
+      expect(result.current.teamForm).toEqual(EMPTY_TEAM_FORM);
+    });
+
+    it('opens an empty form after a team is saved', async () => {
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ data: spurs }) })
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [spurs] }) });
+      const { result } = setup();
+
+      act(() => result.current.openNewTeam());
+      act(() =>
+        result.current.setTeamForm({ ...EMPTY_TEAM_FORM, kit_pattern: 'plain', name: 'New Team', short_name: 'NEW' })
+      );
+      await act(async () => {
+        await result.current.handleTeamSubmit(preventDefault);
+      });
+      act(() => result.current.openNewTeam());
+
+      expect(result.current.showTeamForm).toBe(true);
+      expect(result.current.teamForm).toEqual(EMPTY_TEAM_FORM);
+    });
   });
 
   describe('search filtering', () => {

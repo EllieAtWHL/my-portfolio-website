@@ -1276,6 +1276,63 @@ describe('useMatchesAdmin', () => {
       expect(result.current.editingMatchId).toBe(null);
       expect(result.current.showMatchForm).toBe(false);
       expect(result.current.currentPage).toBe(1);
+      // The opened match's values don't carry over into the next "+ New" (WEB-372).
+      expect(result.current.matchForm).toEqual(emptyMatchForm);
+      expect(result.current.relatedMedia).toEqual([]);
+      expect(result.current.relatedPlayerStats).toEqual([]);
+    });
+  });
+
+  describe('openNewMatch (WEB-372)', () => {
+    it('leaves edit mode and opens an empty form while a match is open on Related Records', async () => {
+      mockCallAdminApi
+        .mockResolvedValueOnce({ data: [{ ...emptyMediaForm, id: 'media-1', match_id: match.id }] })
+        .mockResolvedValueOnce({ data: [{ id: 'ps-1', match_id: match.id, player_id: 'p-1' }] });
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditMatch(match);
+      });
+      act(() => result.current.setMatchEditTab('related'));
+      act(() => result.current.setShowStatsSection(true));
+
+      act(() => result.current.openNewMatch());
+
+      expect(result.current.isEditMode).toBe(false);
+      expect(result.current.editingMatchId).toBeNull();
+      expect(result.current.showMatchForm).toBe(true);
+      expect(result.current.matchEditTab).toBe('details');
+      expect(result.current.showStatsSection).toBe(false);
+      expect(result.current.matchForm).toEqual(emptyMatchForm);
+      expect(result.current.relatedMedia).toEqual([]);
+      expect(result.current.relatedPlayerStats).toEqual([]);
+    });
+  });
+
+  describe('related records loading (WEB-373)', () => {
+    it('fills the form straight away and shows the related lists as loading until they arrive', async () => {
+      let resolveMedia!: (value: unknown) => void;
+      let resolveStats!: (value: unknown) => void;
+      mockCallAdminApi
+        .mockReturnValueOnce(new Promise((resolve) => (resolveMedia = resolve)))
+        .mockReturnValueOnce(new Promise((resolve) => (resolveStats = resolve)));
+      const { result } = setup();
+
+      let editing!: Promise<void>;
+      act(() => {
+        editing = result.current.handleEditMatch(match);
+      });
+
+      expect(result.current.matchForm.date).toBe(match.date);
+      expect(result.current.relatedLoading).toBe(true);
+
+      await act(async () => {
+        resolveMedia({ data: [] });
+        resolveStats({ data: [] });
+        await editing;
+      });
+
+      expect(result.current.relatedLoading).toBe(false);
     });
   });
 });

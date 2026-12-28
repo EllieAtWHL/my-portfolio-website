@@ -32,9 +32,11 @@ export function FormWrapper({
         <h2 className="text-2xl font-semibold spurs-text">
           {isEditMode && editingId ? `Edit ${title}` : `Add New ${title}`}
         </h2>
-        {isEditMode && editingId && (
+        {/* Cancel shows on a new form too: the tab's "+ New" button no longer
+            toggles into "Cancel", so this is how a new form closes (WEB-372). */}
+        {(onCancel || (isEditMode && editingId && onDelete)) && (
           <div className="flex gap-2">
-            {onDelete && (
+            {isEditMode && editingId && onDelete && (
               <Button variant="secondary" size="sm" onClick={onDelete}>
                 Delete
               </Button>

@@ -901,4 +901,115 @@ describe('usePlayersAdmin', () => {
     expect(result.current.showPlayerForm).toBe(false);
     expect(result.current.currentPage).toBe(1);
   });
+
+  it('resetTabState empties the form, so the opened player doesn\'t carry into the next "+ New" (WEB-372)', async () => {
+    mockCallAdminApi.mockResolvedValueOnce({ data: [statsAlice] }).mockResolvedValueOnce({ data: [history] });
+    const { result } = setup();
+
+    await act(async () => {
+      await result.current.handleEditPlayer(alice);
+    });
+    act(() => result.current.resetTabState());
+    act(() => result.current.openNewPlayer());
+
+    expect(result.current.playerForm).toEqual(emptyPlayerFormShape);
+    expect(result.current.relatedPlayerStatsForPlayer).toEqual([]);
+    expect(result.current.relatedPlayerHistory).toEqual([]);
+  });
+
+  describe('openNewPlayer (WEB-372)', () => {
+    it('leaves edit mode and opens an empty form while a player is open on Related Records', async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: [statsAlice] }).mockResolvedValueOnce({ data: [history] });
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditPlayer(alice);
+      });
+      act(() => result.current.setPlayerEditTab('related'));
+
+      act(() => result.current.openNewPlayer());
+
+      expect(result.current.isPlayerEditMode).toBe(false);
+      expect(result.current.editingPlayerId).toBeNull();
+      expect(result.current.showPlayerForm).toBe(true);
+      expect(result.current.playerEditTab).toBe('details');
+      expect(result.current.playerForm).toEqual(emptyPlayerFormShape);
+      expect(result.current.relatedPlayerStatsForPlayer).toEqual([]);
+      expect(result.current.relatedPlayerHistory).toEqual([]);
+    });
+
+    it('opens an empty form after a player is saved', async () => {
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ data: alice }) })
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [alice] }) });
+      const { result } = setup();
+
+      act(() => result.current.openNewPlayer());
+      act(() => result.current.setPlayerForm({ ...emptyPlayerFormShape, first_name: 'New', last_name: 'Player' }));
+      await act(async () => {
+        await result.current.handlePlayerSubmit(fakeEvent);
+      });
+      act(() => result.current.openNewPlayer());
+
+      expect(result.current.showPlayerForm).toBe(true);
+      expect(result.current.playerForm).toEqual(emptyPlayerFormShape);
+    });
+  });
+
+  describe('related records loading (WEB-373)', () => {
+    it('fills the form before the stats and history arrive, and shows them as loading until then', async () => {
+      let resolveStats!: (value: unknown) => void;
+      let resolveHistory!: (value: unknown) => void;
+      mockCallAdminApi
+        .mockReturnValueOnce(new Promise((resolve) => (resolveStats = resolve)))
+        .mockReturnValueOnce(new Promise((resolve) => (resolveHistory = resolve)));
+      const { result } = setup();
+
+      let editing!: Promise<void>;
+      act(() => {
+        editing = result.current.handleEditPlayer(alice);
+      });
+
+      expect(result.current.playerForm.first_name).toBe('Alice');
+      expect(result.current.playerForm.last_name).toBe('Smith');
+      expect(result.current.relatedLoading).toBe(true);
+
+      await act(async () => {
+        resolveStats({ data: [statsAlice, statsBob] });
+        resolveHistory({ data: [history, historyOther] });
+        await editing;
+      });
+
+      expect(result.current.relatedLoading).toBe(false);
+      expect(result.current.relatedPlayerStatsForPlayer).toEqual([statsAlice]);
+      expect(result.current.relatedPlayerHistory).toEqual([history]);
+    });
+
+    it("ignores a player's records that arrive after another player was opened", async () => {
+      let resolveAliceStats!: (value: unknown) => void;
+      mockCallAdminApi
+        .mockReturnValueOnce(new Promise((resolve) => (resolveAliceStats = resolve)))
+        .mockResolvedValueOnce({ data: [history] })
+        .mockReturnValueOnce(new Promise(() => {}))
+        .mockReturnValueOnce(new Promise(() => {}));
+      const { result } = setup([alice, bob]);
+
+      let editingAlice!: Promise<void>;
+      act(() => {
+        editingAlice = result.current.handleEditPlayer(alice);
+      });
+      act(() => {
+        result.current.handleEditPlayer(bob);
+      });
+      await act(async () => {
+        resolveAliceStats({ data: [statsAlice] });
+        await editingAlice;
+      });
+
+      expect(result.current.editingPlayerId).toBe(bob.id);
+      expect(result.current.relatedPlayerStatsForPlayer).toEqual([]);
+      expect(result.current.relatedPlayerHistory).toEqual([]);
+      expect(result.current.relatedLoading).toBe(true);
+    });
+  });
 });

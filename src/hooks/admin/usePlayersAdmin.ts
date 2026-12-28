@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
 import { callAdminApi, describeAdminError } from '@/lib/api-client';
 import type { Player, PlayerStats, PlayerHistory } from '@/types/spurs-women-admin';
@@ -45,6 +45,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     );
   }, []);
   const search = useSearchPagination(players, playerFilterFn, PLAYERS_PER_PAGE);
+  const { setCurrentPage } = search;
 
   const [isPlayerEditMode, setIsPlayerEditMode] = useState(false);
   const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
@@ -60,25 +61,66 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
   const [playerHistoryForm, setPlayerHistoryForm] = useState<Partial<PlayerHistory>>(emptyPlayerHistoryForm);
   const [playerHistoryFormError, setPlayerHistoryFormError] = useState<string | null>(null);
 
-  const handleCancelEditPlayer = useCallback(() => {
+  const [relatedLoading, setRelatedLoading] = useState(false);
+  // Bumped on every open/close, so a related-records fetch for a player
+  // who's no longer open can't overwrite the one who is.
+  const relatedRequest = useRef(0);
+
+  // Leaves edit mode and empties the form. Shared by Cancel, "+ New Player"
+  // and the tab-change reset, so none of them carry the last record's values
+  // into a new one (WEB-372).
+  const clearPlayerForm = useCallback(() => {
+    relatedRequest.current += 1;
     setIsPlayerEditMode(false);
-    setShowPlayerForm(false);
     setEditingPlayerId(null);
     setPlayerForm(emptyPlayerForm);
+    setPlayerEditTab('details');
+    setRelatedPlayerStatsForPlayer([]);
+    setRelatedPlayerHistory([]);
+    setRelatedLoading(false);
   }, []);
 
+  const handleCancelEditPlayer = useCallback(() => {
+    clearPlayerForm();
+    setShowPlayerForm(false);
+  }, [clearPlayerForm]);
+
+  const openNewPlayer = useCallback(() => {
+    clearPlayerForm();
+    setShowPlayerForm(true);
+  }, [clearPlayerForm]);
+
   const handleEditPlayer = useCallback(async (player: Player) => {
+    const request = ++relatedRequest.current;
     setIsPlayerEditMode(true);
     setShowPlayerForm(true);
     setEditingPlayerId(player.id);
     setPlayerEditTab('details');
     window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
+    // Filled from the table's row straight away, not after the related-records
+    // fetch below, so the form never shows empty fields while it loads (WEB-373).
+    setPlayerForm({
+      first_name: player.first_name,
+      last_name: player.last_name,
+      date_of_birth: player.date_of_birth,
+      nationality: player.nationality,
+      position: player.position,
+      height_cm: player.height_cm,
+      weight_kg: player.weight_kg,
+      profile_image_url: player.profile_image_url,
+      legacy_number: player.legacy_number,
+      retired_on: player.retired_on,
+    });
+    setRelatedPlayerStatsForPlayer([]);
+    setRelatedPlayerHistory([]);
+    setRelatedLoading(true);
 
     try {
       const [playerStatsRes, playerHistoryRes] = await Promise.all([
         callAdminApi('player-stats', 'GET'),
         callAdminApi('player-history', 'GET'),
       ]);
+      if (request !== relatedRequest.current) return;
 
       if (playerStatsRes.data) {
         const allPlayerStats = playerStatsRes.data as PlayerStats[];
@@ -92,18 +134,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     } catch (error) {
       console.error('Error fetching related records:', error);
     }
-    setPlayerForm({
-      first_name: player.first_name,
-      last_name: player.last_name,
-      date_of_birth: player.date_of_birth,
-      nationality: player.nationality,
-      position: player.position,
-      height_cm: player.height_cm,
-      weight_kg: player.weight_kg,
-      profile_image_url: player.profile_image_url,
-      legacy_number: player.legacy_number,
-      retired_on: player.retired_on,
-    });
+    if (request === relatedRequest.current) setRelatedLoading(false);
   }, []);
 
   const handleDeletePlayer = useCallback(
@@ -320,12 +351,9 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
   }, [playerHistoryForm, editingPlayerHistoryId, editingPlayerId, setLoading, showMessage, closePlayerHistoryModal]);
 
   const resetTabState = useCallback(() => {
-    setIsPlayerEditMode(false);
-    setEditingPlayerId(null);
-    setShowPlayerForm(false);
-    search.setCurrentPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    handleCancelEditPlayer();
+    setCurrentPage(1);
+  }, [handleCancelEditPlayer, setCurrentPage]);
 
   return {
     ...search,
@@ -341,6 +369,8 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     relatedPlayerStatsForPlayer,
     setRelatedPlayerStatsForPlayer,
     relatedPlayerHistory,
+    relatedLoading,
+    openNewPlayer,
     handleEditPlayer,
     handleCancelEditPlayer,
     handleDeletePlayer,

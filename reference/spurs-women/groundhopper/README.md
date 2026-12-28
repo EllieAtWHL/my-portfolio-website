@@ -64,8 +64,11 @@ than a separate table):
   every match's stadium link would 404. Only that change is checked, so a
   Groundhopper-only ground with cancelled fixtures, which never promote it
   (WEB-117), can still be edited.
-- **Admin:** the stadium form has the checkbox, and the stadiums list has a
-  "Show" filter (Spurs Women grounds by default). The match form's stadium field
+- **Admin:** the stadium form has the checkbox, unticked on a new ground so
+  it stays off the public pages until its first match is saved (WEB-372). The
+  stadiums list has a "Show" filter (Spurs Women grounds by default), so a
+  ground you've just added is under "Groundhopper-only grounds" or "All
+  grounds" until then. The match form's stadium field
   has a type-to-filter box, lists Spurs Women grounds first, and marks the
   others "Groundhopper only".
 
