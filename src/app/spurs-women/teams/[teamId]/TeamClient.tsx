@@ -14,6 +14,7 @@ import { useFilteredMatches } from '@/hooks/useFilteredMatches';
 import { getMatchesForTeam, getPlayersForTeam, TeamPlayers } from '@/lib/data/teams';
 import { Match } from '@/lib/data/matches';
 import TeamPill from '@/components/spurs-women/TeamPill';
+import TeamShirt from '@/components/spurs-women/TeamShirt';
 import { Team, Stadium } from '@/lib/data/stadiums';
 import { getMatchResult, MatchResult } from '@/lib/utils/match-result';
 
@@ -77,7 +78,9 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
   return (
     <main id="main-content" className="p-4 pb-footer-clearance">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-8 text-center">
+        {/* The shirt stands in for a club badge, which the fan site can't use. */}
+        <div className="mb-8 flex flex-col items-center gap-3">
+          <TeamShirt primaryColor={team.primary_color} secondaryColor={team.secondary_color} size={96} />
           <TeamPill
             teamName={team.name}
             primaryColor={team.primary_color}

@@ -34,7 +34,7 @@ AI agents working in this codebase.
 | [`spurs-women/README.md`](./spurs-women/README.md) | Section overview: pages, components, data layer, DB schema (mirrored to Confluence) |
 | [`spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md`](./spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md) | Admin UI and API routes (mirrored to Confluence) |
 | [`spurs-women/cache/README.md`](./spurs-women/cache/README.md) | Caching strategy, TTLs, invalidation, deployment (mirrored to Confluence) |
-| [`spurs-women/match-stats.md`](./spurs-women/match-stats.md) | `MatchStats`/`TeamPill` components and team-color utility |
+| [`spurs-women/match-stats.md`](./spurs-women/match-stats.md) | `MatchStats`/`TeamPill`/`TeamShirt` components, the Teams page colour stripe and team-color utility |
 | [`spurs-women/SEASON_STATISTICS_CALCULATIONS.md`](./spurs-women/SEASON_STATISTICS_CALCULATIONS.md) | How `SeasonStats` figures are calculated |
 | [`spurs-women/api/API_DOCUMENTATION.md`](./spurs-women/api/API_DOCUMENTATION.md) | Public API endpoints (see also `openapi-spec.yaml` in the same folder; both mirrored to Confluence) |
 | [`spurs-women/mcp/README.md`](./spurs-women/mcp/README.md) | MCP servers that let AI assistants like Claude query the Spurs Women data: the public `/spurs-women/mcp` and the private bearer-token `/spurs-women/mcp/admin`. Covers tools, connecting, admin token setup and rotation, security, quota protection |

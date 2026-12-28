@@ -163,6 +163,23 @@
   box-shadow: none;
 }
 
+/* Teams page cards: a stripe down the left edge, the club's primary colour
+   over its secondary (WEB-377). The page sets both custom properties from
+   getTeamColor(). Drawn on the card itself so it lifts with it on hover, and
+   clipped to the rounded corners by the card's overflow: hidden. The page's
+   pl-[30px] keeps the text clear of it (a utility, since p-6 would beat a
+   padding set here). */
+.team-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: linear-gradient(to bottom, var(--team-stripe-top) 50%, var(--team-stripe-bottom) 50%);
+  pointer-events: none;
+}
+
 .spurs-accent-card h3 {
   color: var(--spurs-text);
   font-size: 1.3rem;

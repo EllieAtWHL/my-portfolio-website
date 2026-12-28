@@ -3,6 +3,7 @@ import TeamClient from '../TeamClient';
 import type { Team, Stadium } from '@/lib/data/stadiums';
 import type { TeamPlayers } from '@/lib/data/teams';
 import { makeMatch } from '@/test-utils/match-fixture';
+import { getTeamColor } from '@/lib/utils/team-colors';
 
 jest.mock('@/lib/data/teams', () => ({
   getMatchesForTeam: jest.fn(),
@@ -87,6 +88,28 @@ describe('TeamClient', () => {
   beforeEach(() => {
     mockGetMatchesForTeam.mockReset().mockResolvedValue([]);
     mockGetPlayersForTeam.mockReset().mockResolvedValue(players);
+  });
+
+  it('shows a large shirt in the team colours above the pill in the header', () => {
+    render(<TeamClient team={{ ...team, primary_color: 'blue-900', secondary_color: 'white' }} teamId="1" />);
+
+    const shirt = screen.getByTestId('team-shirt');
+    expect(shirt).toHaveAttribute('width', '96');
+    expect(shirt.querySelector('g rect')).toHaveAttribute('fill', getTeamColor('blue-900'));
+    expect(screen.getByTestId('team-shirt-outline')).toHaveAttribute('stroke', getTeamColor('white'));
+    expect(shirt.compareDocumentPosition(screen.getAllByText('Tottenham Hotspur')[0])).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
+  it("shows the shirt for a club only in players' club histories", async () => {
+    const historyOnlyClub: Team = { ...team, id: 9, name: 'Bristol City', is_tottenham: false };
+    render(<TeamClient team={historyOnlyClub} teamId="9" />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Tottenham haven't played Bristol City.")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('team-shirt')).toBeInTheDocument();
   });
 
   it('shows loading skeletons instead of "no matches found" while data is still in flight', async () => {

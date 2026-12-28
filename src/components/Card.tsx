@@ -10,6 +10,8 @@ interface CardProps {
   hover?: boolean;
   clickable?: boolean;
   onClick?: () => void;
+  /** Inline styles, e.g. CSS custom properties a variant's CSS reads. */
+  style?: React.CSSProperties;
 }
 
 export function Card({
@@ -20,6 +22,7 @@ export function Card({
   hover = true,
   clickable = false,
   onClick,
+  style,
 }: CardProps) {
   // No box-border utility here: globals.css's universal `*, *::before,
   // *::after { box-sizing: border-box; }` reset already covers every
@@ -86,6 +89,7 @@ export function Card({
   return (
     <div
       className={`rounded-[var(--card-radius)] ${classes}`}
+      style={style}
       onClick={onClick}
       role={isInteractive ? 'button' : undefined}
       tabIndex={isInteractive ? 0 : undefined}
