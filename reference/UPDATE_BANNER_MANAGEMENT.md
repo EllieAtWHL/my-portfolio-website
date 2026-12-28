@@ -180,7 +180,7 @@ The component is generic enough to be repurposed for:
 - Security alerts
 
 ### Enhancement Ideas
-- Add different banner types (info, warning, success)
+- Add more banner types (e.g. `success`) alongside `warning` and `info`
 - Add expiration date functionality
 - Add analytics tracking for dismissals
 - Add animation effects
