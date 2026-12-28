@@ -16,7 +16,8 @@ test.describe('Seasons page', () => {
 
     const firstSeason = page.getByRole('main').getByRole('link').first();
     const fullName = (await firstSeason.textContent())?.trim() ?? '';
-    const seasonName = fullName.replace(/\s*\d[\d,]*\smatch(es)?$/, '');
+    // The card reads "<name>" then "N matches", "1 match" or "No matches" (a season with none on record yet).
+    const seasonName = fullName.replace(/\s*(?:\d[\d,]*|No)\smatch(es)?$/, '');
     await firstSeason.click();
 
     await expect(page).toHaveURL(/\/spurs-women\/seasons\/[^/]+$/, { timeout: 15000 });
