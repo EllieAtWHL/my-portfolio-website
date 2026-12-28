@@ -21,6 +21,7 @@ const baseForm = {
   opponent_score_pens: null,
   stadium_id: 'stadium-1',
   attended: false,
+  cancelled: false,
   home_team_id: 1,
   away_team_id: 2,
   attendance: null,
@@ -117,6 +118,9 @@ describe('MatchForm', () => {
 
     fireEvent.click(screen.getByLabelText('I attended this match'));
     expect(setMatchForm).toHaveBeenCalledWith({ ...baseForm, attended: true });
+
+    fireEvent.click(screen.getByLabelText(/^Cancelled/));
+    expect(setMatchForm).toHaveBeenCalledWith({ ...baseForm, cancelled: true });
 
     fireEvent.change(screen.getByLabelText(/Attendance/i), { target: { value: '50000' } });
     expect(setMatchForm).toHaveBeenCalledWith({ ...baseForm, attendance: 50000 });

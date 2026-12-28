@@ -213,6 +213,20 @@ describe('create_match', () => {
         stadium_id: STADIUM_ID,
         kickoff_time: null,
         attended: false,
+        cancelled: false,
+      })
+    );
+  });
+
+  it('records a cancelled fixture with its note and no score (WEB-117)', async () => {
+    await call('create_match', { ...fixture, cancelled: true, notes: 'Cancelled: season curtailed (COVID-19).' });
+
+    expect(mocked.createMatch.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        cancelled: true,
+        notes: 'Cancelled: season curtailed (COVID-19).',
+        spurs_score: null,
+        opponent_score: null,
       })
     );
   });

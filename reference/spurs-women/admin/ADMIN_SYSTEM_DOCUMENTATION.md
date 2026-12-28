@@ -111,6 +111,7 @@ constraint, and index, not just the ones the admin UI touches - see
   - `stadium_id` (string, UUID)
   - `stadium_display_name` (string, nullable)
   - `attended` (boolean)
+  - `cancelled` (boolean, default `false`): called off and never played (WEB-117)
   - `attendance` (number, nullable)
   - `notes` (string, nullable)
   - `home_team_id` (number)
@@ -121,6 +122,8 @@ constraint, and index, not just the ones the admin UI touches - see
   - `home_corners` / `away_corners` (number, nullable)
 
   Blank score/stat fields must be saved as `null`, not `0` (a blank field and a genuine 0 mean different things — e.g. `matches.ts` uses `spurs_score is null` to detect upcoming/unscored fixtures). The admin match form builds its API payload with `buildMatchPayload` in `src/lib/admin-match-payload.ts` (reuse it rather than constructing the payload inline), and since WEB-83 the match service also stores any blank value as `null` server-side, whoever sends it (see "Input validation").
+
+  A **cancelled** fixture (`cancelled = true`, e.g. the 2019/20 fixtures left when the season was curtailed) also has null scores, but unlike an unplayed one it will never get any. Its scores, match stats and attendance must stay null: the match service refuses anything else, and the `matches_cancelled_has_no_result` check constraint enforces the same in the database. Match cards and the match header show "v" with a "Cancelled" label in place of the score (`getScoreline` in `src/lib/utils/match-result.ts`). Nobody played in one, so it can't have `player_stats` rows either, and a match that has them can't be marked cancelled (two database triggers, so every write path is covered). The reason goes in `notes`. Cancelled fixtures don't count towards a season's, team's or ground's match count (`fetchColumnCounts` in `generic-fetchers.ts`) and don't make a Groundhopper-only ground a Spurs Women one (the WEB-224 trigger skips them). The upcoming-matches widget leaves them out (`getUpcomingMatches`, filtered after the query), and results, season stats and the research jobs skip them like any match with no score. A postponed match that was played later isn't cancelled: record it on the date it was played.
 
 ### Media
 - **Table**: `media`
@@ -265,13 +268,13 @@ Responses:
 Cross-field rules:
 
 - **Match scores** (`src/lib/admin/match-score-rules.ts`, shared with the admin form so it can show the same messages live). `spurs_score`/`opponent_score` are the 90-minute score, `_aet` the score after extra time, `_pens` the shootout. Errors: each pair (90-minute, extra-time, penalties) is both-or-neither; extra time needs a level 90-minute score; extra-time goals can't go down; penalties need a level deciding score (after extra time if entered, else 90 minutes); a shootout can't end level. **Warning only:** penalties with no extra-time score ("Did this match go to extra time?"), since some competitions go straight to penalties (every League Cup shootout on record) but FA Cup ties have been entered without their AET score by mistake. The form shows it and the save goes ahead; the API returns it in `warnings`. There are deliberately no competition-specific rules.
-- **Match:** home and away teams differ; shots on target ≤ total shots per side.
+- **Match:** home and away teams differ; shots on target ≤ total shots per side; a `cancelled` match has no score, match stats or attendance, and can't be marked cancelled while it has player stats (a database trigger, WEB-117).
 - **Stadium:** closed date not before opened date. Un-ticking `spurs_women` is refused while any match is linked to the ground (every match's ground has to be a Spurs Women ground).
 - **Stadium name:** `valid_to` not before `valid_from`.
 - **Media:** `url` must be an http(s) link, except for a `photo album`, whose url is a gallery folder key.
 - **Player:** `retired_on` not before `date_of_birth`. **Warning only:** saving a `retired_on` while she has a `player_history` spell that runs past it (no `left_on`, or a `left_on` after `retired_on`), since that club will keep showing as her current club.
 - **Player history:** `left_on` not before `joined_on`; `on_loan_from_team_id` isn't the same team. **Warning only:** saving a spell for a retired player with no `left_on`, or a `left_on` after her `retired_on`, since that club would show as her current club again (`WEB-337`, the other side of the player warning above).
-- **Player stats:** minute off not before minute on; shots on target ≤ shots; passes completed ≤ attempted.
+- **Player stats:** minute off not before minute on; shots on target ≤ shots; passes completed ≤ attempted; none for a `cancelled` match (a database trigger, WEB-117).
 
 Every stored row passed all of these when they were introduced (checked against the full database on 2026-11-27), so none blocks editing existing data.
 

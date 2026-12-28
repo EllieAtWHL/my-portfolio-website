@@ -159,6 +159,11 @@ const matchDetailsShape = {
   is_neutral_venue: z.boolean().nullable().optional().describe('True for a neutral ground (e.g. a cup final).'),
   stadium_id: nullableText('Ground id (UUID): the id from search_stadiums, or stadium_id from get_match.'),
   attended: flag('Whether Ellie (the site owner) was at the match. Not the crowd size.'),
+  cancelled: flag(
+    'True for a fixture that was called off and never played (e.g. one left when 2019/20 was curtailed). ' +
+      'A cancelled match has no score, stats or attendance: leave them out. A postponed match that was played ' +
+      "later isn't cancelled; record it on the date it was played."
+  ),
   notes: nullableText('Free-text notes.'),
 };
 
@@ -172,7 +177,8 @@ const createMatchTool = defineTool({
     'Get season_id from list_seasons, opponent_team_id from search_teams, stadium_id from search_stadiums, and ' +
     'competition_id from get_match on an earlier match in the same competition. ' +
     "Check get_upcoming_matches / get_matches_v_team first so you don't add a duplicate. " +
-    "Leave scores out for a fixture that hasn't been played: missing scores and stats are saved as null (not 0).",
+    "Leave scores out for a fixture that hasn't been played: missing scores and stats are saved as null (not 0). " +
+    'For a fixture that was called off for good, set cancelled: true.',
   annotations: CREATES,
   inputSchema: z.object({
     season_id: recordId('Season'),

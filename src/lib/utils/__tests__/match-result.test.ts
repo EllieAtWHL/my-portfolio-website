@@ -1,4 +1,4 @@
-import { getFinalScore, getMatchResult, getShootoutWinner } from '../match-result';
+import { getFinalScore, getMatchResult, getScoreline, getShootoutWinner } from '../match-result';
 
 describe('getMatchResult', () => {
   it('returns null for an unscored fixture rather than a 0-0 draw', () => {
@@ -74,5 +74,58 @@ describe('getShootoutWinner', () => {
 
   it('returns null for an impossible level shootout rather than guessing', () => {
     expect(getShootoutWinner({ spurs_score_pens: 4, opponent_score_pens: 4 })).toBeNull();
+  });
+});
+
+describe('getScoreline', () => {
+  it('shows the 90-minute score home side first', () => {
+    expect(getScoreline({ is_home_match: true, spurs_score: 2, opponent_score: 1 })).toEqual({
+      score: '2 - 1',
+      label: null,
+    });
+    expect(getScoreline({ is_home_match: false, spurs_score: 2, opponent_score: 1 })).toEqual({
+      score: '1 - 2',
+      label: null,
+    });
+  });
+
+  it('brackets the extra-time score beside each side', () => {
+    expect(
+      getScoreline({
+        is_home_match: false,
+        spurs_score: 1,
+        opponent_score: 1,
+        spurs_score_aet: 2,
+        opponent_score_aet: 1,
+      })
+    ).toEqual({ score: '(1) 1 - 1 (2)', label: 'AET' });
+  });
+
+  it('brackets the shootout score instead when there was one', () => {
+    expect(
+      getScoreline({
+        is_home_match: true,
+        spurs_score: 0,
+        opponent_score: 0,
+        spurs_score_aet: 1,
+        opponent_score_aet: 1,
+        spurs_score_pens: 4,
+        opponent_score_pens: 3,
+      })
+    ).toEqual({ score: '(4) 0 - 0 (3)', label: 'PENS' });
+  });
+
+  it('leaves an unplayed fixture blank', () => {
+    expect(getScoreline({ is_home_match: true, spurs_score: null, opponent_score: null })).toEqual({
+      score: ' - ',
+      label: null,
+    });
+  });
+
+  it('shows a cancelled fixture as "v" with a Cancelled label, not a blank score (WEB-117)', () => {
+    expect(getScoreline({ is_home_match: true, spurs_score: null, opponent_score: null, cancelled: true })).toEqual({
+      score: 'v',
+      label: 'Cancelled',
+    });
   });
 });

@@ -184,6 +184,27 @@ checking it against eight 2025/26 matches whose BBC figures matched exactly):
   and `corners`, each as `statsValueHome`/`statsValueAway`. Its home side
   has matched the stored home team so far, but check.
 
+**Only `FINISHED` matches have a real score.** A fixture that was never
+played still comes back with `homeScorePush`/`awayScorePush` of `0` and a
+status of `UNKNOWN`: the seven 2019/20 fixtures left when the season was
+curtailed (COVID-19), and Spurs v Birmingham on 10 Jan 2021. Never store
+that 0-0. A fixture called off for good is recorded with `cancelled: true`,
+null scores and stats, and the reason in `notes` (WEB-117). A postponed match
+that was played later goes in on the date it was played, which the API may
+not list, so check THFCDB.
+
+WSL season ids for the seasons added in WEB-117 (Spurs' first three WSL
+seasons, before the site's records started in 2022/23):
+
+| Season | WSL API season id |
+| --- | --- |
+| 2019/20 | `wpll::Football_Season::06ab9fee350845e2a3ac8489a0ad7a21` |
+| 2020/21 | `wpll::Football_Season::335118bbd438469c86edc396130cf445` |
+| 2021/22 | `wpll::Football_Season::0fecc6e870c94305ad23f51ff7a7455a` |
+
+The API has no Spurs matches in its WSL 2 (Championship) seasons, so it
+can't help with anything before 2019/20.
+
 The League Cup is only there from 2025/26 (earlier League Cup seasons return
 a 500 or no matches), and the Women's FA Cup isn't there at all.
 API-Football has no match stats for WSL 2022/23 (its coverage flag says so)

@@ -27,6 +27,7 @@ export interface MatchFormInput extends Partial<MatchFormNumericFields> {
   is_home_match?: boolean;
   stadium_id?: string;
   attended?: boolean;
+  cancelled?: boolean;
   notes?: string | null;
   home_team_id?: number;
   away_team_id?: number;
@@ -76,6 +77,7 @@ export function buildMatchPayload(matchForm: MatchFormInput, spursTeam: { id: nu
     ...nullableFields,
     stadium_id: matchForm.stadium_id || '',
     attended: matchForm.attended || false,
+    cancelled: matchForm.cancelled || false,
     notes: matchForm.notes || '',
     home_team_id: matchForm.is_home_match ? spursTeam.id : matchForm.home_team_id || matchForm.away_team_id,
     away_team_id: matchForm.is_home_match ? matchForm.away_team_id || matchForm.home_team_id : spursTeam.id,

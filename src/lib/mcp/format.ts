@@ -40,6 +40,9 @@ export function summariseMatch(match: Match) {
     opponent_score_aet: match.opponent_score_aet ?? null,
     spurs_score_pens: match.spurs_score_pens ?? null,
     opponent_score_pens: match.opponent_score_pens ?? null,
+    // Called off and never played: no score now or ever, unlike a fixture
+    // that's still to come.
+    cancelled: match.cancelled ?? false,
     // Per football record-keeping: extra time counts, a shootout doesn't (a
     // match decided on penalties is a 'D', with the shootout winner alongside).
     result: getMatchResult(match),

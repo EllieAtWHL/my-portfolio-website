@@ -508,6 +508,9 @@ components:
           nullable: true
         attended:
           type: boolean
+        cancelled:
+          type: boolean
+          description: True for a fixture that was called off and never played. Its scores, stats and attendance are null, and it will never get a result.
         is_home_match:
           type: boolean
         is_neutral_venue:

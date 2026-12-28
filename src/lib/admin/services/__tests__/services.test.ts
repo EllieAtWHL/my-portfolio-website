@@ -248,6 +248,51 @@ describe('match service', () => {
     it('refuses an update with nothing to change', async () => {
       await expectServiceError(services.updateMatch({ id: MATCH_ID, unknown_column: 1 }), 400, 'Nothing to update');
     });
+
+    it('refuses to mark a scored match cancelled until its score is cleared (WEB-117)', async () => {
+      respond = (q) => (q.op === 'select' ? { data: { ...stored, attendance: 900 } } : { data: [{ id: MATCH_ID }] });
+
+      await expectServiceError(
+        services.updateMatch({ id: MATCH_ID, cancelled: true }),
+        400,
+        "A cancelled match was never played, so it can't have a score, stats or attendance (clear spurs_score, opponent_score, attendance)."
+      );
+      expect(writes()).toEqual([]);
+
+      await services.updateMatch({
+        id: MATCH_ID,
+        cancelled: true,
+        spurs_score: null,
+        opponent_score: null,
+        attendance: null,
+      });
+      expect(writes()).toHaveLength(1);
+    });
+  });
+
+  describe('cancelled fixtures (WEB-117)', () => {
+    const cancelledFixture = { ...validMatch, cancelled: true, spurs_score: null, opponent_score: null };
+
+    it('saves a cancelled fixture with no score, stats or attendance', async () => {
+      await services.createMatch({ ...cancelledFixture, notes: 'Cancelled: season curtailed (COVID-19).' });
+
+      expect(writes()[0].values).toEqual(
+        expect.objectContaining({ cancelled: true, spurs_score: null, opponent_score: null })
+      );
+    });
+
+    it.each([
+      [{ spurs_score: 0, opponent_score: 0 }, 'spurs_score, opponent_score'],
+      [{ home_possession: 50, away_possession: 50 }, 'home_possession, away_possession'],
+      [{ attendance: 1200 }, 'attendance'],
+    ])('rejects a cancelled fixture with %o', async (change, fields) => {
+      await expectServiceError(services.createMatch({ ...cancelledFixture, ...change }), 400, `(clear ${fields})`);
+      expect(writes()).toEqual([]);
+    });
+
+    it('rejects a cancelled flag that is not a boolean', async () => {
+      await expectServiceError(services.createMatch({ ...cancelledFixture, cancelled: 'yes' }), 400, /cancelled/);
+    });
   });
 
   describe('deleteMatch', () => {

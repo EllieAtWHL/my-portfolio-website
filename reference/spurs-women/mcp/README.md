@@ -84,7 +84,7 @@ The `search_*` and `list_*` tools exist to find the ids and slugs the `get_*` to
 | `get_matches_at_stadium` | `slug`, paging | Every match at that ground |
 | `get_news` | `limit` (≤10, default 5) | Latest headlines with links |
 
-Match, player and season ids are UUIDs; team ids are integers; grounds use slugs for `get_stadium`. Match results also carry the raw `competition_id` and `stadium_id`, search results for grounds carry the ground's `id`, and `get_match` line-up entries carry `player_stats_id`. The read tools don't need these, but the admin write tools take them as input. An unknown id or slug always comes back as a not-found error, never as an empty result, so the model can tell a typo from "never played there". In match results, `attendance` is the crowd size and `attended_by_site_owner` is whether Ellie was there.
+Match, player and season ids are UUIDs; team ids are integers; grounds use slugs for `get_stadium`. Match results also carry the raw `competition_id` and `stadium_id`, search results for grounds carry the ground's `id`, and `get_match` line-up entries carry `player_stats_id`. The read tools don't need these, but the admin write tools take them as input. An unknown id or slug always comes back as a not-found error, never as an empty result, so the model can tell a typo from "never played there". In match results, `attendance` is the crowd size and `attended_by_site_owner` is whether Ellie was there. `cancelled` is true for a fixture that was called off and never played, so its null score means it will never have a result, not that it's still to come.
 
 To add a read tool, add a `defineTool({...})` entry to `readTools`, with a test in `src/lib/mcp/__tests__/read-tools.test.ts` and a row in the table above. Write the `description` for the model: it's how Claude decides when to call the tool.
 
@@ -94,7 +94,7 @@ To add a read tool, add a `defineTool({...})` entry to `readTools`, with a test 
 
 | Tool | Input | Does |
 |---|---|---|
-| `create_match` | `season_id`, `competition_id`, `date`, `is_home_match`, `opponent_team_id`, plus optional kick-off, ground, notes, scores and match stats | Adds a fixture or result. Tottenham's team id is looked up (`is_tottenham`), and home/away come from `is_home_match` via `buildMatchPayload` |
+| `create_match` | `season_id`, `competition_id`, `date`, `is_home_match`, `opponent_team_id`, plus optional kick-off, ground, notes, `cancelled`, scores and match stats | Adds a fixture or result. Tottenham's team id is looked up (`is_tottenham`), and home/away come from `is_home_match` via `buildMatchPayload` |
 | `update_match` | `match_id` plus any match field | Changes only the fields passed (`null` clears one). Changing the opponent or home/away needs `is_home_match` and `opponent_team_id` together |
 | `set_match_score` | `match_id`, `spurs_score`, `opponent_score`, optional extra-time and penalty scores | Sets all six score fields at once. Extra time or penalties left out are cleared to `null`, so a corrected score can't keep a stale shootout |
 | `add_player_stats` | `player_id`, `match_id`, optional `team_id` and stats | One player's appearance in one match. For a new appearance, `team_id` defaults to Tottenham. If she already has a row for that match, it's corrected through the update service instead: only the fields passed change, and her stored team is kept unless `team_id` is given |

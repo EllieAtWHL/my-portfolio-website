@@ -30,6 +30,9 @@ export interface Match {
   spurs_score_pens?: number | null;
   opponent_score_pens?: number | null;
   attended: boolean;
+  // Called off and never played (WEB-117): scores and stats stay null.
+  // Optional because test fixtures and hand-built matches don't always set it.
+  cancelled?: boolean;
   is_home_match: boolean;
   is_neutral_venue: boolean;
   stadium_id: string;
@@ -73,6 +76,10 @@ export interface MatchNavSummary {
   } | null;
 }
 
+// How many extra future fixtures getUpcomingMatches fetches, in case some of
+// them turn out to be cancelled. More than a few in a row is very unlikely.
+const CANCELLED_HEADROOM = 3;
+
 async function fetchUpcomingMatchesFromDB(limit: number = 3): Promise<Match[]> {
   const now = new Date();
   // Use UTC date to avoid timezone issues
@@ -93,20 +100,27 @@ async function fetchUpcomingMatchesFromDB(limit: number = 3): Promise<Match[]> {
     throw error;
   }
 
-  // Second fetch: Get future matches (after today)
+  // A cancelled fixture is unscored too, but it isn't coming up (WEB-117).
+  // Filtered here rather than in the queries so this works before and after
+  // the column exists: the build prerenders against production, which a
+  // migration only reaches on merge.
+  const notCancelled = (rows: unknown) => ((rows as Match[] | null) || []).filter((match) => !match.cancelled);
+  const today = notCancelled(data);
+  const stillNeeded = limit - today.length;
+
+  // Second fetch: Get future matches (after today), with headroom for any
+  // cancelled ones among them, so they don't leave the list short.
   const { data: futureData, error: futureError } = await buildMatchQuery()
     .gte('date', tomorrowUTC.toISOString())
     .order('date', { ascending: true })
-    .limit(limit - (data?.length || 0));
+    .limit(stillNeeded > 0 ? stillNeeded + CANCELLED_HEADROOM : 0);
 
   if (futureError) {
     console.error('Error fetching future matches:', futureError);
     throw futureError;
   }
 
-  // Combine today's unscored matches and future matches
-  const allMatches = [...((data as Match[]) || []), ...((futureData as Match[]) || [])];
-  return allMatches.slice(0, limit);
+  return [...today, ...notCancelled(futureData)].slice(0, limit);
 }
 
 async function fetchPreviousMatchesFromDB(limit: number = 3): Promise<Match[]> {

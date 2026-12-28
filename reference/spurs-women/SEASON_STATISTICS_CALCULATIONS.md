@@ -19,7 +19,7 @@ Matches are filtered into three categories based on the `competitions.name` fiel
 3. **Friendlies**: Matches with "friendly" in competition name
    - **Completely ignored** from all statistics calculations
 
-4. **Completed Matches**: Must have both `spurs_score` and `opponent_score` not null
+4. **Completed Matches**: Must have both `spurs_score` and `opponent_score` not null. This also leaves out cancelled fixtures (`matches.cancelled`, called off and never played, WEB-117), whose scores are always null.
 
 ## League Statistics (WSL)
 
@@ -133,7 +133,9 @@ The SeasonStats component consists of:
 
 4. **Null Handling**: All calculations handle null/undefined scores and attendance values gracefully.
 
-5. **Rounding**: 
+5. **Seasons page chart**: `getAllSeasonStats` (`src/lib/data/seasons.ts`), which feeds the Seasons page chart and the MCP `get_season_stats` tool, leaves out a season with no completed league match (for example one added ahead of its matches), rather than charting it as a 0% season.
+
+6. **Rounding**: 
    - Win percentage: 1 decimal place
    - Points per game: 2 decimal places
    - Goals per game: 2 decimal places

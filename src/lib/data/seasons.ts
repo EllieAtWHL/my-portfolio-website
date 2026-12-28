@@ -139,23 +139,26 @@ async function fetchAllSeasonStatsFromDB(): Promise<SeasonStatsData[]> {
           !match.competitions.name.toLowerCase().includes('friendly')
       );
 
+      // No league results yet (a season added ahead of its matches, or one
+      // that hasn't started): leave it out rather than chart a 0% season.
+      if (leagueMatches.length === 0) return null;
+
       const totalMatches = leagueMatches.length;
       // League matches never go to extra time, but scoring uses the same helpers
       // as SeasonStats. (The league/cup split above is still a copy of
       // SeasonStats' filters, so a change to either has to be made in both.)
       const wins = leagueMatches.filter((match) => getMatchResult(match) === 'W').length;
-      const winPercentage = totalMatches > 0 ? (wins / totalMatches) * 100 : 0;
+      const winPercentage = (wins / totalMatches) * 100;
 
       const goalsScored = leagueMatches.reduce((sum, match) => sum + (getFinalScore(match)?.spurs ?? 0), 0);
       const goalsConceded = leagueMatches.reduce((sum, match) => sum + (getFinalScore(match)?.opponent ?? 0), 0);
-      const goalsPerGame = totalMatches > 0 ? goalsScored / totalMatches : 0;
-      const goalsConcededPerGame = totalMatches > 0 ? goalsConceded / totalMatches : 0;
+      const goalsPerGame = goalsScored / totalMatches;
+      const goalsConcededPerGame = goalsConceded / totalMatches;
 
       // Attendance calculation (all competitive matches)
       const allCompetitiveMatches = [...leagueMatches, ...cupMatches];
       const attendedMatches = allCompetitiveMatches.filter((match) => match.attended).length;
-      const attendancePercentage =
-        allCompetitiveMatches.length > 0 ? (attendedMatches / allCompetitiveMatches.length) * 100 : 0;
+      const attendancePercentage = (attendedMatches / allCompetitiveMatches.length) * 100;
 
       // Calculate match stats (league only)
       const matchesWithStats = leagueMatches.filter(
@@ -214,7 +217,7 @@ async function fetchAllSeasonStatsFromDB(): Promise<SeasonStatsData[]> {
     })
   );
 
-  return statsData;
+  return statsData.filter((stats): stats is SeasonStatsData => stats !== null);
 }
 
 export const getAllSeasonStats = createCachedFunction(fetchAllSeasonStatsFromDB, {

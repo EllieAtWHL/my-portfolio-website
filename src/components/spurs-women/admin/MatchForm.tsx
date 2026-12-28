@@ -46,6 +46,7 @@ export interface MatchForm {
   opponent_score_pens: number | null;
   stadium_id: string;
   attended: boolean;
+  cancelled: boolean;
   home_team_id: number;
   away_team_id: number;
   attendance: number | null;
@@ -273,6 +274,13 @@ export function MatchForm({
           checked={matchForm.attended === true}
           onChange={(checked) => setMatchForm({ ...matchForm, attended: checked })}
           label="I attended this match"
+        />
+
+        <CheckboxInput
+          id="cancelled"
+          checked={matchForm.cancelled === true}
+          onChange={(checked) => setMatchForm({ ...matchForm, cancelled: checked })}
+          label="Cancelled (called off and never played: leave the score and stats blank)"
         />
 
         <FormField label="Attendance" htmlFor="attendance">

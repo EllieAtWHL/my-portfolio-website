@@ -273,8 +273,15 @@ describe('seasons data layer', () => {
       expect(stats.averageCorners).toBe(4.5);
     });
 
-    it('returns all-zero stats for a season with no scored league matches (avoids division by zero)', async () => {
-      const seasons = [{ id: 20, name: '2019/20' }];
+    it('leaves out a season with no scored league matches, rather than charting it as all zeros', async () => {
+      const seasons = [
+        { id: 20, name: '2019/20' },
+        { id: 21, name: '2020/21' },
+      ];
+      const win = makeMatch({ spurs_score: 1, opponent_score: 0 });
+      // Cancelled and unplayed fixtures have no score, so 2019/20 here has no
+      // league result and drops out; 2020/21 stays.
+      const cancelled = makeMatch({ spurs_score: null, opponent_score: null, cancelled: true });
 
       jest.doMock('@/lib/data/generic-fetchers', () => ({
         fetchAllFromDB: jest.fn(async () => seasons),
@@ -282,20 +289,14 @@ describe('seasons data layer', () => {
         fetchWithSingleMatchCountFromDB: jest.fn(),
       }));
       jest.doMock('@/lib/data/matches', () => ({
-        getSeasonMatches: jest.fn(async () => []),
+        getSeasonMatches: jest.fn(async (seasonId: string) => (seasonId === '20' ? [cancelled] : [win])),
       }));
 
       const { getAllSeasonStats } = await import('@/lib/data/seasons');
-      const [stats] = await getAllSeasonStats();
+      const stats = await getAllSeasonStats();
 
-      expect(stats.winPercentage).toBe(0);
-      expect(stats.goalsPerGame).toBe(0);
-      expect(stats.goalsConcededPerGame).toBe(0);
-      expect(stats.attendancePercentage).toBe(0);
-      expect(stats.averagePossession).toBe(0);
-      expect(stats.averageTotalShots).toBe(0);
-      expect(stats.averageShotsOnTarget).toBe(0);
-      expect(stats.averageCorners).toBe(0);
+      expect(stats.map((season) => season.seasonId)).toEqual([21]);
+      expect(stats[0].winPercentage).toBe(100);
     });
 
     it('computes stats independently per season and preserves season order', async () => {

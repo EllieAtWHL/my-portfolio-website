@@ -52,6 +52,30 @@ describe('data/matches', () => {
       expect(result).toEqual([{ id: 'today-1' }, { id: 'future-1' }, { id: 'future-2' }]);
     });
 
+    it('leaves out cancelled fixtures, which are unscored but never coming up (WEB-117)', async () => {
+      currentMockFrom = mockSupabaseFrom({
+        [TABLE]: [
+          { data: [{ id: 'today-1', cancelled: true }], error: null },
+          {
+            data: [
+              { id: 'future-1' },
+              { id: 'future-2', cancelled: true },
+              { id: 'future-3', cancelled: false },
+              { id: 'future-4' },
+            ],
+            error: null,
+          },
+        ],
+      });
+
+      const result = await getUpcomingMatches(3);
+
+      // Still three: the headroom fills the slots the cancelled ones would have taken.
+      expect(result.map((match) => match.id)).toEqual(['future-1', 'future-3', 'future-4']);
+      // Today's only match was cancelled, so all three come from the future query.
+      expect(currentMockFrom.mock.results[1].value.limit).toHaveBeenCalledWith(6);
+    });
+
     it('caps the combined result at the limit even when today + future exceed it', async () => {
       currentMockFrom = mockSupabaseFrom({
         [TABLE]: [
@@ -66,7 +90,7 @@ describe('data/matches', () => {
       expect(result).toEqual([{ id: 'today-1' }, { id: 'today-2' }, { id: 'today-3' }]);
     });
 
-    it('requests exactly (limit - today.length) future matches from the second query', async () => {
+    it('requests (limit - today.length) future matches, plus headroom for cancelled ones', async () => {
       currentMockFrom = mockSupabaseFrom({
         [TABLE]: [
           { data: [{ id: 'today-1' }, { id: 'today-2' }], error: null },
@@ -79,7 +103,7 @@ describe('data/matches', () => {
       const todayChain = currentMockFrom.mock.results[0].value;
       const futureChain = currentMockFrom.mock.results[1].value;
       expect(todayChain.limit).toHaveBeenCalledWith(5);
-      expect(futureChain.limit).toHaveBeenCalledWith(3); // 5 - 2
+      expect(futureChain.limit).toHaveBeenCalledWith(6); // 5 - 2, plus 3 headroom
     });
 
     it('requests a future-query limit of 0 (not negative) when today already fills the limit', async () => {
