@@ -84,8 +84,10 @@ async function fetchColumnCounts(matchTableName: string, matchColumn: string): P
 
   // One row per match, so this grows with the matches table rather than the (much smaller)
   // entity table - paginated for the same reason as fetchAllFromDB.
+  // `*` rather than naming `cancelled` alongside the column, so this works
+  // whether or not the WEB-117 migration that adds it has run yet.
   const { data, error } = await fetchAllPaginated((from, to) =>
-    supabase.from(matchTableName).select(matchColumn).order('id', { ascending: true }).range(from, to)
+    supabase.from(matchTableName).select('*').order('id', { ascending: true }).range(from, to)
   );
 
   // Throws rather than counting 0: a 0 count is meaningful (the Teams page
@@ -95,9 +97,12 @@ async function fetchColumnCounts(matchTableName: string, matchColumn: string): P
     throw error;
   }
 
-  for (const row of data as unknown as Record<string, string | number | null>[]) {
+  for (const row of data as unknown as Record<string, string | number | boolean | null>[]) {
+    // A cancelled fixture was never played, so it doesn't count as a match
+    // for a season, team or ground (WEB-117).
+    if (row.cancelled === true) continue;
     const id = row[matchColumn];
-    if (id !== null && id !== undefined) {
+    if (id !== null && id !== undefined && typeof id !== 'boolean') {
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
   }

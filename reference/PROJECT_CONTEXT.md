@@ -582,8 +582,10 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
     with no club recorded (decision 0015).
   - `20261228120000_add_match_cancelled_and_2019_22_seasons.sql` (WEB-117) -
     adds `matches.cancelled` for fixtures called off and never played, with a
-    check constraint that keeps their scores, stats and attendance null, and
-    adds it to the `matches_with_stadium` view. Also inserts the 2019/20,
+    check constraint that keeps their scores, stats and attendance null,
+    triggers that keep `player_stats` off them, and the WEB-224 ground
+    promotion trigger changed to skip them, and adds the column to the
+    `matches_with_stadium` view. Also inserts the 2019/20,
     2020/21 and 2021/22 `seasons` rows, the one migration so far that writes
     row data: nothing in the app can create a season, and the insert skips
     any season name that's already there.

@@ -27,6 +27,49 @@ ALTER TABLE "public"."matches"
         )
     );
 
+-- Nobody played in a cancelled fixture, so it can't have player_stats rows
+-- either: refuse stats for a cancelled match, and refuse to mark a match
+-- cancelled while it has stats. Triggers rather than service checks so every
+-- write path (admin API, MCP tools, SQL editor) is covered. Error code 23514
+-- (check_violation), which the admin services turn into a 400 with this
+-- message.
+CREATE OR REPLACE FUNCTION "public"."reject_player_stats_for_cancelled_match"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+    if exists (select 1 from public.matches where id = new.match_id and cancelled) then
+        raise exception 'A cancelled match was never played, so it can''t have player stats.'
+            using errcode = '23514';
+    end if;
+    return new;
+end;
+$$;
+
+CREATE OR REPLACE TRIGGER "player_stats_reject_cancelled_match" BEFORE INSERT OR UPDATE OF "match_id" ON "public"."player_stats" FOR EACH ROW EXECUTE FUNCTION "public"."reject_player_stats_for_cancelled_match"();
+
+CREATE OR REPLACE FUNCTION "public"."reject_cancelling_match_with_player_stats"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+    if exists (select 1 from public.player_stats where match_id = new.id) then
+        raise exception 'This match has player stats, so it was played and can''t be marked cancelled. If it really was called off, delete its player stats first.'
+            using errcode = '23514';
+    end if;
+    return new;
+end;
+$$;
+
+CREATE OR REPLACE TRIGGER "matches_reject_cancel_with_player_stats" BEFORE UPDATE OF "cancelled" ON "public"."matches" FOR EACH ROW WHEN (("new"."cancelled" AND NOT "old"."cancelled")) EXECUTE FUNCTION "public"."reject_cancelling_match_with_player_stats"();
+
+-- A cancelled fixture doesn't mean Spurs Women played at its ground, so it
+-- mustn't promote a Groundhopper-only ground to a Spurs Women one (the
+-- WEB-224 trigger). The function is unchanged; the trigger now skips
+-- cancelled fixtures, and also fires when a fixture is un-cancelled, so a
+-- ground gets promoted if the match turns out to have been played after all.
+CREATE OR REPLACE TRIGGER "matches_promote_stadium_to_spurs_women" AFTER INSERT OR UPDATE OF "stadium_id", "cancelled" ON "public"."matches" FOR EACH ROW WHEN ((("new"."stadium_id" IS NOT NULL) AND NOT "new"."cancelled")) EXECUTE FUNCTION "public"."promote_match_stadium_to_spurs_women"();
+
 COMMENT ON COLUMN "public"."matches"."cancelled" IS 'True for a fixture that was called off and never played (e.g. the 2019/20 fixtures left when the season was curtailed). Its scores, stats and attendance stay null (check constraint matches_cancelled_has_no_result). Shown as "Cancelled" in place of the score. Set via the admin form or the admin MCP create_match/update_match tools.';
 
 -- The view lists its columns explicitly, so a new matches column only shows

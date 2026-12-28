@@ -287,7 +287,7 @@ describe('generic-fetchers', () => {
         ],
       });
 
-      await fetchWithMatchCountFromDB('stadia', 'appearances', 'home_stadium_id', 'away_stadium_id');
+      const result = await fetchWithMatchCountFromDB('stadia', 'appearances', 'home_stadium_id', 'away_stadium_id');
 
       // Call 0 = entities('stadia'); call 1 = home counts('appearances'); call 2 = away
       // counts('appearances') - deterministic order since Promise.all evaluates its array
@@ -296,8 +296,11 @@ describe('generic-fetchers', () => {
       expect(currentMockFrom).toHaveBeenNthCalledWith(3, 'appearances');
       const homeChain = currentMockFrom.mock.results[1].value;
       const awayChain = currentMockFrom.mock.results[2].value;
-      expect(homeChain.select).toHaveBeenCalledWith('home_stadium_id');
-      expect(awayChain.select).toHaveBeenCalledWith('away_stadium_id');
+      // Whole rows, so cancelled fixtures can be skipped (WEB-117); each count
+      // still reads its own column.
+      expect(homeChain.select).toHaveBeenCalledWith('*');
+      expect(awayChain.select).toHaveBeenCalledWith('*');
+      expect(result).toEqual([{ id: 1, name: 'Stadium A', match_count: 1 }]);
     });
   });
 
@@ -365,8 +368,27 @@ describe('generic-fetchers', () => {
       // Call 0 = entities('stadia'); call 1 = counts('matches')
       const matchesChain = currentMockFrom.mock.results[1].value;
 
-      expect(matchesChain.select).toHaveBeenCalledWith('stadium_id');
+      expect(matchesChain.select).toHaveBeenCalledWith('*');
       expect(matchesChain.in).not.toHaveBeenCalled();
+    });
+
+    it("doesn't count a cancelled fixture, which was never played (WEB-117)", async () => {
+      currentMockFrom = mockSupabaseFrom({
+        stadia: { data: [{ id: 9, name: 'Stadium A' }], error: null },
+        matches: {
+          data: [
+            { stadium_id: 9, cancelled: false },
+            { stadium_id: 9, cancelled: true },
+            // Before the migration adds the column, nothing is cancelled.
+            { stadium_id: 9 },
+          ],
+          error: null,
+        },
+      });
+
+      const result = await fetchWithSingleMatchCountFromDB<{ id: number; name: string }>('stadia');
+
+      expect(result).toEqual([{ id: 9, name: 'Stadium A', match_count: 2 }]);
     });
 
     it('returns an empty array when there are no entities (no count query attempted)', async () => {
