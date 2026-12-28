@@ -1,10 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import TeamsPage from '../page';
 import { getTeamsWithMatchCounts } from '@/lib/data';
 import { getTeamColor } from '@/lib/utils/team-colors';
 
 jest.mock('@/lib/data', () => ({ getTeamsWithMatchCounts: jest.fn() }));
 jest.mock('@/lib/metadata', () => ({ generatePageMetadata: jest.fn() }));
+
+let mockSearchParams = new URLSearchParams();
+jest.mock('next/navigation', () => ({ useSearchParams: () => mockSearchParams }));
 
 const team = (
   id: number,
@@ -25,6 +28,11 @@ const team = (
 });
 
 describe('TeamsPage', () => {
+  beforeEach(() => {
+    mockSearchParams = new URLSearchParams();
+    window.history.replaceState(null, '', '/spurs-women/teams');
+  });
+
   it('lists only teams with a match against Spurs, alphabetically', async () => {
     (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue([
       team(2, 'Chelsea', 30),
@@ -99,5 +107,66 @@ describe('TeamsPage', () => {
     render(await TeamsPage());
 
     expect(screen.getByText('No team information available at the moment.')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Show all teams' })).not.toBeChecked();
+  });
+
+  describe('the "Show all teams" switch (WEB-383)', () => {
+    const teams = [team(2, 'Chelsea', 30), team(3, 'Bristol City', 0), team(4, 'Arsenal', 1)];
+
+    it('lists every team, alphabetically, when ?show=all is set', async () => {
+      (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue(teams);
+      mockSearchParams = new URLSearchParams('show=all');
+
+      render(await TeamsPage());
+
+      expect(screen.getByRole('switch', { name: 'Show all teams' })).toBeChecked();
+      expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+        '/spurs-women/teams/4',
+        '/spurs-women/teams/3',
+        '/spurs-women/teams/2',
+      ]);
+      // A club Spurs haven't played doesn't claim "0 matches".
+      expect(screen.getByText('No matches v Spurs')).toBeInTheDocument();
+      expect(screen.queryByText('0 matches')).not.toBeInTheDocument();
+    });
+
+    it('ignores any other value of show', async () => {
+      (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue(teams);
+      mockSearchParams = new URLSearchParams('show=everything');
+
+      render(await TeamsPage());
+
+      expect(screen.getByRole('switch', { name: 'Show all teams' })).not.toBeChecked();
+      expect(screen.queryByText('Bristol City')).not.toBeInTheDocument();
+    });
+
+    it('puts its state in the URL, keeping any other parameters', async () => {
+      (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue(teams);
+      window.history.replaceState(null, '', '/spurs-women/teams?utm_source=x');
+
+      render(await TeamsPage());
+      fireEvent.click(screen.getByRole('switch', { name: 'Show all teams' }));
+
+      expect(window.location.pathname + window.location.search).toBe('/spurs-women/teams?utm_source=x&show=all');
+    });
+
+    it('takes show=all back out of the URL when switched off', async () => {
+      (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue(teams);
+      mockSearchParams = new URLSearchParams('show=all');
+      window.history.replaceState(null, '', '/spurs-women/teams?show=all');
+
+      render(await TeamsPage());
+      fireEvent.click(screen.getByText('Show all teams'));
+
+      expect(window.location.pathname + window.location.search).toBe('/spurs-women/teams');
+    });
+
+    it("isn't shown when every team has played Spurs", async () => {
+      (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue([team(2, 'Chelsea', 30)]);
+
+      render(await TeamsPage());
+
+      expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    });
   });
 });
