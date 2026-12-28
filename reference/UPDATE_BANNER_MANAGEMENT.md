@@ -8,7 +8,7 @@ The UpdateBanner component is a **flexible, reusable notification system** that 
 - **London 2012 pages**: Info banner in `London2012Sidebar.tsx`, now with a shorter message ("More stories coming soon.") and no `highlightedText` prop set (see Usage Examples below).
 
 ## Component Features
-- **4 Banner Types**: warning, info, success, notice (each with unique colors and icons)
+- **2 Banner Types**: warning, info (each with its own colors and icon; `success` and `notice` were never implemented)
 - **Customizable Messages**: Separate highlighted text and main message
 - **Optional Dismissal**: Can be made non-dismissible if needed
 - **Flexible Positioning**: Custom className support for positioning
@@ -40,7 +40,7 @@ Note: no `highlightedText` is set for this instance, so the message renders with
 interface BannerProps {
   message: string;           // Main message text
   highlightedText?: string;   // Optional highlighted/bold text
-  type?: 'warning' | 'info' | 'success' | 'notice';  // Banner style
+  type?: 'warning' | 'info';  // Banner style (default: 'warning')
   dismissible?: boolean;     // Show/hide dismiss button (default: true)
   className?: string;        // Additional CSS classes
 }
@@ -118,33 +118,23 @@ export default function UpdateBanner() {
 ## Banner Types & Styling
 
 ### Available Types
-- **warning**: Amber/yellow theme - for alerts and warnings
-- **info**: Blue theme - for informational messages  
-- **success**: Green theme - for success messages
-- **notice**: Gray theme - for neutral notices
+- **warning**: brand warning tokens - matches the contact page's `.outdated-banner` flat warning callout (the default type)
+- **info**: brand panel/neutral tokens - a flat panel like `Card`
+
+Only these two types exist. `success` and `notice` were never implemented, despite being listed in earlier versions of this doc - there is no success/notice styling in `bannerStyles` in `UpdateBanner.tsx`.
 
 ### Colors (by Type)
 File: `/src/components/UpdateBanner.tsx`
 
-#### Warning (Amber)
-- **Background**: `bg-amber-100 dark:bg-amber-900`
-- **Border**: `border-amber-300 dark:border-amber-700`
-- **Text**: `text-amber-700 dark:text-amber-200`
+Since WEB-354, both types use CSS-variable-backed tokens (site tokens only), not Tailwind's generic palette:
 
-#### Info (Blue)
-- **Background**: `bg-blue-100 dark:bg-blue-900`
-- **Border**: `border-blue-300 dark:border-blue-700`
-- **Text**: `text-blue-700 dark:text-blue-200`
+#### Warning
+- **Container**: `bg-warning-bg border-warning-border text-warning-text dark:bg-warning-dark-fill dark:border-warning-dark-line dark:text-warning-dark-text`
+- **Icon**: `text-warning-text dark:text-warning-dark-text`
 
-#### Success (Green)
-- **Background**: `bg-green-100 dark:bg-green-900`
-- **Border**: `border-green-300 dark:border-green-700`
-- **Text**: `text-green-700 dark:text-green-200`
-
-#### Notice (Gray)
-- **Background**: `bg-gray-100 dark:bg-gray-900`
-- **Border**: `border-gray-300 dark:border-gray-700`
-- **Text**: `text-gray-700 dark:text-gray-200`
+#### Info
+- **Container**: `bg-light-panel border-light-line text-neutral-gray dark:bg-dark-panel dark:border-dark-line dark:text-dark-text`
+- **Icon**: `text-brand-dark dark:text-dark-accent`
 
 ### Positioning
 - **London 2012**: Top of sidebar component (no additional positioning needed)
@@ -190,7 +180,7 @@ The component is generic enough to be repurposed for:
 - Security alerts
 
 ### Enhancement Ideas
-- Add different banner types (info, warning, success)
+- Add more banner types (e.g. `success`) alongside `warning` and `info`
 - Add expiration date functionality
 - Add analytics tracking for dismissals
 - Add animation effects

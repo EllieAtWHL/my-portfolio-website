@@ -66,7 +66,7 @@ These considerations may influence design, styling, and content decisions and sh
 
 ### Core Technology Stack
 
-  - Framework: Next.js 16.2.6 (App Router)
+  - Framework: Next.js 16.5.3 (App Router)
   - Styling: Tailwind CSS v4
   - Language: TypeScript 5
   - Deployment: Vercel (or equivalent static-first hosting)
@@ -424,7 +424,7 @@ Mandatory for new code (see "Testing Strategy" above and
 automated testing: [0014](./decisions/0014-automated-testing-is-mandatory.md).
 
 Current state:
-  - E2E testing with Playwright is now implemented: 20 spec files under `tests/` (12 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 8 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
+  - E2E testing with Playwright is now implemented: 22 spec files under `tests/` (13 personal-site/shared specs including `tests/accessibility.spec.ts` and `tests/bobbin.spec.ts`, plus 9 under `tests/spurs-women/*`, including `tests/spurs-women/mcp.spec.ts`), run via `npx playwright test` and in CI via `.github/workflows/playwright.yml` across chromium/firefox/webkit.
 
 ### Deployment Pipeline
 
@@ -554,7 +554,7 @@ Docker dependency:
     applied with `supabase migration repair --status applied <version>`
     (since it captures existing state, not a change to run).
 
-Current state (`supabase/migrations/`, 10 files as of 2026-12 - this list will
+Current state (`supabase/migrations/`, 13 files as of 2026-12 - this list will
 keep growing, so treat it as a sample of the pattern rather than an
 exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20260826173645_add_matches_fk_indexes.sql` (WEB-61) - the first
@@ -598,6 +598,17 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
     2020/21 and 2021/22 `seasons` rows, the one migration so far that writes
     row data: nothing in the app can create a season, and the insert skips
     any season name that's already there.
+  - `20261228150000_add_team_kit_pattern.sql` (WEB-378) - adds
+    `teams.kit_pattern` (default `plain`, check-constrained to the values in
+    `KIT_PATTERNS`, `src/lib/utils/kit-patterns.ts`), the pattern the
+    `TeamShirt` icon draws in the secondary colour over the primary.
+  - `20261228190000_add_more_kit_patterns.sql` (WEB-381) - widens that check
+    constraint with three more patterns: `centre_band`, `centre_stripe` and
+    `chest_band`.
+  - `20261228200000_add_competition_type_check.sql` (WEB-375) - limits
+    `competitions.type` to `league`/`cup`/`friendly` (`COMPETITION_TYPES`,
+    `src/lib/utils/competition-type.ts`), since the League/Cup/Friendly
+    splits now classify matches by type rather than by competition name.
   - For field-level documentation of what each table/column means (not just
     its DDL), see `reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md`'s
     "Data Entities" section - that doc explains purpose and usage, the
