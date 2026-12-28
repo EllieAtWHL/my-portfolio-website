@@ -1,9 +1,16 @@
 import { FormWrapper } from './FormWrapper';
 import { FormField, TextInput, NumberInput, SelectInput, CheckboxInput } from './FormField';
+import { slugify } from '@/lib/utils/slug';
 
 interface Team {
   id: number;
   name: string;
+}
+
+interface ExistingStadium {
+  id: string;
+  name: string;
+  slug: string;
 }
 
 interface StadiumFormValues {
@@ -23,6 +30,9 @@ interface StadiumFormValues {
 
 interface StadiumFormProps {
   teams: Team[];
+  // Every ground the admin page has loaded, Groundhopper-only ones included,
+  // so a slug that's already taken can be flagged before the save fails.
+  stadiums?: ExistingStadium[];
   stadiumForm: Partial<StadiumFormValues>;
   setStadiumForm: (form: Partial<StadiumFormValues>) => void;
   isStadiumEditMode: boolean;
@@ -35,6 +45,7 @@ interface StadiumFormProps {
 
 export function StadiumForm({
   teams,
+  stadiums = [],
   stadiumForm,
   setStadiumForm,
   isStadiumEditMode,
@@ -44,6 +55,20 @@ export function StadiumForm({
   onDelete,
   onCancel,
 }: StadiumFormProps) {
+  // Adding a ground, the slug follows the name (WEB-371) while it's empty or
+  // still what the old name would give, so editing it by hand stops that and
+  // clearing it starts it again. Never in edit mode: a new slug would break
+  // existing /spurs-women/stadiums/[stadiumSlug] links.
+  const handleNameChange = (name: string | undefined) => {
+    const slug = stadiumForm.slug || '';
+    const followsName = !isStadiumEditMode && (slug === '' || slug === slugify(stadiumForm.name || ''));
+    setStadiumForm({ ...stadiumForm, name, ...(followsName && { slug: slugify(name || '') }) });
+  };
+
+  const slugTakenBy = stadiumForm.slug
+    ? stadiums.find((stadium) => stadium.slug === stadiumForm.slug && stadium.id !== editingStadiumId)
+    : undefined;
+
   return (
     <FormWrapper
       title="Stadium"
@@ -60,7 +85,7 @@ export function StadiumForm({
             id="stadium-name"
             name="name"
             value={stadiumForm.name || ''}
-            onChange={(value) => setStadiumForm({ ...stadiumForm, name: value })}
+            onChange={handleNameChange}
             required
           />
         </FormField>
@@ -71,7 +96,13 @@ export function StadiumForm({
             value={stadiumForm.slug || ''}
             onChange={(value) => setStadiumForm({ ...stadiumForm, slug: value })}
             required
+            describedBy={slugTakenBy ? 'stadium-slug-taken' : undefined}
           />
+          {slugTakenBy && (
+            <p id="stadium-slug-taken" className="mt-1 text-sm text-[var(--spurs-alert)]">
+              Already used by {slugTakenBy.name}. Slugs must be unique: try adding the city.
+            </p>
+          )}
         </FormField>
         <FormField label="City" htmlFor="stadium-city">
           <TextInput

@@ -634,12 +634,32 @@ describe('ground tools (WEB-370)', () => {
     expect(mocked.createStadium).toHaveBeenCalledWith({ name: 'Damson Park', slug: 'damson-park', spurs_women: true });
   });
 
-  it('create_stadium requires a name and a slug', async () => {
-    const result: ToolOutput = await callWriteTool(tool('create_stadium'), { name: 'Damson Park' });
+  it('create_stadium requires a name', async () => {
+    const result: ToolOutput = await callWriteTool(tool('create_stadium'), { slug: 'damson-park' });
 
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toMatch(/slug/);
+    expect(result.content[0].text).toMatch(/name/);
     expect(mocked.createStadium).not.toHaveBeenCalled();
+  });
+
+  it('create_stadium makes the slug from the name when none is given (WEB-371)', async () => {
+    await call('create_stadium', { name: "St Andrew's Stadium" });
+
+    expect(mocked.createStadium).toHaveBeenCalledWith({
+      name: "St Andrew's Stadium",
+      slug: 'st-andrews-stadium',
+      spurs_women: false,
+    });
+  });
+
+  it('create_stadium keeps a slug that is passed rather than making one', async () => {
+    await call('create_stadium', { name: 'Memorial Stadium', slug: 'memorial-stadium-bristol' });
+
+    expect(mocked.createStadium).toHaveBeenCalledWith({
+      name: 'Memorial Stadium',
+      slug: 'memorial-stadium-bristol',
+      spurs_women: false,
+    });
   });
 
   it("create_stadium returns the service's refusal as a tool error", async () => {

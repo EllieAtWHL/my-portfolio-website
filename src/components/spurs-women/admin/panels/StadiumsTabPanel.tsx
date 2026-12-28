@@ -9,7 +9,7 @@ import { StadiumsTable } from '@/components/spurs-women/admin/tables/StadiumsTab
 import SearchInput from '@/components/spurs-women/SearchInput';
 import { SelectInput } from '@/components/spurs-women/admin/FormField';
 import { useStadiumsAdmin } from '@/hooks/admin/useStadiumsAdmin';
-import type { Team } from '@/types/spurs-women-admin';
+import type { Stadium, Team } from '@/types/spurs-women-admin';
 
 // Says which grounds the scope filter is showing - otherwise "All Stadiums"
 // would sit above a list with every Groundhopper-only ground hidden.
@@ -22,10 +22,11 @@ const SCOPE_HEADINGS = {
 interface StadiumsTabPanelProps {
   stadiumsAdmin: ReturnType<typeof useStadiumsAdmin>;
   teams: Team[];
+  stadiums: Stadium[];
   loading: boolean;
 }
 
-export function StadiumsTabPanel({ stadiumsAdmin, teams, loading }: StadiumsTabPanelProps) {
+export function StadiumsTabPanel({ stadiumsAdmin, teams, stadiums, loading }: StadiumsTabPanelProps) {
   const {
     search: stadiumSearch,
     setSearch: setStadiumSearch,
@@ -79,6 +80,7 @@ export function StadiumsTabPanel({ stadiumsAdmin, teams, loading }: StadiumsTabP
         <div id="stadium-details-panel" role="tabpanel" aria-labelledby="tab-details">
           <StadiumForm
             teams={teams}
+            stadiums={stadiums}
             stadiumForm={stadiumForm}
             setStadiumForm={setStadiumForm}
             isStadiumEditMode={isStadiumEditMode}

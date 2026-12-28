@@ -403,7 +403,7 @@ export default function AdminPage() {
         )}
 
         {!initialLoading && activeTab === 'stadiums' && (
-          <StadiumsTabPanel stadiumsAdmin={stadiumsAdmin} teams={teams} loading={loading} />
+          <StadiumsTabPanel stadiumsAdmin={stadiumsAdmin} teams={teams} stadiums={recentStadiums} loading={loading} />
         )}
       </div>
 
