@@ -12,7 +12,7 @@ export function buildMatchQuery() {
       *,
       home_team:home_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
       away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
-      competitions:competition_id(name, icon_svg)
+      competitions:competition_id(name, type, icon_svg)
     `);
 }
 

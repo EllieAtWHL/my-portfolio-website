@@ -5,6 +5,7 @@ import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { Match } from '@/lib/data/matches';
 import { getFinalScore, getMatchResult, MatchResult } from '@/lib/utils/match-result';
+import { scoredMatchesOfType } from '@/lib/utils/competition-type';
 
 function countResults(matches: Match[], result: MatchResult) {
   return matches.filter((match) => getMatchResult(match) === result).length;
@@ -95,24 +96,12 @@ export default function SeasonStats({ matches }: SeasonStatsProps) {
   const [isExpanded, setIsExpanded] = useState(true);
 
   const calculateStats = (): Stats => {
-    // Filter matches by competition type
     // "Scored" uses the same null check as getMatchResult, so every counted
     // match has a result and Wins + Draws + Losses always equals Total Matches.
-    const leagueMatches = matches.filter((match) => {
-      const hasScore = getFinalScore(match) !== null;
-      const isWSL = match.competitions?.name?.toLowerCase().includes('super league');
-      return hasScore && isWSL;
-    });
+    const leagueMatches = scoredMatchesOfType(matches, 'league');
+    const cupMatches = scoredMatchesOfType(matches, 'cup');
 
-    const cupMatches = matches.filter(
-      (match) =>
-        getFinalScore(match) !== null &&
-        match.competitions?.name &&
-        !match.competitions.name.toLowerCase().includes('super league') &&
-        !match.competitions.name.toLowerCase().includes('friendly')
-    );
-
-    // For main stats, use only league matches (WSL)
+    // For main stats, use only league matches
     const completedMatches = leagueMatches;
 
     // Results and goals use the deciding score (after extra time when played), so a

@@ -46,6 +46,9 @@ export interface Match {
   competition_id?: string;
   competitions?: {
     name: string;
+    // league / cup / friendly - read it through getCompetitionType
+    // (src/lib/utils/competition-type.ts). Optional for the same reason.
+    type?: string | null;
     icon_svg?: string;
   } | null;
   season_id: string;

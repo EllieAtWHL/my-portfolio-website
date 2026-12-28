@@ -35,7 +35,7 @@ describe('query-builders', () => {
       expect(selectArg).toContain(
         'away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham)'
       );
-      expect(selectArg).toContain('competitions:competition_id(name, icon_svg)');
+      expect(selectArg).toContain('competitions:competition_id(name, type, icon_svg)');
     });
 
     it('returns the chain produced by select', () => {

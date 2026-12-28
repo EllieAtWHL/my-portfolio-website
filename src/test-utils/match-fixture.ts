@@ -40,7 +40,7 @@ export const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   stadium_slug: 'tottenham-hotspur-stadium',
   attendance: null,
   notes: null,
-  competitions: { name: 'Womens Super League' },
+  competitions: { name: 'Womens Super League', type: 'league' },
   season_id: 'season-1',
   home_possession: null,
   away_possession: null,

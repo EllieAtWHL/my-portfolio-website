@@ -20,7 +20,7 @@ function makeMatch(overrides: Partial<Match> & Record<string, any> = {}): Match 
     stadium_slug: null,
     attendance: null,
     notes: null,
-    competitions: { name: "Women's Super League" },
+    competitions: { name: "Women's Super League", type: 'league' },
     season_id: 1,
     home_possession: null,
     away_possession: null,
@@ -221,7 +221,7 @@ describe('seasons data layer', () => {
         spurs_score: 2,
         opponent_score: 0,
         attended: true,
-        competitions: { name: 'FA Cup' },
+        competitions: { name: 'FA Cup', type: 'cup' },
       });
       // Friendly, scored -> excluded entirely (neither league nor cup)
       const matchD = makeMatch({
@@ -229,7 +229,7 @@ describe('seasons data layer', () => {
         spurs_score: 5,
         opponent_score: 0,
         attended: true,
-        competitions: { name: 'Friendly' },
+        competitions: { name: 'Friendly', type: 'friendly' },
       });
       // Unscored fixture -> excluded entirely
       const matchE = makeMatch({
