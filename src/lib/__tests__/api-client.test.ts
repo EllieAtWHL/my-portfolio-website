@@ -39,6 +39,26 @@ describe('API Client Utils', () => {
       expect(result).toEqual(mockResponse);
     });
 
+    it('adds query parameters to the URL, encoded (WEB-380)', async () => {
+      fetchMock.mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+
+      await callAdminApi('player-stats', 'GET', undefined, { player_id: 'abc', note: 'a b&c' });
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/admin/player-stats?player_id=abc&note=a+b%26c', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        body: undefined,
+      });
+    });
+
+    it('adds no "?" for an empty query object', async () => {
+      fetchMock.mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+
+      await callAdminApi('player-stats', 'GET', undefined, {});
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/admin/player-stats', expect.anything());
+    });
+
     it('should call GET endpoint successfully', async () => {
       const mockResponse = { data: [{ id: 1 }, { id: 2 }] };
       fetchMock.mockResolvedValue({

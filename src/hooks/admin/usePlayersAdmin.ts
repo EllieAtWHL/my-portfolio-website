@@ -117,20 +117,13 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
 
     try {
       const [playerStatsRes, playerHistoryRes] = await Promise.all([
-        callAdminApi('player-stats', 'GET'),
-        callAdminApi('player-history', 'GET'),
+        callAdminApi('player-stats', 'GET', undefined, { player_id: player.id }),
+        callAdminApi('player-history', 'GET', undefined, { player_id: player.id }),
       ]);
       if (request !== relatedRequest.current) return;
 
-      if (playerStatsRes.data) {
-        const allPlayerStats = playerStatsRes.data as PlayerStats[];
-        setRelatedPlayerStatsForPlayer(allPlayerStats.filter((ps) => ps.player_id === player.id));
-      }
-
-      if (playerHistoryRes.data) {
-        const allPlayerHistory = playerHistoryRes.data as PlayerHistory[];
-        setRelatedPlayerHistory(allPlayerHistory.filter((ph) => ph.player_id === player.id));
-      }
+      if (playerStatsRes.data) setRelatedPlayerStatsForPlayer(playerStatsRes.data as PlayerStats[]);
+      if (playerHistoryRes.data) setRelatedPlayerHistory(playerHistoryRes.data as PlayerHistory[]);
     } catch (error) {
       console.error('Error fetching related records:', error);
     }
@@ -281,6 +274,14 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setShowPlayerHistoryModal(true);
   }, []);
 
+  // After a player-history save or delete: refetches just the open player's
+  // history for their Related Records (WEB-380).
+  const reloadPlayerHistory = useCallback(async () => {
+    if (!editingPlayerId) return;
+    const playerHistoryRes = await callAdminApi('player-history', 'GET', undefined, { player_id: editingPlayerId });
+    if (playerHistoryRes.data) setRelatedPlayerHistory(playerHistoryRes.data as PlayerHistory[]);
+  }, [editingPlayerId]);
+
   const handleDeletePlayerHistory = useCallback(
     async (playerHistoryId: string) => {
       setLoading(true);
@@ -289,11 +290,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
         showMessage('Player history deleted successfully', 'success');
 
         try {
-          const playerHistoryResponse = await callAdminApi('player-history', 'GET');
-          if (playerHistoryResponse.data) {
-            const allPlayerHistory = playerHistoryResponse.data as PlayerHistory[];
-            setRelatedPlayerHistory(allPlayerHistory.filter((ph) => ph.player_id === editingPlayerId));
-          }
+          await reloadPlayerHistory();
         } catch (error) {
           console.error('Error reloading player history:', error);
         }
@@ -304,7 +301,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
         setLoading(false);
       }
     },
-    [setLoading, showMessage, editingPlayerId]
+    [setLoading, showMessage, reloadPlayerHistory]
   );
 
   const handlePlayerHistorySubmit = useCallback(async () => {
@@ -332,11 +329,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
         'success'
       );
       closePlayerHistoryModal();
-      const playerHistoryRes = await callAdminApi('player-history', 'GET');
-      if (playerHistoryRes.data) {
-        const allPlayerHistory = playerHistoryRes.data as PlayerHistory[];
-        setRelatedPlayerHistory(allPlayerHistory.filter((ph) => ph.player_id === editingPlayerId));
-      }
+      await reloadPlayerHistory();
     } catch (error) {
       setPlayerHistoryFormError(
         describeAdminError(
@@ -348,7 +341,14 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     } finally {
       setLoading(false);
     }
-  }, [playerHistoryForm, editingPlayerHistoryId, editingPlayerId, setLoading, showMessage, closePlayerHistoryModal]);
+  }, [
+    playerHistoryForm,
+    editingPlayerHistoryId,
+    setLoading,
+    showMessage,
+    closePlayerHistoryModal,
+    reloadPlayerHistory,
+  ]);
 
   const resetTabState = useCallback(() => {
     handleCancelEditPlayer();

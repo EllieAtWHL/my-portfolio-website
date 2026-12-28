@@ -213,8 +213,8 @@ describe('useStadiumsAdmin', () => {
   });
 
   describe('handleEditStadium', () => {
-    it('populates the form, enters edit mode, scrolls, and fetches related stadium names', async () => {
-      mockCallAdminApi.mockResolvedValueOnce({ data: [stadiumName, otherStadiumName] });
+    it("populates the form, enters edit mode, scrolls, and fetches just this stadium's names", async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: [stadiumName] });
       const { result } = setup();
 
       await act(async () => {
@@ -226,7 +226,8 @@ describe('useStadiumsAdmin', () => {
       expect(result.current.editingStadiumId).toBe('stadium-1');
       expect(result.current.stadiumEditTab).toBe('details');
       expect(window.scrollTo).toHaveBeenCalledWith({ top: 250, left: 0, behavior: 'smooth' });
-      expect(mockCallAdminApi).toHaveBeenCalledWith('stadium-names', 'GET');
+      // Filtered by the server (WEB-380), not fetched whole and filtered here.
+      expect(mockCallAdminApi).toHaveBeenCalledWith('stadium-names', 'GET', undefined, { stadium_id: 'stadium-1' });
       expect(result.current.stadiumForm).toEqual({
         name: stadium.name,
         slug: stadium.slug,
@@ -241,7 +242,6 @@ describe('useStadiumsAdmin', () => {
         home_team_id: stadium.home_team_id,
         spurs_women: true,
       });
-      // Only the stadium name belonging to this stadium should be kept.
       expect(result.current.relatedStadiumNames).toEqual([stadiumName]);
     });
 
@@ -561,11 +561,11 @@ describe('useStadiumsAdmin', () => {
   });
 
   describe('handleDeleteStadiumName', () => {
-    it('deletes a stadium name, refreshes the global cache, and filters related names to this stadium', async () => {
+    it("deletes a stadium name, reloads this stadium's names, and swaps them into the global list", async () => {
       mockCallAdminApi
         .mockResolvedValueOnce({ data: [] }) // handleEditStadium related-names GET
         .mockResolvedValueOnce({}) // DELETE
-        .mockResolvedValueOnce({ data: [stadiumName, otherStadiumName] }); // reload GET
+        .mockResolvedValueOnce({ data: [stadiumName] }); // reload GET
       const { result, setStadiumNames, showMessage, setLoading } = setup();
 
       await act(async () => {
@@ -576,22 +576,30 @@ describe('useStadiumsAdmin', () => {
       });
 
       expect(mockCallAdminApi).toHaveBeenNthCalledWith(2, 'stadium-names', 'DELETE', { id: 'name-1' });
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(3, 'stadium-names', 'GET');
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(3, 'stadium-names', 'GET', undefined, {
+        stadium_id: 'stadium-1',
+      });
       expect(showMessage).toHaveBeenCalledWith('Stadium name deleted successfully', 'success');
-      // Unfiltered list goes to the global cache setter...
-      expect(setStadiumNames).toHaveBeenCalledWith([stadiumName, otherStadiumName]);
-      // ...but only the match for the stadium being edited goes to relatedStadiumNames.
       expect(result.current.relatedStadiumNames).toEqual([stadiumName]);
+      // The page-wide list keeps other stadiums' names and replaces this
+      // stadium's (here, dropping the deleted one) with the reloaded ones.
+      const deleted = { ...stadiumName, id: 'name-deleted' };
+      const update = setStadiumNames.mock.calls[0][0] as (all: StadiumName[]) => StadiumName[];
+      expect(update([deleted, otherStadiumName])).toEqual([otherStadiumName, stadiumName]);
       expect(setLoading).toHaveBeenNthCalledWith(1, true);
       expect(setLoading).toHaveBeenNthCalledWith(2, false);
     });
 
     it('logs and continues when the reload GET fails but the delete succeeded', async () => {
       mockCallAdminApi
+        .mockResolvedValueOnce({ data: [] }) // handleEditStadium related-names GET
         .mockResolvedValueOnce({}) // DELETE
         .mockRejectedValueOnce(new Error('reload failed')); // reload GET
       const { result, showMessage } = setup();
 
+      await act(async () => {
+        await result.current.handleEditStadium(stadium);
+      });
       await act(async () => {
         await result.current.handleDeleteStadiumName('name-1');
       });
@@ -632,8 +640,8 @@ describe('useStadiumsAdmin', () => {
       mockCallAdminApi
         .mockResolvedValueOnce({ data: [] }) // handleEditStadium related-names GET
         .mockResolvedValueOnce({}) // POST, no error
-        .mockResolvedValueOnce({ data: [stadiumName, otherStadiumName] }); // reload GET
-      const { result, showMessage, setLoading } = setup();
+        .mockResolvedValueOnce({ data: [stadiumName] }); // reload GET
+      const { result, showMessage, setLoading, setStadiumNames } = setup();
 
       await act(async () => {
         await result.current.handleEditStadium(stadium); // editingStadiumId = 'stadium-1'
@@ -658,11 +666,15 @@ describe('useStadiumsAdmin', () => {
         valid_to: null,
       });
       expect(showMessage).toHaveBeenCalledWith('Stadium name created successfully', 'success');
-      expect(mockCallAdminApi).toHaveBeenNthCalledWith(3, 'stadium-names', 'GET');
+      expect(mockCallAdminApi).toHaveBeenNthCalledWith(3, 'stadium-names', 'GET', undefined, {
+        stadium_id: 'stadium-1',
+      });
       // Modal closed (closeStadiumNameModal ran).
       expect(result.current.showStadiumNameModal).toBe(false);
-      // Reload filtered down to the stadium being edited.
       expect(result.current.relatedStadiumNames).toEqual([stadiumName]);
+      // The new name reaches the page-wide list the matches tab reads from.
+      const update = setStadiumNames.mock.calls[0][0] as (all: StadiumName[]) => StadiumName[];
+      expect(update([otherStadiumName])).toEqual([otherStadiumName, stadiumName]);
       expect(setLoading).toHaveBeenNthCalledWith(1, true);
       expect(setLoading).toHaveBeenNthCalledWith(2, false);
     });

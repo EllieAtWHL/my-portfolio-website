@@ -82,14 +82,13 @@ export function usePlayerStatsModal({
   }, []);
 
   const refreshRelatedStats = useCallback(async () => {
-    const playerStatsRes = await callAdminApi('player-stats', 'GET');
-    if (playerStatsRes.data) {
-      const allPlayerStats = playerStatsRes.data as PlayerStats[];
-      if (playerStatsContext === 'match' && editingMatchId) {
-        setRelatedPlayerStats(allPlayerStats.filter((ps) => ps.match_id === editingMatchId));
-      } else if (playerStatsContext === 'player' && editingPlayerId) {
-        setRelatedPlayerStatsForPlayer(allPlayerStats.filter((ps) => ps.player_id === editingPlayerId));
-      }
+    // Just the open match's or player's rows, not the whole table (WEB-380).
+    if (playerStatsContext === 'match' && editingMatchId) {
+      const playerStatsRes = await callAdminApi('player-stats', 'GET', undefined, { match_id: editingMatchId });
+      if (playerStatsRes.data) setRelatedPlayerStats(playerStatsRes.data as PlayerStats[]);
+    } else if (playerStatsContext === 'player' && editingPlayerId) {
+      const playerStatsRes = await callAdminApi('player-stats', 'GET', undefined, { player_id: editingPlayerId });
+      if (playerStatsRes.data) setRelatedPlayerStatsForPlayer(playerStatsRes.data as PlayerStats[]);
     }
   }, [playerStatsContext, editingMatchId, editingPlayerId, setRelatedPlayerStats, setRelatedPlayerStatsForPlayer]);
 
