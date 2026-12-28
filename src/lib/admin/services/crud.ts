@@ -15,6 +15,8 @@ export interface CheckContext {
   mode: 'create' | 'update';
   /** The row's id when updating. */
   id?: string | number;
+  /** The stored row when updating, before the changes, so a check can tell what changed. */
+  existing?: Row;
 }
 
 export interface CrudServiceConfig<Shape extends z.ZodRawShape> {
@@ -91,7 +93,7 @@ export function createCrudService<Shape extends z.ZodRawShape>(config: CrudServi
     let warnings: string[] = [];
     if (check) {
       const existing = await fetchExisting(id);
-      warnings = await check({ ...existing, ...changes }, { mode: 'update', id });
+      warnings = await check({ ...existing, ...changes }, { mode: 'update', id, existing });
     }
 
     const { data, error } = await supabaseAdmin.from(table).update(changes).eq('id', id).select();

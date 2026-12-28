@@ -579,7 +579,7 @@ const updateStadiumTool = defineTool({
     'Correct an existing ground by its id (from search_all_stadiums): coordinates, capacity, address and so on. ' +
     'Only the fields you pass change; pass null to clear an optional field. ' +
     'A new sponsored name is a stadium name: use add_stadium_name rather than renaming the ground. ' +
-    "A ground with matches can't stop being a Spurs Women ground. " +
+    "A Spurs Women ground with matches (cancelled ones included) can't stop being one. " +
     'Then call refresh_cache with "stadiums" and "matches".',
   annotations: OVERWRITES,
   inputSchema: z.object({
@@ -603,8 +603,9 @@ const addStadiumNameTool = defineTool({
   description:
     'Record a new name for an existing ground, e.g. a new sponsored name. Get stadium_id from search_all_stadiums: ' +
     "its name_history shows the names already recorded, so you don't add one twice. Set valid_from to the date " +
-    'the name took effect. If it replaces a name still in use, end that one with update_stadium_name (its ' +
-    'valid_to). Then call refresh_cache with "stadium-names", "stadiums" and "matches".',
+    "the name took effect. A ground's names can't overlap (both dates count as in use), so if it replaces a name " +
+    'still in use, first end that one with update_stadium_name, setting its valid_to to the day before. ' +
+    'Then call refresh_cache with "stadium-names", "stadiums" and "matches".',
   annotations: CREATES,
   inputSchema: z.object({
     stadium_id: recordId('Ground'),
@@ -620,7 +621,8 @@ const updateStadiumNameTool = defineTool({
   title: 'Update a stadium name',
   description:
     "Correct an existing name of a ground by its id: name_id on each entry in search_all_stadiums' name_history. " +
-    'Use it to end a name when a new one takes over (set valid_to), or to fix a spelling or date. Only the fields ' +
+    "Use it to end a name when a new one takes over (set valid_to to the day before the new name's valid_from), " +
+    'or to fix a spelling or date. Dates that would overlap another name of the ground are refused. Only the fields ' +
     'you pass change; pass null to clear valid_to (the name is in use again). The name stays on its ground. ' +
     'Then call refresh_cache with "stadium-names", "stadiums" and "matches".',
   annotations: OVERWRITES,
