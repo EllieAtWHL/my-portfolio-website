@@ -642,6 +642,17 @@ describe('team service', () => {
     expect(writes()[0].values).toEqual({ kit_pattern: 'stripes' });
   });
 
+  it('accepts the WEB-381 patterns', async () => {
+    for (const kit_pattern of ['centre_band', 'centre_stripe', 'chest_band']) {
+      await services.updateTeam({ id: 7, kit_pattern });
+    }
+    expect(writes().map((w) => w.values)).toEqual([
+      { kit_pattern: 'centre_band' },
+      { kit_pattern: 'centre_stripe' },
+      { kit_pattern: 'chest_band' },
+    ]);
+  });
+
   it('refuses a kit pattern outside the allowed list with a 400, and writes nothing', async () => {
     for (const kit_pattern of ['checks', 'Stripes', '', null]) {
       await expectServiceError(services.createTeam({ name: 'Newcastle United', kit_pattern }), 400, /kit_pattern/);

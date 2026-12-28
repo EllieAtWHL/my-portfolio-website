@@ -192,15 +192,25 @@ describe('create_team and update_team kit_pattern (WEB-378)', () => {
   it('list every pattern in the schema and refuse any other value before reaching the service', async () => {
     for (const name of ['create_team', 'update_team']) {
       const args = name === 'create_team' ? { name: 'Newcastle United Women' } : { team_id: 9 };
-      for (const kit_pattern of ['plain', 'stripes', 'hoops', 'halves', 'sleeves', 'sash']) {
+      for (const kit_pattern of [
+        'plain',
+        'stripes',
+        'hoops',
+        'halves',
+        'sleeves',
+        'sash',
+        'centre_band',
+        'centre_stripe',
+        'chest_band',
+      ]) {
         await call(name, { ...args, kit_pattern });
       }
       const result = await callWriteTool(tool(name), { ...args, kit_pattern: 'checks' });
       expect(result.isError).toBe(true);
       expect(result.content[0].text).toContain('kit_pattern');
     }
-    expect(mocked.createTeam).toHaveBeenCalledTimes(6);
-    expect(mocked.updateTeam).toHaveBeenCalledTimes(6);
+    expect(mocked.createTeam).toHaveBeenCalledTimes(9);
+    expect(mocked.updateTeam).toHaveBeenCalledTimes(9);
   });
 });
 

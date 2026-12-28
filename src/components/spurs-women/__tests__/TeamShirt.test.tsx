@@ -92,6 +92,9 @@ describe('TeamShirt', () => {
         ],
       ],
       ['sash', ['M6 4h6l16 24h-6Z']],
+      ['centre_band', [[12.5, 0, 7, 32]]],
+      ['centre_stripe', [[14.5, 0, 3, 32]]],
+      ['chest_band', [[0, 11, 32, 4.5]]],
     ] as const)(
       'draws %s in the secondary colour over the body, inside the clip, with a faint light outline',
       (pattern, expected) => {

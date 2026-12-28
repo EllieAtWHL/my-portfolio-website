@@ -498,7 +498,9 @@ const teamShape = {
     .optional()
     .describe(
       'Pattern of the home kit, drawn in the secondary colour over the primary: plain (the default), stripes ' +
-        '(vertical), hoops (horizontal), halves, sleeves (contrasting sleeves) or sash (diagonal).'
+        '(vertical), hoops (horizontal), halves, sleeves (contrasting sleeves), sash (diagonal), centre_band (one ' +
+        'broad vertical panel, e.g. Ajax), centre_stripe (one narrow vertical stripe, e.g. PSG) or chest_band (one ' +
+        'horizontal band across the chest, e.g. Motherwell).'
     ),
 };
 

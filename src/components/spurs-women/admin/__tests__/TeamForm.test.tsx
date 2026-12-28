@@ -22,7 +22,7 @@ describe('TeamForm kit pattern (WEB-378)', () => {
       Array.from(select.options)
         .map((option) => option.value)
         .filter(Boolean)
-    ).toEqual(['plain', 'stripes', 'hoops', 'halves', 'sleeves', 'sash']);
+    ).toEqual(['plain', 'stripes', 'hoops', 'halves', 'sleeves', 'sash', 'centre_band', 'centre_stripe', 'chest_band']);
   });
 
   it("shows the team's pattern and sets the one picked", () => {
