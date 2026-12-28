@@ -310,6 +310,83 @@
   cursor: not-allowed;
 }
 
+/* On/off switch (SpursSwitch). The checkbox is visually hidden but stays in
+   the label, so clicking the text or the track toggles it; the track takes
+   its focus ring. Toggles stay fully round (VISUAL_LANGUAGE.md "Corners"),
+   and "on" is the view's active state, so it takes the highlight colour. */
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--spurs-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  background: var(--spurs-panel);
+  border: 1px solid var(--spurs-control-edge);
+  border-radius: 9999px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.1875rem;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  background: var(--spurs-text-soft);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch:hover .spurs-switch-track {
+  border-color: var(--spurs-text-soft);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-input:checked + .spurs-switch-track {
+  background: var(--spurs-highlight);
+  border-color: var(--spurs-highlight);
+}
+
+:is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-input:checked + .spurs-switch-track::after {
+  background: var(--spurs-on-highlight);
+  transform: translate(1.1875rem, -50%);
+}
+
+.spurs-wrapper .spurs-switch-input:focus-visible + .spurs-switch-track {
+  outline: 3px solid var(--spurs-highlight);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-track,
+  :is(.spurs-wrapper, .dark .spurs-wrapper) .spurs-switch-track::after {
+    transition: none;
+  }
+}
+
 /* Rows and full-width toggles sit edge to edge inside a clipped box
    (overflow: hidden), where an outside ring would be cut off, so their ring
    goes inside them. */
