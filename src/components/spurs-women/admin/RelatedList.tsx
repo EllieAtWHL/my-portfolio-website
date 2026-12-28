@@ -37,6 +37,8 @@ interface RelatedListProps<T> {
   // pass it for a list that can grow long (e.g. a player's career Player Stats,
   // see WEB-169), so the rest keep their current simple, unpaginated rendering.
   search?: RelatedListSearchConfig<T>;
+  /** True while `records` is still being fetched: shows a loading row, not the empty message (WEB-373). */
+  loading?: boolean;
 }
 
 export function RelatedList<T extends Record<string, unknown> | { id?: string }>({
@@ -47,6 +49,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
   onRecordClick,
   emptyMessage = 'No records found',
   search,
+  loading = false,
 }: RelatedListProps<T>) {
   // Hooks can't be called conditionally, so this always runs - harmless when `search`
   // is omitted, since `filterFn`/`perPage` then just fall back to identity/unpaginated.
@@ -64,7 +67,8 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
     <div className="mb-6 border border-[var(--spurs-line)] rounded-[var(--card-radius)] overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 bg-[var(--spurs-bg)]">
         <h3 className="font-semibold text-[var(--spurs-text)]">
-          {title} ({search ? filteredCount : records.length})
+          {title}
+          {!loading && ` (${search ? filteredCount : records.length})`}
         </h3>
         {onNew && (
           <Button variant="secondary" size="sm" onClick={onNew}>
@@ -72,7 +76,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
           </Button>
         )}
       </div>
-      {search && records.length > 0 && (
+      {search && !loading && records.length > 0 && (
         <div className="px-4 py-3 border-t border-[var(--spurs-line)]">
           <SearchInput
             id={`${search.id}-search`}
@@ -84,7 +88,11 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
           />
         </div>
       )}
-      {records.length === 0 ? (
+      {loading ? (
+        <div role="status" className="p-4 text-center text-[var(--spurs-text-soft)]">
+          Loading {title.toLowerCase()}...
+        </div>
+      ) : records.length === 0 ? (
         <div className="p-4 text-center text-[var(--spurs-text-soft)]">{emptyMessage}</div>
       ) : paginatedItems.length === 0 ? (
         <div className="p-4 text-center text-[var(--spurs-text-soft)]">No {title.toLowerCase()} match your search</div>
@@ -133,7 +141,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
           </table>
         </div>
       )}
-      {search && (
+      {search && !loading && (
         <div className="px-4 pb-3">
           <Pagination
             currentPage={currentPage}

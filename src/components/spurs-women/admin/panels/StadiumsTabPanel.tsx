@@ -46,6 +46,7 @@ export function StadiumsTabPanel({ stadiumsAdmin, teams, stadiums, loading }: St
     stadiumEditTab,
     setStadiumEditTab,
     relatedStadiumNames,
+    relatedLoading,
     handleEditStadium,
     handleCancelEditStadium,
     handleDeleteStadium,
@@ -111,6 +112,7 @@ export function StadiumsTabPanel({ stadiumsAdmin, teams, stadiums, loading }: St
             onNew={openNewStadiumName}
             onRecordClick={openEditStadiumName}
             emptyMessage="No stadium names found"
+            loading={relatedLoading}
           />
         </div>
       )}

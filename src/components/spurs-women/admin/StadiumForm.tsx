@@ -190,7 +190,7 @@ export function StadiumForm({
           name="spurs_women"
           checked={stadiumForm.spurs_women !== false}
           onChange={(checked) => setStadiumForm({ ...stadiumForm, spurs_women: checked })}
-          label="Spurs Women ground (shown on the Spurs Women stadium pages; untick for grounds that are only in Groundhopper)"
+          label="Spurs Women ground (shown on the Spurs Women stadium pages, and ticked automatically when a match here is saved; leave it unticked for grounds that are only in Groundhopper)"
         />
       </div>
     </FormWrapper>

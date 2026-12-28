@@ -27,18 +27,31 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
     return team.name?.toLowerCase().includes(searchTerm) || team.short_name?.toLowerCase().includes(searchTerm);
   }, []);
   const search = useSearchPagination(teams, teamFilterFn, TEAMS_PER_PAGE);
+  const { setCurrentPage } = search;
 
   const [isTeamEditMode, setIsTeamEditMode] = useState(false);
   const [editingTeamId, setEditingTeamId] = useState<number | null>(null);
   const [showTeamForm, setShowTeamForm] = useState(false);
   const [teamForm, setTeamForm] = useState<Partial<Team>>(emptyTeamForm);
 
-  const handleCancelEditTeam = useCallback(() => {
+  // Leaves edit mode and empties the form. Shared by Cancel, "+ New Team" and
+  // the tab-change reset, so none of them carry the last record's values into
+  // a new one (WEB-372).
+  const clearTeamForm = useCallback(() => {
     setIsTeamEditMode(false);
-    setShowTeamForm(false);
     setEditingTeamId(null);
     setTeamForm(emptyTeamForm);
   }, []);
+
+  const handleCancelEditTeam = useCallback(() => {
+    clearTeamForm();
+    setShowTeamForm(false);
+  }, [clearTeamForm]);
+
+  const openNewTeam = useCallback(() => {
+    clearTeamForm();
+    setShowTeamForm(true);
+  }, [clearTeamForm]);
 
   const handleEditTeam = useCallback((team: Team) => {
     setIsTeamEditMode(true);
@@ -150,12 +163,9 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
   );
 
   const resetTabState = useCallback(() => {
-    setIsTeamEditMode(false);
-    setEditingTeamId(null);
-    setShowTeamForm(false);
-    search.setCurrentPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    handleCancelEditTeam();
+    setCurrentPage(1);
+  }, [handleCancelEditTeam, setCurrentPage]);
 
   return {
     ...search,
@@ -166,6 +176,7 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
     setShowTeamForm,
     teamForm,
     setTeamForm,
+    openNewTeam,
     handleEditTeam,
     handleCancelEditTeam,
     handleDeleteTeam,

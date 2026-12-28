@@ -150,4 +150,23 @@ describe('RelatedList', () => {
     expect(onNew).toHaveBeenCalledTimes(1);
     expect(onRecordClick).toHaveBeenCalledWith(rows[0]);
   });
+
+  it('shows a loading row instead of the empty message, count, search or pagination while loading (WEB-373)', () => {
+    render(
+      <RelatedList
+        title="Widgets"
+        records={[]}
+        columns={columns}
+        emptyMessage="No widgets found"
+        loading
+        search={{ id: 'widgets', placeholder: 'Search widgets', filterFn: () => true, perPage: 2 }}
+      />
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading widgets...');
+    expect(screen.getByRole('heading', { name: 'Widgets' })).toBeInTheDocument();
+    expect(screen.queryByText('No widgets found')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+  });
 });

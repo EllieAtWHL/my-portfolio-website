@@ -291,9 +291,135 @@ describe('AdminPage', () => {
     fireEvent.click(teamRow);
 
     expect(await screen.findByText('Edit Team')).toBeInTheDocument();
-    // The New/Cancel toggle button is hidden while an edit is in progress
-    expect(screen.queryByText('+ New Team')).not.toBeInTheDocument();
+    // "+ New Team" stays available while an edit is in progress (WEB-372)
+    expect(screen.getByRole('button', { name: '+ New Team' })).toBeInTheDocument();
   });
+
+  // WEB-372: "+ New" shows on every tab at all times and always opens an empty form.
+  describe.each([
+    { tab: 'Matches', title: 'Match', row: '2026-03-01', field: /^Date/, value: '2026-03-01' },
+    { tab: 'Teams', title: 'Team', row: 'Tottenham Hotspur', field: /Team Name/i, value: 'Tottenham Hotspur' },
+    { tab: 'Players', title: 'Player', row: 'Alice Smith', field: /^Last Name/, value: 'Smith' },
+    {
+      tab: 'Stadiums',
+      title: 'Stadium',
+      row: 'Tottenham Hotspur Stadium',
+      field: /^Stadium Name/,
+      value: 'Tottenham Hotspur Stadium',
+    },
+  ])('"+ New $title" on the $tab tab', ({ tab, title, row, field, value }) => {
+    const otherTab = tab === 'Teams' ? 'Players' : 'Teams';
+
+    async function openTab(name: string) {
+      fireEvent.click(screen.getByRole('tab', { name }));
+      await screen.findByRole('button', { name: `+ New ${title}` }).catch(() => undefined);
+    }
+
+    async function openRecord() {
+      fireEvent.click(await screen.findByText(row));
+      expect(await screen.findByText(`Edit ${title}`)).toBeInTheDocument();
+      expect(screen.getByLabelText(field)).toHaveValue(value);
+    }
+
+    function clickNew() {
+      fireEvent.click(screen.getByRole('button', { name: `+ New ${title}` }));
+    }
+
+    function expectEmptyNewForm() {
+      expect(screen.getByText(`Add New ${title}`)).toBeInTheDocument();
+      expect(screen.queryByText(`Edit ${title}`)).not.toBeInTheDocument();
+      expect(screen.getByLabelText(field)).toHaveValue('');
+    }
+
+    beforeEach(async () => {
+      render(<AdminPage />);
+      await screen.findByRole('button', { name: '+ New Match' });
+      await openTab(tab);
+    });
+
+    it('stays visible on the list, with a new form open, and while editing', async () => {
+      expect(screen.getByRole('button', { name: `+ New ${title}` })).toBeInTheDocument();
+      clickNew();
+      expect(await screen.findByText(`Add New ${title}`)).toBeInTheDocument();
+      // It doesn't toggle into "Cancel": the form's own Cancel button closes it.
+      expect(screen.getByRole('button', { name: `+ New ${title}` })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(screen.queryByText(`Add New ${title}`)).not.toBeInTheDocument();
+
+      await openRecord();
+      expect(screen.getByRole('button', { name: `+ New ${title}` })).toBeInTheDocument();
+    });
+
+    it('leaves edit mode and opens an empty form when clicked while editing', async () => {
+      await openRecord();
+      clickNew();
+      expectEmptyNewForm();
+    });
+
+    it('opens an empty form after editing a record and switching tabs', async () => {
+      await openRecord();
+      await openTab(otherTab);
+      await openTab(tab);
+      clickNew();
+      expectEmptyNewForm();
+    });
+  });
+
+  it('opens an empty form after saving a record', async () => {
+    render(<AdminPage />);
+    await screen.findByRole('button', { name: '+ New Match' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+
+    fireEvent.click(await screen.findByText('Tottenham Hotspur'));
+    expect(await screen.findByLabelText(/Team Name/i)).toHaveValue('Tottenham Hotspur');
+    fireEvent.click(screen.getByRole('button', { name: /Update Team/i }));
+    expect(await screen.findByText('Team updated successfully')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '+ New Team' }));
+    expect(screen.getByText('Add New Team')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Team Name/i)).toHaveValue('');
+  });
+
+  // WEB-373: the form fills from the table's row, without waiting for the related records.
+  it.each([
+    {
+      tab: 'Stadiums',
+      row: 'Tottenham Hotspur Stadium',
+      field: /^Stadium Name/,
+      value: 'Tottenham Hotspur Stadium',
+      related: ['stadium-names'],
+      loading: ['Loading stadium names...'],
+    },
+    {
+      tab: 'Players',
+      row: 'Alice Smith',
+      field: /^Last Name/,
+      value: 'Smith',
+      related: ['player-stats', 'player-history'],
+      loading: ['Loading player stats...', 'Loading player history...'],
+    },
+  ])(
+    'fills the $tab edit form before its related records load',
+    async ({ tab, row, field, value, related, loading }) => {
+      render(<AdminPage />);
+      await screen.findByRole('button', { name: '+ New Match' });
+
+      // From here on the related-records requests never resolve.
+      callAdminApiMock.mockImplementation((endpoint: string) =>
+        related.includes(endpoint) ? new Promise(() => {}) : defaultCallAdminApiImpl(endpoint)
+      );
+      fireEvent.click(screen.getByRole('tab', { name: tab }));
+      fireEvent.click(await screen.findByText(row));
+
+      expect(screen.getByLabelText(field)).toHaveValue(value);
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Related Records' }));
+      for (const text of loading) {
+        expect(screen.getByText(text)).toBeInTheDocument();
+      }
+      expect(screen.queryByText(/No .* records found|No stadium names found/)).not.toBeInTheDocument();
+    }
+  );
 
   it('creates a new team end-to-end through the real form and hooks', async () => {
     render(<AdminPage />);

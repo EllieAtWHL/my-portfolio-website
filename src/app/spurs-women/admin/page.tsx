@@ -65,38 +65,20 @@ export default function AdminPage() {
     showMessage,
   });
 
-  const {
-    isEditMode,
-    editingMatchId,
-    showMatchForm,
-    setShowMatchForm,
-    handleCancelEdit,
-    setRelatedPlayerStats,
-    resetTabState: resetMatchesTab,
-  } = matchesAdmin;
-  const {
-    isTeamEditMode,
-    showTeamForm,
-    setShowTeamForm,
-    handleCancelEditTeam,
-    resetTabState: resetTeamsTab,
-  } = teamsAdmin;
-  const {
-    isPlayerEditMode,
-    editingPlayerId,
-    showPlayerForm,
-    setShowPlayerForm,
-    handleCancelEditPlayer,
-    setRelatedPlayerStatsForPlayer,
-    resetTabState: resetPlayersTab,
-  } = playersAdmin;
-  const {
-    isStadiumEditMode,
-    showStadiumForm,
-    setShowStadiumForm,
-    handleCancelEditStadium,
-    resetTabState: resetStadiumsTab,
-  } = stadiumsAdmin;
+  const { editingMatchId, setRelatedPlayerStats, resetTabState: resetMatchesTab } = matchesAdmin;
+  const { resetTabState: resetTeamsTab } = teamsAdmin;
+  const { editingPlayerId, setRelatedPlayerStatsForPlayer, resetTabState: resetPlayersTab } = playersAdmin;
+  const { resetTabState: resetStadiumsTab } = stadiumsAdmin;
+
+  // Shown on every tab at all times, including while a record is open, and
+  // always opens an empty form: it leaves edit mode rather than toggling, and
+  // the form's own Cancel button closes it (WEB-372).
+  const newRecordButton = {
+    matches: { label: '+ New Match', onClick: matchesAdmin.openNewMatch },
+    teams: { label: '+ New Team', onClick: teamsAdmin.openNewTeam },
+    players: { label: '+ New Player', onClick: playersAdmin.openNewPlayer },
+    stadiums: { label: '+ New Stadium', onClick: stadiumsAdmin.openNewStadium },
+  }[activeTab];
 
   const {
     showPlayerStatsModal,
@@ -330,44 +312,9 @@ export default function AdminPage() {
             onChange={setActiveTab}
           />
 
-          {!initialLoading && activeTab === 'matches' && !isEditMode && (
-            <Button
-              className="mb-2"
-              variant="secondary"
-              size="sm"
-              onClick={() => (showMatchForm ? handleCancelEdit() : setShowMatchForm(true))}
-            >
-              {showMatchForm ? 'Cancel' : '+ New Match'}
-            </Button>
-          )}
-          {!initialLoading && activeTab === 'teams' && !isTeamEditMode && (
-            <Button
-              className="mb-2"
-              variant="secondary"
-              size="sm"
-              onClick={() => (showTeamForm ? handleCancelEditTeam() : setShowTeamForm(true))}
-            >
-              {showTeamForm ? 'Cancel' : '+ New Team'}
-            </Button>
-          )}
-          {!initialLoading && activeTab === 'players' && !isPlayerEditMode && (
-            <Button
-              className="mb-2"
-              variant="secondary"
-              size="sm"
-              onClick={() => (showPlayerForm ? handleCancelEditPlayer() : setShowPlayerForm(true))}
-            >
-              {showPlayerForm ? 'Cancel' : '+ New Player'}
-            </Button>
-          )}
-          {!initialLoading && activeTab === 'stadiums' && !isStadiumEditMode && (
-            <Button
-              className="mb-2"
-              variant="secondary"
-              size="sm"
-              onClick={() => (showStadiumForm ? handleCancelEditStadium() : setShowStadiumForm(true))}
-            >
-              {showStadiumForm ? 'Cancel' : '+ New Stadium'}
+          {!initialLoading && (
+            <Button className="mb-2" variant="secondary" size="sm" onClick={newRecordButton.onClick}>
+              {newRecordButton.label}
             </Button>
           )}
         </div>

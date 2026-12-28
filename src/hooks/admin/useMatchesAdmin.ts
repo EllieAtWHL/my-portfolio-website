@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
 import { callAdminApi, describeAdminError } from '@/lib/api-client';
 import { buildMatchPayload } from '@/lib/admin-match-payload';
@@ -86,6 +86,7 @@ export function useMatchesAdmin({
     [teams]
   );
   const search = useSearchPagination(matches, matchFilterFn, MATCHES_PER_PAGE);
+  const { setCurrentPage } = search;
 
   const resolveStadiumName = useCallback(
     (stadiumId: string, matchDate: string) => getCurrentStadiumName(stadiums, stadiumNames, stadiumId, matchDate),
@@ -123,17 +124,40 @@ export function useMatchesAdmin({
     return grouped;
   }, [relatedMedia]);
 
-  const handleCancelEdit = useCallback(() => {
+  const [relatedLoading, setRelatedLoading] = useState(false);
+  // Bumped on every open/close, so a related-records fetch for a match that's
+  // no longer open can't overwrite the one that is.
+  const relatedRequest = useRef(0);
+
+  // Leaves edit mode and empties the form. Shared by Cancel, "+ New Match" and
+  // the tab-change reset, so none of them carry the last record's values into
+  // a new one (WEB-372).
+  const clearMatchForm = useCallback(() => {
+    relatedRequest.current += 1;
     setIsEditMode(false);
-    setShowMatchForm(false);
     setEditingMatchId(null);
     setShowExtraTimeSection(false);
     setShowStatsSection(false);
     setMatchForm(emptyMatchForm);
+    setMatchEditTab('details');
+    setRelatedMedia([]);
+    setRelatedPlayerStats([]);
+    setRelatedLoading(false);
   }, []);
+
+  const handleCancelEdit = useCallback(() => {
+    clearMatchForm();
+    setShowMatchForm(false);
+  }, [clearMatchForm]);
+
+  const openNewMatch = useCallback(() => {
+    clearMatchForm();
+    setShowMatchForm(true);
+  }, [clearMatchForm]);
 
   const handleEditMatch = useCallback(
     async (match: Match) => {
+      const request = ++relatedRequest.current;
       setIsEditMode(true);
       setShowMatchForm(true);
       setEditingMatchId(match.id);
@@ -194,12 +218,16 @@ export function useMatchesAdmin({
         home_corners: match.home_corners,
         away_corners: match.away_corners,
       });
+      setRelatedMedia([]);
+      setRelatedPlayerStats([]);
+      setRelatedLoading(true);
 
       try {
         const [mediaRes, playerStatsRes] = await Promise.all([
           callAdminApi('media', 'GET'),
           callAdminApi('player-stats', 'GET'),
         ]);
+        if (request !== relatedRequest.current) return;
 
         if (mediaRes.data) {
           const allMedia = mediaRes.data as Media[];
@@ -213,6 +241,7 @@ export function useMatchesAdmin({
       } catch (error) {
         console.error('Error fetching related records:', error);
       }
+      if (request === relatedRequest.current) setRelatedLoading(false);
     },
     [stadiums, resolveStadiumName]
   );
@@ -396,12 +425,9 @@ export function useMatchesAdmin({
   }, [editingMediaId, newMediaForm, setLoading, showMessage, closeMediaModal, refreshRelatedMedia]);
 
   const resetTabState = useCallback(() => {
-    setIsEditMode(false);
-    setEditingMatchId(null);
-    setShowMatchForm(false);
-    search.setCurrentPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    handleCancelEdit();
+    setCurrentPage(1);
+  }, [handleCancelEdit, setCurrentPage]);
 
   return {
     ...search,
@@ -422,7 +448,9 @@ export function useMatchesAdmin({
     relatedPlayerStats,
     setRelatedPlayerStats,
     getMediaByType,
+    relatedLoading,
     getCurrentStadiumName: resolveStadiumName,
+    openNewMatch,
     handleEditMatch,
     handleCancelEdit,
     handleDeleteMatch,

@@ -76,7 +76,8 @@ const expectedEmptyStadiumForm = {
   latitude: null,
   longitude: null,
   home_team_id: null,
-  spurs_women: true,
+  // A new ground starts unticked; its first match ticks it (WEB-224 trigger).
+  spurs_women: false,
 };
 
 const expectedEmptyStadiumNameForm = {
@@ -813,6 +814,109 @@ describe('useStadiumsAdmin', () => {
       expect(result.current.editingStadiumId).toBeNull();
       expect(result.current.showStadiumForm).toBe(false);
       expect(result.current.currentPage).toBe(1);
+      // The opened stadium's values don't carry over into the next "+ New" (WEB-372).
+      expect(result.current.stadiumForm).toEqual(expectedEmptyStadiumForm);
+      expect(result.current.relatedStadiumNames).toEqual([]);
+    });
+  });
+
+  describe('openNewStadium (WEB-372)', () => {
+    it('leaves edit mode and opens an empty form while a stadium is open on Related Records', async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: [stadiumName] });
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditStadium(stadium);
+      });
+      act(() => result.current.setStadiumEditTab('related'));
+
+      act(() => result.current.openNewStadium());
+
+      expect(result.current.isStadiumEditMode).toBe(false);
+      expect(result.current.editingStadiumId).toBeNull();
+      expect(result.current.showStadiumForm).toBe(true);
+      expect(result.current.stadiumEditTab).toBe('details');
+      expect(result.current.stadiumForm).toEqual(expectedEmptyStadiumForm);
+      expect(result.current.relatedStadiumNames).toEqual([]);
+    });
+
+    it('opens an empty form after a stadium is saved', async () => {
+      mockCreateEntityAndReload.mockResolvedValueOnce(undefined);
+      mockCallAdminApi.mockResolvedValueOnce({ data: [stadium] });
+      const { result } = setup();
+
+      act(() => result.current.openNewStadium());
+      act(() => result.current.setStadiumForm({ ...expectedEmptyStadiumForm, name: 'New Ground', slug: 'new-ground' }));
+      await act(async () => {
+        await result.current.handleStadiumSubmit({ preventDefault: jest.fn() } as unknown as React.FormEvent);
+      });
+      act(() => result.current.openNewStadium());
+
+      expect(result.current.showStadiumForm).toBe(true);
+      expect(result.current.stadiumForm).toEqual(expectedEmptyStadiumForm);
+    });
+  });
+
+  describe('related records loading (WEB-373)', () => {
+    it('fills the form before the stadium names arrive, and shows them as loading until then', async () => {
+      let resolveNames!: (value: unknown) => void;
+      mockCallAdminApi.mockReturnValueOnce(new Promise((resolve) => (resolveNames = resolve)));
+      const { result } = setup();
+
+      let editing!: Promise<void>;
+      act(() => {
+        editing = result.current.handleEditStadium(stadium);
+      });
+
+      expect(result.current.stadiumForm.name).toBe(stadium.name);
+      expect(result.current.stadiumForm.slug).toBe(stadium.slug);
+      expect(result.current.relatedLoading).toBe(true);
+      expect(result.current.relatedStadiumNames).toEqual([]);
+
+      await act(async () => {
+        resolveNames({ data: [stadiumName] });
+        await editing;
+      });
+
+      expect(result.current.relatedLoading).toBe(false);
+      expect(result.current.relatedStadiumNames).toEqual([stadiumName]);
+    });
+
+    it("ignores a stadium's names that arrive after it was closed", async () => {
+      let resolveNames!: (value: unknown) => void;
+      mockCallAdminApi.mockReturnValueOnce(new Promise((resolve) => (resolveNames = resolve)));
+      const { result } = setup();
+
+      let editing!: Promise<void>;
+      act(() => {
+        editing = result.current.handleEditStadium(stadium);
+      });
+      act(() => result.current.openNewStadium());
+      await act(async () => {
+        resolveNames({ data: [stadiumName] });
+        await editing;
+      });
+
+      expect(result.current.relatedStadiumNames).toEqual([]);
+      expect(result.current.relatedLoading).toBe(false);
+      expect(result.current.stadiumForm).toEqual(expectedEmptyStadiumForm);
+    });
+
+    it("doesn't show the previous stadium's names while the next one's load", async () => {
+      mockCallAdminApi.mockResolvedValueOnce({ data: [stadiumName, otherStadiumName] });
+      mockCallAdminApi.mockReturnValueOnce(new Promise(() => {}));
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditStadium(stadium);
+      });
+      act(() => {
+        result.current.handleEditStadium(otherStadium);
+      });
+
+      expect(result.current.relatedStadiumNames).toEqual([]);
+      expect(result.current.relatedLoading).toBe(true);
+      expect(result.current.stadiumForm.name).toBe(otherStadium.name);
     });
   });
 });
