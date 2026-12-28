@@ -76,6 +76,7 @@ const arsenal = {
   short_name: 'Arsenal',
   primary_color: '#f00',
   secondary_color: '#fff',
+  kit_pattern: 'sleeves',
   is_tottenham: false,
 };
 
@@ -737,6 +738,8 @@ describe('team and stadium tools', () => {
 
     expect(teams.getMatchesForTeam).toHaveBeenCalledWith('4');
     expect(result.head_to_head).toEqual({ played: 2, won: 1, drawn: 0, lost: 1, goals_for: 2, goals_against: 4 });
+    // The kit, so a session can check it before update_team (WEB-378).
+    expect(result).toMatchObject({ primary_color: '#f00', secondary_color: '#fff', kit_pattern: 'sleeves' });
   });
 
   it('get_team reports an unknown team', async () => {

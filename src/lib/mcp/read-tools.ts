@@ -40,6 +40,7 @@ import {
   summariseSquadPlayer,
   summariseStadium,
   summariseTeam,
+  summariseTeamWithKit,
 } from './format';
 import { getFinalScore, getMatchResult, type MatchScoreFields } from '@/lib/utils/match-result';
 
@@ -488,7 +489,7 @@ export const readTools: ReadTool[] = [
     name: 'get_team',
     title: 'Team and head-to-head',
     description:
-      "A team and Tottenham's all-time head-to-head record against them (played, won, drawn, lost, goals). For Tottenham itself, returns Tottenham's overall all-time record instead. For the individual matches use get_matches_v_team.",
+      "A team, its kit (primary and secondary colours as Tailwind colour names, and kit_pattern), and Tottenham's all-time head-to-head record against them (played, won, drawn, lost, goals). For Tottenham itself, returns Tottenham's overall all-time record instead. For the individual matches use get_matches_v_team.",
     inputSchema: z.object({
       team_id: z.number().int().positive().describe('Team id, from search_teams.'),
     }),
@@ -499,8 +500,8 @@ export const readTools: ReadTool[] = [
       // Tottenham's "matches involving this team" is every match, so a
       // head-to-head label would read as Spurs v Spurs.
       return team.is_tottenham
-        ? { ...summariseTeam(team), all_time_record: record }
-        : { ...summariseTeam(team), head_to_head: record };
+        ? { ...summariseTeamWithKit(team), all_time_record: record }
+        : { ...summariseTeamWithKit(team), head_to_head: record };
     },
   }),
 

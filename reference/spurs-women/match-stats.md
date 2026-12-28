@@ -91,10 +91,12 @@ interface TeamPillProps {
 ### TeamShirt Component
 **Location:** `src/components/spurs-women/TeamShirt.tsx`
 
-A generic kit shirt drawn in SVG, standing in for a club crest, which the fan site can't use (WEB-377). Filled with the team's primary colour and outlined in its secondary, both through `getTeamColor`, so a team with no colours gets the same grey as its pill. It's `aria-hidden`, since the team name is always shown beside it.
+A generic kit shirt drawn in SVG, standing in for a club crest, which the fan site can't use (WEB-377). Filled with the team's primary colour, both colours through `getTeamColor`, so a team with no colours gets the same grey as its pill. It's `aria-hidden`, since the team name is always shown beside it.
 
 - `size` is in px (default 32). The outline is 1.5px at 32px and never under one viewBox unit (3px at 96px), so it reads at both sizes.
-- The body is filled inside a `clipPath` with a per-instance id (`useId`), so a kit pattern drawn in the same group stays inside the shirt (patterns: WEB-378).
+- `kitPattern` is the team's `kit_pattern` (WEB-378). The pattern is drawn in the secondary colour over the body, both inside a `clipPath` with a per-instance id (`useId`), so it stays inside the shirt. In the 32x32 viewBox: `stripes` are three vertical bands at x 9, 14.5 and 20, and `hoops` three horizontal ones at y 10, 15.5 and 21, all 2.75 wide. `halves` fills the right half (x 16-32), `sleeves` x 0-9.5 and 22.5-32, and `sash` is the band `M6 4h6l16 24h-6Z`.
+- A plain shirt (the default, also used for a missing or unknown pattern) is outlined in the secondary colour. A patterned one already shows that colour, so it gets a faint light outline instead (`var(--spurs-text)` at 45% opacity, set as a style since SVG attributes don't resolve `var()`), which keeps dark kits like navy visible on the dark cards.
+- The SVG carries `data-kit-pattern` with the pattern actually drawn, for tests.
 
 Used before each pill on the Teams page (32px) and above the pill in the team page header (96px).
 
@@ -150,6 +152,7 @@ Team colors are stored in the teams table:
 ```sql
 primary_color   VARCHAR(20)   -- Tailwind color class (e.g., 'blue-600')
 secondary_color VARCHAR(20)   -- Tailwind color class (e.g., 'white')
+kit_pattern     TEXT NOT NULL DEFAULT 'plain'  -- plain, stripes, hoops, halves, sleeves or sash (TeamShirt only)
 ```
 
 ## Implementation Details

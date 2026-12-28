@@ -8,6 +8,7 @@ const spurs: Team = {
   is_tottenham: true,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 const chelsea: Team = {
   id: 5,
@@ -15,6 +16,7 @@ const chelsea: Team = {
   short_name: 'Chelsea',
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
   is_tottenham: false,
 };
 const noShortName: Team = {
@@ -24,6 +26,7 @@ const noShortName: Team = {
   is_tottenham: false,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 const teams = [spurs, chelsea, noShortName];
 

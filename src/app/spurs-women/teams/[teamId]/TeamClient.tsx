@@ -80,7 +80,12 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
       <div className="max-w-6xl mx-auto">
         {/* The shirt stands in for a club badge, which the fan site can't use. */}
         <div className="mb-8 flex flex-col items-center gap-3">
-          <TeamShirt primaryColor={team.primary_color} secondaryColor={team.secondary_color} size={96} />
+          <TeamShirt
+            primaryColor={team.primary_color}
+            secondaryColor={team.secondary_color}
+            kitPattern={team.kit_pattern}
+            size={96}
+          />
           <TeamPill
             teamName={team.name}
             primaryColor={team.primary_color}

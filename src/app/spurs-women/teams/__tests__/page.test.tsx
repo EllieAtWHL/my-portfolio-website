@@ -11,13 +11,15 @@ const team = (
   name: string,
   match_count: number,
   primary_color: string | null = null,
-  secondary_color: string | null = null
+  secondary_color: string | null = null,
+  kit_pattern = 'plain'
 ) => ({
   id,
   name,
   short_name: null,
   primary_color,
   secondary_color,
+  kit_pattern,
   is_tottenham: false,
   match_count,
 });
@@ -73,6 +75,22 @@ describe('TeamsPage', () => {
     const shirt = arsenalCard.querySelector('[data-testid="team-shirt"]');
     expect(shirt?.querySelector('g rect')).toHaveAttribute('fill', getTeamColor('white'));
     expect(shirt?.compareDocumentPosition(screen.getByText('Arsenal'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("draws each card's shirt in its own kit pattern (WEB-378)", async () => {
+    (getTeamsWithMatchCounts as jest.Mock).mockResolvedValue([
+      team(6, 'Newcastle United', 2, 'gray-900', 'white', 'stripes'),
+      team(4, 'Arsenal', 1, 'red-600', 'white', 'sleeves'),
+      team(2, 'Chelsea', 30, 'blue-700', 'white'),
+    ]);
+
+    render(await TeamsPage());
+
+    expect(screen.getAllByTestId('team-shirt').map((shirt) => shirt.getAttribute('data-kit-pattern'))).toEqual([
+      'sleeves',
+      'plain',
+      'stripes',
+    ]);
   });
 
   it('shows the empty message when no team has played Spurs', async () => {
