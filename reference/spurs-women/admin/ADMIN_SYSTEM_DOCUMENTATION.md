@@ -217,7 +217,7 @@ constraint, and index, not just the ones the admin UI touches - see
 - **Fields**:
   - `id` (string, UUID)
   - `name` (string)
-  - `slug` (string)
+  - `slug` (string, unique, lowercase letters, numbers and single hyphens) - the `/spurs-women/stadiums/[stadiumSlug]` URL, so it never changes once set: a renamed or sponsored ground gets a `stadium_names` row instead. Made from the name by `slugify` (`src/lib/utils/slug.ts`), which the admin form (filling it in while a new ground is added, until it's edited by hand) and the Groundhopper import share (`WEB-371`)
   - `city` (string, nullable)
   - `country` (string, nullable)
   - `capacity` (number, nullable)
