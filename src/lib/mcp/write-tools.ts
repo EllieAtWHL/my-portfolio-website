@@ -18,6 +18,7 @@
 // cross-field checks), so those aren't repeated here and can't drift apart.
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/server';
+import { slugify } from '@/lib/utils/slug';
 import {
   AdminServiceError,
   createMatch,
@@ -564,12 +565,17 @@ const createStadiumTool = defineTool({
   annotations: CREATES,
   inputSchema: z.object({
     name: z.string().describe('Current name, e.g. "Brisbane Road".'),
-    slug: STADIUM_SLUG,
+    slug: STADIUM_SLUG.optional().describe(
+      'URL slug: lowercase letters, numbers and single hyphens. Leave it out to make it from the name, the way ' +
+        'the admin form does ("St Andrew\'s Stadium" -> "st-andrews-stadium"). Pass one if that slug is already ' +
+        'taken (search_all_stadiums shows every slug), e.g. with the city added: "memorial-stadium-bristol". Must be unique.'
+    ),
     ...stadiumShape,
     spurs_women: z.boolean().optional().describe(`${SPURS_WOMEN_GROUND} Default false.`),
   }),
-  handler: async ({ spurs_women, ...stadium }) =>
-    saved(await createStadium({ ...stadium, spurs_women: spurs_women ?? false })),
+  // The same slugify as the admin form and the Groundhopper import (WEB-371).
+  handler: async ({ spurs_women, slug, ...stadium }) =>
+    saved(await createStadium({ ...stadium, slug: slug ?? slugify(stadium.name), spurs_women: spurs_women ?? false })),
 });
 
 const updateStadiumTool = defineTool({
