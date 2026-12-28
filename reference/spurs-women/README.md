@@ -50,8 +50,8 @@ src/
 | `/spurs-women/seasons/[seasonId]` | Season detail: full match list, statistics dashboard, season review |
 | `/spurs-women/teams` | Grid of teams Spurs have played, with match counts. Clubs that are only in players' club histories are left off (WEB-337) |
 | `/spurs-women/teams/[teamId]` | Team detail: match history, head-to-head vs Spurs (a club Spurs haven't played says so), Current/Former player tabs. Tottenham's own tabs show career stats; any other club's show each player's Spurs spell(s) instead, plus her current club on the Former tab, since `player_stats` only counts matches against Spurs (WEB-344) |
-| `/spurs-women/players` | Searchable, sortable table of every player on file (name, position, squad/legacy number, current club, career Tottenham stats) |
-| `/spurs-women/players/[playerId]` | Player profile: match history, career timeline |
+| `/spurs-women/players` | Searchable, sortable table of every player on file (name, position, squad/legacy number, current club, career Tottenham stats: apps, starts, sub apps, minutes, goals, assists, minutes per goal, G+A per 90, POTM, cards) |
+| `/spurs-women/players/[playerId]` | Player profile: club history, then stats that follow the match filters (overview, per-minute rates, League/Cup/Friendly split, team record and clean sheets when she played) and the match list, then career-wide season-by-season figures and milestones (debut, first goal, every 50th appearance). See "Player stats" below |
 | `/spurs-women/stadiums` | Grid of all stadiums with match counts |
 | `/spurs-women/stadiums/[stadiumSlug]` | Stadium detail: historical names, match history, capacity/location |
 | `/spurs-women/groundhopper` | Groundhopper, a daily map game on the `stadia` data (see `groundhopper/README.md`) |
@@ -69,7 +69,7 @@ Key components under `src/components/spurs-women/`:
 - **Layout**: `SpursHeader`, `SpursFooter`
 - **Matches**: `MatchCard`, `MatchStats` (see `match-stats.md`), `MatchFilterControls`, `SeasonStats` (see `SEASON_STATISTICS_CALCULATIONS.md`)
 - **Media**: `NewsCard`, `VideoCard`, `PodcastCard`, `LightboxGallery`, `SeasonReviewCard`, `MediaGallery` (see `reference/photo-gallery/README.md`); `MediaList` (match media - social post embeds plus plain links, see "Social post embeds" under External Integrations), `BlueskyPost`, `InstagramPost`
-- **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players`. Optional columns: `showCurrentClub` (the players index, and a non-Tottenham team's Former tab), `showSpursSpell` (a non-Tottenham team's tabs, from `tottenham_spells`), and `showStats={false}` to hide the Apps/Goals/Assists/card columns (a non-Tottenham team, WEB-344) - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright)
+- **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players`. Optional columns: `showCurrentClub` (the players index, and a non-Tottenham team's Former tab), `showSpursSpell` (a non-Tottenham team's tabs, from `tottenham_spells`), and `showStats={false}` to hide the stats columns (a non-Tottenham team, WEB-344). Sorting is a `Button` in each header with `aria-sort`, and the Name column stays put when the table scrolls sideways - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright)
 - **Utility**: `TeamPill` (team-colored name pill), `InteractiveMap` (stadium location)
 - **Groundhopper**: `groundhopper/GroundhopperLoader`, `GroundhopperGame`, `GroundhopperMap` (see `groundhopper/README.md`)
 
@@ -97,7 +97,7 @@ Core tables (Supabase/PostgreSQL):
 - **`matches`** - fixtures/results, scores, kickoff time, stadium, attendance, a `cancelled` flag for fixtures called off and never played (WEB-117), and match statistics (possession, shots, corners) as columns
 - **`teams`** - `id` (int), `name`, `short_name`, `primary_color`, `secondary_color`, `kit_pattern`, `is_tottenham`
 - **`seasons`** - `id`, `name`, `start_date`, `end_date`, `season_review`
-- **`competitions`** - `id`, `name`, `type`, `nickname`, `icon_svg`
+- **`competitions`** - `id`, `name`, `type` (`league`, `cup` or `friendly`, enforced by a CHECK constraint; read it through `getCompetitionType` in `src/lib/utils/competition-type.ts`, never by matching the name), `nickname`, `icon_svg`
 - **`stadia`** (plural table name) - venue details, capacity, location, `home_team_id`; `spurs_women` separates Spurs Women grounds from grounds imported only for Groundhopper (see `groundhopper/README.md`)
 - **`stadium_names`** - historical name changes per stadium, with `valid_from`/`valid_to`
 - **`players`** - profile fields, indexed on `last_name`
@@ -111,6 +111,14 @@ See `admin/ADMIN_SYSTEM_DOCUMENTATION.md` for the full field-level breakdown use
 
 - **Match statistics**: possession/shots/corners visualization - `match-stats.md`
 - **Season statistics**: league vs. cup performance separation, attendance, points-per-game - `SEASON_STATISTICS_CALCULATIONS.md`
+- **Player stats** (WEB-375): every figure on the players list and the player page comes from the pure functions in `src/lib/utils/player-stats.ts` (`aggregatePlayerStats` in `teams.ts` uses them for the list), so the two always agree. The rules, documented at the top of that file:
+  - An unused sub isn't an appearance. A sub who came on in stoppage time with `minutes_played` 0 is a sub appearance with 0 minutes.
+  - An appearance with `minutes_played` missing is left out of the minute-based figures, and the player page says how many.
+  - Per-90 rates and minutes per goal need at least 270 minutes (`MIN_MINUTES_FOR_RATES`), and show a dash below that or with nothing to divide by. On the list, dashes sort last both ways.
+  - Clean sheets are worked out from the score (the opponent didn't score while she was on the pitch), as `player_stats.clean_sheet` is barely recorded.
+  - Full matches are starts with no `minute_off`. A red card sets `minute_off` too, but isn't counted as being subbed off.
+  - League/Cup/Friendly comes from `competitions.type`.
+  - Rows on a cancelled fixture are ignored.
 - **Advanced filtering**: competition, season, team, venue, date range (`MatchFilterControls.tsx`)
 - **RSS integration**: news aggregation from multiple sources, YouTube channel videos, podcast feeds (N17 Women, Hometown Glory, Inside N17: Spurs Women)
   - **Podcast feeds** are defined only in `PODCAST_FEEDS` in `src/lib/podcast-feeds.ts`: one entry per podcast with its `name`, `rssUrl`, show link (`latestEpisodeUrl`, used when the feed can't be fetched), optional `acastShowSlug` (episode links are built as `shows.acast.com/{slug}/episodes/...`; without one, the item's `<link>` is used), `fallbackDescription`, home page `tagline` and optional PodcastCard `logoSrc`. Adding a podcast is a single entry there; the home page shows every feed's latest episode and builds its intro text from the taglines. Like `news-sources.ts`, the file has no imports so the client-side `PodcastCard` can read it.
