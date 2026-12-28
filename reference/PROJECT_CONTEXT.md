@@ -545,7 +545,7 @@ Docker dependency:
     applied with `supabase migration repair --status applied <version>`
     (since it captures existing state, not a change to run).
 
-Current state (`supabase/migrations/`, 8 files as of 2026-12 - this list will
+Current state (`supabase/migrations/`, 10 files as of 2026-12 - this list will
 keep growing, so treat it as a sample of the pattern rather than an
 exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20260826173645_add_matches_fk_indexes.sql` (WEB-61) - the first
@@ -580,6 +580,13 @@ exhaustive index; re-run `ls supabase/migrations/` for the current set):
   - `20261222203000_add_player_retired_on.sql` (WEB-165) - adds
     `players.retired_on`, so a retired player can be told apart from one
     with no club recorded (decision 0015).
+  - `20261228120000_add_match_cancelled_and_2019_22_seasons.sql` (WEB-117) -
+    adds `matches.cancelled` for fixtures called off and never played, with a
+    check constraint that keeps their scores, stats and attendance null, and
+    adds it to the `matches_with_stadium` view. Also inserts the 2019/20,
+    2020/21 and 2021/22 `seasons` rows, the one migration so far that writes
+    row data: nothing in the app can create a season, and the insert skips
+    any season name that's already there.
   - For field-level documentation of what each table/column means (not just
     its DDL), see `reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md`'s
     "Data Entities" section - that doc explains purpose and usage, the
@@ -593,9 +600,11 @@ weekly backup via a scheduled GitHub Action in a separate private repo,
 Why: [0010](./decisions/0010-self-managed-database-backups.md).
 
 What it covers, and what doesn't overlap:
-  - `supabase/migrations/` (this repo) - schema **structure** only (tables,
+  - `supabase/migrations/` (this repo) - schema **structure** (tables,
     columns, constraints, indexes, views, RLS policies), applied
-    automatically via the GitHub integration above. No row data.
+    automatically via the GitHub integration above. No row data, apart from
+    reference rows nothing in the app can create (the 2019-22 seasons,
+    WEB-117).
   - `spurs-women-db-backup` - schema **and data**, as a full point-in-time
     snapshot, on its own independent schedule. This is the actual
     data-recreatability story - if the Supabase project were lost, this repo
