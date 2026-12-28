@@ -27,7 +27,17 @@ async function checkStadiumName(row: Row, context: CheckContext): Promise<string
 
   // matches_with_stadium joins every name whose dates cover the match date
   // (both ends inclusive), so two overlapping names for one ground would show
-  // each match there twice (WEB-370).
+  // each match there twice (WEB-370). A name with no valid_from never matches,
+  // and an update that leaves the dates and ground alone (a spelling fix) is
+  // let through even if older rows already overlap.
+  if (row.valid_from == null) return [];
+  const existing = context.existing;
+  if (
+    existing &&
+    ['stadium_id', 'valid_from', 'valid_to'].every((column) => (existing[column] ?? null) === (row[column] ?? null))
+  ) {
+    return [];
+  }
   const { data, error } = await supabaseAdmin
     .from('stadium_names')
     .select('id, name, valid_from, valid_to')

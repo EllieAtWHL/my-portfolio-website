@@ -507,6 +507,31 @@ describe('stadium name service', () => {
       expect(writes()).toEqual([]);
     });
 
+    it("doesn't check an update that leaves the dates alone, even if older names overlap", async () => {
+      const stored = { id: UUID_A, stadium_id: UUID_B, name: 'Brisbane Rd', valid_from: '1937-01-01', valid_to: null };
+      respond = (q) => {
+        if (q.op !== 'select') return { data: [{ id: UUID_A }] };
+        if (isNamesForGround(q)) return { data: [stored, { ...current, id: MATCH_ID, name: 'Breyer Group Stadium' }] };
+        return { data: stored };
+      };
+
+      await services.updateStadiumName({ id: UUID_A, name: 'Brisbane Road' });
+      expect(queries.find(isNamesForGround)).toBeUndefined();
+      expect(writes()).toHaveLength(1);
+    });
+
+    it("doesn't check a name of its own with no valid_from", async () => {
+      const stored = { id: UUID_A, stadium_id: UUID_B, name: 'Old', valid_from: null, valid_to: null };
+      respond = (q) => {
+        if (q.op !== 'select') return { data: [{ id: UUID_A }] };
+        if (isNamesForGround(q)) return { data: [stored, current] };
+        return { data: stored };
+      };
+
+      await services.updateStadiumName({ id: UUID_A, valid_to: '2000-01-01' });
+      expect(queries.find(isNamesForGround)).toBeUndefined();
+    });
+
     it('ignores a name with no valid_from, which never matches a match date', async () => {
       respond = (q) =>
         isNamesForGround(q) ? { data: [{ ...current, valid_from: null }] } : { data: [{ id: MATCH_ID }] };
