@@ -19,12 +19,32 @@ const makePlayer = (overrides: Partial<PlayerWithStats>): PlayerWithStats => ({
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
   appearances: 1,
+  starts: 1,
+  sub_appearances: 0,
+  minutes: 90,
   goals: 0,
   assists: 0,
   yellow_cards: 0,
   red_cards: 0,
+  player_of_the_match: 0,
+  minutes_per_goal: null,
+  goal_contributions_per_90: null,
   ...overrides,
 });
+
+const STAT_HEADERS = [
+  /^Apps/,
+  /^Starts/,
+  /^Sub/,
+  /^Mins$/,
+  /^Goals/,
+  /^Assists/,
+  /^Mins\/Goal/,
+  /^G\+A\/90/,
+  /^POTM/,
+  /^Yellows/,
+  /^Reds/,
+];
 
 describe('PlayerTable', () => {
   it('shows an empty-state message when there are no players', () => {
@@ -170,12 +190,12 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} />);
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /^Goals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Goals/ }));
 
     const links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('Low Scorer');
     expect(links[1]).toHaveTextContent('High Scorer');
-    expect(screen.getByRole('columnheader', { name: /Goals ↑/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /^Goals/ })).toHaveAttribute('aria-sort', 'ascending');
   });
 
   it('reverses sort direction when the same header is clicked again', () => {
@@ -185,14 +205,14 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} />);
 
-    const goalsHeader = screen.getByRole('columnheader', { name: /^Goals/ });
+    const goalsHeader = screen.getByRole('button', { name: /^Goals/ });
     fireEvent.click(goalsHeader);
-    fireEvent.click(screen.getByRole('columnheader', { name: /Goals ↑/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Goals/ }));
 
     const links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('High Scorer');
     expect(links[1]).toHaveTextContent('Low Scorer');
-    expect(screen.getByRole('columnheader', { name: /Goals ↓/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /^Goals/ })).toHaveAttribute('aria-sort', 'descending');
   });
 
   it('sorts by legacy number, with unset numbers sorted last in both directions', () => {
@@ -203,7 +223,7 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} />);
 
-    const legacyHeader = screen.getByRole('columnheader', { name: /^Legacy #/ });
+    const legacyHeader = screen.getByRole('button', { name: /^Legacy #/ });
     fireEvent.click(legacyHeader);
 
     let links = screen.getAllByRole('link');
@@ -213,7 +233,7 @@ describe('PlayerTable', () => {
 
     // Reversing direction should flip the two set values, but the unset one
     // should stay last rather than jumping to the front.
-    fireEvent.click(screen.getByRole('columnheader', { name: /Legacy #/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Legacy #/ }));
 
     links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('Also Has');
@@ -240,7 +260,7 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} showCurrentClub />);
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /^Current Club/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Current Club/ }));
 
     const links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('No Club');
@@ -259,7 +279,7 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} />);
 
-    const positionHeader = screen.getByRole('columnheader', { name: /^Position/ });
+    const positionHeader = screen.getByRole('button', { name: /^Position/ });
     fireEvent.click(positionHeader);
 
     let links = screen.getAllByRole('link');
@@ -271,7 +291,7 @@ describe('PlayerTable', () => {
 
     // Alphabetically, "Forward" would sort before "Goalkeeper" - confirms
     // this isn't a plain string comparison.
-    fireEvent.click(screen.getByRole('columnheader', { name: /Position ↑/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Position/ }));
 
     links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('Is Forward');
@@ -289,7 +309,7 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} />);
 
-    const squadHeader = screen.getByRole('columnheader', { name: /^#/ });
+    const squadHeader = screen.getByRole('button', { name: /^#/ });
     fireEvent.click(squadHeader);
 
     let links = screen.getAllByRole('link');
@@ -297,7 +317,7 @@ describe('PlayerTable', () => {
     expect(links[1]).toHaveTextContent('Also Has');
     expect(links[2]).toHaveTextContent('No Number');
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /# ↑/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^#/ }));
 
     links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('Also Has');
@@ -312,35 +332,111 @@ describe('PlayerTable', () => {
     ];
     render(<PlayerTable players={players} />);
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /^Goals/ }));
-    fireEvent.click(screen.getByRole('columnheader', { name: /^#/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Goals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^#/ }));
 
-    expect(screen.getByRole('columnheader', { name: /# ↑/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /^#/ })).toHaveAttribute('aria-sort', 'ascending');
     const links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent('B Barrett');
     expect(links[1]).toHaveTextContent('A Aaronson');
   });
 
+  describe('starts, minutes, rates and POTM (WEB-375)', () => {
+    it('shows each new figure, with a dash for a rate that has no value', () => {
+      render(
+        <PlayerTable
+          players={[
+            makePlayer({
+              first_name: 'Ann',
+              last_name: 'Onym',
+              appearances: 7,
+              starts: 5,
+              sub_appearances: 2,
+              minutes: 512,
+              goals: 4,
+              assists: 3,
+              minutes_per_goal: 128,
+              goal_contributions_per_90: 1.2305,
+              player_of_the_match: 2,
+            }),
+            makePlayer({ id: '2', first_name: 'No', last_name: 'Rates' }),
+          ]}
+        />
+      );
+
+      const cells = (name: string) =>
+        [...screen.getByRole('link', { name }).closest('tr')!.querySelectorAll('td')]
+          .slice(5)
+          .map((td) => td.textContent);
+      expect(cells('Ann Onym')).toEqual(['7', '5', '2', '512', '4', '3', '128', '1.23', '2', '0', '0']);
+      expect(cells('No Rates')).toEqual(['1', '1', '0', '90', '0', '0', '-', '-', '0', '0', '0']);
+    });
+
+    it('explains each abbreviated header', () => {
+      render(<PlayerTable players={[makePlayer({})]} />);
+
+      expect(screen.getByTitle('Player of the match awards')).toHaveTextContent('POTM');
+      expect(screen.getByTitle(/^Goals plus assists per 90 minutes/)).toHaveTextContent('G+A/90');
+      expect(screen.getByTitle(/^Minutes per goal/)).toHaveTextContent('Mins/Goal');
+    });
+
+    it('sorts a rate with dashes last in both directions', () => {
+      render(
+        <PlayerTable
+          players={[
+            makePlayer({ id: '1', last_name: 'Dash', goal_contributions_per_90: null }),
+            makePlayer({ id: '2', last_name: 'Low', goal_contributions_per_90: 0.2 }),
+            makePlayer({ id: '3', last_name: 'High', goal_contributions_per_90: 0.9 }),
+          ]}
+        />
+      );
+      const order = () => screen.getAllByRole('link').map((link) => link.textContent?.trim());
+
+      fireEvent.click(screen.getByRole('button', { name: /^G\+A\/90/ }));
+      expect(order()).toEqual(['First Low', 'First High', 'First Dash']);
+
+      fireEvent.click(screen.getByRole('button', { name: /^G\+A\/90/ }));
+      expect(order()).toEqual(['First High', 'First Low', 'First Dash']);
+    });
+
+    it('sorts from a header button, so it works from the keyboard, and marks the sorted column', () => {
+      render(<PlayerTable players={[makePlayer({})]} />);
+
+      const mins = screen.getByRole('columnheader', { name: /^Mins$/ });
+      expect(mins).toHaveAttribute('aria-sort', 'none');
+      expect(screen.getByRole('columnheader', { name: /^Name/ })).toHaveAttribute('aria-sort', 'ascending');
+
+      fireEvent.click(screen.getByRole('button', { name: /^Mins$/ }));
+      expect(mins).toHaveAttribute('aria-sort', 'ascending');
+    });
+  });
+
   describe('without stats, with Spurs spells (a non-Tottenham team roster, WEB-344)', () => {
     const noStats = {
       appearances: undefined,
+      starts: undefined,
+      sub_appearances: undefined,
+      minutes: undefined,
       goals: undefined,
       assists: undefined,
       yellow_cards: undefined,
       red_cards: undefined,
+      player_of_the_match: undefined,
+      minutes_per_goal: undefined,
+      goal_contributions_per_90: undefined,
     };
 
     it('shows the stats columns by default, and hides them when showStats is false', () => {
       const players = [makePlayer({})];
       const { rerender } = render(<PlayerTable players={players} />);
 
-      for (const name of [/Apps/, /Goals/, /Assists/, /Yellows/, /Reds/]) {
+      for (const name of STAT_HEADERS) {
         expect(screen.getByRole('columnheader', { name })).toBeInTheDocument();
       }
 
       rerender(<PlayerTable players={[makePlayer(noStats)]} showStats={false} />);
 
-      for (const name of [/Apps/, /Goals/, /Assists/, /Yellows/, /Reds/]) {
+      for (const name of STAT_HEADERS) {
         expect(screen.queryByRole('columnheader', { name })).not.toBeInTheDocument();
       }
       expect(screen.getByRole('link', { name: 'First Last' }).closest('tr')!.querySelectorAll('td')).toHaveLength(5);
@@ -405,11 +501,11 @@ describe('PlayerTable', () => {
 
       const names = () => screen.getAllByRole('link').map((link) => link.textContent);
 
-      fireEvent.click(screen.getByRole('columnheader', { name: /Spurs Spell/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Spurs Spell/ }));
       expect(names()).toEqual(['Early Joiner', 'Late Joiner', 'Never Spurs']);
       expect(screen.getByRole('columnheader', { name: /Spurs Spell/ })).toHaveTextContent('Spurs Spell ↑');
 
-      fireEvent.click(screen.getByRole('columnheader', { name: /Spurs Spell/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Spurs Spell/ }));
       expect(names()).toEqual(['Late Joiner', 'Early Joiner', 'Never Spurs']);
     });
   });

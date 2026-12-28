@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
+import { Card } from '@/components/Card';
 import AsyncPageShell from '@/components/spurs-women/AsyncPageShell';
 import PlayerTable from '@/components/spurs-women/PlayerTable';
 import SearchInput from '@/components/spurs-women/SearchInput';
@@ -65,7 +66,11 @@ export default function PlayersClient() {
           </p>
         )}
       </div>
-      <PlayerTable players={filteredPlayers} constrainHeight={false} showCurrentClub />
+      {/* In a card like the team roster's, so the wide table scrolls sideways
+          inside it, under the sticky Name column. */}
+      <Card variant="spursAccent" padding="md" hover={false}>
+        <PlayerTable players={filteredPlayers} constrainHeight={false} showCurrentClub />
+      </Card>
     </AsyncPageShell>
   );
 }

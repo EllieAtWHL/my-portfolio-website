@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { Button } from '@/components/Button';
 import LegacyNumberBadge from '@/components/spurs-women/LegacyNumberBadge';
 import { getPositionSortOrder } from '@/lib/utils/player-position';
 import { compareNullableNumbers } from '@/lib/utils/sort';
 import { isRetired } from '@/lib/utils/player-status';
 import { formatTottenhamSpells, tottenhamSpellSortKey } from '@/lib/utils/tottenham-spells';
 import type { TeamRosterPlayer } from '@/lib/data/teams';
+import { formatStat, MIN_MINUTES_FOR_RATES } from '@/lib/utils/player-stats';
 
 interface PlayerTableProps {
   players: TeamRosterPlayer[];
@@ -20,7 +22,8 @@ interface PlayerTableProps {
   // already say where she stands at Spurs. Off by default so the column
   // doesn't show a misleading dash for every row wherever it's left unresolved.
   showCurrentClub?: boolean;
-  // Apps/Goals/Assists/card columns. Off on a non-Tottenham team's roster,
+  // Apps, starts, minutes, goals, assists, rates, POTM and card columns
+  // (Tottenham career figures). Off on a non-Tottenham team's roster,
   // where they'd only count matches against Spurs (WEB-344).
   showStats?: boolean;
   // When she was at Tottenham, from tottenham_spells - which only a
@@ -29,19 +32,49 @@ interface PlayerTableProps {
 }
 
 type SortColumn =
-  | 'squad_number'
-  | 'name'
-  | 'nationality'
-  | 'position'
-  | 'current_club'
-  | 'spurs_spell'
+  'squad_number' | 'name' | 'nationality' | 'position' | 'current_club' | 'spurs_spell' | StatColumn | 'legacy_number';
+type SortDirection = 'asc' | 'desc';
+
+type StatColumn =
   | 'appearances'
+  | 'starts'
+  | 'sub_appearances'
+  | 'minutes'
   | 'goals'
   | 'assists'
+  | 'minutes_per_goal'
+  | 'goal_contributions_per_90'
+  | 'player_of_the_match'
   | 'yellow_cards'
-  | 'red_cards'
-  | 'legacy_number';
-type SortDirection = 'asc' | 'desc';
+  | 'red_cards';
+
+const RATE_NOTE = `A dash means under ${MIN_MINUTES_FOR_RATES} minutes played, or no goals.`;
+
+// The stat columns, in order (WEB-375). `title` explains an abbreviation on hover.
+const STAT_COLUMNS: { column: StatColumn; label: string; title?: string; decimals?: number }[] = [
+  { column: 'appearances', label: 'Apps', title: 'Appearances (starts and sub appearances)' },
+  { column: 'starts', label: 'Starts', title: 'Appearances in the starting line-up' },
+  { column: 'sub_appearances', label: 'Sub', title: 'Appearances off the bench' },
+  { column: 'minutes', label: 'Mins', title: 'Minutes played' },
+  { column: 'goals', label: 'Goals' },
+  { column: 'assists', label: 'Assists' },
+  { column: 'minutes_per_goal', label: 'Mins/Goal', title: `Minutes per goal. ${RATE_NOTE}` },
+  {
+    column: 'goal_contributions_per_90',
+    label: 'G+A/90',
+    title: `Goals plus assists per 90 minutes. A dash means under ${MIN_MINUTES_FOR_RATES} minutes played.`,
+    decimals: 2,
+  },
+  { column: 'player_of_the_match', label: 'POTM', title: 'Player of the match awards' },
+  { column: 'yellow_cards', label: 'Yellows', title: 'Yellow cards' },
+  { column: 'red_cards', label: 'Reds', title: 'Red cards' },
+];
+
+// Kept on screen while the table scrolls sideways (on mobile, mostly), on the
+// card's own background so the columns scrolling under it don't show through.
+const STICKY_NAME = 'sticky left-0 z-[1] bg-[var(--spurs-panel)]';
+// The row's hover tint, layered over that background, so it reaches the sticky cell.
+const STICKY_ROW_HOVER = 'group-hover:bg-[linear-gradient(var(--spurs-opacity-20),var(--spurs-opacity-20))]';
 
 // Sorts on the text the column shows, so retired players sort as "Retired"
 // among the club names and players with no club recorded sort together.
@@ -102,10 +135,17 @@ export default function PlayerTable({
           bValue = currentClubSortKey(b);
           break;
         // Stats are optional on TeamRosterPlayer, but only ever shown (and so
-        // sorted) where they're all present.
+        // sorted) where they're all present. A rate with no value (a dash)
+        // sorts last either way.
         case 'appearances':
+        case 'starts':
+        case 'sub_appearances':
+        case 'minutes':
         case 'goals':
         case 'assists':
+        case 'minutes_per_goal':
+        case 'goal_contributions_per_90':
+        case 'player_of_the_match':
         case 'yellow_cards':
         case 'red_cards':
           return compareNullableNumbers(a[sortColumn], b[sortColumn], sortDirection);
@@ -128,9 +168,38 @@ export default function PlayerTable({
     return sorted;
   };
 
-  const getSortIndicator = (column: SortColumn) => {
-    if (sortColumn !== column) return '';
-    return sortDirection === 'asc' ? ' ↑' : ' ↓';
+  // A real button in each header, so sorting works from the keyboard, with
+  // aria-sort on the header for screen readers (the arrow is visual only).
+  const sortHeader = (
+    column: SortColumn,
+    label: string,
+    { align = 'left', title, className = '' }: { align?: 'left' | 'center'; title?: string; className?: string } = {}
+  ) => {
+    const active = sortColumn === column;
+    return (
+      <th
+        key={column}
+        scope="col"
+        aria-sort={active ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
+        className={`py-2 px-2 ${align === 'center' ? 'text-center' : 'text-left'} ${className}`}
+      >
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={() => handleSort(column)}
+          className="spurs-text font-semibold whitespace-nowrap"
+        >
+          {title ? (
+            <abbr title={title} className="no-underline">
+              {label}
+            </abbr>
+          ) : (
+            label
+          )}
+          {active && <span aria-hidden="true">{sortDirection === 'asc' ? ' ↑' : ' ↓'}</span>}
+        </Button>
+      </th>
+    );
   };
 
   const sortedPlayers = getSortedPlayers();
@@ -144,93 +213,22 @@ export default function PlayerTable({
       <table className="w-full">
         <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--spurs-panel)' }}>
           <tr className="border-b border-[var(--spurs-table-border)]">
-            <th
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('squad_number')}
-            >
-              #{getSortIndicator('squad_number')}
-            </th>
-            <th
-              className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('legacy_number')}
-            >
-              Legacy #{getSortIndicator('legacy_number')}
-            </th>
-            <th
-              className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('name')}
-            >
-              Name{getSortIndicator('name')}
-            </th>
-            <th
-              className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('nationality')}
-            >
-              Nationality{getSortIndicator('nationality')}
-            </th>
-            <th
-              className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-              onClick={() => handleSort('position')}
-            >
-              Position{getSortIndicator('position')}
-            </th>
-            {showCurrentClub && (
-              <th
-                className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                onClick={() => handleSort('current_club')}
-              >
-                Current Club{getSortIndicator('current_club')}
-              </th>
-            )}
-            {showSpursSpell && (
-              <th
-                className="text-left py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                onClick={() => handleSort('spurs_spell')}
-              >
-                Spurs Spell{getSortIndicator('spurs_spell')}
-              </th>
-            )}
-            {showStats && (
-              <>
-                <th
-                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                  onClick={() => handleSort('appearances')}
-                >
-                  Apps{getSortIndicator('appearances')}
-                </th>
-                <th
-                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                  onClick={() => handleSort('goals')}
-                >
-                  Goals{getSortIndicator('goals')}
-                </th>
-                <th
-                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                  onClick={() => handleSort('assists')}
-                >
-                  Assists{getSortIndicator('assists')}
-                </th>
-                <th
-                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                  onClick={() => handleSort('yellow_cards')}
-                >
-                  Yellows{getSortIndicator('yellow_cards')}
-                </th>
-                <th
-                  className="text-center py-3 px-4 spurs-text font-semibold cursor-pointer hover:opacity-80"
-                  onClick={() => handleSort('red_cards')}
-                >
-                  Reds{getSortIndicator('red_cards')}
-                </th>
-              </>
-            )}
+            {sortHeader('squad_number', '#', { align: 'center', title: 'Squad number' })}
+            {sortHeader('legacy_number', 'Legacy #', { align: 'center', title: 'Legacy number' })}
+            {sortHeader('name', 'Name', { className: STICKY_NAME })}
+            {sortHeader('nationality', 'Nationality')}
+            {sortHeader('position', 'Position')}
+            {showCurrentClub && sortHeader('current_club', 'Current Club')}
+            {showSpursSpell && sortHeader('spurs_spell', 'Spurs Spell')}
+            {showStats &&
+              STAT_COLUMNS.map(({ column, label, title }) => sortHeader(column, label, { align: 'center', title }))}
           </tr>
         </thead>
         <tbody>
           {sortedPlayers.map((player) => (
             <tr
               key={player.id}
-              className="border-b border-[var(--spurs-table-row-border)] hover:bg-[var(--spurs-opacity-20)]"
+              className="group border-b border-[var(--spurs-table-row-border)] hover:bg-[var(--spurs-opacity-20)]"
             >
               <td className="py-3 px-4 text-center spurs-text font-bold">
                 {/* `||` rather than `!= null`: a genuine squad_number of 0 would show '-' too -
@@ -240,7 +238,7 @@ export default function PlayerTable({
               <td className="py-3 px-4 text-center spurs-text">
                 {player.legacy_number != null ? <LegacyNumberBadge number={player.legacy_number} size="sm" /> : '-'}
               </td>
-              <td className="py-3 px-4 spurs-text">
+              <td className={`py-3 px-4 spurs-text ${STICKY_NAME} ${STICKY_ROW_HOVER}`}>
                 <Link
                   href={`/spurs-women/players/${player.id}`}
                   className="font-medium hover:underline transition-colors"
@@ -268,15 +266,12 @@ export default function PlayerTable({
                   {formatTottenhamSpells(player.tottenham_spells) || '-'}
                 </td>
               )}
-              {showStats && (
-                <>
-                  <td className="py-3 px-4 text-center spurs-text">{player.appearances}</td>
-                  <td className="py-3 px-4 text-center spurs-text">{player.goals}</td>
-                  <td className="py-3 px-4 text-center spurs-text">{player.assists}</td>
-                  <td className="py-3 px-4 text-center spurs-text">{player.yellow_cards}</td>
-                  <td className="py-3 px-4 text-center spurs-text">{player.red_cards}</td>
-                </>
-              )}
+              {showStats &&
+                STAT_COLUMNS.map(({ column, decimals }) => (
+                  <td key={column} className="py-3 px-4 text-center spurs-text">
+                    {formatStat(player[column], decimals)}
+                  </td>
+                ))}
             </tr>
           ))}
         </tbody>
