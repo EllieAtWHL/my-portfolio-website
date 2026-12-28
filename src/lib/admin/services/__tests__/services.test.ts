@@ -635,6 +635,19 @@ describe('team service', () => {
     await services.updateTeam({ id: 12, name: 'Brighton & Hove Albion ', short_name: ' Brighton' });
     expect(writes()[0].values).toEqual({ name: 'Brighton & Hove Albion', short_name: 'Brighton' });
   });
+
+  it('saves a kit pattern (WEB-378)', async () => {
+    respond = (q) => (q.op === 'select' ? { data: { id: 7 } } : { data: [{ id: 7 }] });
+    await services.updateTeam({ id: 7, kit_pattern: 'stripes' });
+    expect(writes()[0].values).toEqual({ kit_pattern: 'stripes' });
+  });
+
+  it('refuses a kit pattern outside the allowed list with a 400, and writes nothing', async () => {
+    for (const kit_pattern of ['checks', 'Stripes', '', null]) {
+      await expectServiceError(services.createTeam({ name: 'Newcastle United', kit_pattern }), 400, /kit_pattern/);
+    }
+    expect(writes()).toEqual([]);
+  });
 });
 
 describe('media service', () => {

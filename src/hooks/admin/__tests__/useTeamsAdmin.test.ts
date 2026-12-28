@@ -16,6 +16,7 @@ const spurs: Team = {
   is_tottenham: true,
   primary_color: '#132257',
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 
 const EMPTY_TEAM_FORM = {
@@ -23,6 +24,7 @@ const EMPTY_TEAM_FORM = {
   short_name: '',
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
   is_tottenham: false,
 };
 
@@ -110,6 +112,7 @@ describe('useTeamsAdmin', () => {
       short_name: 'Spurs',
       primary_color: '#132257',
       secondary_color: null,
+      kit_pattern: 'plain',
       is_tottenham: true,
     });
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 250, left: 0, behavior: 'smooth' });
@@ -135,6 +138,7 @@ describe('useTeamsAdmin', () => {
       is_tottenham: false,
       primary_color: null,
       secondary_color: null,
+      kit_pattern: 'plain',
     }));
     const { result } = setup(manyTeams);
 
@@ -195,6 +199,7 @@ describe('useTeamsAdmin', () => {
         is_tottenham: false,
         primary_color: null,
         secondary_color: null,
+        kit_pattern: 'plain',
       };
       const { result } = setup([spurs, arsenal]);
 
@@ -344,6 +349,22 @@ describe('useTeamsAdmin', () => {
   });
 
   describe('handleTeamSubmit - payload fallbacks', () => {
+    it('sends the kit pattern (WEB-378)', async () => {
+      expect((await submitAndGetBody({ kit_pattern: 'hoops' })).kit_pattern).toBe('hoops');
+    });
+
+    it('sends plain when the form has no kit pattern', async () => {
+      expect((await submitAndGetBody({ kit_pattern: undefined })).kit_pattern).toBe('plain');
+    });
+
+    it("edits a patterned team with its pattern, so saving doesn't reset it to plain", () => {
+      const { result } = setup();
+
+      act(() => result.current.handleEditTeam({ ...spurs, kit_pattern: 'sash' }));
+
+      expect(result.current.teamForm.kit_pattern).toBe('sash');
+    });
+
     it('sends primary_color, secondary_color, and is_tottenham as-is when truthy', async () => {
       const body = await submitAndGetBody({ primary_color: '#fff', secondary_color: '#000', is_tottenham: true });
 

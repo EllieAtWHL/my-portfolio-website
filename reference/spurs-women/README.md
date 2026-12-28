@@ -95,7 +95,7 @@ components never fetch data directly. Caching is applied here (see
 Core tables (Supabase/PostgreSQL):
 
 - **`matches`** - fixtures/results, scores, kickoff time, stadium, attendance, a `cancelled` flag for fixtures called off and never played (WEB-117), and match statistics (possession, shots, corners) as columns
-- **`teams`** - `id` (int), `name`, `short_name`, `primary_color`, `secondary_color`, `is_tottenham`
+- **`teams`** - `id` (int), `name`, `short_name`, `primary_color`, `secondary_color`, `kit_pattern`, `is_tottenham`
 - **`seasons`** - `id`, `name`, `start_date`, `end_date`, `season_review`
 - **`competitions`** - `id`, `name`, `type`, `nickname`, `icon_svg`
 - **`stadia`** (plural table name) - venue details, capacity, location, `home_team_id`; `spurs_women` separates Spurs Women grounds from grounds imported only for Groundhopper (see `groundhopper/README.md`)
@@ -124,7 +124,7 @@ See `admin/ADMIN_SYSTEM_DOCUMENTATION.md` for the full field-level breakdown use
 - Buttons use the shared `Button` levels (`primary`, `secondary`, `link`, `ghost`). There's no Spurs variant: inside `.spurs-wrapper`, `spurs-theme.css` gives each level its Spurs colours. Tabs use `.spurs-tab` (`SpursTabButton` and the admin `TabNav`), cards `Card variant="spursAccent"` (`.spurs-accent-card`: a flat panel, and only a clickable card lifts on hover). Corners come from the tokens (`rounded-[var(--card-radius)]`, `rounded-[var(--corner-md)]`, `rounded-[var(--corner-sm)]`), and colours from `--spurs-*` variables, never Tailwind palette classes
 - Utility classes: `.spurs-text`, `.spurs-wrapper`, `.spurs-accent`
 - **One fixed navy theme, no dark mode**: the section looks the same whatever the site-wide light/dark setting. `.spurs-wrapper` (in `spurs-theme.css`) wraps the whole section, header included, and resets the main site's unscoped dark-mode rules inside it (bare links and buttons, the `.button` levels, the menu toggle). No component uses a `dark:` class (WEB-141): per the cascade-layers rules in `CSS_ARCHITECTURE.md`, a `dark:` utility wins over `spurs-theme.css` whatever its specificity, so one would make that element change with the setting. Don't add one, or a light/dark token pair. The section has its own 404 too (see Pages and Routes), so an unknown URL doesn't fall through to the main site's, which does follow the setting.
-- Team colors are data-driven (`primary_color`/`secondary_color` columns) - see `TeamPill` and `getTeamColor` in `match-stats.md`
+- Team colors are data-driven (`primary_color`/`secondary_color` columns, plus `kit_pattern` for the shirt icon) - see `TeamPill`, `TeamShirt` and `getTeamColor` in `match-stats.md`
 - See `reference/CSS_ARCHITECTURE.md` for the site-wide CSS conventions this section follows
 
 ## Performance and Caching

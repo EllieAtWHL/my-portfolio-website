@@ -9,6 +9,7 @@ const spurs: Team = {
   is_tottenham: true,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 const arsenal: Team = {
   id: 2,
@@ -17,6 +18,7 @@ const arsenal: Team = {
   is_tottenham: false,
   primary_color: null,
   secondary_color: null,
+  kit_pattern: 'plain',
 };
 
 const player: Player = {

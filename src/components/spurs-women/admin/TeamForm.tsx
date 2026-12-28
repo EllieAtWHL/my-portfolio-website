@@ -1,12 +1,16 @@
 import { FormWrapper } from './FormWrapper';
-import { FormField, TextInput } from './FormField';
+import { FormField, SelectInput, TextInput } from './FormField';
 import { ColorPicker } from './ColorPicker';
+import { KIT_PATTERNS, KIT_PATTERN_LABELS, type KitPattern } from '@/lib/utils/kit-patterns';
+
+const KIT_PATTERN_OPTIONS = KIT_PATTERNS.map((pattern) => ({ value: pattern, label: KIT_PATTERN_LABELS[pattern] }));
 
 interface TeamFormValues {
   name: string;
   short_name: string;
   primary_color: string | null;
   secondary_color: string | null;
+  kit_pattern: KitPattern;
   is_tottenham: boolean;
 }
 
@@ -74,6 +78,17 @@ export function TeamForm({
             label="Secondary Color"
           />
         </div>
+        <FormField label="Kit Pattern" required htmlFor="team-kit-pattern">
+          {/* Drawn on the team's shirt in the secondary colour over the primary (WEB-378). */}
+          <SelectInput
+            id="team-kit-pattern"
+            name="kit_pattern"
+            value={teamForm.kit_pattern || 'plain'}
+            onChange={(value) => setTeamForm({ ...teamForm, kit_pattern: (value || 'plain') as KitPattern })}
+            options={KIT_PATTERN_OPTIONS}
+            required
+          />
+        </FormField>
       </div>
     </FormWrapper>
   );

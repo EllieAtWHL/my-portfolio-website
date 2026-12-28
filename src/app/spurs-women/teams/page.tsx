@@ -59,6 +59,7 @@ export default async function TeamsPage() {
                     <TeamShirt
                       primaryColor={team.primary_color}
                       secondaryColor={team.secondary_color}
+                      kitPattern={team.kit_pattern}
                       size={32}
                       className="shrink-0"
                     />

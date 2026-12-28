@@ -180,6 +180,30 @@ describe('tool registry', () => {
   });
 });
 
+describe('create_team and update_team kit_pattern (WEB-378)', () => {
+  it('pass a kit pattern through to the team service', async () => {
+    await call('create_team', { name: 'Newcastle United Women', kit_pattern: 'stripes' });
+    expect(mocked.createTeam).toHaveBeenCalledWith({ name: 'Newcastle United Women', kit_pattern: 'stripes' });
+
+    await call('update_team', { team_id: 9, kit_pattern: 'sash' });
+    expect(mocked.updateTeam).toHaveBeenCalledWith({ id: 9, kit_pattern: 'sash' });
+  });
+
+  it('list every pattern in the schema and refuse any other value before reaching the service', async () => {
+    for (const name of ['create_team', 'update_team']) {
+      const args = name === 'create_team' ? { name: 'Newcastle United Women' } : { team_id: 9 };
+      for (const kit_pattern of ['plain', 'stripes', 'hoops', 'halves', 'sleeves', 'sash']) {
+        await call(name, { ...args, kit_pattern });
+      }
+      const result = await callWriteTool(tool(name), { ...args, kit_pattern: 'checks' });
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('kit_pattern');
+    }
+    expect(mocked.createTeam).toHaveBeenCalledTimes(6);
+    expect(mocked.updateTeam).toHaveBeenCalledTimes(6);
+  });
+});
+
 describe('create_match', () => {
   const fixture = {
     season_id: SEASON_ID,
