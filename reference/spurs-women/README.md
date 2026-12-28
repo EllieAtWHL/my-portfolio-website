@@ -115,8 +115,9 @@ See `admin/ADMIN_SYSTEM_DOCUMENTATION.md` for the full field-level breakdown use
   - An unused sub isn't an appearance. A sub who came on in stoppage time with `minutes_played` 0 is a sub appearance with 0 minutes.
   - An appearance with `minutes_played` missing is left out of the minute-based figures, and the player page says how many.
   - Per-90 rates and minutes per goal need at least 270 minutes (`MIN_MINUTES_FOR_RATES`), and show a dash below that or with nothing to divide by. On the list, dashes sort last both ways.
-  - Clean sheets are worked out from the score (the opponent didn't score while she was on the pitch), as `player_stats.clean_sheet` is barely recorded.
-  - Full matches are starts with no `minute_off`. A red card sets `minute_off` too, but isn't counted as being subbed off.
+  - Clean sheets are worked out from the score (the opponent didn't score, so not while she was on the pitch either), as `player_stats.clean_sheet` is barely recorded. The stored flag only counts for a match with no score.
+  - Full matches are starts with no `minute_off` and at least 90 minutes. A red card sets `minute_off` too, but isn't counted as being subbed off.
+  - Only her Tottenham rows count. A match she played for another club against Spurs still shows in her match list.
   - League/Cup/Friendly comes from `competitions.type`.
   - Rows on a cancelled fixture are ignored.
 - **Advanced filtering**: competition, season, team, venue, date range (`MatchFilterControls.tsx`)

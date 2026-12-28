@@ -64,7 +64,7 @@ export interface PlayerStatsSummary {
   red_cards: number;
   player_of_the_match: number;
   captain: number;
-  // Started and was never taken off (no minute_off and no red card).
+  // Started and was never taken off (no minute_off, no red card, 90+ minutes).
   full_matches: number;
   // Taken off by a substitution; a red card sets minute_off too, but isn't one.
   subbed_off: number;
@@ -131,12 +131,17 @@ export function addToSummary(summary: PlayerStatsSummary, row: PlayerStatInput):
   summary.red_cards += redCards;
   if (row.player_of_the_match) summary.player_of_the_match++;
   if (row.captain) summary.captain++;
-  if (row.started && row.minute_off == null && redCards === 0) summary.full_matches++;
+  // minute_off may be blank on an older row, so the minutes have to agree too.
+  if (row.started && row.minute_off == null && redCards === 0 && (row.minutes_played ?? 90) >= 90) {
+    summary.full_matches++;
+  }
   if (row.minute_off != null && redCards === 0) summary.subbed_off++;
-  // clean_sheet is barely ever recorded, so a clean sheet is also worked out
-  // from the score: the opponent scored no goals at all, so none came while
-  // she was on, whenever she came on or off.
-  if (row.clean_sheet || (row.match && getFinalScore(row.match)?.opponent === 0)) summary.clean_sheets++;
+  // clean_sheet is barely ever recorded, so a clean sheet is worked out from
+  // the score when there is one: the opponent scored no goals at all, so none
+  // came while she was on, whenever she came on or off. The stored flag only
+  // counts for a match with no score to go on.
+  const score = row.match ? getFinalScore(row.match) : null;
+  if (score ? score.opponent === 0 : !!row.clean_sheet) summary.clean_sheets++;
   summary.saves += row.saves || 0;
 }
 

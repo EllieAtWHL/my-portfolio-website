@@ -10,6 +10,8 @@ import { CareerPlayerStats, FilteredPlayerStats, StatSection } from '@/component
 import { useFilteredMatches } from '@/hooks/useFilteredMatches';
 import { Player, PlayerMatchAppearance } from '@/lib/data/players';
 import type { Season } from '@/lib/data/seasons';
+// player-history.ts has no imports, so this doesn't bundle the data layer.
+import { TOTTENHAM_TEAM_ID } from '@/lib/data/player-history';
 import { formatDateConsistent, formatDateForCard } from '@/lib/utils/date';
 import { isRetired } from '@/lib/utils/player-status';
 
@@ -18,6 +20,12 @@ interface PlayerClientProps {
   matchHistory?: PlayerMatchAppearance[];
   // For the season-by-season table's names and order (oldest first).
   seasons?: Season[];
+}
+
+// Her stats are Tottenham's, like the players list's (fetchPlayerStatsAggregateForTeam),
+// so a row for another club against Spurs is listed but not counted.
+function isTottenhamAppearance(appearance: PlayerMatchAppearance): boolean {
+  return Number(appearance.team_id) === TOTTENHAM_TEAM_ID;
 }
 
 function getAppearanceRole(appearance: PlayerMatchAppearance): string {
@@ -175,7 +183,7 @@ export default function PlayerClient({ player, matchHistory = [], seasons = [] }
               showMonthFilter={false}
             />
 
-            <FilteredPlayerStats appearances={filteredAppearances} />
+            <FilteredPlayerStats appearances={filteredAppearances.filter(isTottenhamAppearance)} />
 
             <StatSection title="Matches">
               {filteredAppearances.length > 0 ? (
@@ -237,7 +245,7 @@ export default function PlayerClient({ player, matchHistory = [], seasons = [] }
               )}
             </StatSection>
 
-            <CareerPlayerStats appearances={matchHistory} seasons={seasons} />
+            <CareerPlayerStats appearances={matchHistory.filter(isTottenhamAppearance)} seasons={seasons} />
           </div>
         )}
       </div>

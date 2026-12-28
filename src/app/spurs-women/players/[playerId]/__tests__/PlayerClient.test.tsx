@@ -63,6 +63,7 @@ const tableRow = (section: string, rowLabel: string) =>
 
 const makeAppearance = (overrides: Partial<PlayerMatchAppearance> = {}): PlayerMatchAppearance => ({
   match: makeMatch(),
+  team_id: 1,
   started: true,
   was_substitute: false,
   was_unused_substitute: false,
@@ -497,6 +498,23 @@ describe('PlayerClient', () => {
       expect(statValue('Win Rate', section)).toBe('50%');
       expect(statValue('Clean Sheets', section)).toBe('2');
       expect(region(section).queryByText('Saves')).not.toBeInTheDocument();
+    });
+
+    it('lists a match she played for another club against Spurs, but leaves it out of her stats', () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'spurs' }), goals: 1 }),
+        makeAppearance({
+          match: makeMatch({ id: 'other', date: '2026-04-01', away_team: opponent(4, 'Arsenal') }),
+          team_id: 4,
+          goals: 2,
+        }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={seasons} />);
+
+      expect(region('Matches').getByRole('link', { name: 'Arsenal (H)' })).toBeInTheDocument();
+      expect(statValue('Appearances')).toBe('1');
+      expect(statValue('Goals')).toBe('1');
+      expect(tableRow('Season by Season', '2025/26')).toEqual(['1', '1', '0', '90', '1', '0']);
     });
 
     it('lists a season-by-season breakdown and milestones linked to their matches', () => {

@@ -361,6 +361,10 @@ export const getPlayerById = createCachedFunction(fetchPlayerByIdFromDB, {
 
 export interface PlayerMatchAppearance {
   match: Match;
+  // The team she played for in this match. The player page's stats count
+  // only Tottenham's rows, like the players list's aggregate; the match list
+  // shows every row.
+  team_id: number;
   started: boolean;
   was_substitute: boolean;
   was_unused_substitute: boolean;
@@ -383,6 +387,7 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
     .from('player_stats')
     .select(
       `
+      team_id,
       started,
       was_substitute,
       was_unused_substitute,
@@ -406,10 +411,7 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
       )
     `
     )
-    .eq('player_id', playerId)
-    // Tottenham's rows only, like the players list's aggregate
-    // (fetchPlayerStatsAggregateForTeam), so the two can't disagree.
-    .eq('team_id', TOTTENHAM_TEAM_ID);
+    .eq('player_id', playerId);
 
   if (error) {
     console.error('Error fetching player match history:', error);
@@ -423,6 +425,7 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
     .filter((row) => row.match)
     .map((row) => ({
       match: row.match,
+      team_id: row.team_id,
       started: row.started,
       was_substitute: row.was_substitute,
       was_unused_substitute: row.was_unused_substitute,

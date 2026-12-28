@@ -98,22 +98,32 @@ describe('summarisePlayerStats', () => {
   it('counts full matches and substitutions off, but not a red card as either', () => {
     const summary = summarisePlayerStats([
       start(),
+      start({ minutes_played: 120 }),
       start({ minute_off: 70, minutes_played: 70 }),
       start({ minute_off: 60, minutes_played: 60, red_cards: 1 }),
       sub({ minute_off: 80 }),
     ]);
 
-    expect(summary.full_matches).toBe(1);
+    expect(summary.full_matches).toBe(2);
     expect(summary.subbed_off).toBe(2);
   });
 
-  it('works out clean sheets from the score, and keeps a recorded one, for appearances only', () => {
+  it('only counts a start with no minute_off as a full match if her minutes agree', () => {
+    const summary = summarisePlayerStats([start({ minutes_played: 62 }), start({ minutes_played: null })]);
+
+    expect(summary.full_matches).toBe(1);
+  });
+
+  it('works out clean sheets from the score, using the stored flag only with no score, for appearances only', () => {
     const summary = summarisePlayerStats([
       start({ match: { spurs_score: 2, opponent_score: 0 } }),
       sub({ match: { spurs_score: 1, opponent_score: 1 } }),
       // 0-0 after 90 minutes but conceded in extra time: not a clean sheet
       start({ match: { spurs_score: 0, opponent_score: 0, spurs_score_aet: 0, opponent_score_aet: 1 } }),
+      // No score to go on, so the stored flag counts
       start({ clean_sheet: true }),
+      // The score beats a wrong stored flag
+      start({ clean_sheet: true, match: { spurs_score: 1, opponent_score: 2 } }),
       unused({ match: { spurs_score: 3, opponent_score: 0 } }),
       start({ match: { spurs_score: null, opponent_score: null } }),
     ]);
