@@ -523,6 +523,15 @@ GitHub integration (WEB-137):
   - The review gate is the PR merge itself: there's no manual step between
     merging and the migration applying to production, so merge a
     migration-containing PR as carefully as you'd run `db push` directly.
+  - Code in a migration PR must work both before and after the migration
+    applies. With no staging database, the PR's CI build (which prerenders
+    pages against production) and its Vercel preview both run against
+    production while the migration hasn't run yet, and after merge the
+    deploy and the migration start from the same push. So don't filter or
+    select on a new column by name until a later PR (read whole rows and
+    check the value in code instead), and don't test writes that send the
+    new column on the preview. Don't `db push` early to get round this: that
+    applies an unreviewed change to production (WEB-117).
   - `supabase/config.toml` is deliberately trimmed to `project_id` and
     `[db.migrations]`, since this project never runs the local stack
     (`supabase start`).
