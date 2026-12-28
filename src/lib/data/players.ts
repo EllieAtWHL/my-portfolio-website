@@ -1,3 +1,4 @@
+import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/utils/supabase';
 import { fetchAllPaginated } from '@/lib/utils/paginate';
 import { createCachedFunction, CACHE_TAGS } from './cache-utils';
@@ -14,6 +15,7 @@ import {
 } from './player-history';
 import {
   aggregatePlayerStats,
+  EMPTY_PLAYER_STATS_AGGREGATE,
   fetchPlayerStatsAggregateForTeam,
   type PlayerStatRow,
   type PlayerStatsAggregate,
@@ -359,16 +361,25 @@ export const getPlayerById = createCachedFunction(fetchPlayerByIdFromDB, {
 
 export interface PlayerMatchAppearance {
   match: Match;
+  // The team she played for in this match. The player page's stats count
+  // only Tottenham's rows, like the players list's aggregate; the match list
+  // shows every row.
+  team_id: number;
   started: boolean;
   was_substitute: boolean;
   was_unused_substitute: boolean;
-  minutes_played: number;
+  minutes_played: number | null;
+  minute_on: number | null;
+  minute_off: number | null;
   goals: number;
   assists: number;
   yellow_cards: number;
   red_cards: number;
   player_rating: number | null;
   player_of_the_match: boolean;
+  captain: boolean | null;
+  clean_sheet: boolean | null;
+  saves: number | null;
 }
 
 async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMatchAppearance[]> {
@@ -376,21 +387,27 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
     .from('player_stats')
     .select(
       `
+      team_id,
       started,
       was_substitute,
       was_unused_substitute,
       minutes_played,
+      minute_on,
+      minute_off,
       goals,
       assists,
       yellow_cards,
       red_cards,
       player_rating,
       player_of_the_match,
+      captain,
+      clean_sheet,
+      saves,
       match:matches_with_stadium(
         *,
         home_team:home_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
-        competitions:competition_id(name, icon_svg)
+        competitions:competition_id(name, type, icon_svg)
       )
     `
     )
@@ -408,16 +425,22 @@ async function fetchPlayerMatchHistoryFromDB(playerId: string): Promise<PlayerMa
     .filter((row) => row.match)
     .map((row) => ({
       match: row.match,
+      team_id: row.team_id,
       started: row.started,
       was_substitute: row.was_substitute,
       was_unused_substitute: row.was_unused_substitute,
       minutes_played: row.minutes_played,
+      minute_on: row.minute_on,
+      minute_off: row.minute_off,
       goals: row.goals,
       assists: row.assists,
       yellow_cards: row.yellow_cards,
       red_cards: row.red_cards,
       player_rating: row.player_rating,
       player_of_the_match: row.player_of_the_match,
+      captain: row.captain,
+      clean_sheet: row.clean_sheet,
+      saves: row.saves,
     }))
     .sort((a, b) => new Date(b.match.date).getTime() - new Date(a.match.date).getTime());
 }
@@ -462,14 +485,12 @@ async function fetchAllPlayersFromDB(): Promise<TeamPlayerWithStats[]> {
     throw error;
   }
 
-  const noStats = { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 };
-
   return data.map((player) => ({
     ...player,
     squad_number: getSquadNumberFromHistory(player),
     current_club: getCurrentClubFromHistory(player),
     history: getHistoryFromRecord(player),
-    ...(statsByPlayer.get(player.id) ?? noStats),
+    ...(statsByPlayer.get(player.id) ?? EMPTY_PLAYER_STATS_AGGREGATE),
   }));
 }
 
@@ -499,13 +520,18 @@ async function fetchPlayerTotalsFromDB(seasonId?: string): Promise<PlayerTotals[
     let query = supabase
       .from('player_stats')
       .select(
-        'id, player_id, goals, assists, yellow_cards, red_cards, was_unused_substitute, match:matches!inner(season_id)'
+        'id, player_id, started, minutes_played, minute_off, goals, assists, yellow_cards, red_cards, was_unused_substitute, player_of_the_match, match:matches!inner(season_id, cancelled)'
       )
       .eq('team_id', TOTTENHAM_TEAM_ID);
     if (seasonId) {
       query = query.eq('match.season_id', seasonId);
     }
-    return query.order('id', { ascending: true }).range(from, to);
+    // The generated types read the many-to-one `match` embed as an array;
+    // PostgREST returns it as one object.
+    return query.order('id', { ascending: true }).range(from, to) as unknown as PromiseLike<{
+      data: PlayerStatRow[] | null;
+      error: PostgrestError | null;
+    }>;
   });
 
   if (error) {

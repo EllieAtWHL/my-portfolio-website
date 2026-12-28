@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPlayerById, getPlayerMatchHistory } from '@/lib/data/players';
+import { getSeasons } from '@/lib/data/seasons';
 import PlayerClient from './PlayerClient';
 import { generatePageMetadata } from '@/lib/metadata';
 
@@ -38,7 +39,7 @@ export default async function PlayerPage({ params }: PageProps) {
     notFound();
   }
 
-  const matchHistory = await getPlayerMatchHistory(playerId);
+  const [matchHistory, seasons] = await Promise.all([getPlayerMatchHistory(playerId), getSeasons()]);
 
-  return <PlayerClient player={player} matchHistory={matchHistory} />;
+  return <PlayerClient player={player} matchHistory={matchHistory} seasons={seasons} />;
 }

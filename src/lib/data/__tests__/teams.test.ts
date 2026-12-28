@@ -222,6 +222,52 @@ describe('teams data layer', () => {
       expect(playerA.goals).toBe(1);
     });
 
+    it('aggregates starts, sub apps, minutes, POTM and rates, skipping cancelled fixtures (WEB-375)', async () => {
+      const playerHistory = [
+        { player: { id: 'A', last_name: 'Zeta', first_name: 'X' }, left_on: null, squad_number: 10 },
+      ];
+      const row = (overrides: Record<string, unknown>) => ({
+        player_id: 'A',
+        started: true,
+        was_unused_substitute: false,
+        minutes_played: 90,
+        goals: 0,
+        assists: 0,
+        yellow_cards: 0,
+        red_cards: 0,
+        player_of_the_match: false,
+        match: { cancelled: false },
+        ...overrides,
+      });
+      const playerStats = [
+        row({ goals: 2, player_of_the_match: true }),
+        row({ assists: 1 }),
+        row({ started: false, minutes_played: 90, goals: 1 }),
+        row({ started: false, was_unused_substitute: true, minutes_played: 0 }),
+        row({ goals: 5, match: { cancelled: true } }),
+      ];
+      const mockFrom = mockSupabaseFrom({
+        player_history: { data: playerHistory, error: null },
+        player_stats: { data: playerStats, error: null },
+      });
+      jest.doMock('@/utils/supabase', () => ({ supabase: { from: mockFrom } }));
+
+      const { getPlayersForTeam } = await import('@/lib/data/teams');
+      const result = await getPlayersForTeam('1');
+
+      expect(result.current.find((p) => p.id === 'A')).toMatchObject({
+        appearances: 3,
+        starts: 2,
+        sub_appearances: 1,
+        minutes: 270,
+        goals: 3,
+        assists: 1,
+        player_of_the_match: 1,
+        minutes_per_goal: 90,
+        goal_contributions_per_90: expect.closeTo(4 / 3, 5),
+      });
+    });
+
     it('paginates past a 1000-row page to aggregate stats from every player_stats row', async () => {
       const playerHistory = [
         { player: { id: 'A', last_name: 'Zeta', first_name: 'X' }, left_on: null, squad_number: 10 },

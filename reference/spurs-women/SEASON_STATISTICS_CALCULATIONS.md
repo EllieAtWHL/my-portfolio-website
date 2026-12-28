@@ -6,22 +6,22 @@ This document explains how each statistic in the SeasonStats component is calcul
 
 ### Competition Classification
 
-Matches are filtered into three categories based on the `competitions.name` field:
+Matches are filtered into three categories by `competitions.type`, through `scoredMatchesOfType` in `src/lib/utils/competition-type.ts`. SeasonStats and `getAllSeasonStats` both use it, so they always agree. Before WEB-375 this matched on the competition name, which would have put a second-tier league (WSL2, Championship, WPL) under Cup.
 
-1. **League Matches (WSL)**: `competitions.name.toLowerCase().includes('super league')`
-   - Includes: "Womens Super League"
+1. **League Matches**: `type = 'league'`
+   - Includes: "Womens Super League", and any lower-tier league added for an earlier season
    - Used for all primary statistics (wins, draws, losses, goals, etc.)
 
-2. **Cup Matches**: Completed matches that are NOT league matches and NOT friendlies
+2. **Cup Matches**: `type = 'cup'`
    - Includes: "Women's League Cup", "Women's FA Cup", etc.
    - Used for separate cup statistics
 
-3. **Friendlies**: Matches with "friendly" in competition name
+3. **Friendlies**: `type = 'friendly'`
    - **Completely ignored** from all statistics calculations
 
 4. **Completed Matches**: Must have both `spurs_score` and `opponent_score` not null. This also leaves out cancelled fixtures (`matches.cancelled`, called off and never played, WEB-117), whose scores are always null.
 
-## League Statistics (WSL)
+## League Statistics
 
 ### Basic Record
 - **Total Matches**: `leagueMatches.length`

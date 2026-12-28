@@ -38,7 +38,7 @@ const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   stadium_slug: 'tottenham-hotspur-stadium',
   attendance: null,
   notes: null,
-  competitions: { name: 'Womens Super League' },
+  competitions: { name: 'Womens Super League', type: 'league' },
   season_id: 'season-1',
   home_possession: null,
   away_possession: null,
@@ -51,10 +51,19 @@ const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   ...overrides,
 });
 
-const statValue = (label: string): string => screen.getByText(label).previousElementSibling!.textContent!;
+const region = (name: string) => within(screen.getByRole('region', { name }));
+// A stat tile's value, by its label, in the named section (Overview by default).
+const statValue = (label: string, section = 'Overview'): string =>
+  region(section).getByText(label).previousElementSibling!.textContent!;
+// A summary table row's cells (Apps, Starts, Sub, Mins, Goals, Assists).
+const tableRow = (section: string, rowLabel: string) =>
+  [...region(section).getByRole('rowheader', { name: rowLabel }).closest('tr')!.querySelectorAll('td')].map(
+    (td) => td.textContent
+  );
 
 const makeAppearance = (overrides: Partial<PlayerMatchAppearance> = {}): PlayerMatchAppearance => ({
   match: makeMatch(),
+  team_id: 1,
   started: true,
   was_substitute: false,
   was_unused_substitute: false,
@@ -65,6 +74,11 @@ const makeAppearance = (overrides: Partial<PlayerMatchAppearance> = {}): PlayerM
   red_cards: 0,
   player_rating: null,
   player_of_the_match: false,
+  minute_on: null,
+  minute_off: null,
+  captain: null,
+  clean_sheet: null,
+  saves: null,
   ...overrides,
 });
 
@@ -295,6 +309,7 @@ describe('PlayerClient', () => {
     render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
 
     expect(statValue('Appearances')).toBe('2');
+    expect(region('Overview').getByText('+ 1 as unused sub')).toBeInTheDocument();
   });
 
   it('lists every match from player stats records with opponent, competition, result, and per-match stats', () => {
@@ -308,12 +323,12 @@ describe('PlayerClient', () => {
     ];
     render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
 
-    expect(screen.getByText('Matches')).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: 'Chelsea (H)' });
+    const matches = region('Matches');
+    const link = matches.getByRole('link', { name: 'Chelsea (H)' });
     expect(link).toHaveAttribute('href', '/spurs-women/matches/m1');
-    expect(screen.getByText('Womens Super League')).toBeInTheDocument();
-    expect(screen.getByText('2 - 1')).toBeInTheDocument();
-    expect(screen.getByText('Started')).toBeInTheDocument();
+    expect(matches.getByText('Womens Super League')).toBeInTheDocument();
+    expect(matches.getByText('2 - 1')).toBeInTheDocument();
+    expect(matches.getByText('Started')).toBeInTheDocument();
   });
 
   it("labels each match row with the player's role: Started, Sub (on), or Unused Sub", () => {
@@ -350,13 +365,13 @@ describe('PlayerClient', () => {
   it('narrows Career Stats and Matches to the selected competition filter', () => {
     const matchHistory = [
       makeAppearance({
-        match: makeMatch({ id: 'm1', competitions: { name: 'Womens Super League' } }),
+        match: makeMatch({ id: 'm1', competitions: { name: 'Womens Super League', type: 'league' } }),
         goals: 3,
       }),
       makeAppearance({
         match: makeMatch({
           id: 'm2',
-          competitions: { name: 'FA Cup' },
+          competitions: { name: 'FA Cup', type: 'cup' },
           away_team: {
             id: 3,
             name: 'Arsenal',
@@ -369,19 +384,186 @@ describe('PlayerClient', () => {
         goals: 5,
       }),
     ];
-    render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
+    render(
+      <PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={[{ id: 'season-1', name: '2025/26' }]} />
+    );
 
     // Both matches show before filtering
-    expect(screen.getByRole('link', { name: 'Chelsea (H)' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Arsenal (H)' })).toBeInTheDocument();
+    expect(region('Matches').getByRole('link', { name: 'Chelsea (H)' })).toBeInTheDocument();
+    expect(region('Matches').getByRole('link', { name: 'Arsenal (H)' })).toBeInTheDocument();
     expect(statValue('Goals')).toBe('8'); // total goals before filtering (3 + 5)
 
     fireEvent.click(screen.getByRole('button', { name: 'Expand filters' }));
     fireEvent.click(screen.getByRole('button', { name: 'Competition All' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'FA Cup' }));
 
-    expect(screen.queryByRole('link', { name: 'Chelsea (H)' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Arsenal (H)' })).toBeInTheDocument();
+    expect(region('Matches').queryByRole('link', { name: 'Chelsea (H)' })).not.toBeInTheDocument();
+    expect(region('Matches').getByRole('link', { name: 'Arsenal (H)' })).toBeInTheDocument();
     expect(statValue('Goals')).toBe('5'); // goals narrowed to just the FA Cup match
+    expect(region('By Competition').queryByRole('rowheader', { name: 'League' })).not.toBeInTheDocument();
+    // The career sections ignore the filters
+    expect(tableRow('Season by Season', '2025/26')).toEqual(['2', '2', '0', '180', '8', '0']);
+  });
+
+  describe('richer stats (WEB-375)', () => {
+    const seasons = [
+      { id: 'season-0', name: '2024/25' },
+      { id: 'season-1', name: '2025/26' },
+    ];
+    const opponent = (id: number, name: string) => ({
+      id,
+      name,
+      short_name: name,
+      primary_color: '#000000',
+      secondary_color: '#ffffff',
+      is_tottenham: false,
+    });
+
+    it('splits apps, starts, subs, minutes, goals and assists by competition type, with a total', () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'l1' }), goals: 1, assists: 1 }),
+        makeAppearance({
+          match: makeMatch({ id: 'c1', competitions: { name: 'FA Cup', type: 'cup' } }),
+          started: false,
+          was_substitute: true,
+          minutes_played: 30,
+          goals: 2,
+        }),
+        makeAppearance({
+          match: makeMatch({ id: 'f1', competitions: { name: 'Friendly', type: 'friendly' } }),
+          minutes_played: 45,
+          goals: 0,
+        }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={seasons} />);
+
+      expect(tableRow('By Competition', 'League')).toEqual(['1', '1', '0', '90', '1', '1']);
+      expect(tableRow('By Competition', 'Cup')).toEqual(['1', '0', '1', '30', '2', '0']);
+      expect(tableRow('By Competition', 'Friendly')).toEqual(['1', '1', '0', '45', '0', '0']);
+      expect(tableRow('By Competition', 'Total')).toEqual(['3', '2', '1', '165', '3', '1']);
+    });
+
+    it('shows a dash for rates below the minimum minutes, and the rates once she has enough', () => {
+      const { unmount } = render(
+        <PlayerClient player={basePlayer} matchHistory={[makeAppearance({ minutes_played: 10, goals: 1 })]} />
+      );
+      expect(statValue('Goals per 90', 'Per Minute')).toBe('-');
+      expect(statValue('Mins per Goal', 'Per Minute')).toBe('-');
+      expect(statValue('Avg Mins per App', 'Per Minute')).toBe('10');
+      unmount();
+
+      const matchHistory = [1, 2, 3].map((n) =>
+        makeAppearance({ match: makeMatch({ id: `m${n}` }), goals: n === 1 ? 2 : 0, assists: n === 2 ? 1 : 0 })
+      );
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
+      expect(statValue('Mins per Goal', 'Per Minute')).toBe('135');
+      expect(statValue('Goals per 90', 'Per Minute')).toBe('0.67');
+      expect(statValue('Assists per 90', 'Per Minute')).toBe('0.33');
+      expect(statValue('G+A per 90', 'Per Minute')).toBe('1.00');
+    });
+
+    it('notes appearances with no minutes recorded, which the minute figures leave out', () => {
+      render(
+        <PlayerClient
+          player={basePlayer}
+          matchHistory={[
+            makeAppearance({ match: makeMatch({ id: 'm1' }), minutes_played: 60 }),
+            makeAppearance({ match: makeMatch({ id: 'm2' }), minutes_played: null }),
+          ]}
+        />
+      );
+
+      expect(statValue('Minutes')).toBe('60');
+      expect(statValue('Avg Mins per App', 'Per Minute')).toBe('60');
+      expect(region('Per Minute').getByText(/1 appearance has no minutes recorded/)).toBeInTheDocument();
+    });
+
+    it("shows the team's record with her on the pitch, with clean sheets worked out from the score", () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'w', spurs_score: 1, opponent_score: 0 }) }),
+        makeAppearance({ match: makeMatch({ id: 'd', spurs_score: 1, opponent_score: 1 }) }),
+        makeAppearance({ match: makeMatch({ id: 'l', spurs_score: 0, opponent_score: 2 }) }),
+        makeAppearance({ match: makeMatch({ id: 'w2', spurs_score: 3, opponent_score: 0 }) }),
+        // An unused sub in a win doesn't count towards her record
+        makeAppearance({
+          match: makeMatch({ id: 'u', spurs_score: 5, opponent_score: 0 }),
+          was_unused_substitute: true,
+        }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} />);
+
+      const section = 'Team Record When She Played';
+      expect(statValue('Played', section)).toBe('4');
+      expect(statValue('Won-Drawn-Lost', section)).toBe('2-1-1');
+      expect(statValue('Win Rate', section)).toBe('50%');
+      expect(statValue('Clean Sheets', section)).toBe('2');
+      expect(region(section).queryByText('Saves')).not.toBeInTheDocument();
+    });
+
+    it('lists a match she played for another club against Spurs, but leaves it out of her stats', () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'spurs' }), goals: 1 }),
+        makeAppearance({
+          match: makeMatch({ id: 'other', date: '2026-04-01', away_team: opponent(4, 'Arsenal') }),
+          team_id: 4,
+          goals: 2,
+        }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={seasons} />);
+
+      expect(region('Matches').getByRole('link', { name: 'Arsenal (H)' })).toBeInTheDocument();
+      expect(statValue('Appearances')).toBe('1');
+      expect(statValue('Goals')).toBe('1');
+      expect(tableRow('Season by Season', '2025/26')).toEqual(['1', '1', '0', '90', '1', '0']);
+    });
+
+    it('shows her hat-tricks under Goals, and her first hat-trick as a milestone', () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'one', date: '2025-09-01' }), goals: 1 }),
+        makeAppearance({
+          match: makeMatch({ id: 'hat-trick', date: '2025-09-08', away_team: opponent(5, 'Everton') }),
+          goals: 3,
+        }),
+        makeAppearance({ match: makeMatch({ id: 'four', date: '2025-09-15' }), goals: 4 }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={seasons} />);
+
+      expect(statValue('Goals')).toBe('8');
+      expect(region('Overview').getByText('incl. 2 hat-tricks')).toBeInTheDocument();
+      const firstHatTrick = region('Milestones').getByText('First hat-trick').closest('li')!;
+      expect(firstHatTrick).toHaveTextContent('Everton (H)');
+      expect(firstHatTrick.querySelector('a')).toHaveAttribute('href', '/spurs-women/matches/hat-trick');
+    });
+
+    it('says nothing about hat-tricks when she has none', () => {
+      render(<PlayerClient player={basePlayer} matchHistory={[makeAppearance({ goals: 2 })]} seasons={seasons} />);
+
+      expect(screen.queryByText(/hat-trick/)).not.toBeInTheDocument();
+    });
+
+    it('lists a season-by-season breakdown and milestones linked to their matches', () => {
+      const matchHistory = [
+        makeAppearance({ match: makeMatch({ id: 'debut', date: '2024-09-01', season_id: 'season-0' }), goals: 0 }),
+        makeAppearance({
+          match: makeMatch({ id: 'goal', date: '2025-09-07', away_team: opponent(4, 'Arsenal') }),
+          goals: 1,
+          started: false,
+          was_substitute: true,
+          minutes_played: 20,
+        }),
+      ];
+      render(<PlayerClient player={basePlayer} matchHistory={matchHistory} seasons={seasons} />);
+
+      expect(tableRow('Season by Season', '2024/25')).toEqual(['1', '1', '0', '90', '0', '0']);
+      expect(tableRow('Season by Season', '2025/26')).toEqual(['1', '0', '1', '20', '1', '0']);
+      expect(tableRow('Season by Season', 'Total')).toEqual(['2', '1', '1', '110', '1', '0']);
+
+      const milestones = region('Milestones');
+      expect(milestones.getByText('Debut').closest('li')!.querySelector('a')).toHaveAttribute(
+        'href',
+        '/spurs-women/matches/debut'
+      );
+      expect(milestones.getByText('First goal').closest('li')).toHaveTextContent('Arsenal (H)');
+    });
   });
 });

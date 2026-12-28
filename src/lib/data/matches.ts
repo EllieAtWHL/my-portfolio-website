@@ -46,6 +46,9 @@ export interface Match {
   competition_id?: string;
   competitions?: {
     name: string;
+    // league / cup / friendly - read it through getCompetitionType
+    // (src/lib/utils/competition-type.ts). Optional for the same reason.
+    type?: string | null;
     icon_svg?: string;
   } | null;
   season_id: string;
@@ -217,7 +220,11 @@ export const getAllMatches = createCachedFunction(fetchAllMatchesFromDB, {
 });
 
 export const getSeasonMatches = createCachedFunction(fetchSeasonMatchesFromDB, {
-  keyParts: ['matches', 'season'],
+  // 'v2': buildMatchQuery started selecting competitions.type (WEB-375), which
+  // SeasonStats and getAllSeasonStats classify by. This function's own source
+  // didn't change, so without a new key unstable_cache would keep serving
+  // pre-change rows with no type (zero league/cup stats) for up to 7 days.
+  keyParts: ['matches', 'season', 'v2'],
   tags: [CACHE_TAGS.MATCHES],
   revalidate: CACHE_TTL.PAST_SEASONS,
 });

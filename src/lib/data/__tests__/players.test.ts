@@ -825,7 +825,11 @@ describe('players data layer', () => {
         async (_teamId: string) =>
           new Map([['player-1', { appearances: 10, goals: 2, assists: 1, yellow_cards: 0, red_cards: 0 }]])
       );
-      jest.doMock('@/lib/data/teams', () => ({ fetchPlayerStatsAggregateForTeam }));
+      jest.doMock('@/lib/data/teams', () => ({
+        fetchPlayerStatsAggregateForTeam,
+        EMPTY_PLAYER_STATS_AGGREGATE:
+          jest.requireActual<typeof import('@/lib/data/teams')>('@/lib/data/teams').EMPTY_PLAYER_STATS_AGGREGATE,
+      }));
 
       const { getAllPlayers } = await import('@/lib/data/players');
       const result = await getAllPlayers();
@@ -944,8 +948,22 @@ describe('players data layer', () => {
 
       expect(mockFrom).toHaveBeenCalledWith('player_stats');
       expect(result).toEqual([
-        { player_id: 'player-1', appearances: 2, goals: 3, assists: 1, yellow_cards: 1, red_cards: 0 },
-        { player_id: 'player-2', appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 },
+        expect.objectContaining({
+          player_id: 'player-1',
+          appearances: 2,
+          goals: 3,
+          assists: 1,
+          yellow_cards: 1,
+          red_cards: 0,
+        }),
+        expect.objectContaining({
+          player_id: 'player-2',
+          appearances: 0,
+          goals: 0,
+          assists: 0,
+          yellow_cards: 0,
+          red_cards: 0,
+        }),
       ]);
     });
 

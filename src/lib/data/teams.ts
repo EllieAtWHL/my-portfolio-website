@@ -11,18 +11,19 @@ import {
   PLAYER_HISTORY_WITH_TEAMS_SELECT,
   TOTTENHAM_TEAM_ID,
 } from './player-history';
+import {
+  addToSummary,
+  emptySummary,
+  getPlayerRates,
+  type PlayerStatInput,
+  type PlayerStatsSummary,
+} from '@/lib/utils/player-stats';
 
 export interface TeamWithMatchCount extends Team {
   match_count?: number;
 }
 
-export interface PlayerWithStats extends Player {
-  appearances: number;
-  goals: number;
-  assists: number;
-  yellow_cards: number;
-  red_cards: number;
-}
+export interface PlayerWithStats extends Player, PlayerStatsAggregate {}
 
 // A row on a team's roster tabs. Only Tottenham's roster carries stats:
 // player_stats is only recorded for matches against Spurs, so another club's
@@ -66,7 +67,7 @@ async function fetchMatchesForTeamFromDB(teamId: string): Promise<Match[]> {
         *,
         home_team:home_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
         away_team:away_team_id(id, name, short_name, primary_color, secondary_color, is_tottenham),
-        competitions:competition_id(name, icon_svg)
+        competitions:competition_id(name, type, icon_svg)
       `
       )
       .or(`home_team_id.eq.${numericTeamId},away_team_id.eq.${numericTeamId}`)
@@ -85,13 +86,43 @@ async function fetchMatchesForTeamFromDB(teamId: string): Promise<Match[]> {
   return data;
 }
 
+// A player's Tottenham totals as the players list and the team roster show
+// them, from summarisePlayerStats (src/lib/utils/player-stats.ts), so they match
+// the player page's own figures (WEB-375). The rates are null below the
+// small-sample minimum or with nothing to divide by, and sort last.
 export interface PlayerStatsAggregate {
   appearances: number;
+  starts: number;
+  sub_appearances: number;
+  minutes: number;
   goals: number;
   assists: number;
   yellow_cards: number;
   red_cards: number;
+  player_of_the_match: number;
+  minutes_per_goal: number | null;
+  goal_contributions_per_90: number | null;
 }
+
+export function toPlayerStatsAggregate(summary: PlayerStatsSummary): PlayerStatsAggregate {
+  const rates = getPlayerRates(summary);
+  return {
+    appearances: summary.appearances,
+    starts: summary.starts,
+    sub_appearances: summary.sub_appearances,
+    minutes: summary.minutes,
+    goals: summary.goals,
+    assists: summary.assists,
+    yellow_cards: summary.yellow_cards,
+    red_cards: summary.red_cards,
+    player_of_the_match: summary.player_of_the_match,
+    minutes_per_goal: rates.minutes_per_goal,
+    goal_contributions_per_90: rates.goal_contributions_per_90,
+  };
+}
+
+// For a player with no player_stats rows at all.
+export const EMPTY_PLAYER_STATS_AGGREGATE: PlayerStatsAggregate = toPlayerStatsAggregate(emptySummary());
 
 // Fetches and aggregates player_stats for a team, keyed by player_id - shared
 // by fetchPlayersForTeamFromDB and players.ts's all-players index (which
@@ -105,7 +136,12 @@ export async function fetchPlayerStatsAggregateForTeam(teamId: string): Promise<
   // tiebreaker, unlike created_at - a whole match's rows can be upserted in one POST
   // and share a timestamp) so this single read's row order is deterministic.
   const { data: playerStats, error: statsError } = await fetchAllPaginated<PlayerStatRow>((from, to) =>
-    supabase.from('player_stats').select('*').eq('team_id', teamId).order('id', { ascending: true }).range(from, to)
+    supabase
+      .from('player_stats')
+      .select('*, match:matches!inner(cancelled)')
+      .eq('team_id', teamId)
+      .order('id', { ascending: true })
+      .range(from, to)
   );
 
   // Throws rather than aggregating whatever pages arrived before the failure:
@@ -119,39 +155,21 @@ export async function fetchPlayerStatsAggregateForTeam(teamId: string): Promise<
   return aggregatePlayerStats(playerStats);
 }
 
-export interface PlayerStatRow {
+export interface PlayerStatRow extends PlayerStatInput {
   player_id: string;
-  goals: number | null;
-  assists: number | null;
-  yellow_cards: number | null;
-  red_cards: number | null;
-  was_unused_substitute: boolean | null;
 }
 
 // Sums player_stats rows into per-player totals, keyed by player_id. Shared by
-// the team-wide aggregate above and the per-season one in players.ts (WEB-249),
-// so the "what counts as an appearance" rule lives in one place.
+// the team-wide aggregate above and the per-season one in players.ts (WEB-249).
+// What counts as an appearance, a minute or a rate lives in
+// summarisePlayerStats, which the player page uses too.
 export function aggregatePlayerStats(rows: PlayerStatRow[]): Map<string, PlayerStatsAggregate> {
-  const statsByPlayer = new Map<string, PlayerStatsAggregate>();
-
-  rows.forEach((stat) => {
-    const playerId = stat.player_id;
-    if (!statsByPlayer.has(playerId)) {
-      statsByPlayer.set(playerId, { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 });
-    }
-    const stats = statsByPlayer.get(playerId)!;
-    // An unused substitute never took the pitch, so it shouldn't count as an appearance
-    // (goals/assists/cards still aggregate normally, though they'll always be 0 for these rows).
-    if (!stat.was_unused_substitute) {
-      stats.appearances++;
-    }
-    stats.goals += stat.goals || 0;
-    stats.assists += stat.assists || 0;
-    stats.yellow_cards += stat.yellow_cards || 0;
-    stats.red_cards += stat.red_cards || 0;
+  const summaries = new Map<string, PlayerStatsSummary>();
+  rows.forEach((row) => {
+    if (!summaries.has(row.player_id)) summaries.set(row.player_id, emptySummary());
+    addToSummary(summaries.get(row.player_id)!, row);
   });
-
-  return statsByPlayer;
+  return new Map([...summaries].map(([playerId, summary]) => [playerId, toPlayerStatsAggregate(summary)]));
 }
 
 async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
@@ -219,13 +237,7 @@ async function fetchPlayersForTeamFromDB(teamId: string): Promise<TeamPlayers> {
 
     let rosterPlayer: TeamRosterPlayer;
     if (statsByPlayer) {
-      const playerStats = statsByPlayer.get(player.id) || {
-        appearances: 0,
-        goals: 0,
-        assists: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-      };
+      const playerStats = statsByPlayer.get(player.id) ?? EMPTY_PLAYER_STATS_AGGREGATE;
       rosterPlayer = { ...player, squad_number: relevantRecord.squad_number, ...playerStats };
     } else {
       // Drop the raw embedded history once it's been resolved, so it isn't

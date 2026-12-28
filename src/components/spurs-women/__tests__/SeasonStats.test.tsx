@@ -21,8 +21,13 @@ describe('SeasonStats', () => {
           makeMatch({ id: 'd', spurs_score: 1, opponent_score: 1 }),
           makeMatch({ id: 'l', spurs_score: 0, opponent_score: 2 }),
           makeMatch({ id: 'unplayed', spurs_score: null, opponent_score: null }),
-          makeMatch({ id: 'cup', spurs_score: 5, opponent_score: 0, competitions: { name: 'FA Cup' } }),
-          makeMatch({ id: 'friendly', spurs_score: 4, opponent_score: 0, competitions: { name: 'Friendly' } }),
+          makeMatch({ id: 'cup', spurs_score: 5, opponent_score: 0, competitions: { name: 'FA Cup', type: 'cup' } }),
+          makeMatch({
+            id: 'friendly',
+            spurs_score: 4,
+            opponent_score: 0,
+            competitions: { name: 'Friendly', type: 'friendly' },
+          }),
         ]}
       />
     );
@@ -37,6 +42,26 @@ describe('SeasonStats', () => {
     expect(statValue('Clean Sheets')).toBe('1');
     // Only the 0-2 loss; the unplayed league match and the cup win don't count
     expect(statValue('Failed to Score')).toBe('1');
+  });
+
+  it('classifies by competition type, so a second-tier league counts as league, not cup (WEB-375)', () => {
+    render(
+      <SeasonStats
+        seasonName="2018-19"
+        matches={[
+          makeMatch({
+            id: 'championship',
+            spurs_score: 2,
+            opponent_score: 0,
+            competitions: { name: "FA Women's Championship", type: 'league' },
+          }),
+          makeMatch({ id: 'cup', spurs_score: 1, opponent_score: 0, competitions: { name: 'FA Cup', type: 'cup' } }),
+        ]}
+      />
+    );
+
+    expect(statValue('Total Matches')).toBe('1');
+    expect(statValue('Goals Scored')).toBe('2');
   });
 
   it('uses the score after extra time, so a 90-minute draw won in extra time is a win', () => {
@@ -90,7 +115,7 @@ describe('SeasonStats', () => {
             is_home_match: true,
             attended: true,
             attendance: 4001,
-            competitions: { name: 'FA Cup' },
+            competitions: { name: 'FA Cup', type: 'cup' },
           }),
           makeMatch({ id: 'a1', is_home_match: false, attended: false, attendance: 1000 }),
           // No recorded crowd: still a game I could attend, but left out of the averages
@@ -101,7 +126,7 @@ describe('SeasonStats', () => {
             is_home_match: true,
             attended: true,
             attendance: 50000,
-            competitions: { name: 'Friendly' },
+            competitions: { name: 'Friendly', type: 'friendly' },
           }),
         ]}
       />
@@ -127,7 +152,7 @@ describe('SeasonStats', () => {
             is_home_match: false,
             is_neutral_venue: true,
             attendance: 60000,
-            competitions: { name: 'FA Cup' },
+            competitions: { name: 'FA Cup', type: 'cup' },
           }),
         ]}
       />

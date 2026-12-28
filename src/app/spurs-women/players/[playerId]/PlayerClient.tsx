@@ -6,14 +6,26 @@ import Link from 'next/link';
 import { Card } from '@/components/Card';
 import LegacyNumberBadge from '@/components/spurs-women/LegacyNumberBadge';
 import MatchFilterControls from '@/components/spurs-women/MatchFilterControls';
+import { CareerPlayerStats, FilteredPlayerStats, StatSection } from '@/components/spurs-women/PlayerStatsBreakdown';
 import { useFilteredMatches } from '@/hooks/useFilteredMatches';
 import { Player, PlayerMatchAppearance } from '@/lib/data/players';
+import type { Season } from '@/lib/data/seasons';
+// player-history.ts has no imports, so this doesn't bundle the data layer.
+import { TOTTENHAM_TEAM_ID } from '@/lib/data/player-history';
 import { formatDateConsistent, formatDateForCard } from '@/lib/utils/date';
 import { isRetired } from '@/lib/utils/player-status';
 
 interface PlayerClientProps {
   player: Player;
   matchHistory?: PlayerMatchAppearance[];
+  // For the season-by-season table's names and order (oldest first).
+  seasons?: Season[];
+}
+
+// Her stats are Tottenham's, like the players list's (fetchPlayerStatsAggregateForTeam),
+// so a row for another club against Spurs is listed but not counted.
+function isTottenhamAppearance(appearance: PlayerMatchAppearance): boolean {
+  return Number(appearance.team_id) === TOTTENHAM_TEAM_ID;
 }
 
 function getAppearanceRole(appearance: PlayerMatchAppearance): string {
@@ -22,7 +34,7 @@ function getAppearanceRole(appearance: PlayerMatchAppearance): string {
   return 'Sub (on)';
 }
 
-export default function PlayerClient({ player, matchHistory = [] }: PlayerClientProps) {
+export default function PlayerClient({ player, matchHistory = [], seasons = [] }: PlayerClientProps) {
   const matches = useMemo(() => matchHistory.map((appearance) => appearance.match), [matchHistory]);
   const { filteredMatches, onFilteredMatchesChange } = useFilteredMatches(matches);
 
@@ -33,18 +45,6 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
   const filteredAppearances = filteredMatches
     .map((match) => appearanceByMatchId.get(match.id))
     .filter((appearance): appearance is PlayerMatchAppearance => !!appearance);
-
-  const stats = filteredAppearances.reduce(
-    (acc, appearance) => ({
-      // An unused substitute never took the pitch, so it shouldn't count as an appearance.
-      appearances: acc.appearances + (appearance.was_unused_substitute ? 0 : 1),
-      goals: acc.goals + appearance.goals,
-      assists: acc.assists + appearance.assists,
-      yellow_cards: acc.yellow_cards + appearance.yellow_cards,
-      red_cards: acc.red_cards + appearance.red_cards,
-    }),
-    { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0 }
-  );
 
   return (
     <main id="main-content" className="p-4 pb-footer-clearance">
@@ -183,33 +183,9 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
               showMonthFilter={false}
             />
 
-            <Card variant="spursAccent" padding="md" hover={false} className="mb-6">
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 text-center spurs-text">
-                <div>
-                  <div className="text-2xl font-bold">{stats.appearances}</div>
-                  <div className="text-sm opacity-75">Appearances</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">{stats.goals}</div>
-                  <div className="text-sm opacity-75">Goals</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">{stats.assists}</div>
-                  <div className="text-sm opacity-75">Assists</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">{stats.yellow_cards}</div>
-                  <div className="text-sm opacity-75">Yellow Cards</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">{stats.red_cards}</div>
-                  <div className="text-sm opacity-75">Red Cards</div>
-                </div>
-              </div>
-            </Card>
+            <FilteredPlayerStats appearances={filteredAppearances.filter(isTottenhamAppearance)} />
 
-            <Card variant="spursAccent" padding="md" hover={false}>
-              <h2 className="spurs-text font-bold mb-4">Matches</h2>
+            <StatSection title="Matches">
               {filteredAppearances.length > 0 ? (
                 <div className="overflow-x-auto max-h-96 overflow-y-auto">
                   <table className="w-full">
@@ -253,7 +229,7 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
                               {match.spurs_score ?? '-'} - {match.opponent_score ?? '-'}
                             </td>
                             <td className="py-3 px-4 spurs-text opacity-75">{getAppearanceRole(appearance)}</td>
-                            <td className="py-3 px-4 text-center spurs-text">{appearance.minutes_played}</td>
+                            <td className="py-3 px-4 text-center spurs-text">{appearance.minutes_played ?? '-'}</td>
                             <td className="py-3 px-4 text-center spurs-text">{appearance.goals}</td>
                             <td className="py-3 px-4 text-center spurs-text">{appearance.assists}</td>
                             <td className="py-3 px-4 text-center spurs-text">{appearance.yellow_cards}</td>
@@ -267,7 +243,9 @@ export default function PlayerClient({ player, matchHistory = [] }: PlayerClient
               ) : (
                 <p className="spurs-text">No matches found for the selected filters.</p>
               )}
-            </Card>
+            </StatSection>
+
+            <CareerPlayerStats appearances={matchHistory.filter(isTottenhamAppearance)} seasons={seasons} />
           </div>
         )}
       </div>

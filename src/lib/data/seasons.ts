@@ -2,6 +2,7 @@ import { supabase } from '@/utils/supabase';
 import { createCachedFunction, CACHE_TTL, CACHE_TAGS } from './cache-utils';
 import { getSeasonMatches } from './matches';
 import { getFinalScore, getMatchResult } from '@/lib/utils/match-result';
+import { scoredMatchesOfType } from '@/lib/utils/competition-type';
 import {
   fetchAllFromDB,
   fetchByIdFromDB,
@@ -123,21 +124,8 @@ async function fetchAllSeasonStatsFromDB(): Promise<SeasonStatsData[]> {
     seasons.map(async (season) => {
       const matches = await getSeasonMatches(season.id.toString());
 
-      // Filter for league matches (WSL) with scores
-      const leagueMatches = matches.filter((match) => {
-        const hasScore = getFinalScore(match) !== null;
-        const isWSL = match.competitions?.name?.toLowerCase().includes('super league');
-        return hasScore && isWSL;
-      });
-
-      // Filter for cup matches (competitive but not WSL or friendly)
-      const cupMatches = matches.filter(
-        (match) =>
-          getFinalScore(match) !== null &&
-          match.competitions?.name &&
-          !match.competitions.name.toLowerCase().includes('super league') &&
-          !match.competitions.name.toLowerCase().includes('friendly')
-      );
+      const leagueMatches = scoredMatchesOfType(matches, 'league');
+      const cupMatches = scoredMatchesOfType(matches, 'cup');
 
       // No league results yet (a season added ahead of its matches, or one
       // that hasn't started): leave it out rather than chart a 0% season.
@@ -145,8 +133,7 @@ async function fetchAllSeasonStatsFromDB(): Promise<SeasonStatsData[]> {
 
       const totalMatches = leagueMatches.length;
       // League matches never go to extra time, but scoring uses the same helpers
-      // as SeasonStats. (The league/cup split above is still a copy of
-      // SeasonStats' filters, so a change to either has to be made in both.)
+      // as SeasonStats, and the league/cup split is the same scoredMatchesOfType.
       const wins = leagueMatches.filter((match) => getMatchResult(match) === 'W').length;
       const winPercentage = (wins / totalMatches) * 100;
 
