@@ -13,7 +13,15 @@ export {
   RETIRED_WITH_CURRENT_CLUB_WARNING,
 } from './players';
 export { createTeam, updateTeam, deleteTeam, teamFields } from './teams';
-export { createStadium, updateStadium, deleteStadium, stadiumFields } from './stadia';
+export {
+  createStadium,
+  updateStadium,
+  deleteStadium,
+  findAllStadiums,
+  stadiumFields,
+  type AdminStadiumName,
+  type AdminStadiumSummary,
+} from './stadia';
 export { createStadiumName, updateStadiumName, deleteStadiumName, stadiumNameFields } from './stadium-names';
 export {
   createMedia,

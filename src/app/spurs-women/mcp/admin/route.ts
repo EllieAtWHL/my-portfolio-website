@@ -12,16 +12,20 @@
 //
 // It serves the public server's read tools plus the write tools (WEB-251),
 // which write with the service-role client through the WEB-83 admin services.
-// This is the only module allowed to import write-tools.
+// It also serves admin-only read tools (WEB-370), such as a ground search that
+// includes the Groundhopper-only grounds. This is the only module allowed to
+// import write-tools or admin-read-tools.
 import { createMcpHandler } from 'mcp-handler';
 import { registerReadTools } from '@/lib/mcp/read-tools';
 import { registerWriteTools } from '@/lib/mcp/write-tools';
+import { registerAdminReadTools } from '@/lib/mcp/admin-read-tools';
 import { isAuthorizedAdminRequest, unauthorizedResponse } from '@/lib/mcp/admin-auth';
 import { rateLimitResponse } from '@/lib/rate-limit';
 
 const mcpHandler = createMcpHandler(
   (server) => {
     registerReadTools(server);
+    registerAdminReadTools(server);
     registerWriteTools(server);
   },
   {

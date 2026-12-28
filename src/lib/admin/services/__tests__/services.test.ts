@@ -38,6 +38,7 @@ function from(table: string) {
       return builder;
     },
     order: () => builder,
+    range: () => builder,
     maybeSingle: answer,
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
       answer().then(resolve, reject),
@@ -346,6 +347,30 @@ describe('stadium service', () => {
     expect(writes()).toEqual([]);
   });
 
+  it('allows editing a Groundhopper-only ground, even one with cancelled fixtures (WEB-370)', async () => {
+    // A cancelled fixture never promotes its ground (WEB-117), so a
+    // Groundhopper-only ground can have some; editing it mustn't trip the guard.
+    respond = (q) => {
+      if (q.table === 'matches') return { count: 1 };
+      return q.op === 'select' ? { data: { ...stadium, spurs_women: false, id: UUID_A } } : { data: [{ id: UUID_A }] };
+    };
+
+    await services.updateStadium({ id: UUID_A, latitude: 51.39 });
+    expect(queries.find((q) => q.table === 'matches')).toBeUndefined();
+    expect(writes()).toEqual([expect.objectContaining({ table: 'stadia', op: 'update', values: { latitude: 51.39 } })]);
+  });
+
+  it('still refuses to un-tick a Spurs Women ground whose only matches are cancelled', async () => {
+    // Cancelled match pages link to the ground's page too, which would 404.
+    respond = (q) => {
+      if (q.table === 'matches') return { count: 1 };
+      return q.op === 'select' ? { data: { ...stadium, id: UUID_A } } : { data: [{ id: UUID_A }] };
+    };
+
+    await expectServiceError(services.updateStadium({ id: UUID_A, spurs_women: false }), 400, /1 match,/);
+    expect(writes()).toEqual([]);
+  });
+
   it('allows un-ticking it on a ground with no matches', async () => {
     respond = (q) => {
       if (q.table === 'matches') return { count: 0 };
@@ -360,12 +385,61 @@ describe('stadium service', () => {
   });
 });
 
+describe('findAllStadiums (WEB-370)', () => {
+  it('returns every ground, Groundhopper-only ones included, with its other names', async () => {
+    respond = (q) =>
+      q.table === 'stadia'
+        ? {
+            data: [
+              { id: UUID_A, name: 'Brisbane Road', slug: 'brisbane-road', city: 'Leyton', spurs_women: true },
+              { id: UUID_B, name: 'Adams Park', slug: 'adams-park', city: 'High Wycombe', spurs_women: false },
+            ],
+          }
+        : {
+            data: [
+              { id: 'n1', stadium_id: UUID_A, name: 'Breyer Group Stadium', valid_from: '2023-08-01' },
+              { id: 'n2', stadium_id: UUID_A, name: 'Brisbane Road', valid_from: '1937-01-01' },
+              { id: 'n3', stadium_id: UUID_A, name: 'Breyer Group Stadium', valid_from: '2015-08-01' },
+            ],
+          };
+
+    expect(await services.findAllStadiums()).toEqual([
+      expect.objectContaining({
+        id: UUID_A,
+        spurs_women: true,
+        other_names: ['Breyer Group Stadium'],
+        name_history: [
+          expect.objectContaining({ name_id: 'n1', name: 'Breyer Group Stadium', valid_from: '2023-08-01' }),
+          expect.objectContaining({ name_id: 'n2', name: 'Brisbane Road' }),
+          expect.objectContaining({ name_id: 'n3', name: 'Breyer Group Stadium' }),
+        ],
+      }),
+      expect.objectContaining({ id: UUID_B, spurs_women: false, other_names: [], name_history: [] }),
+    ]);
+    // Not filtered to Spurs Women grounds.
+    expect(queries.find((q) => q.table === 'stadia')?.filters).toEqual([]);
+  });
+
+  it('throws when the read fails, rather than reporting no grounds', async () => {
+    respond = (q) => (q.table === 'stadia' ? { error: { message: 'boom' } } : { data: [] });
+
+    await expect(services.findAllStadiums()).rejects.toThrow();
+  });
+});
+
+/** The overlap check's read of every name for one ground. */
+const isNamesForGround = (q: Query) =>
+  q.table === 'stadium_names' && q.op === 'select' && q.filters.some(([column]) => column === 'stadium_id');
+
 describe('stadium name service', () => {
   it('supports updates (the admin form edits names with a PUT)', async () => {
-    respond = (q) =>
-      q.op === 'select'
-        ? { data: { id: UUID_A, stadium_id: UUID_B, name: 'Old', valid_from: '2020-01-01', valid_to: null } }
-        : { data: [{ id: UUID_A }] };
+    const stored = { id: UUID_A, stadium_id: UUID_B, name: 'Old', valid_from: '2020-01-01', valid_to: null };
+    respond = (q) => {
+      if (q.op !== 'select') return { data: [{ id: UUID_A }] };
+      // The ground's names, for the overlap check: just this one, so it doesn't overlap itself.
+      if (isNamesForGround(q)) return { data: [stored] };
+      return { data: stored };
+    };
 
     await services.updateStadiumName({ id: UUID_A, name: 'New' });
     expect(writes()).toEqual([
@@ -381,6 +455,90 @@ describe('stadium name service', () => {
       400,
       "Valid To can't be before Valid From."
     );
+  });
+
+  describe('overlapping names (WEB-370)', () => {
+    const current = { id: UUID_A, name: 'Brisbane Road', valid_from: '1937-01-01', valid_to: null };
+    const sponsor = { stadium_id: UUID_B, name: 'Breyer Group Stadium', valid_from: '2015-08-01' };
+
+    it('refuses a new name while another is still in use, and writes nothing', async () => {
+      respond = (q) => (isNamesForGround(q) ? { data: [current] } : { data: [{ id: MATCH_ID }] });
+
+      await expectServiceError(
+        services.createStadiumName(sponsor),
+        400,
+        'Its dates overlap "Brisbane Road" (from 1937-01-01, still in use), which would show matches there twice.'
+      );
+      expect(writes()).toEqual([]);
+      expect(queries.find(isNamesForGround)?.filters).toEqual([['stadium_id', UUID_B]]);
+    });
+
+    it('refuses an end date on the same day the next name starts, since both ends count', async () => {
+      respond = (q) =>
+        isNamesForGround(q) ? { data: [{ ...current, valid_to: '2015-08-01' }] } : { data: [{ id: MATCH_ID }] };
+
+      await expectServiceError(services.createStadiumName(sponsor), 400, /to 2015-08-01/);
+    });
+
+    it('accepts a name that starts the day after the other ends', async () => {
+      respond = (q) =>
+        isNamesForGround(q) ? { data: [{ ...current, valid_to: '2015-07-31' }] } : { data: [{ id: MATCH_ID }] };
+
+      await services.createStadiumName(sponsor);
+      expect(writes()).toEqual([expect.objectContaining({ table: 'stadium_names', op: 'insert' })]);
+    });
+
+    it('refuses re-opening an ended name that a later name has replaced', async () => {
+      const ended = {
+        id: UUID_A,
+        stadium_id: UUID_B,
+        name: 'Brisbane Road',
+        valid_from: '1937-01-01',
+        valid_to: '2015-07-31',
+      };
+      const later = { id: MATCH_ID, name: 'Breyer Group Stadium', valid_from: '2015-08-01', valid_to: null };
+      respond = (q) => {
+        if (q.op !== 'select') return { data: [{ id: UUID_A }] };
+        if (isNamesForGround(q)) return { data: [ended, later] };
+        return { data: ended };
+      };
+
+      await expectServiceError(services.updateStadiumName({ id: UUID_A, valid_to: null }), 400, /Breyer Group Stadium/);
+      expect(writes()).toEqual([]);
+    });
+
+    it("doesn't check an update that leaves the dates alone, even if older names overlap", async () => {
+      const stored = { id: UUID_A, stadium_id: UUID_B, name: 'Brisbane Rd', valid_from: '1937-01-01', valid_to: null };
+      respond = (q) => {
+        if (q.op !== 'select') return { data: [{ id: UUID_A }] };
+        if (isNamesForGround(q)) return { data: [stored, { ...current, id: MATCH_ID, name: 'Breyer Group Stadium' }] };
+        return { data: stored };
+      };
+
+      await services.updateStadiumName({ id: UUID_A, name: 'Brisbane Road' });
+      expect(queries.find(isNamesForGround)).toBeUndefined();
+      expect(writes()).toHaveLength(1);
+    });
+
+    it("doesn't check a name of its own with no valid_from", async () => {
+      const stored = { id: UUID_A, stadium_id: UUID_B, name: 'Old', valid_from: null, valid_to: null };
+      respond = (q) => {
+        if (q.op !== 'select') return { data: [{ id: UUID_A }] };
+        if (isNamesForGround(q)) return { data: [stored, current] };
+        return { data: stored };
+      };
+
+      await services.updateStadiumName({ id: UUID_A, valid_to: '2000-01-01' });
+      expect(queries.find(isNamesForGround)).toBeUndefined();
+    });
+
+    it('ignores a name with no valid_from, which never matches a match date', async () => {
+      respond = (q) =>
+        isNamesForGround(q) ? { data: [{ ...current, valid_from: null }] } : { data: [{ id: MATCH_ID }] };
+
+      await services.createStadiumName(sponsor);
+      expect(writes()).toHaveLength(1);
+    });
   });
 });
 

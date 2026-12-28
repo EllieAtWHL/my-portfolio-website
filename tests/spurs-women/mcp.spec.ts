@@ -46,6 +46,8 @@ test.describe('Spurs Women MCP server', () => {
     for (const name of names) {
       expect(name).toMatch(/^(get|list|search)_/);
     }
+    // The admin-only search that includes Groundhopper-only grounds (WEB-370).
+    expect(names).not.toContain('search_all_stadiums');
   });
 
   test('answers a tool call with real data', async ({ request }) => {
@@ -111,6 +113,17 @@ test.describe('Spurs Women admin MCP server', () => {
     const list = JSON.parse(dataLine ? dataLine.slice('data: '.length) : body);
     const names: string[] = list.result.tools.map((tool: { name: string }) => tool.name);
 
-    expect(names).toEqual(expect.arrayContaining(['get_match', 'create_match', 'set_match_score', 'add_player_stats']));
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'get_match',
+        'create_match',
+        'set_match_score',
+        'add_player_stats',
+        'create_stadium',
+        'update_stadium',
+        'update_stadium_name',
+        'search_all_stadiums',
+      ])
+    );
   });
 });

@@ -18,7 +18,10 @@ jest.mock('@/lib/admin/services', () => {
     findPlayerHistoryIds: jest.fn(),
     createTeam: jest.fn(),
     updateTeam: jest.fn(),
+    createStadium: jest.fn(),
+    updateStadium: jest.fn(),
     createStadiumName: jest.fn(),
+    updateStadiumName: jest.fn(),
     createMedia: jest.fn(),
     findMediaIdsByUrl: jest.fn(),
     findMediaRow: jest.fn(),
@@ -108,6 +111,7 @@ describe('tool registry', () => {
       'add_stadium_name',
       'create_match',
       'create_player',
+      'create_stadium',
       'create_team',
       'refresh_cache',
       'set_match_score',
@@ -116,6 +120,8 @@ describe('tool registry', () => {
       'update_player',
       'update_player_history',
       'update_player_stats',
+      'update_stadium',
+      'update_stadium_name',
       'update_team',
     ]);
     const readNames = new Set(readTools.map((t) => t.name));
@@ -156,6 +162,8 @@ describe('tool registry', () => {
       'update_player',
       'update_player_history',
       'update_player_stats',
+      'update_stadium',
+      'update_stadium_name',
       'update_team',
     ]);
   });
@@ -536,6 +544,124 @@ describe('player, team and stadium name tools', () => {
     await call('add_stadium_name', name);
 
     expect(mocked.createStadiumName).toHaveBeenCalledWith(name);
+  });
+
+  it('update_stadium_name ends a name by its id, changing only the fields passed (WEB-370)', async () => {
+    const NAME_ID = '5e6f7a8b-4444-4555-8666-777788889999';
+    await call('update_stadium_name', { name_id: NAME_ID, valid_to: '2026-07-31' });
+    expect(mocked.updateStadiumName).toHaveBeenLastCalledWith({ id: NAME_ID, valid_to: '2026-07-31' });
+
+    await call('update_stadium_name', { name_id: NAME_ID, valid_to: null, is_primary: true });
+    expect(mocked.updateStadiumName).toHaveBeenLastCalledWith({ id: NAME_ID, valid_to: null, is_primary: true });
+  });
+
+  it('update_stadium_name never moves a name to another ground', async () => {
+    const NAME_ID = '5e6f7a8b-4444-4555-8666-777788889999';
+    await call('update_stadium_name', { name_id: NAME_ID, stadium_id: STADIUM_ID, name: 'Breyer Group Stadium' });
+
+    expect(mocked.updateStadiumName).toHaveBeenCalledWith({ id: NAME_ID, name: 'Breyer Group Stadium' });
+  });
+
+  it("update_stadium_name returns the service's refusal as a tool error", async () => {
+    mocked.updateStadiumName.mockRejectedValue(new AdminServiceError("Valid To can't be before Valid From."));
+
+    const result: ToolOutput = await callWriteTool(tool('update_stadium_name'), {
+      name_id: '5e6f7a8b-4444-4555-8666-777788889999',
+      valid_to: '1999-01-01',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe("Valid To can't be before Valid From. Nothing was saved.");
+  });
+});
+
+describe('ground tools (WEB-370)', () => {
+  const ground = {
+    name: 'Twerton Park',
+    slug: 'twerton-park',
+    city: 'Bath',
+    country: 'England',
+    latitude: 51.3925,
+    longitude: -2.4086,
+    capacity: 8840,
+    opened_date: '1909-01-01',
+    home_team_id: 12,
+    wikidata_qid: 'Q7859125',
+  };
+
+  it('create_stadium passes the ground to the service and returns the new id', async () => {
+    mocked.createStadium.mockResolvedValue({ data: [{ id: STADIUM_ID, ...ground }], warnings: [] });
+
+    const output = await call('create_stadium', ground);
+
+    expect(mocked.createStadium).toHaveBeenCalledWith({ ...ground, spurs_women: false });
+    expect(output.saved.id).toBe(STADIUM_ID);
+  });
+
+  it('create_stadium makes a Groundhopper-only ground by default', async () => {
+    await call('create_stadium', { name: 'Haig Avenue', slug: 'haig-avenue' });
+
+    expect(mocked.createStadium).toHaveBeenCalledWith({ name: 'Haig Avenue', slug: 'haig-avenue', spurs_women: false });
+  });
+
+  it('create_stadium passes spurs_women through when it is set explicitly', async () => {
+    await call('create_stadium', { name: 'Damson Park', slug: 'damson-park', spurs_women: true });
+
+    expect(mocked.createStadium).toHaveBeenCalledWith({ name: 'Damson Park', slug: 'damson-park', spurs_women: true });
+  });
+
+  it('create_stadium requires a name and a slug', async () => {
+    const result: ToolOutput = await callWriteTool(tool('create_stadium'), { name: 'Damson Park' });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toMatch(/slug/);
+    expect(mocked.createStadium).not.toHaveBeenCalled();
+  });
+
+  it("create_stadium returns the service's refusal as a tool error", async () => {
+    mocked.createStadium.mockRejectedValue(
+      new AdminServiceError('Invalid input: slug must be lowercase letters, numbers and single hyphens')
+    );
+
+    const result: ToolOutput = await callWriteTool(tool('create_stadium'), {
+      name: 'Damson Park',
+      slug: 'Damson Park',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe(
+      'Invalid input: slug must be lowercase letters, numbers and single hyphens. Nothing was saved.'
+    );
+  });
+
+  it('update_stadium changes only the fields passed, by id', async () => {
+    await call('update_stadium', { stadium_id: STADIUM_ID, latitude: 51.39, capacity: null });
+
+    expect(mocked.updateStadium).toHaveBeenCalledWith({ id: STADIUM_ID, latitude: 51.39, capacity: null });
+  });
+
+  it("update_stadium returns the service's refusal to un-tick a ground with matches", async () => {
+    mocked.updateStadium.mockRejectedValue(
+      new AdminServiceError('This ground has 3 matches, so it has to stay a Spurs Women ground.')
+    );
+
+    const result: ToolOutput = await callWriteTool(tool('update_stadium'), {
+      stadium_id: STADIUM_ID,
+      spurs_women: false,
+    });
+
+    expect(mocked.updateStadium).toHaveBeenCalledWith({ id: STADIUM_ID, spurs_women: false });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe(
+      'This ground has 3 matches, so it has to stay a Spurs Women ground. Nothing was saved.'
+    );
+  });
+
+  it('update_stadium requires the ground id', async () => {
+    const result: ToolOutput = await callWriteTool(tool('update_stadium'), { capacity: 9000 });
+
+    expect(result.isError).toBe(true);
+    expect(mocked.updateStadium).not.toHaveBeenCalled();
   });
 });
 

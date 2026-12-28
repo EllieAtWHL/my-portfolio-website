@@ -61,7 +61,7 @@ export interface ReadTool {
   run: (args: unknown) => Promise<unknown>;
 }
 
-function defineTool<S extends z.ZodObject>(definition: {
+export function defineTool<S extends z.ZodObject>(definition: {
   name: string;
   title: string;
   description: string;
@@ -77,7 +77,7 @@ function defineTool<S extends z.ZodObject>(definition: {
   };
 }
 
-const pagingShape = {
+export const pagingShape = {
   limit: z
     .number()
     .int()
@@ -122,7 +122,7 @@ export function normalise(text: string): string {
     .replace(/[øæœłđðþß]/g, (letter) => STANDALONE_LETTERS[letter]);
 }
 
-function matchesQuery(query: string, ...fields: (string | null | undefined)[]): boolean {
+export function matchesQuery(query: string, ...fields: (string | null | undefined)[]): boolean {
   const needle = normalise(query.trim());
   return fields.some((field) => field != null && normalise(field).includes(needle));
 }
@@ -134,7 +134,12 @@ function matchesQuery(query: string, ...fields: (string | null | undefined)[]): 
 // version/variant, so it can't reject an id the database actually holds.
 const recordId = z.guid();
 
-const searchQuery = z.string().trim().min(2).max(50).describe('Part of the name to search for (case-insensitive).');
+export const searchQuery = z
+  .string()
+  .trim()
+  .min(2)
+  .max(50)
+  .describe('Part of the name to search for (case-insensitive).');
 
 // Win/draw/loss totals over the matches that have a result (see
 // src/lib/utils/match-result.ts for how extra time and shootouts count).
