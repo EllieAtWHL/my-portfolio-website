@@ -26,7 +26,7 @@ export default function TeamsListView({ teams, showAll, onShowAllChange }: Teams
   return (
     <>
       {hasOtherClubs && (
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-end mb-6">
           <SpursSwitch checked={showAll} onChange={onShowAllChange}>
             Show all teams
           </SpursSwitch>
