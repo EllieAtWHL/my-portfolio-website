@@ -43,10 +43,11 @@ Fetches the latest Tottenham Hotspur Women news by aggregating and filtering mul
 ```
 
 #### Details
-- **Caching**: 24 hours, server-side, tag-based revalidation (`getSpursWomenNews` in `src/lib/data/news.ts`, tag `news`) — a cache miss fetches and filters all source feeds live
+- **Caching**: 30 minutes (`CACHE_TTL.NEWS_FEEDS`, so the club's team news and line-ups land before kick-off), server-side, tag-based revalidation (`getSpursWomenNews` in `src/lib/data/news.ts`, tag `news`) — a cache miss fetches and filters all source feeds live
 - **Rate limiting**: 30 requests/minute per IP (`src/lib/rate-limit.ts`); returns `429` with a `Retry-After` header when exceeded
-- **Sources**: Spurs Women Blog, Veinte Futbol, Spurs Across the Pond, BBC Sport, WSL Full-Time, She Kicks, The Guardian, Cartilage Free Captain, Girls on the Ball
-- **Filtering**: Content is filtered to Spurs Women related articles based on source, category, and keyword matching
+- **Sources**: Spurs Women Blog, Veinte Futbol, Spurs Across the Pond, BBC Sport, WSL Full-Time, She Kicks, The Guardian, Cartilage Free Captain, Girls on the Ball, Tottenham Hotspur (the club's own feed)
+- **Filtering**: Content is filtered to Spurs Women related articles based on source, category, and keyword matching. The club feed covers every team, so its articles are kept when the link has the `spurs-women` slug, or when they name a current squad member and have no men's or academy wording
+- **Links**: relative article links are made absolute against their feed's URL
 - **`categories`**: Only present for feeds that publish RSS categories; otherwise an empty array
 - **Limit**: Returns up to 20 most recent articles, newest first
 
@@ -257,7 +258,7 @@ All endpoints are cached server-side, going through the data access layer wrappe
 
 | Endpoint | Cached? | Duration |
 |---|---|---|
-| News | Yes | 24 hours |
+| News | Yes | 30 minutes |
 | Videos | Yes | 1 hour |
 | Podcasts | Yes | 24 hours |
 | Upcoming/Previous Matches | Yes | 30 minutes |

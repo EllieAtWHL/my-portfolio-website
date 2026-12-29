@@ -1,7 +1,9 @@
-import { fetchSpursWomenNews, fetchSpursWomenVideos } from '@/lib/rss';
+import { fetchSpursWomenNews, fetchSpursWomenVideos, type SquadMember } from '@/lib/rss';
 import { createCachedFunction, CACHE_TTL, CACHE_TAGS, CACHE_KEYS } from './cache-utils';
 import { NewsArticle, YouTubeVideo } from '@/lib/rss';
 import { getHomePageMatches } from './matches';
+import { getAllPlayers } from './players';
+import { TOTTENHAM_TEAM_ID } from './player-history';
 import { retryWithBackoff } from '@/lib/retry';
 
 // Podcast fetching logic extracted from API route
@@ -225,9 +227,24 @@ async function fetchPodcastsFromAPI(): Promise<PodcastEpisode[]> {
 }
 
 // Raw fetch functions
+// The current squad, for spotting Spurs Women articles by player name. A
+// failure only costs name matching (rss.ts falls back to a static list), so
+// it's logged rather than failing the whole news fetch.
+async function getCurrentSquad(): Promise<SquadMember[]> {
+  try {
+    const players = await getAllPlayers();
+    return players
+      .filter((player) => player.current_club?.id === TOTTENHAM_TEAM_ID)
+      .map((player) => ({ firstName: player.first_name, lastName: player.last_name }));
+  } catch (error) {
+    console.warn('Could not load the current squad for news filtering, using the fallback list:', error);
+    return [];
+  }
+}
+
 async function fetchSpursWomenNewsFromAPI(): Promise<NewsArticle[]> {
   try {
-    const news = await fetchSpursWomenNews();
+    const news = await fetchSpursWomenNews({ squad: await getCurrentSquad() });
     return news;
   } catch (error) {
     console.error('Error fetching Spurs Women news:', error);
@@ -249,7 +266,9 @@ async function fetchSpursWomenVideosFromAPI(): Promise<YouTubeVideo[]> {
 export const getSpursWomenNews = createCachedFunction(fetchSpursWomenNewsFromAPI, {
   keyParts: [CACHE_KEYS.news('spurs-women')],
   tags: [CACHE_TAGS.NEWS],
-  revalidate: CACHE_TTL.RSS_FEEDS, // Use the standardized TTL constant
+  // Shorter than the podcasts' RSS_FEEDS, since the club feed carries team
+  // news and line-ups (WEB-246).
+  revalidate: CACHE_TTL.NEWS_FEEDS,
 });
 
 export const getSpursWomenVideos = createCachedFunction(fetchSpursWomenVideosFromAPI, {

@@ -32,6 +32,7 @@ describe('Cache Utils', () => {
       expect(CACHE_TTL.PAST_SEASONS).toBe(7 * 24 * 60 * 60);
       expect(CACHE_TTL.YOUTUBE_VIDEOS).toBe(60 * 60);
       expect(CACHE_TTL.RSS_FEEDS).toBe(24 * 60 * 60);
+      expect(CACHE_TTL.NEWS_FEEDS).toBe(30 * 60);
       expect(CACHE_TTL.MEDIA).toBe(6 * 60 * 60);
       expect(CACHE_TTL.STADIUM_DATA).toBe(24 * 60 * 60);
       expect(CACHE_TTL.PLAYER_DATA).toBe(60 * 60);

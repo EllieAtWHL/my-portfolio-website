@@ -8,8 +8,16 @@
  * - `categories`: articles tagged with any of these categories are included
  *   (case-insensitive); the rest still go through the keyword filter.
  * - `keywords`: only the keyword filter (`matchesKeywordFilter` in rss.ts) applies.
+ * - `club`: the club's own all-teams feed, which has no categories and rarely
+ *   says "women". Articles whose link contains `linkSlug` are included, and so
+ *   are those naming a current squad member with no men's or academy wording
+ *   (`matchesClubFeed` in rss.ts).
  */
-export type NewsIncludeRule = { type: 'all' } | { type: 'categories'; categories: string[] } | { type: 'keywords' };
+export type NewsIncludeRule =
+  | { type: 'all' }
+  | { type: 'categories'; categories: string[] }
+  | { type: 'keywords' }
+  | { type: 'club'; linkSlug: string };
 
 export interface NewsSource {
   url: string;
@@ -75,6 +83,13 @@ export const spursSources: NewsSource[] = [
     name: 'Girls on the Ball',
     include: { type: 'keywords' },
     badgeClass: 'bg-purple-700 text-white',
+  },
+  {
+    url: 'https://www.tottenhamhotspur.com/rss',
+    name: 'Tottenham Hotspur',
+    include: { type: 'club', linkSlug: '/spurs-women' },
+    // The section's own white-on-navy pair, not club branding.
+    badgeClass: 'bg-[var(--spurs-text)] text-[var(--spurs-bg)]',
   },
 ];
 

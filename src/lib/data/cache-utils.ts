@@ -18,6 +18,7 @@ export const CACHE_TTL = {
   PAST_SEASONS: 7 * 24 * 60 * 60, // 7 days
   YOUTUBE_VIDEOS: 60 * 60, // 1 hour
   RSS_FEEDS: 24 * 60 * 60, // 24 hours
+  NEWS_FEEDS: 30 * 60, // 30 minutes, so team news and line-ups land before kick-off
   MEDIA: 6 * 60 * 60, // 6 hours
   STADIUM_DATA: 24 * 60 * 60, // 24 hours
   PLAYER_DATA: 60 * 60, // 1 hour

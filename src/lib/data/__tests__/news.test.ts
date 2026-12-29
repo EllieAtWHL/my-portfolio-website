@@ -336,6 +336,45 @@ describe('news data layer', () => {
   });
 
   describe('getSpursWomenNews / getSpursWomenVideos (cached wrappers)', () => {
+    beforeEach(() => {
+      jest.doMock('@/lib/data/players', () => ({ getAllPlayers: jest.fn(async () => []) }));
+    });
+
+    it('getSpursWomenNews passes only the current Tottenham squad to the RSS layer', async () => {
+      const fetchSpursWomenNews = jest.fn<(options: unknown) => Promise<never[]>>(async () => []);
+      jest.doMock('@/lib/rss', () => ({ fetchSpursWomenNews, fetchSpursWomenVideos: jest.fn(async () => []) }));
+      jest.doMock('@/lib/data/players', () => ({
+        getAllPlayers: jest.fn(async () => [
+          { first_name: 'Julie', last_name: 'Blakstad', current_club: { id: 1, name: 'Tottenham Hotspur' } },
+          { first_name: 'Ex', last_name: 'Player', current_club: { id: 7, name: 'Elsewhere' } },
+          { first_name: null, last_name: 'Retired', current_club: null },
+        ]),
+      }));
+
+      const { getSpursWomenNews } = await import('@/lib/data/news');
+      await getSpursWomenNews();
+
+      expect(fetchSpursWomenNews).toHaveBeenCalledWith({ squad: [{ firstName: 'Julie', lastName: 'Blakstad' }] });
+    });
+
+    it('getSpursWomenNews still fetches, with an empty squad, when the players query fails', async () => {
+      const fetchSpursWomenNews = jest.fn<(options: unknown) => Promise<never[]>>(async () => []);
+      jest.doMock('@/lib/rss', () => ({ fetchSpursWomenNews, fetchSpursWomenVideos: jest.fn(async () => []) }));
+      jest.doMock('@/lib/data/players', () => ({
+        getAllPlayers: jest.fn(async () => {
+          throw new Error('db down');
+        }),
+      }));
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const { getSpursWomenNews } = await import('@/lib/data/news');
+      await getSpursWomenNews();
+
+      expect(fetchSpursWomenNews).toHaveBeenCalledWith({ squad: [] });
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
     it('getSpursWomenNews returns the articles from the RSS layer', async () => {
       const articles = [
         { title: 'A', link: 'l', pubDate: 'p', content: 'c', contentSnippet: 'cs', guid: 'g', isoDate: 'i' },

@@ -29,13 +29,14 @@ pages and components should never fetch data directly.
 | Current season matches & statistics | 30 minutes |
 | Past-season matches | 7 days |
 | Live match data | 5 minutes |
-| RSS feeds (news, podcasts) | 24 hours |
+| News feeds | 30 minutes |
+| Podcast feeds | 24 hours |
 | YouTube videos | 1 hour |
 | Media (photos, articles, social posts) | 6 hours |
 | Player data | 1 hour |
 | Player statistics | 30 minutes |
 
-These correspond to the `CACHE_TTL` constants in `cache-utils.ts` (`STATIC_CONTENT`, `CURRENT_SEASON_MATCHES`, `PAST_SEASONS`, `LIVE_MATCH_DATA`, `RSS_FEEDS`, `YOUTUBE_VIDEOS`, `MEDIA`, `STADIUM_DATA`, `TEAM_DATA`, `PLAYER_DATA`, `PLAYER_STATS`).
+These correspond to the `CACHE_TTL` constants in `cache-utils.ts` (`STATIC_CONTENT`, `CURRENT_SEASON_MATCHES`, `PAST_SEASONS`, `LIVE_MATCH_DATA`, `NEWS_FEEDS`, `RSS_FEEDS`, `YOUTUBE_VIDEOS`, `MEDIA`, `STADIUM_DATA`, `TEAM_DATA`, `PLAYER_DATA`, `PLAYER_STATS`).
 
 ## Cache Keys
 
