@@ -33,18 +33,20 @@ const scriptSrc = ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : 
 // WEB-304: talk pages (/speaking/[slug]) embed Google Slides' "Publish to web"
 // iframe, served from docs.google.com/presentation/d/e/.../embed. Scoped to the
 // /presentation/ path so no other Google Docs content can be framed.
-// WEB-390 MOCK-UP: TikTok's creator profile embed (www.tiktok.com/embed.js and
-// its iframe) and Meta's Facebook Page Plugin iframe (www.facebook.com).
+// WEB-390 MOCK-UP: TikTok's creator profile embed. www.tiktok.com/embed.js is a
+// loader for the real script and stylesheet on TikTok's static host
+// (path-scoped), and the
+// profile renders in a www.tiktok.com iframe.
 // Verify any change here against a production build (`next build && next
 // start`) served on a non-localhost hostname, e.g. http://127.0.0.1:3000.
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  `script-src ${scriptSrc.join(' ')} https://edge.fullstory.com https://va.vercel-scripts.com https://embed.bsky.app https://www.instagram.com https://www.tiktok.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src ${scriptSrc.join(' ')} https://edge.fullstory.com https://va.vercel-scripts.com https://embed.bsky.app https://www.instagram.com https://www.tiktok.com https://sf16-website-login.neutral.ttwstatic.com/obj/tiktok_web_login_static/ https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/`,
+  "style-src 'self' 'unsafe-inline' https://sf16-website-login.neutral.ttwstatic.com/obj/tiktok_web_login_static/",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co https://www.youtube.com https://noembed.com https://*.fullstory.com https://public.api.bsky.app",
-  'frame-src https://www.youtube.com https://open.spotify.com https://www.openstreetmap.org https://embed.bsky.app https://www.instagram.com https://www.tiktok.com https://www.facebook.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://docs.google.com/presentation/',
+  'frame-src https://www.youtube.com https://open.spotify.com https://www.openstreetmap.org https://embed.bsky.app https://www.instagram.com https://www.tiktok.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://docs.google.com/presentation/',
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://webto.salesforce.com",
