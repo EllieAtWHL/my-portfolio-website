@@ -137,16 +137,26 @@ function wholeWord(word: string, flags = 'u'): RegExp {
 interface SquadMatchers {
   /** Lowercased, folded full names for the keyword filter. */
   fullNames: string[];
-  /** Case-sensitive surname patterns for the club feed, e.g. /Pierre/. */
+  /** Whole-word full-name patterns for the club feed, matched on lowercased text. */
+  fullNamePatterns: RegExp[];
+  /** Case-sensitive surname patterns for the club feed, e.g. /Blakstad/. */
   surnames: RegExp[];
 }
 
 function buildSquadMatchers(squad: SquadMember[]): SquadMatchers {
   const members = [...squad, ...STAFF].filter((member) => member.lastName.trim());
+  // A member with no first name has no full name: a bare surname here would be
+  // substring-matched by the keyword filter ("naz" in "Nazareth").
+  const fullNames = [
+    ...new Set(
+      members
+        .filter((member) => member.firstName?.trim())
+        .map((member) => fold(`${member.firstName!.trim()} ${member.lastName.trim()}`.toLowerCase()))
+    ),
+  ];
   return {
-    fullNames: [
-      ...new Set(members.map((member) => fold(`${member.firstName ?? ''} ${member.lastName}`.trim().toLowerCase()))),
-    ],
+    fullNames,
+    fullNamePatterns: fullNames.map((name) => wholeWord(name)),
     // Case-sensitive so a surname that's also an ordinary word ("Hunt") only
     // matches when capitalised, as a name.
     surnames: [...new Set(members.map((member) => fold(member.lastName.trim())))].map((surname) => wholeWord(surname)),
@@ -213,11 +223,11 @@ function matchesKeywordFilter(article: NewsArticle, squad: SquadMatchers): boole
 // every team. Matched against folded, lowercased text.
 const CLUB_FEED_EXCLUSIONS = [
   wholeWord("men's"), // not "women's": the lookbehind needs a non-letter before "men"
+  wholeWord('mens'),
   /under-1[0-9]|under-2[0-9]|\bu1[0-9]s?\b|\bu2[0-9]s?\b/,
   /\bacademy\b/,
   /premier league/,
   /\bfpl\b/,
-  /de zerbi/,
 ];
 
 const MONTH_PAGE_TITLE =
@@ -232,8 +242,11 @@ function isClubFeedPage(article: NewsArticle): boolean {
 
 /**
  * The club feed covers every team, without categories. An article is Spurs
- * Women's if its link has the women's slug, or if it names a current squad
- * member (by surname) and has no men's or academy wording.
+ * Women's if its link has the women's slug. Without it, the article must have
+ * no men's or academy wording and either name a squad member in full, or give
+ * just her surname alongside women's wording ("WSL", "Women's"). A surname on
+ * its own isn't enough, since some are shared with men's players (Spence) or
+ * are ordinary words (Kop, Hunt).
  */
 function matchesClubFeed(article: NewsArticle, linkSlug: string, squad: SquadMatchers): boolean {
   if (isClubFeedPage(article)) return false;
@@ -241,9 +254,10 @@ function matchesClubFeed(article: NewsArticle, linkSlug: string, squad: SquadMat
 
   const text = fold(`${article.title} ${article.contentSnippet}`);
   const lowered = text.toLowerCase();
+  if (CLUB_FEED_EXCLUSIONS.some((pattern) => pattern.test(lowered))) return false;
+  if (squad.fullNamePatterns.some((name) => name.test(lowered))) return true;
   return (
-    squad.surnames.some((surname) => surname.test(text)) &&
-    !CLUB_FEED_EXCLUSIONS.some((pattern) => pattern.test(lowered))
+    squad.surnames.some((surname) => surname.test(text)) && WOMENS_KEYWORDS.some((keyword) => lowered.includes(keyword))
   );
 }
 

@@ -511,15 +511,43 @@ describe('fetchSpursWomenNews - the club feed (tottenhamhotspur.com)', () => {
     });
   });
 
-  it('includes an article without the slug that names a squad member by surname', async () => {
-    serveClubFeed([clubItem({ title: 'Blakstad assigned Legacy Number', link: '/news/2/legacy-number' })]);
+  it('includes an article without the slug that names a squad member in full', async () => {
+    serveClubFeed([
+      clubItem({
+        title: 'Blakstad assigned Legacy Number',
+        contentSnippet: 'Julie Blakstad has been assigned her Legacy Number.',
+        link: '/news/2/legacy-number',
+      }),
+    ]);
 
     expect(await fetchSpursWomenNews({ squad })).toHaveLength(1);
   });
 
-  it('matches surnames whatever the accents, and in the snippet as well as the title', async () => {
+  it("includes a surname-only article when it has women's wording", async () => {
+    serveClubFeed([clubItem({ title: 'Blakstad up for WSL Goal of the Month', link: '/news/2/goal' })]);
+
+    expect(await fetchSpursWomenNews({ squad })).toHaveLength(1);
+  });
+
+  it("excludes a surname-only article without women's wording, since men's players can share it", async () => {
     serveClubFeed([
-      clubItem({ title: 'Squad depth', contentSnippet: 'Nilden on the importance of rotation.', link: '/news/3/a' }),
+      clubItem({
+        title: 'Spence: We go again against Chelsea',
+        contentSnippet: 'The full-back looks ahead.',
+        link: '/news/2/spence',
+      }),
+    ]);
+
+    expect(await fetchSpursWomenNews({ squad: [...squad, { firstName: 'Drew', lastName: 'Spence' }] })).toEqual([]);
+  });
+
+  it('matches names whatever the accents, and in the snippet as well as the title', async () => {
+    serveClubFeed([
+      clubItem({
+        title: 'Squad depth',
+        contentSnippet: 'Matilda Nilden on the importance of rotation.',
+        link: '/news/3/a',
+      }),
     ]);
 
     expect(await fetchSpursWomenNews({ squad })).toHaveLength(1);
@@ -527,13 +555,17 @@ describe('fetchSpursWomenNews - the club feed (tottenhamhotspur.com)', () => {
 
   it('only matches a surname that is also an ordinary word when it is capitalised as a name', async () => {
     serveClubFeed([
-      clubItem({ title: 'The hunt for silverware', contentSnippet: 'The squad trained on Monday.', link: '/news/4/a' }),
-      clubItem({ title: 'Hunt back in training', link: '/news/5/b' }),
+      clubItem({
+        title: 'The hunt for WSL silverware',
+        contentSnippet: 'The squad trained on Monday.',
+        link: '/news/4/a',
+      }),
+      clubItem({ title: 'Hunt back in WSL training', link: '/news/5/b' }),
     ]);
 
     const result = await fetchSpursWomenNews({ squad });
 
-    expect(result.map((article) => article.title)).toEqual(['Hunt back in training']);
+    expect(result.map((article) => article.title)).toEqual(['Hunt back in WSL training']);
   });
 
   it("does not match a men's or academy article, even when it names a squad member", async () => {
@@ -565,14 +597,20 @@ describe('fetchSpursWomenNews - the club feed (tottenhamhotspur.com)', () => {
   });
 
   it('uses the fallback squad when none is supplied', async () => {
-    serveClubFeed([clubItem({ title: 'Pelova returns from injury', link: '/news/15/a' })]);
+    serveClubFeed([clubItem({ title: 'Victoria Pelova returns from injury', link: '/news/15/a' })]);
 
     expect(await fetchSpursWomenNews()).toHaveLength(1);
     expect(await fetchSpursWomenNews({ squad: [] })).toHaveLength(1);
   });
 
   it('always matches staff, who are not in the squad list', async () => {
-    serveClubFeed([clubItem({ title: "'You need everyone' | Ho on squad depth", link: '/news/16/a' })]);
+    serveClubFeed([
+      clubItem({
+        title: "'You need everyone' | Ho on squad depth",
+        contentSnippet: 'Martin Ho on the importance of the whole group.',
+        link: '/news/16/a',
+      }),
+    ]);
 
     expect(await fetchSpursWomenNews({ squad })).toHaveLength(1);
   });
@@ -589,6 +627,16 @@ describe('fetchSpursWomenNews - the club feed (tottenhamhotspur.com)', () => {
     const result = await fetchSpursWomenNews({ squad });
 
     expect(result.map((article) => article.source)).toEqual(['Spurs Women Blog']);
+  });
+
+  it("doesn't let a squad member with no first name substring-match on the keyword sources", async () => {
+    mockParseURL.mockImplementation(async (url: string) =>
+      url.includes('bbci.co.uk')
+        ? { items: [clubItem({ title: "Nazareth's WSL hopes", link: 'https://bbc.co.uk/a' })] }
+        : emptyFeed()
+    );
+
+    expect(await fetchSpursWomenNews({ squad: [{ firstName: null, lastName: 'Naz' }] })).toEqual([]);
   });
 
   it('sorts a newer club article ahead of an older blog post', async () => {
@@ -614,7 +662,7 @@ describe('fetchSpursWomenNews - the club feed (tottenhamhotspur.com)', () => {
   it('leaves absolute links alone and blanks a missing one', async () => {
     serveClubFeed([
       clubItem({ title: 'A', link: 'https://www.tottenhamhotspur.com/news/18/spurs-women-a' }),
-      { ...clubItem({ title: 'Blakstad B' }), link: undefined as unknown as string },
+      { ...clubItem({ title: 'Julie Blakstad B' }), link: undefined as unknown as string },
     ]);
 
     const result = await fetchSpursWomenNews({ squad });
