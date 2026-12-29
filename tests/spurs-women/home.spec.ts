@@ -15,6 +15,15 @@ test.describe('Spurs Women home page', () => {
     await expect(page.getByRole('heading', { name: 'Latest Spurs Women News' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Latest Podcast Episodes' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Latest Videos' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Follow Spurs Women' })).toBeVisible();
+  });
+
+  test('links to the official Spurs Women social media accounts', async ({ page }) => {
+    await page.goto('/spurs-women');
+
+    for (const platform of ['Instagram', 'X', 'Facebook', 'TikTok', 'YouTube']) {
+      await expect(page.getByRole('link', { name: `Spurs Women on ${platform} (opens in a new tab)` })).toBeVisible();
+    }
   });
 
   test('"View All Seasons" link navigates to the seasons page', async ({ page }) => {
