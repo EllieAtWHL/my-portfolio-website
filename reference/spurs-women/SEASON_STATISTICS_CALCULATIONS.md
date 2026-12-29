@@ -9,7 +9,7 @@ This document explains how each statistic in the SeasonStats component is calcul
 Matches are filtered into three categories by `competitions.type`, through `scoredMatchesOfType` in `src/lib/utils/competition-type.ts`. SeasonStats and `getAllSeasonStats` both use it, so they always agree. Before WEB-375 this matched on the competition name, which would have put a second-tier league (WSL2, Championship, WPL) under Cup.
 
 1. **League Matches**: `type = 'league'`
-   - Includes: "Womens Super League", and any lower-tier league added for an earlier season
+   - Includes: "Women's Super League", and any lower-tier league added for an earlier season
    - Used for all primary statistics (wins, draws, losses, goals, etc.)
 
 2. **Cup Matches**: `type = 'cup'`
