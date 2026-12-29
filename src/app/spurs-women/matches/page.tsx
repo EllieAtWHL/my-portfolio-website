@@ -5,7 +5,8 @@ import { generatePageMetadata } from '@/lib/metadata';
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
     'Matches - Tottenham Hotspur Women',
-    'Browse all Tottenham Hotspur Women matches with comprehensive filtering'
+    'Browse all Tottenham Hotspur Women matches with comprehensive filtering',
+    '/spurs-women/matches'
   );
 }
 

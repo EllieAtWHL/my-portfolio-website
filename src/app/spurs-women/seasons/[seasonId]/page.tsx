@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: SeasonDetailPageProps) {
 
   return generatePageMetadata(
     season ? `${season.name} - Tottenham Hotspur Women` : 'Season Details - Tottenham Hotspur Women',
-    season ? `View matches and statistics for ${season.name}` : 'Season details for Tottenham Hotspur Women'
+    season ? `View matches and statistics for ${season.name}` : 'Season details for Tottenham Hotspur Women',
+    season ? `/spurs-women/seasons/${seasonId}` : null
   );
 }
 

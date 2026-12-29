@@ -9,7 +9,8 @@ import { generatePageMetadata } from '@/lib/metadata';
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
     'Seasons - Tottenham Hotspur Women',
-    'Browse all seasons of Tottenham Hotspur Women matches and statistics'
+    'Browse all seasons of Tottenham Hotspur Women matches and statistics',
+    '/spurs-women/seasons'
   );
 }
 

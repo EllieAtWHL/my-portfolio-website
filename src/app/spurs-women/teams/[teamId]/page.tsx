@@ -16,12 +16,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const team = await getTeamById(teamId);
 
   if (!team) {
-    return generatePageMetadata('Team Not Found - Tottenham Hotspur Women', 'The requested team could not be found');
+    return generatePageMetadata(
+      'Team Not Found - Tottenham Hotspur Women',
+      'The requested team could not be found',
+      null
+    );
   }
 
   return generatePageMetadata(
     `${team.name} - Tottenham Hotspur Women`,
-    `Matches and players for ${team.name} - Tottenham Hotspur Women`
+    `Matches and players for ${team.name} - Tottenham Hotspur Women`,
+    `/spurs-women/teams/${teamId}`
   );
 }
 

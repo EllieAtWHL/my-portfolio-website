@@ -1,0 +1,165 @@
+import type { Match } from '@/lib/data/matches';
+import type { Player } from '@/lib/data/players';
+import { getFinalScore } from '@/lib/utils/match-result';
+
+// What the Spurs Women share cards and descriptions show (WEB-318), worked
+// out from the data layer's rows. Pure, so Jest covers every case without
+// rendering an image.
+
+export type MatchCardStatus = 'played' | 'fixture' | 'cancelled';
+
+export interface MatchCardSide {
+  name: string;
+  /** The deciding score (after extra time if it was played); null when there isn't one. */
+  score: number | null;
+  isTottenham: boolean;
+}
+
+export interface MatchCardData {
+  status: MatchCardStatus;
+  competition: string | null;
+  /** e.g. "Sun 20 Dec 2026" */
+  date: string | null;
+  home: MatchCardSide;
+  away: MatchCardSide;
+  /** "14:00", or null when the kick-off time isn't known. */
+  kickOff: string | null;
+  /** Whether extra time was played. */
+  extraTime: boolean;
+  /** The shootout score, home side first ("3-5"), or null if there wasn't one. */
+  penalties: string | null;
+  /** FULL TIME, AFTER EXTRA TIME, or FT/AET with the shootout score; null unless played. */
+  resultLabel: string | null;
+  ground: string | null;
+}
+
+export interface PlayerCardData {
+  name: string;
+  squadNumber: number | null;
+  position: string | null;
+}
+
+// Stored as a stadium name so a behind-closed-doors match has a "ground" (see MatchInfo).
+const BEHIND_CLOSED_DOORS = 'Behind-Closed-Doors';
+
+/** "2026-12-20" → "Sun 20 Dec 2026". Dates are calendar dates, so read as UTC. */
+export function formatCardDate(date: string | null | undefined): string | null {
+  if (!date) return null;
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed
+    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .replace(',', '');
+}
+
+/** "14:00:00" → "14:00"; anything that isn't a time → null. */
+export function formatKickOff(time: string | null | undefined): string | null {
+  const match = time?.match(/^(\d{1,2}):(\d{2})/);
+  return match ? `${match[1].padStart(2, '0')}:${match[2]}` : null;
+}
+
+// The full name, as the match page's title has it, not the short one.
+function teamName(team: Match['home_team']): string {
+  return team?.name || team?.short_name || 'TBC';
+}
+
+export function matchCardData(match: Match): MatchCardData {
+  const final = match.cancelled ? null : getFinalScore(match);
+  const status: MatchCardStatus = match.cancelled ? 'cancelled' : final ? 'played' : 'fixture';
+
+  const spursHome = match.is_home_match;
+  const homeScore = final ? (spursHome ? final.spurs : final.opponent) : null;
+  const awayScore = final ? (spursHome ? final.opponent : final.spurs) : null;
+
+  const extraTime = status === 'played' && match.spurs_score_aet != null && match.opponent_score_aet != null;
+  const penalties =
+    status === 'played' && match.spurs_score_pens != null && match.opponent_score_pens != null
+      ? spursHome
+        ? `${match.spurs_score_pens}-${match.opponent_score_pens}`
+        : `${match.opponent_score_pens}-${match.spurs_score_pens}`
+      : null;
+  // League Cup ties go straight to penalties, so a shootout isn't always after extra time.
+  const resultLabel =
+    status !== 'played'
+      ? null
+      : penalties
+        ? `${extraTime ? 'AET' : 'FT'} · ${penalties} ON PENS`
+        : extraTime
+          ? 'AFTER EXTRA TIME'
+          : 'FULL TIME';
+
+  const ground = match.stadium_display_name
+    ? match.stadium_display_name === BEHIND_CLOSED_DOORS
+      ? 'Behind closed doors'
+      : match.stadium_display_name
+    : null;
+
+  return {
+    status,
+    competition: match.competitions?.name || null,
+    date: formatCardDate(match.date),
+    home: {
+      name: teamName(match.home_team),
+      score: homeScore,
+      isTottenham: !!match.home_team?.is_tottenham,
+    },
+    away: {
+      name: teamName(match.away_team),
+      score: awayScore,
+      isTottenham: !!match.away_team?.is_tottenham,
+    },
+    kickOff: formatKickOff(match.kickoff_time),
+    extraTime,
+    penalties,
+    resultLabel,
+    ground,
+  };
+}
+
+/** "Women's Super League, Sun 20 Dec 2026, at Ground." - whatever of it is known. */
+function detailsSentence(parts: Array<string | null>, ground: string | null): string {
+  const text = [...parts, ground ? `at ${ground}` : null].filter(Boolean).join(', ');
+  return text ? ` ${text.charAt(0).toUpperCase()}${text.slice(1)}.` : '';
+}
+
+/** The share description for a match page: the score and competition once played. */
+export function matchDescription(card: MatchCardData): string {
+  const teams = `${card.home.name} v ${card.away.name}`;
+
+  if (card.status === 'played') {
+    const extra = [card.extraTime && 'after extra time', card.penalties && `${card.penalties} on penalties`]
+      .filter(Boolean)
+      .join(', ');
+    const score = `${card.home.name} ${card.home.score}-${card.away.score} ${card.away.name}`;
+    return `Full time: ${score}${extra ? ` ${extra}` : ''}.${detailsSentence([card.competition, card.date], card.ground)}`;
+  }
+
+  if (card.status === 'cancelled') {
+    return `Cancelled: ${teams}, not played.${detailsSentence([card.competition, card.date], null)}`;
+  }
+
+  const kickOff = card.kickOff ? `kick-off ${card.kickOff}` : null;
+  return `Fixture: ${teams}.${detailsSentence([card.competition, card.date, kickOff], card.ground)}`;
+}
+
+export function playerName(player: Pick<Player, 'first_name' | 'last_name'>): string {
+  return player.first_name && player.last_name
+    ? `${player.first_name} ${player.last_name}`
+    : player.last_name || player.first_name || 'Player';
+}
+
+export function playerCardData(player: Player): PlayerCardData {
+  return {
+    name: playerName(player),
+    squadNumber: player.squad_number ?? null,
+    position: player.position?.trim() || null,
+  };
+}
+
+/** The share description for a player page: squad number and position where known. */
+export function playerDescription(card: PlayerCardData): string {
+  const details = [card.squadNumber != null ? `number ${card.squadNumber}` : null, card.position]
+    .filter(Boolean)
+    .join(', ');
+  return `${card.name}${details ? `, ${details}` : ''}. Player profile and appearances for Tottenham Hotspur Women.`;
+}
