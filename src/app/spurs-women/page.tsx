@@ -14,7 +14,8 @@ import { generatePageMetadata } from '@/lib/metadata';
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
     'Home - Tottenham Hotspur Women',
-    'Latest news, matches, videos, and podcasts for Tottenham Hotspur Women FC'
+    'Latest news, matches, videos, and podcasts for Tottenham Hotspur Women FC',
+    '/spurs-women'
   );
 }
 

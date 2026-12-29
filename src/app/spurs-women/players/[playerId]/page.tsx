@@ -4,6 +4,7 @@ import { getPlayerById, getPlayerMatchHistory } from '@/lib/data/players';
 import { getSeasons } from '@/lib/data/seasons';
 import PlayerClient from './PlayerClient';
 import { generatePageMetadata } from '@/lib/metadata';
+import { playerCardData, playerDescription } from '@/lib/og/card-data';
 
 interface PageProps {
   params: Promise<{
@@ -18,16 +19,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!player) {
     return generatePageMetadata(
       'Player Not Found - Tottenham Hotspur Women',
-      'The requested player could not be found'
+      'The requested player could not be found',
+      null
     );
   }
 
-  const playerName =
-    player.first_name && player.last_name ? `${player.first_name} ${player.last_name}` : player.last_name || 'Player';
+  const card = playerCardData(player);
 
   return generatePageMetadata(
-    `${playerName} - Tottenham Hotspur Women`,
-    `Player profile for ${playerName} - Tottenham Hotspur Women`
+    `${card.name} - Tottenham Hotspur Women`,
+    playerDescription(card),
+    `/spurs-women/players/${player.id}`
   );
 }
 

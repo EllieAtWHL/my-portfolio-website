@@ -15,6 +15,7 @@ import { CompetitionIcon } from '@/components/spurs-women/CompetitionIcon';
 import { Media } from '@/lib/data/media';
 import { PhotoMedia } from '@/lib/data/media';
 import { generatePageMetadata } from '@/lib/metadata';
+import { matchCardData, matchDescription } from '@/lib/og/card-data';
 
 interface PageProps {
   params: {
@@ -27,7 +28,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const match = await getMatchById(matchId);
 
   if (!match) {
-    return generatePageMetadata('Match Not Found - Tottenham Hotspur Women', 'The requested match could not be found');
+    return generatePageMetadata(
+      'Match Not Found - Tottenham Hotspur Women',
+      'The requested match could not be found',
+      null
+    );
   }
 
   const homeTeam = match.home_team?.name || 'Home Team';
@@ -38,7 +43,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return generatePageMetadata(
     `${homeTeam} vs ${awayTeam} (${matchDate}) - Tottenham Hotspur Women`,
-    `Match details for ${homeTeam} vs ${awayTeam} on ${matchDate}`
+    matchDescription(matchCardData(match)),
+    `/spurs-women/matches/${match.id}`
   );
 }
 

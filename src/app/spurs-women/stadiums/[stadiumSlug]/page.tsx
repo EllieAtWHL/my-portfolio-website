@@ -17,13 +17,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!stadium) {
     return generatePageMetadata(
       'Stadium Not Found - Tottenham Hotspur Women',
-      'The requested stadium could not be found'
+      'The requested stadium could not be found',
+      null
     );
   }
 
   return generatePageMetadata(
     `${stadium.name} - Tottenham Hotspur Women`,
-    `Matches and details for ${stadium.name} - Tottenham Hotspur Women`
+    `Matches and details for ${stadium.name} - Tottenham Hotspur Women`,
+    `/spurs-women/stadiums/${stadium.slug}`
   );
 }
 

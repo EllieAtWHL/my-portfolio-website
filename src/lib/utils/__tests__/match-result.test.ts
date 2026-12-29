@@ -1,4 +1,4 @@
-import { getFinalScore, getMatchResult, getScoreline, getShootoutWinner } from '../match-result';
+import { getFinalScore, getMatchRecord, getMatchResult, getScoreline, getShootoutWinner } from '../match-result';
 
 describe('getMatchResult', () => {
   it('returns null for an unscored fixture rather than a 0-0 draw', () => {
@@ -127,5 +127,28 @@ describe('getScoreline', () => {
       score: 'v',
       label: 'Cancelled',
     });
+  });
+});
+
+describe('getMatchRecord', () => {
+  it('counts wins, draws and losses, with extra time deciding and a shootout a draw', () => {
+    expect(
+      getMatchRecord([
+        { spurs_score: 3, opponent_score: 1 },
+        { spurs_score: 1, opponent_score: 1, spurs_score_aet: 2, opponent_score_aet: 1 },
+        { spurs_score: 0, opponent_score: 0, spurs_score_pens: 4, opponent_score_pens: 5 },
+        { spurs_score: 0, opponent_score: 2 },
+      ])
+    ).toEqual({ played: 4, wins: 2, draws: 1, losses: 1 });
+  });
+
+  it('leaves out fixtures and cancelled matches, so nothing played is all zeros', () => {
+    expect(getMatchRecord([{ spurs_score: null, opponent_score: null }, {}])).toEqual({
+      played: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+    });
+    expect(getMatchRecord([])).toEqual({ played: 0, wins: 0, draws: 0, losses: 0 });
   });
 });

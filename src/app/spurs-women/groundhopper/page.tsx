@@ -13,7 +13,8 @@ import '@/styles/groundhopper-layer.css';
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
     'Groundhopper - Tottenham Hotspur Women',
-    'A daily map game: find five football grounds from around England and Scotland, including one Tottenham Hotspur Women ground. The closer you tap, the more you score.'
+    'A daily map game: find five football grounds from around England and Scotland, including one Tottenham Hotspur Women ground. The closer you tap, the more you score.',
+    '/spurs-women/groundhopper'
   );
 }
 

@@ -8,7 +8,8 @@ import TeamsListView from './TeamsListView';
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
     'Teams - Tottenham Hotspur Women',
-    "Browse the teams that have played Tottenham Hotspur Women, and the other clubs in Spurs players' careers"
+    "Browse the teams that have played Tottenham Hotspur Women, and the other clubs in Spurs players' careers",
+    '/spurs-women/teams'
   );
 }
 

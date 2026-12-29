@@ -13,7 +13,8 @@ import { generatePageMetadata } from '@/lib/metadata';
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
     'Stadiums - Tottenham Hotspur Women',
-    'Browse all stadiums where Tottenham Hotspur Women have played'
+    'Browse all stadiums where Tottenham Hotspur Women have played',
+    '/spurs-women/stadiums'
   );
 }
 
