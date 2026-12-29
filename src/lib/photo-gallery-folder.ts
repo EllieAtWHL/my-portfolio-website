@@ -7,7 +7,7 @@
 // reference/photo-gallery/README.md), not part of the Next.js build - if you
 // add a competition here, add it there too.
 const COMPETITION_ABBREVIATIONS: Record<string, string> = {
-  'Womens Super League': 'WSL',
+  "Women's Super League": 'WSL',
   "Women's FA Cup": 'WFA Cup',
   "Women's League Cup": 'WLeague Cup',
   Friendly: 'Friendly',

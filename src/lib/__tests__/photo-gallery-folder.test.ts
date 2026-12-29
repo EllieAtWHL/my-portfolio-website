@@ -6,7 +6,7 @@ describe('buildGalleryFolderKey', () => {
       date: '2026-02-08',
       home_team: { short_name: 'Spurs' },
       away_team: { short_name: 'Chelsea' },
-      competitions: { name: 'Womens Super League' },
+      competitions: { name: "Women's Super League" },
     });
 
     expect(key).toBe('2025-26/20260208 WSL Spurs vs Chelsea');
@@ -14,7 +14,7 @@ describe('buildGalleryFolderKey', () => {
 
   it('maps every supported competition to its abbreviation', () => {
     const cases: [string, string][] = [
-      ['Womens Super League', 'WSL'],
+      ["Women's Super League", 'WSL'],
       ["Women's FA Cup", 'WFA Cup'],
       ["Women's League Cup", 'WLeague Cup'],
       ['Friendly', 'Friendly'],

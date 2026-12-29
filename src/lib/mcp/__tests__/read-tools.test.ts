@@ -98,7 +98,7 @@ function buildMatch(overrides: Partial<Match> = {}): Match {
     attendance: 1200,
     notes: null,
     competition_id: COMPETITION_ID,
-    competitions: { name: 'Womens Super League', icon_svg: '<svg/>' },
+    competitions: { name: "Women's Super League", icon_svg: '<svg/>' },
     season_id: SEASON_ID,
     home_possession: 55,
     away_possession: 45,
@@ -237,7 +237,7 @@ describe('match tools', () => {
     expect(result[0]).toMatchObject({
       opponent: 'Arsenal',
       venue: 'home',
-      competition: 'Womens Super League',
+      competition: "Women's Super League",
       result: null,
     });
     // Presentation-only fields are dropped.

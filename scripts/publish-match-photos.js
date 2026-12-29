@@ -39,7 +39,7 @@ const { createClient } = require('@supabase/supabase-js');
 // in the photo-gallery folder naming convention (see
 // reference/photo-gallery/README.md). Add new competitions here as needed.
 const COMPETITION_ABBREVIATIONS = {
-  'Womens Super League': 'WSL',
+  "Women's Super League": 'WSL',
   "Women's FA Cup": 'WFA Cup',
   "Women's League Cup": 'WLeague Cup',
   Friendly: 'Friendly',

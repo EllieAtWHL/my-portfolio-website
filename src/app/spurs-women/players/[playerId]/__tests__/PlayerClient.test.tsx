@@ -38,7 +38,7 @@ const makeMatch = (overrides: Partial<Match> = {}): Match => ({
   stadium_slug: 'tottenham-hotspur-stadium',
   attendance: null,
   notes: null,
-  competitions: { name: 'Womens Super League', type: 'league' },
+  competitions: { name: "Women's Super League", type: 'league' },
   season_id: 'season-1',
   home_possession: null,
   away_possession: null,
@@ -326,7 +326,7 @@ describe('PlayerClient', () => {
     const matches = region('Matches');
     const link = matches.getByRole('link', { name: 'Chelsea (H)' });
     expect(link).toHaveAttribute('href', '/spurs-women/matches/m1');
-    expect(matches.getByText('Womens Super League')).toBeInTheDocument();
+    expect(matches.getByText("Women's Super League")).toBeInTheDocument();
     expect(matches.getByText('2 - 1')).toBeInTheDocument();
     expect(matches.getByText('Started')).toBeInTheDocument();
   });
@@ -365,7 +365,7 @@ describe('PlayerClient', () => {
   it('narrows Career Stats and Matches to the selected competition filter', () => {
     const matchHistory = [
       makeAppearance({
-        match: makeMatch({ id: 'm1', competitions: { name: 'Womens Super League', type: 'league' } }),
+        match: makeMatch({ id: 'm1', competitions: { name: "Women's Super League", type: 'league' } }),
         goals: 3,
       }),
       makeAppearance({
