@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
+import { useRelatedRecords, relatedRecordsError } from '@/hooks/admin/useRelatedRecords';
 import { callAdminApi, describeAdminError } from '@/lib/api-client';
 import type { Player, PlayerStats, PlayerHistory } from '@/types/spurs-women-admin';
 
@@ -53,8 +54,14 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
   const [playerForm, setPlayerForm] = useState<Partial<Player>>(emptyPlayerForm);
   const [playerEditTab, setPlayerEditTab] = useState<'details' | 'related'>('details');
 
-  const [relatedPlayerStatsForPlayer, setRelatedPlayerStatsForPlayer] = useState<PlayerStats[]>([]);
-  const [relatedPlayerHistory, setRelatedPlayerHistory] = useState<PlayerHistory[]>([]);
+  const [
+    relatedPlayerStatsForPlayer,
+    setRelatedPlayerStatsForPlayer,
+    relatedPlayerStatsError,
+    setRelatedPlayerStatsError,
+  ] = useRelatedRecords<PlayerStats>();
+  const [relatedPlayerHistory, setRelatedPlayerHistory, relatedPlayerHistoryError, setRelatedPlayerHistoryError] =
+    useRelatedRecords<PlayerHistory>();
 
   const [showPlayerHistoryModal, setShowPlayerHistoryModal] = useState(false);
   const [editingPlayerHistoryId, setEditingPlayerHistoryId] = useState<string | null>(null);
@@ -78,7 +85,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setRelatedPlayerStatsForPlayer([]);
     setRelatedPlayerHistory([]);
     setRelatedLoading(false);
-  }, []);
+  }, [setRelatedPlayerStatsForPlayer, setRelatedPlayerHistory]);
 
   const handleCancelEditPlayer = useCallback(() => {
     clearPlayerForm();
@@ -90,45 +97,55 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setShowPlayerForm(true);
   }, [clearPlayerForm]);
 
-  const handleEditPlayer = useCallback(async (player: Player) => {
-    const request = ++relatedRequest.current;
-    setIsPlayerEditMode(true);
-    setShowPlayerForm(true);
-    setEditingPlayerId(player.id);
-    setPlayerEditTab('details');
-    window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
-    // Filled from the table's row straight away, not after the related-records
-    // fetch below, so the form never shows empty fields while it loads (WEB-373).
-    setPlayerForm({
-      first_name: player.first_name,
-      last_name: player.last_name,
-      date_of_birth: player.date_of_birth,
-      nationality: player.nationality,
-      position: player.position,
-      height_cm: player.height_cm,
-      weight_kg: player.weight_kg,
-      profile_image_url: player.profile_image_url,
-      legacy_number: player.legacy_number,
-      retired_on: player.retired_on,
-    });
-    setRelatedPlayerStatsForPlayer([]);
-    setRelatedPlayerHistory([]);
-    setRelatedLoading(true);
+  const handleEditPlayer = useCallback(
+    async (player: Player) => {
+      const request = ++relatedRequest.current;
+      setIsPlayerEditMode(true);
+      setShowPlayerForm(true);
+      setEditingPlayerId(player.id);
+      setPlayerEditTab('details');
+      window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
+      // Filled from the table's row straight away, not after the related-records
+      // fetch below, so the form never shows empty fields while it loads (WEB-373).
+      setPlayerForm({
+        first_name: player.first_name,
+        last_name: player.last_name,
+        date_of_birth: player.date_of_birth,
+        nationality: player.nationality,
+        position: player.position,
+        height_cm: player.height_cm,
+        weight_kg: player.weight_kg,
+        profile_image_url: player.profile_image_url,
+        legacy_number: player.legacy_number,
+        retired_on: player.retired_on,
+      });
+      setRelatedPlayerStatsForPlayer([]);
+      setRelatedPlayerHistory([]);
+      setRelatedLoading(true);
 
-    try {
-      const [playerStatsRes, playerHistoryRes] = await Promise.all([
+      // allSettled, so one failed request doesn't blank the other list too.
+      const [playerStatsRes, playerHistoryRes] = await Promise.allSettled([
         callAdminApi('player-stats', 'GET', undefined, { player_id: player.id }),
         callAdminApi('player-history', 'GET', undefined, { player_id: player.id }),
       ]);
       if (request !== relatedRequest.current) return;
 
-      if (playerStatsRes.data) setRelatedPlayerStatsForPlayer(playerStatsRes.data as PlayerStats[]);
-      if (playerHistoryRes.data) setRelatedPlayerHistory(playerHistoryRes.data as PlayerHistory[]);
-    } catch (error) {
-      console.error('Error fetching related records:', error);
-    }
-    if (request === relatedRequest.current) setRelatedLoading(false);
-  }, []);
+      if (playerStatsRes.status === 'fulfilled') {
+        if (playerStatsRes.value.data) setRelatedPlayerStatsForPlayer(playerStatsRes.value.data as PlayerStats[]);
+      } else {
+        console.error('Error fetching related player stats:', playerStatsRes.reason);
+        setRelatedPlayerStatsError(relatedRecordsError('player'));
+      }
+      if (playerHistoryRes.status === 'fulfilled') {
+        if (playerHistoryRes.value.data) setRelatedPlayerHistory(playerHistoryRes.value.data as PlayerHistory[]);
+      } else {
+        console.error('Error fetching related player history:', playerHistoryRes.reason);
+        setRelatedPlayerHistoryError(relatedRecordsError('player'));
+      }
+      setRelatedLoading(false);
+    },
+    [setRelatedPlayerStatsForPlayer, setRelatedPlayerHistory, setRelatedPlayerStatsError, setRelatedPlayerHistoryError]
+  );
 
   const handleDeletePlayer = useCallback(
     async (playerId: string) => {
@@ -280,7 +297,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     if (!editingPlayerId) return;
     const playerHistoryRes = await callAdminApi('player-history', 'GET', undefined, { player_id: editingPlayerId });
     if (playerHistoryRes.data) setRelatedPlayerHistory(playerHistoryRes.data as PlayerHistory[]);
-  }, [editingPlayerId]);
+  }, [editingPlayerId, setRelatedPlayerHistory]);
 
   const handleDeletePlayerHistory = useCallback(
     async (playerHistoryId: string) => {
@@ -370,6 +387,8 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setRelatedPlayerStatsForPlayer,
     relatedPlayerHistory,
     relatedLoading,
+    relatedPlayerStatsError,
+    relatedPlayerHistoryError,
     openNewPlayer,
     handleEditPlayer,
     handleCancelEditPlayer,

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
 import { callAdminApi, describeAdminError } from '@/lib/api-client';
+import { useRelatedRecords, relatedRecordsError } from '@/hooks/admin/useRelatedRecords';
 import { buildMatchPayload } from '@/lib/admin-match-payload';
 import { getCurrentStadiumName } from '@/lib/admin-stadium-names';
 import { findTeamById } from '@/lib/utils/team-display';
@@ -101,8 +102,9 @@ export function useMatchesAdmin({
   const [showExtraTimeSection, setShowExtraTimeSection] = useState(false);
   const [showStatsSection, setShowStatsSection] = useState(false);
 
-  const [relatedMedia, setRelatedMedia] = useState<Media[]>([]);
-  const [relatedPlayerStats, setRelatedPlayerStats] = useState<PlayerStats[]>([]);
+  const [relatedMedia, setRelatedMedia, relatedMediaError, setRelatedMediaError] = useRelatedRecords<Media>();
+  const [relatedPlayerStats, setRelatedPlayerStats, relatedPlayerStatsError, setRelatedPlayerStatsError] =
+    useRelatedRecords<PlayerStats>();
 
   const [showMediaModal, setShowMediaModal] = useState(false);
   const [editingMediaId, setEditingMediaId] = useState<string | null>(null);
@@ -143,7 +145,7 @@ export function useMatchesAdmin({
     setRelatedMedia([]);
     setRelatedPlayerStats([]);
     setRelatedLoading(false);
-  }, []);
+  }, [setRelatedMedia, setRelatedPlayerStats]);
 
   const handleCancelEdit = useCallback(() => {
     clearMatchForm();
@@ -222,21 +224,35 @@ export function useMatchesAdmin({
       setRelatedPlayerStats([]);
       setRelatedLoading(true);
 
-      try {
-        const [mediaRes, playerStatsRes] = await Promise.all([
-          callAdminApi('media', 'GET', undefined, { match_id: match.id }),
-          callAdminApi('player-stats', 'GET', undefined, { match_id: match.id }),
-        ]);
-        if (request !== relatedRequest.current) return;
+      // allSettled, so one failed request doesn't blank the other list too.
+      const [mediaRes, playerStatsRes] = await Promise.allSettled([
+        callAdminApi('media', 'GET', undefined, { match_id: match.id }),
+        callAdminApi('player-stats', 'GET', undefined, { match_id: match.id }),
+      ]);
+      if (request !== relatedRequest.current) return;
 
-        if (mediaRes.data) setRelatedMedia(mediaRes.data as Media[]);
-        if (playerStatsRes.data) setRelatedPlayerStats(playerStatsRes.data as PlayerStats[]);
-      } catch (error) {
-        console.error('Error fetching related records:', error);
+      if (mediaRes.status === 'fulfilled') {
+        if (mediaRes.value.data) setRelatedMedia(mediaRes.value.data as Media[]);
+      } else {
+        console.error('Error fetching related media:', mediaRes.reason);
+        setRelatedMediaError(relatedRecordsError('match'));
       }
-      if (request === relatedRequest.current) setRelatedLoading(false);
+      if (playerStatsRes.status === 'fulfilled') {
+        if (playerStatsRes.value.data) setRelatedPlayerStats(playerStatsRes.value.data as PlayerStats[]);
+      } else {
+        console.error('Error fetching related player stats:', playerStatsRes.reason);
+        setRelatedPlayerStatsError(relatedRecordsError('match'));
+      }
+      setRelatedLoading(false);
     },
-    [stadiums, resolveStadiumName]
+    [
+      stadiums,
+      resolveStadiumName,
+      setRelatedMedia,
+      setRelatedPlayerStats,
+      setRelatedMediaError,
+      setRelatedPlayerStatsError,
+    ]
   );
 
   const handleDeleteMatch = useCallback(
@@ -372,7 +388,7 @@ export function useMatchesAdmin({
     if (!editingMatchId) return;
     const mediaRes = await callAdminApi('media', 'GET', undefined, { match_id: editingMatchId });
     if (mediaRes.data) setRelatedMedia(mediaRes.data as Media[]);
-  }, [editingMatchId]);
+  }, [editingMatchId, setRelatedMedia]);
 
   const handleDeleteMedia = useCallback(
     async (mediaId: string) => {
@@ -440,6 +456,8 @@ export function useMatchesAdmin({
     setRelatedPlayerStats,
     getMediaByType,
     relatedLoading,
+    relatedMediaError,
+    relatedPlayerStatsError,
     getCurrentStadiumName: resolveStadiumName,
     openNewMatch,
     handleEditMatch,

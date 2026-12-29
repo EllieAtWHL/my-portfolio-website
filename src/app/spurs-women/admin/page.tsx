@@ -19,6 +19,7 @@ import { useMatchesAdmin } from '@/hooks/admin/useMatchesAdmin';
 import { usePlayerStatsModal } from '@/hooks/admin/usePlayerStatsModal';
 import { usePhotoUploadModal } from '@/hooks/admin/usePhotoUploadModal';
 import FootballLoader from '@/components/spurs-women/FootballLoader';
+import { ErrorState } from '@/components/ErrorState';
 import type { Team, Competition, Season, Match, Player, Stadium, StadiumName } from '@/types/spurs-women-admin';
 
 export default function AdminPage() {
@@ -28,6 +29,9 @@ export default function AdminPage() {
   // save/delete): true only until the first load finishes, so the tabs show the
   // loader instead of briefly rendering empty "No matches" lists (WEB-346).
   const [initialLoading, setInitialLoading] = useState(true);
+  // Set when the first load fails: the tabs show an error with a retry, not
+  // empty tables that look as if there were no records (WEB-259).
+  const [loadError, setLoadError] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [user, setUser] = useState<{ email: string } | null>(null);
   const router = useRouter();
@@ -138,52 +142,59 @@ export default function AdminPage() {
     }
   };
 
+  const showTabs = !initialLoading && !loadError;
+
   // Load dropdown data
-  useEffect(() => {
-    const loadDropdownData = async () => {
-      setLoading(true);
-      try {
-        // Load all dropdown data via API calls
-        const [matchesRes, teamsRes, competitionsRes, seasonsRes, playersRes, stadiumsRes, stadiumNamesRes] =
-          await Promise.all([
-            callAdminApi('matches', 'GET'),
-            callAdminApi('teams', 'GET'),
-            callAdminApi('competitions', 'GET'),
-            callAdminApi('seasons', 'GET'),
-            callAdminApi('players', 'GET'),
-            callAdminApi('stadia', 'GET'),
-            callAdminApi('stadium-names', 'GET'),
-          ]);
+  const loadDropdownData = useCallback(async () => {
+    setLoading(true);
+    setInitialLoading(true);
+    setLoadError(false);
+    try {
+      // Load all dropdown data via API calls
+      const [matchesRes, teamsRes, competitionsRes, seasonsRes, playersRes, stadiumsRes, stadiumNamesRes] =
+        await Promise.all([
+          callAdminApi('matches', 'GET'),
+          callAdminApi('teams', 'GET'),
+          callAdminApi('competitions', 'GET'),
+          callAdminApi('seasons', 'GET'),
+          callAdminApi('players', 'GET'),
+          callAdminApi('stadia', 'GET'),
+          callAdminApi('stadium-names', 'GET'),
+        ]);
 
-        if (teamsRes.data) setTeams(teamsRes.data as Team[]);
-        if (competitionsRes.data) setCompetitions(competitionsRes.data as Competition[]);
-        if (seasonsRes.data) setSeasons(seasonsRes.data as Season[]);
-        if (matchesRes.data) setMatches(matchesRes.data as Match[]);
-        if (stadiumsRes.data) {
-          setStadiums(stadiumsRes.data as Stadium[]);
-          // Same endpoint the Stadiums tab refetches on open (fetchRecentRecords):
-          // seeding it here means that tab never flashes an empty list (WEB-346).
-          setRecentStadiums(stadiumsRes.data as Stadium[]);
-        } else {
-          console.warn('No stadiums data');
-        }
-        if (stadiumNamesRes.data) setStadiumNames(stadiumNamesRes.data as StadiumName[]);
-        if (playersRes.data) {
-          setPlayers(playersRes.data as Player[]);
-        } else {
-          console.warn('No players data received');
-        }
-      } catch (error) {
-        showMessage('Error loading data', 'error');
-        console.error('Error loading dropdown data:', error);
-      } finally {
-        setLoading(false);
-        setInitialLoading(false);
+      if (teamsRes.data) setTeams(teamsRes.data as Team[]);
+      if (competitionsRes.data) setCompetitions(competitionsRes.data as Competition[]);
+      if (seasonsRes.data) setSeasons(seasonsRes.data as Season[]);
+      if (matchesRes.data) setMatches(matchesRes.data as Match[]);
+      if (stadiumsRes.data) {
+        setStadiums(stadiumsRes.data as Stadium[]);
+        // Same endpoint the Stadiums tab refetches on open (fetchRecentRecords):
+        // seeding it here means that tab never flashes an empty list (WEB-346).
+        setRecentStadiums(stadiumsRes.data as Stadium[]);
+      } else {
+        console.warn('No stadiums data');
       }
-    };
-
-    loadDropdownData();
+      if (stadiumNamesRes.data) setStadiumNames(stadiumNamesRes.data as StadiumName[]);
+      if (playersRes.data) {
+        setPlayers(playersRes.data as Player[]);
+      } else {
+        console.warn('No players data received');
+      }
+    } catch (error) {
+      setLoadError(true);
+      console.error('Error loading dropdown data:', error);
+    } finally {
+      setLoading(false);
+      setInitialLoading(false);
+    }
   }, []);
+
+  // Runs on mount, and again from the error's Try Again button. Only the loading
+  // flags are set before the fetch's `await`, which is what the rule flags.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadDropdownData();
+  }, [loadDropdownData]);
 
   // Functions to fetch recent records for each entity type
   const fetchRecentRecords = useCallback(async () => {
@@ -229,7 +240,10 @@ export default function AdminPage() {
         }
       }
     } catch (error) {
+      // The list keeps what the first load gave it, which is real data, so a
+      // message is enough here rather than replacing the table (WEB-259).
       console.error('Error fetching recent records:', error);
+      showMessage(`Couldn't refresh the ${activeTab} list.`, 'error');
     }
   }, [activeTab, setRecentStadiums]);
 
@@ -312,7 +326,7 @@ export default function AdminPage() {
             onChange={setActiveTab}
           />
 
-          {!initialLoading && (
+          {showTabs && (
             <Button className="mb-2" variant="secondary" size="sm" onClick={newRecordButton.onClick}>
               {newRecordButton.label}
             </Button>
@@ -321,7 +335,15 @@ export default function AdminPage() {
 
         {initialLoading && <FootballLoader label={activeTab} />}
 
-        {!initialLoading && activeTab === 'matches' && (
+        {!initialLoading && loadError && (
+          <ErrorState
+            message="Couldn't load the admin data, so the lists can't be shown."
+            onRetry={loadDropdownData}
+            cardVariant="spursAccent"
+          />
+        )}
+
+        {showTabs && activeTab === 'matches' && (
           <MatchesTabPanel
             matchesAdmin={matchesAdmin}
             photoUpload={photoUpload}
@@ -336,9 +358,9 @@ export default function AdminPage() {
           />
         )}
 
-        {!initialLoading && activeTab === 'teams' && <TeamsTabPanel teamsAdmin={teamsAdmin} loading={loading} />}
+        {showTabs && activeTab === 'teams' && <TeamsTabPanel teamsAdmin={teamsAdmin} loading={loading} />}
 
-        {!initialLoading && activeTab === 'players' && (
+        {showTabs && activeTab === 'players' && (
           <PlayersTabPanel
             playersAdmin={playersAdmin}
             teams={teams}
@@ -349,7 +371,7 @@ export default function AdminPage() {
           />
         )}
 
-        {!initialLoading && activeTab === 'stadiums' && (
+        {showTabs && activeTab === 'stadiums' && (
           <StadiumsTabPanel stadiumsAdmin={stadiumsAdmin} teams={teams} stadiums={recentStadiums} loading={loading} />
         )}
       </div>

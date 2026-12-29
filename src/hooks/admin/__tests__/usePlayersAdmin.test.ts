@@ -228,8 +228,9 @@ describe('usePlayersAdmin', () => {
       expect(result.current.relatedPlayerHistory).toEqual([]);
     });
 
-    it('still populates the form when fetching related records fails', async () => {
-      mockCallAdminApi.mockRejectedValueOnce(new Error('network down'));
+    it('still populates the form, and flags just the failed list, when fetching related records fails (WEB-259)', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      mockCallAdminApi.mockRejectedValueOnce(new Error('network down')).mockResolvedValueOnce({ data: [history] });
       const { result } = setup();
 
       await act(async () => {
@@ -237,8 +238,48 @@ describe('usePlayersAdmin', () => {
       });
 
       expect(result.current.playerForm.last_name).toBe('Smith');
+      expect(result.current.relatedLoading).toBe(false);
       expect(result.current.relatedPlayerStatsForPlayer).toEqual([]);
-      expect(result.current.relatedPlayerHistory).toEqual([]);
+      expect(result.current.relatedPlayerStatsError).toMatch(/Couldn't load these records/);
+      expect(result.current.relatedPlayerHistory).toEqual([history]);
+      expect(result.current.relatedPlayerHistoryError).toBeNull();
+      (console.error as jest.Mock).mockRestore();
+    });
+
+    it("clears a list's error once that list reloads successfully (WEB-259)", async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      mockCallAdminApi.mockResolvedValueOnce({ data: [statsAlice] }).mockRejectedValueOnce(new Error('network down'));
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditPlayer(alice);
+      });
+      expect(result.current.relatedPlayerHistoryError).not.toBeNull();
+
+      // Deleting a history record reloads the list.
+      mockCallAdminApi.mockResolvedValueOnce({}).mockResolvedValueOnce({ data: [history] });
+      await act(async () => {
+        await result.current.handleDeletePlayerHistory('history-2');
+      });
+
+      expect(result.current.relatedPlayerHistory).toEqual([history]);
+      expect(result.current.relatedPlayerHistoryError).toBeNull();
+      (console.error as jest.Mock).mockRestore();
+    });
+
+    it('clears related-record errors when the player is closed', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      mockCallAdminApi.mockRejectedValue(new Error('network down'));
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditPlayer(alice);
+      });
+      act(() => result.current.handleCancelEditPlayer());
+
+      expect(result.current.relatedPlayerStatsError).toBeNull();
+      expect(result.current.relatedPlayerHistoryError).toBeNull();
+      (console.error as jest.Mock).mockRestore();
     });
   });
 

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useSearchPagination } from '@/hooks/useSearchPagination';
+import { useRelatedRecords, relatedRecordsError } from '@/hooks/admin/useRelatedRecords';
 import { callAdminApi, createEntityAndReload, describeAdminError } from '@/lib/api-client';
 import type { Stadium, StadiumName } from '@/types/spurs-women-admin';
 
@@ -83,7 +84,8 @@ export function useStadiumsAdmin({
   const [stadiumForm, setStadiumForm] = useState<Partial<Stadium>>(emptyStadiumForm);
   const [stadiumEditTab, setStadiumEditTab] = useState<'details' | 'related'>('details');
 
-  const [relatedStadiumNames, setRelatedStadiumNames] = useState<StadiumName[]>([]);
+  const [relatedStadiumNames, setRelatedStadiumNames, relatedStadiumNamesError, setRelatedStadiumNamesError] =
+    useRelatedRecords<StadiumName>();
 
   const [showStadiumNameModal, setShowStadiumNameModal] = useState(false);
   const [editingStadiumNameId, setEditingStadiumNameId] = useState<string | null>(null);
@@ -106,7 +108,7 @@ export function useStadiumsAdmin({
     setStadiumEditTab('details');
     setRelatedStadiumNames([]);
     setRelatedLoading(false);
-  }, []);
+  }, [setRelatedStadiumNames]);
 
   const handleCancelEditStadium = useCallback(() => {
     clearStadiumForm();
@@ -118,41 +120,45 @@ export function useStadiumsAdmin({
     setShowStadiumForm(true);
   }, [clearStadiumForm]);
 
-  const handleEditStadium = useCallback(async (stadium: Stadium) => {
-    const request = ++relatedRequest.current;
-    setIsStadiumEditMode(true);
-    setShowStadiumForm(true);
-    setEditingStadiumId(stadium.id);
-    setStadiumEditTab('details');
-    window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
-    // Filled from the table's row straight away, not after the related-records
-    // fetch below, so the form never shows empty fields while it loads (WEB-373).
-    setStadiumForm({
-      name: stadium.name,
-      slug: stadium.slug,
-      city: stadium.city,
-      country: stadium.country,
-      capacity: stadium.capacity,
-      opened_date: stadium.opened_date,
-      address_line_1: stadium.address_line_1,
-      postcode: stadium.postcode,
-      latitude: stadium.latitude,
-      longitude: stadium.longitude,
-      home_team_id: stadium.home_team_id,
-      spurs_women: stadium.spurs_women !== false,
-    });
-    setRelatedStadiumNames([]);
-    setRelatedLoading(true);
+  const handleEditStadium = useCallback(
+    async (stadium: Stadium) => {
+      const request = ++relatedRequest.current;
+      setIsStadiumEditMode(true);
+      setShowStadiumForm(true);
+      setEditingStadiumId(stadium.id);
+      setStadiumEditTab('details');
+      window.scrollTo({ top: 250, left: 0, behavior: 'smooth' });
+      // Filled from the table's row straight away, not after the related-records
+      // fetch below, so the form never shows empty fields while it loads (WEB-373).
+      setStadiumForm({
+        name: stadium.name,
+        slug: stadium.slug,
+        city: stadium.city,
+        country: stadium.country,
+        capacity: stadium.capacity,
+        opened_date: stadium.opened_date,
+        address_line_1: stadium.address_line_1,
+        postcode: stadium.postcode,
+        latitude: stadium.latitude,
+        longitude: stadium.longitude,
+        home_team_id: stadium.home_team_id,
+        spurs_women: stadium.spurs_women !== false,
+      });
+      setRelatedStadiumNames([]);
+      setRelatedLoading(true);
 
-    try {
-      const stadiumNamesRes = await callAdminApi('stadium-names', 'GET', undefined, { stadium_id: stadium.id });
-      if (request !== relatedRequest.current) return;
-      if (stadiumNamesRes.data) setRelatedStadiumNames(stadiumNamesRes.data as StadiumName[]);
-    } catch (error) {
-      console.error('Error fetching related records:', error);
-    }
-    if (request === relatedRequest.current) setRelatedLoading(false);
-  }, []);
+      try {
+        const stadiumNamesRes = await callAdminApi('stadium-names', 'GET', undefined, { stadium_id: stadium.id });
+        if (request !== relatedRequest.current) return;
+        if (stadiumNamesRes.data) setRelatedStadiumNames(stadiumNamesRes.data as StadiumName[]);
+      } catch (error) {
+        console.error('Error fetching related records:', error);
+        if (request === relatedRequest.current) setRelatedStadiumNamesError(relatedRecordsError('stadium'));
+      }
+      if (request === relatedRequest.current) setRelatedLoading(false);
+    },
+    [setRelatedStadiumNames, setRelatedStadiumNamesError]
+  );
 
   const handleDeleteStadium = useCallback(
     async (stadiumId: string) => {
@@ -296,7 +302,7 @@ export function useStadiumsAdmin({
     const stadiumNamesForStadium = stadiumNamesRes.data as StadiumName[];
     setRelatedStadiumNames(stadiumNamesForStadium);
     setStadiumNames((all) => [...all.filter((sn) => sn.stadium_id !== editingStadiumId), ...stadiumNamesForStadium]);
-  }, [editingStadiumId, setStadiumNames]);
+  }, [editingStadiumId, setStadiumNames, setRelatedStadiumNames]);
 
   const handleDeleteStadiumName = useCallback(
     async (stadiumNameId: string) => {
@@ -373,6 +379,7 @@ export function useStadiumsAdmin({
     setStadiumEditTab,
     relatedStadiumNames,
     relatedLoading,
+    relatedStadiumNamesError,
     openNewStadium,
     handleEditStadium,
     handleCancelEditStadium,

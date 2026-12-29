@@ -494,8 +494,8 @@ describe('useMatchesAdmin', () => {
       expect(result.current.relatedPlayerStats).toEqual([]);
     });
 
-    it('swallows errors from the related-records fetch and logs them', async () => {
-      mockCallAdminApi.mockRejectedValueOnce(new Error('network down'));
+    it('logs a failed related-records fetch and flags just that list (WEB-259)', async () => {
+      mockCallAdminApi.mockRejectedValueOnce(new Error('network down')).mockResolvedValueOnce({ data: [] });
       const { result } = setup();
 
       await act(async () => {
@@ -503,7 +503,25 @@ describe('useMatchesAdmin', () => {
       });
 
       expect(result.current.isEditMode).toBe(true);
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching related records:', expect.any(Error));
+      expect(result.current.relatedLoading).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching related media:', expect.any(Error));
+      expect(result.current.relatedMediaError).toMatch(/Couldn't load these records\. Open the match again/);
+      expect(result.current.relatedPlayerStatsError).toBeNull();
+    });
+
+    it('clears the media error once the media reloads, e.g. after a photo upload (WEB-259)', async () => {
+      mockCallAdminApi.mockRejectedValueOnce(new Error('network down')).mockResolvedValueOnce({ data: [] });
+      const { result } = setup();
+
+      await act(async () => {
+        await result.current.handleEditMatch(match);
+      });
+      mockCallAdminApi.mockResolvedValueOnce({ data: [] });
+      await act(async () => {
+        await result.current.refreshRelatedMedia();
+      });
+
+      expect(result.current.relatedMediaError).toBeNull();
     });
 
     describe('stadium matching', () => {
