@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return generatePageMetadata(
     `${card.name} - Tottenham Hotspur Women`,
     playerDescription(card),
-    `/spurs-women/players/${playerId}`
+    `/spurs-women/players/${player.id}`
   );
 }
 

@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return generatePageMetadata(
     `${homeTeam} vs ${awayTeam} (${matchDate}) - Tottenham Hotspur Women`,
     matchDescription(matchCardData(match)),
-    `/spurs-women/matches/${matchId}`
+    `/spurs-women/matches/${match.id}`
   );
 }
 

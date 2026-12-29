@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return generatePageMetadata(
     `${team.name} - Tottenham Hotspur Women`,
     `Matches and players for ${team.name} - Tottenham Hotspur Women`,
-    `/spurs-women/teams/${teamId}`
+    `/spurs-women/teams/${team.id}`
   );
 }
 
