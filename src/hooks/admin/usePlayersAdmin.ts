@@ -62,6 +62,9 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
   const [playerHistoryFormError, setPlayerHistoryFormError] = useState<string | null>(null);
 
   const [relatedLoading, setRelatedLoading] = useState(false);
+  // Set when the related-records fetch fails, so the lists say so rather than
+  // showing their empty message as if there were no records (WEB-259).
+  const [relatedError, setRelatedError] = useState<string | null>(null);
   // Bumped on every open/close, so a related-records fetch for a player
   // who's no longer open can't overwrite the one who is.
   const relatedRequest = useRef(0);
@@ -78,6 +81,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setRelatedPlayerStatsForPlayer([]);
     setRelatedPlayerHistory([]);
     setRelatedLoading(false);
+    setRelatedError(null);
   }, []);
 
   const handleCancelEditPlayer = useCallback(() => {
@@ -113,6 +117,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     });
     setRelatedPlayerStatsForPlayer([]);
     setRelatedPlayerHistory([]);
+    setRelatedError(null);
     setRelatedLoading(true);
 
     try {
@@ -126,6 +131,8 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
       if (playerHistoryRes.data) setRelatedPlayerHistory(playerHistoryRes.data as PlayerHistory[]);
     } catch (error) {
       console.error('Error fetching related records:', error);
+      if (request === relatedRequest.current)
+        setRelatedError("Couldn't load this player's related records. Open it again to retry.");
     }
     if (request === relatedRequest.current) setRelatedLoading(false);
   }, []);
@@ -370,6 +377,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
     setRelatedPlayerStatsForPlayer,
     relatedPlayerHistory,
     relatedLoading,
+    relatedError,
     openNewPlayer,
     handleEditPlayer,
     handleCancelEditPlayer,

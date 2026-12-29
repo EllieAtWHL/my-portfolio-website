@@ -91,6 +91,9 @@ export function useStadiumsAdmin({
   const [stadiumNameFormError, setStadiumNameFormError] = useState<string | null>(null);
 
   const [relatedLoading, setRelatedLoading] = useState(false);
+  // Set when the related-records fetch fails, so the lists say so rather than
+  // showing their empty message as if there were no records (WEB-259).
+  const [relatedError, setRelatedError] = useState<string | null>(null);
   // Bumped on every open/close, so a related-records fetch for a stadium
   // that's no longer open can't overwrite the one that is.
   const relatedRequest = useRef(0);
@@ -106,6 +109,7 @@ export function useStadiumsAdmin({
     setStadiumEditTab('details');
     setRelatedStadiumNames([]);
     setRelatedLoading(false);
+    setRelatedError(null);
   }, []);
 
   const handleCancelEditStadium = useCallback(() => {
@@ -142,6 +146,7 @@ export function useStadiumsAdmin({
       spurs_women: stadium.spurs_women !== false,
     });
     setRelatedStadiumNames([]);
+    setRelatedError(null);
     setRelatedLoading(true);
 
     try {
@@ -150,6 +155,8 @@ export function useStadiumsAdmin({
       if (stadiumNamesRes.data) setRelatedStadiumNames(stadiumNamesRes.data as StadiumName[]);
     } catch (error) {
       console.error('Error fetching related records:', error);
+      if (request === relatedRequest.current)
+        setRelatedError("Couldn't load this stadium's related records. Open it again to retry.");
     }
     if (request === relatedRequest.current) setRelatedLoading(false);
   }, []);
@@ -373,6 +380,7 @@ export function useStadiumsAdmin({
     setStadiumEditTab,
     relatedStadiumNames,
     relatedLoading,
+    relatedError,
     openNewStadium,
     handleEditStadium,
     handleCancelEditStadium,

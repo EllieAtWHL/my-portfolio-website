@@ -169,4 +169,23 @@ describe('RelatedList', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
   });
+
+  it('shows the error in place of the empty message, count, search or pagination (WEB-259)', () => {
+    render(
+      <RelatedList
+        title="Widgets"
+        records={[]}
+        columns={columns}
+        emptyMessage="No widgets found"
+        error="Couldn't load the widgets."
+        search={{ id: 'widgets', placeholder: 'Search widgets', filterFn: () => true, perPage: 2 }}
+      />
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load the widgets.");
+    expect(screen.getByRole('heading', { name: 'Widgets' })).toBeInTheDocument();
+    expect(screen.queryByText('No widgets found')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+  });
 });

@@ -60,6 +60,7 @@ export function MatchesTabPanel({
     relatedPlayerStats,
     getMediaByType,
     relatedLoading,
+    relatedError,
     handleEditMatch,
     handleCancelEdit,
     handleDeleteMatch,
@@ -156,6 +157,7 @@ export function MatchesTabPanel({
               onRecordClick={mediaType === 'photo album' ? () => photoUpload.openPhotoUploadModal() : openEditMedia}
               emptyMessage={`No ${mediaType} records found`}
               loading={relatedLoading}
+              error={relatedError}
             />
           ))}
 
@@ -182,6 +184,7 @@ export function MatchesTabPanel({
             onRecordClick={(stat) => openEditPlayerStats(stat, 'match')}
             emptyMessage="No player stats records found"
             loading={relatedLoading}
+            error={relatedError}
           />
         </div>
       )}

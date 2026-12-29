@@ -39,6 +39,8 @@ interface RelatedListProps<T> {
   search?: RelatedListSearchConfig<T>;
   /** True while `records` is still being fetched: shows a loading row, not the empty message (WEB-373). */
   loading?: boolean;
+  /** Set when fetching `records` failed: shows this in place of the list and its empty message (WEB-259). */
+  error?: string | null;
 }
 
 export function RelatedList<T extends Record<string, unknown> | { id?: string }>({
@@ -50,6 +52,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
   emptyMessage = 'No records found',
   search,
   loading = false,
+  error = null,
 }: RelatedListProps<T>) {
   // Hooks can't be called conditionally, so this always runs - harmless when `search`
   // is omitted, since `filterFn`/`perPage` then just fall back to identity/unpaginated.
@@ -62,13 +65,16 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
     filteredCount,
     paginatedItems,
   } = useSearchPagination(records, search?.filterFn ?? alwaysMatch, search?.perPage);
+  // Only once the records actually arrived: the count, search and pagination
+  // would otherwise describe an empty list that isn't really empty.
+  const loaded = !loading && !error;
 
   return (
     <div className="mb-6 border border-[var(--spurs-line)] rounded-[var(--card-radius)] overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 bg-[var(--spurs-bg)]">
         <h3 className="font-semibold text-[var(--spurs-text)]">
           {title}
-          {!loading && ` (${search ? filteredCount : records.length})`}
+          {loaded && ` (${search ? filteredCount : records.length})`}
         </h3>
         {onNew && (
           <Button variant="secondary" size="sm" onClick={onNew}>
@@ -76,7 +82,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
           </Button>
         )}
       </div>
-      {search && !loading && records.length > 0 && (
+      {search && loaded && records.length > 0 && (
         <div className="px-4 py-3 border-t border-[var(--spurs-line)]">
           <SearchInput
             id={`${search.id}-search`}
@@ -91,6 +97,10 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
       {loading ? (
         <div role="status" className="p-4 text-center text-[var(--spurs-text-soft)]">
           Loading {title.toLowerCase()}...
+        </div>
+      ) : error ? (
+        <div role="alert" className="p-4 text-center text-[var(--spurs-alert)]">
+          {error}
         </div>
       ) : records.length === 0 ? (
         <div className="p-4 text-center text-[var(--spurs-text-soft)]">{emptyMessage}</div>
@@ -141,7 +151,7 @@ export function RelatedList<T extends Record<string, unknown> | { id?: string }>
           </table>
         </div>
       )}
-      {search && !loading && (
+      {search && loaded && (
         <div className="px-4 pb-3">
           <Pagination
             currentPage={currentPage}

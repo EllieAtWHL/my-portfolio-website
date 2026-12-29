@@ -254,17 +254,47 @@ describe('AdminPage', () => {
     expect(screen.queryByText('Loading matches...')).not.toBeInTheDocument();
   });
 
-  it('drops the loader even when the first load fails, so the error is not hidden behind it', async () => {
+  it('shows an error with a retry, not empty tables, when the first load fails (WEB-259)', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    callAdminApiMock.mockImplementation(async () => {
-      throw new Error('boom');
+    callAdminApiMock.mockImplementation(async (endpoint: string) => {
+      if (endpoint === 'teams') throw new Error('boom');
+      return defaultCallAdminApiImpl(endpoint);
     });
 
     render(<AdminPage />);
 
-    expect(await screen.findByText('Error loading data')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the admin data");
     expect(screen.queryByText('Loading matches...')).not.toBeInTheDocument();
-    expect(screen.getByText('+ New Match')).toBeInTheDocument();
+    expect(screen.queryByText('No matches found')).not.toBeInTheDocument();
+    expect(screen.queryByText('+ New Match')).not.toBeInTheDocument();
+
+    // Every tab shows the error, not its own empty list.
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load the admin data");
+    expect(screen.queryByText('No teams found')).not.toBeInTheDocument();
+
+    callAdminApiMock.mockImplementation(defaultCallAdminApiImpl);
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+
+    expect(await screen.findByText('+ New Team')).toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load the admin data", { exact: false })).not.toBeInTheDocument();
+    expect(screen.getByText('Arsenal')).toBeInTheDocument();
+    (console.error as jest.Mock).mockRestore();
+  });
+
+  it('says so when refreshing the Stadiums list fails, keeping the stadiums it already has (WEB-259)', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(<AdminPage />);
+    await screen.findByRole('button', { name: '+ New Match' });
+
+    callAdminApiMock.mockImplementation(async (endpoint: string) => {
+      if (endpoint === 'stadia') throw new Error('boom');
+      return defaultCallAdminApiImpl(endpoint);
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Stadiums' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't refresh the stadiums list.");
+    expect(screen.getByText('Tottenham Hotspur Stadium')).toBeInTheDocument();
     (console.error as jest.Mock).mockRestore();
   });
 
@@ -420,6 +450,33 @@ describe('AdminPage', () => {
       expect(screen.queryByText(/No .* records found|No stadium names found/)).not.toBeInTheDocument();
     }
   );
+
+  // WEB-259: a failed related-records fetch shows an error, not the empty messages.
+  it.each([
+    { tab: 'Matches', row: '2026-03-01', related: 'media', lists: 6 },
+    { tab: 'Players', row: 'Alice Smith', related: 'player-history', lists: 2 },
+    { tab: 'Stadiums', row: 'Tottenham Hotspur Stadium', related: 'stadium-names', lists: 1 },
+  ])('shows an error in the $tab related lists when they fail to load', async ({ tab, row, related, lists }) => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(<AdminPage />);
+    await screen.findByRole('button', { name: '+ New Match' });
+
+    callAdminApiMock.mockImplementation(async (endpoint: string) => {
+      if (endpoint === related) throw new Error('boom');
+      return defaultCallAdminApiImpl(endpoint);
+    });
+    fireEvent.click(screen.getByRole('tab', { name: tab }));
+    fireEvent.click((await screen.findAllByText(row))[0]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Related Records' }));
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts).toHaveLength(lists);
+    for (const alert of alerts) {
+      expect(alert).toHaveTextContent(/Couldn't load this (match|player|stadium)'s related records/);
+    }
+    expect(screen.queryByText(/No .* records found|No stadium names found/)).not.toBeInTheDocument();
+    (console.error as jest.Mock).mockRestore();
+  });
 
   it('creates a new team end-to-end through the real form and hooks', async () => {
     render(<AdminPage />);

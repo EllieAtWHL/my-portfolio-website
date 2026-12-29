@@ -125,6 +125,9 @@ export function useMatchesAdmin({
   }, [relatedMedia]);
 
   const [relatedLoading, setRelatedLoading] = useState(false);
+  // Set when the related-records fetch fails, so the lists say so rather than
+  // showing their empty message as if there were no records (WEB-259).
+  const [relatedError, setRelatedError] = useState<string | null>(null);
   // Bumped on every open/close, so a related-records fetch for a match that's
   // no longer open can't overwrite the one that is.
   const relatedRequest = useRef(0);
@@ -143,6 +146,7 @@ export function useMatchesAdmin({
     setRelatedMedia([]);
     setRelatedPlayerStats([]);
     setRelatedLoading(false);
+    setRelatedError(null);
   }, []);
 
   const handleCancelEdit = useCallback(() => {
@@ -220,6 +224,7 @@ export function useMatchesAdmin({
       });
       setRelatedMedia([]);
       setRelatedPlayerStats([]);
+      setRelatedError(null);
       setRelatedLoading(true);
 
       try {
@@ -233,6 +238,8 @@ export function useMatchesAdmin({
         if (playerStatsRes.data) setRelatedPlayerStats(playerStatsRes.data as PlayerStats[]);
       } catch (error) {
         console.error('Error fetching related records:', error);
+        if (request === relatedRequest.current)
+          setRelatedError("Couldn't load this match's related records. Open it again to retry.");
       }
       if (request === relatedRequest.current) setRelatedLoading(false);
     },
@@ -440,6 +447,7 @@ export function useMatchesAdmin({
     setRelatedPlayerStats,
     getMediaByType,
     relatedLoading,
+    relatedError,
     getCurrentStadiumName: resolveStadiumName,
     openNewMatch,
     handleEditMatch,
