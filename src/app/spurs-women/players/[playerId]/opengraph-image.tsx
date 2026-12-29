@@ -1,9 +1,11 @@
 import { getPlayerById } from '@/lib/data/players';
 import { playerCardData } from '@/lib/og/card-data';
 import { CARD_SIZE, PlayerCard } from '@/lib/og/cards';
+import { loadFlagImage } from '@/lib/og/flag';
 import { CARD_CONTENT_TYPE, renderCard, renderTitleCard } from '@/lib/og/render';
 
-export const alt = 'Tottenham Hotspur Women player profile: squad number, name and position';
+export const alt =
+  'Tottenham Hotspur Women player profile: squad number, legacy number, name, nationality and position';
 export const size = CARD_SIZE;
 export const contentType = CARD_CONTENT_TYPE;
 
@@ -13,5 +15,7 @@ export default async function Image({ params }: { params: Promise<{ playerId: st
   if (!player) {
     return renderTitleCard({ eyebrow: 'Tottenham Hotspur Women', title: 'Player not found' });
   }
-  return renderCard(<PlayerCard card={playerCardData(player)} />);
+  const card = playerCardData(player);
+  const flagSrc = card.flag ? await loadFlagImage(card.flag) : null;
+  return renderCard(<PlayerCard card={card} flagSrc={flagSrc} />);
 }

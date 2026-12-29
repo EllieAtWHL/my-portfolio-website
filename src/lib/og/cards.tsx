@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+import { LEGACY_SHIELD_PATH, LEGACY_SHIELD_VIEWBOX } from '@/lib/legacy-shield';
 import { SITE_URL } from '@/lib/site';
 import type { MatchCardData, MatchCardSide, PlayerCardData } from './card-data';
 
@@ -24,6 +25,7 @@ export const CARD_PALETTE = {
   highlight: '#f0d68c', // --spurs-highlight
   onHighlight: '#081521', // --spurs-on-highlight
   accent: '#78bee8', // --spurs-dark-accent
+  accentBright: '#aad0e8', // --spurs-dark-accent-bright
   alert: '#ff9a8a', // --spurs-alert
 } as const;
 
@@ -230,35 +232,85 @@ export function MatchCard({ card }: { card: MatchCardData }): ReactElement {
   );
 }
 
-export function PlayerCard({ card }: { card: PlayerCardData }): ReactElement {
-  const subtitle = [card.position, 'Tottenham Hotspur Women'].filter(Boolean).join(' · ');
+/** The site's legacy-number shield (not the club crest) with the number on it. */
+function LegacyShield({ number, width, fontSize }: { number: number; width: number; fontSize: number }) {
+  const height = Math.round((width * 28) / 24);
+  return (
+    <div
+      style={{ display: 'flex', position: 'relative', width, height, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <svg
+        width={width}
+        height={height}
+        viewBox={LEGACY_SHIELD_VIEWBOX}
+        style={{ position: 'absolute', left: 0, top: 0 }}
+      >
+        <path d={LEGACY_SHIELD_PATH} fill={CARD_PALETTE.panel} stroke={CARD_PALETTE.accentBright} strokeWidth="0.8" />
+      </svg>
+      <div style={{ display: 'flex', fontSize, fontWeight: 700, lineHeight: 1, color: CARD_PALETTE.text }}>
+        {String(number)}
+      </div>
+    </div>
+  );
+}
+
+function LegacyLabel() {
+  return (
+    <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, letterSpacing: 2, color: CARD_PALETTE.textSoft }}>
+      LEGACY NO.
+    </div>
+  );
+}
+
+/**
+ * Squad number large on the left, with her legacy number in the site's shield
+ * under it. A player with no current squad number (a former player, say) gets
+ * a large shield in its place. Name and flag, then position and country, then
+ * whether she's a current or former player.
+ */
+export function PlayerCard({ card, flagSrc }: { card: PlayerCardData; flagSrc?: string | null }): ReactElement {
+  const details = [card.position, card.country].filter(Boolean).join(' · ');
+  const hasNumberColumn = card.squadNumber != null || card.legacyNumber != null;
   return (
     <CardFrame markingsRight={-150}>
       <Eyebrow parts={['Player profile']} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginTop: 64 }}>
-        {card.squadNumber != null && (
-          <div
-            style={{
-              display: 'flex',
-              minWidth: 200,
-              fontSize: 160,
-              fontWeight: 900,
-              lineHeight: 1,
-              color: CARD_PALETTE.highlight,
-            }}
-          >
-            {String(card.squadNumber)}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 48, marginTop: 48 }}>
+        {card.squadNumber != null ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, minWidth: 200 }}>
+            <div
+              style={{ display: 'flex', fontSize: 160, fontWeight: 900, lineHeight: 1, color: CARD_PALETTE.highlight }}
+            >
+              {String(card.squadNumber)}
+            </div>
+            {card.legacyNumber != null && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <LegacyShield number={card.legacyNumber} width={44} fontSize={17} />
+                <LegacyLabel />
+              </div>
+            )}
           </div>
+        ) : (
+          card.legacyNumber != null && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, minWidth: 200 }}>
+              <LegacyShield number={card.legacyNumber} width={150} fontSize={56} />
+              <LegacyLabel />
+            </div>
+          )
         )}
-        <div
-          style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: card.squadNumber != null ? 816 : 1056 }}
-        >
-          <div
-            style={{ display: 'flex', fontSize: card.name.length > 16 ? 64 : 80, fontWeight: 700, lineHeight: 1.05 }}
-          >
-            {card.name}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: hasNumberColumn ? 808 : 1056 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <div
+              style={{ display: 'flex', fontSize: card.name.length > 14 ? 64 : 80, fontWeight: 700, lineHeight: 1.05 }}
+            >
+              {card.name}
+            </div>
+            {flagSrc && (
+              // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- ImageResponse needs a plain <img>, and the card is one image with its own alt text
+              <img src={flagSrc} width={64} height={64} />
+            )}
           </div>
-          <div style={{ display: 'flex', fontSize: 32, color: CARD_PALETTE.textSoft }}>{subtitle}</div>
+          {details && <div style={{ display: 'flex', fontSize: 32, color: CARD_PALETTE.textSoft }}>{details}</div>}
+          <div style={{ display: 'flex', fontSize: 32, color: CARD_PALETTE.textSoft }}>{card.clubLine}</div>
         </div>
       </div>
     </CardFrame>

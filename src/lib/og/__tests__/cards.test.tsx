@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { render, screen } from '@testing-library/react';
 import { CARD_PALETTE, MatchCard, PlayerCard, TitleCard } from '../cards';
-import type { MatchCardData } from '../card-data';
+import type { MatchCardData, PlayerCardData } from '../card-data';
 import { INDEX_TITLE_CARDS, titleCardAlt } from '../title-cards';
 
 const played: MatchCardData = {
@@ -87,19 +87,56 @@ describe('MatchCard', () => {
   });
 });
 
+const koga: PlayerCardData = {
+  name: 'Tōko Koga',
+  squadNumber: 32,
+  legacyNumber: 177,
+  position: 'Defender',
+  flag: '🇯🇵',
+  country: 'Japan',
+  clubLine: 'Tottenham Hotspur Women',
+};
+
 describe('PlayerCard', () => {
-  it('shows her squad number, name and position', () => {
-    render(<PlayerCard card={{ name: 'Tōko Koga', squadNumber: 32, position: 'Defender' }} />);
+  it('shows her squad number, legacy shield, name, flag, position, country and club', () => {
+    const { container } = render(<PlayerCard card={koga} flagSrc="data:image/svg+xml;base64,AA==" />);
     expect(screen.getByText('32')).toBeInTheDocument();
+    expect(screen.getByText('177')).toBeInTheDocument();
+    expect(screen.getByText('LEGACY NO.')).toBeInTheDocument();
     expect(screen.getByText('Tōko Koga')).toBeInTheDocument();
-    expect(screen.getByText('Defender · Tottenham Hotspur Women')).toBeInTheDocument();
+    expect(screen.getByText('Defender · Japan')).toBeInTheDocument();
+    expect(screen.getByText('Tottenham Hotspur Women')).toBeInTheDocument();
+    expect(container.querySelector('img')).toHaveAttribute('src', 'data:image/svg+xml;base64,AA==');
     expectFooter();
   });
 
-  it('leaves out a squad number and position she doesn’t have', () => {
-    render(<PlayerCard card={{ name: 'Koga', squadNumber: null, position: null }} />);
+  it('puts a large legacy shield in the squad number’s place for a former player', () => {
+    render(
+      <PlayerCard
+        card={{
+          ...koga,
+          name: 'Ria Percival',
+          squadNumber: null,
+          legacyNumber: 111,
+          clubLine: 'Former Tottenham Hotspur Women player',
+        }}
+      />
+    );
+    expect(screen.getByText('111')).toBeInTheDocument();
+    expect(screen.getByText('Former Tottenham Hotspur Women player')).toBeInTheDocument();
+  });
+
+  it('leaves out the flag when it couldn’t be loaded, and what she doesn’t have', () => {
+    const { container } = render(
+      <PlayerCard
+        card={{ ...koga, squadNumber: null, legacyNumber: null, position: null, country: null }}
+        flagSrc={null}
+      />
+    );
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.queryByText('LEGACY NO.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Defender|Japan/)).toBeNull();
     expect(screen.getByText('Tottenham Hotspur Women')).toBeInTheDocument();
-    expect(screen.queryByText(/^\d+$/)).not.toBeInTheDocument();
   });
 });
 

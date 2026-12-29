@@ -1,5 +1,6 @@
 import type { Match } from '@/lib/data/matches';
 import type { Player } from '@/lib/data/players';
+import { TOTTENHAM_TEAM_ID } from '@/lib/data/player-history';
 import { getFinalScore } from '@/lib/utils/match-result';
 
 // What the Spurs Women share cards and descriptions show (WEB-318), worked
@@ -36,7 +37,14 @@ export interface MatchCardData {
 export interface PlayerCardData {
   name: string;
   squadNumber: number | null;
+  legacyNumber: number | null;
   position: string | null;
+  /** The flag emoji from her nationality ("🇯🇵"), drawn as an image on the card. */
+  flag: string | null;
+  /** Her nationality without the flag ("Japan"). */
+  country: string | null;
+  /** "Tottenham Hotspur Women", or "Former Tottenham Hotspur Women player". */
+  clubLine: string;
 }
 
 // Stored as a stadium name so a behind-closed-doors match has a "ground" (see MatchInfo).
@@ -148,18 +156,66 @@ export function playerName(player: Pick<Player, 'first_name' | 'last_name'>): st
     : player.last_name || player.first_name || 'Player';
 }
 
-export function playerCardData(player: Player): PlayerCardData {
+// A flag emoji at the start of the nationality: two regional indicators
+// (🇯🇵), or a black flag with tag letters (🏴 England, Scotland, Wales).
+const LEADING_FLAG = /^(\p{RI}{2}|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F})\s*/u;
+
+/** "🇯🇵 Japan" → flag "🇯🇵", country "Japan". Either part can be missing. */
+export function splitNationality(nationality: string | null | undefined): {
+  flag: string | null;
+  country: string | null;
+} {
+  const text = nationality?.trim() ?? '';
+  const match = text.match(LEADING_FLAG);
   return {
-    name: playerName(player),
-    squadNumber: player.squad_number ?? null,
-    position: player.position?.trim() || null,
+    flag: match?.[1] ?? null,
+    country: (match ? text.slice(match[0].length) : text).trim() || null,
   };
 }
 
-/** The share description for a player page: squad number and position where known. */
+/**
+ * Whether she's at Tottenham now: an ongoing Tottenham row in her club
+ * history, so a Spurs player out on loan still counts. null when there's no
+ * history on record, so the card doesn't guess.
+ */
+export function isAtTottenham(player: Pick<Player, 'history'>, now: Date = new Date()): boolean | null {
+  if (!player.history?.length) return null;
+  return player.history.some(
+    (row) =>
+      row.team?.id === TOTTENHAM_TEAM_ID &&
+      (!row.joined_on || new Date(row.joined_on) <= now) &&
+      (!row.left_on || new Date(row.left_on) > now)
+  );
+}
+
+export function playerCardData(player: Player, now: Date = new Date()): PlayerCardData {
+  const { flag, country } = splitNationality(player.nationality);
+  return {
+    name: playerName(player),
+    squadNumber: player.squad_number ?? null,
+    legacyNumber: player.legacy_number ?? null,
+    position: player.position?.trim() || null,
+    flag,
+    country,
+    clubLine:
+      isAtTottenham(player, now) === false ? 'Former Tottenham Hotspur Women player' : 'Tottenham Hotspur Women',
+  };
+}
+
+/** The share description for a player page: what the card shows, in words. */
 export function playerDescription(card: PlayerCardData): string {
-  const details = [card.squadNumber != null ? `number ${card.squadNumber}` : null, card.position]
+  const details = [
+    card.squadNumber != null ? `number ${card.squadNumber}` : null,
+    card.position,
+    card.country,
+    card.legacyNumber != null ? `legacy number ${card.legacyNumber}` : null,
+  ]
     .filter(Boolean)
     .join(', ');
-  return `${card.name}${details ? `, ${details}` : ''}. Player profile and appearances for Tottenham Hotspur Women.`;
+  const former = card.clubLine.startsWith('Former');
+  return `${card.name}${details ? `, ${details}` : ''}. ${
+    former
+      ? 'Former Tottenham Hotspur Women player: profile and appearances.'
+      : 'Player profile and appearances for Tottenham Hotspur Women.'
+  }`;
 }

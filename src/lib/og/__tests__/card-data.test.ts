@@ -1,6 +1,8 @@
 import type { Match } from '@/lib/data/matches';
 import type { Player } from '@/lib/data/players';
 import {
+  isAtTottenham,
+  splitNationality,
   formatCardDate,
   formatKickOff,
   matchCardData,
@@ -260,18 +262,102 @@ function makePlayer(overrides: Partial<Player> = {}): Player {
   };
 }
 
+const NOW = new Date('2026-12-29T12:00:00Z');
+const spursRow = (overrides: Partial<NonNullable<Player['history']>[number]> = {}) => ({
+  team: { id: 1, name: 'Tottenham Hotspur' },
+  joined_on: '2025-07-01',
+  left_on: null,
+  squad_number: 32,
+  on_loan_from_team: null,
+  ...overrides,
+});
+
+describe('splitNationality', () => {
+  it('splits the flag from the country', () => {
+    expect(splitNationality('🇯🇵 Japan')).toEqual({ flag: '🇯🇵', country: 'Japan' });
+  });
+
+  it('handles the tag-sequence flags of England, Scotland and Wales', () => {
+    expect(splitNationality('🏴󠁧󠁢󠁥󠁮󠁧󠁿 England')).toEqual({ flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', country: 'England' });
+    expect(splitNationality('🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland').country).toBe('Scotland');
+  });
+
+  it('copes with a leading space, no flag, or nothing at all', () => {
+    expect(splitNationality(' 🇦🇺 Australia')).toEqual({ flag: '🇦🇺', country: 'Australia' });
+    expect(splitNationality('Japan')).toEqual({ flag: null, country: 'Japan' });
+    expect(splitNationality('🇯🇵')).toEqual({ flag: '🇯🇵', country: null });
+    expect(splitNationality(null)).toEqual({ flag: null, country: null });
+  });
+});
+
+describe('isAtTottenham', () => {
+  it('is true with an ongoing Tottenham row, including a future end date', () => {
+    expect(isAtTottenham({ history: [spursRow()] }, NOW)).toBe(true);
+    expect(isAtTottenham({ history: [spursRow({ left_on: '2027-06-30' })] }, NOW)).toBe(true);
+  });
+
+  it('is true for a Spurs player out on loan, whose Tottenham row is still open', () => {
+    const loan = { ...spursRow(), team: { id: 9, name: 'Brighton' }, joined_on: '2026-08-01' };
+    expect(isAtTottenham({ history: [loan, spursRow()] }, NOW)).toBe(true);
+  });
+
+  it('is false once her Tottenham rows have ended, or with only other clubs', () => {
+    expect(isAtTottenham({ history: [spursRow({ left_on: '2024-05-15' })] }, NOW)).toBe(false);
+    expect(isAtTottenham({ history: [{ ...spursRow(), team: { id: 9, name: 'Brighton' } }] }, NOW)).toBe(false);
+  });
+
+  it('is false for a Tottenham spell that has not started yet', () => {
+    expect(isAtTottenham({ history: [spursRow({ joined_on: '2027-01-15' })] }, NOW)).toBe(false);
+  });
+
+  it('is null with no history on record, so the card does not guess', () => {
+    expect(isAtTottenham({ history: [] }, NOW)).toBeNull();
+    expect(isAtTottenham({}, NOW)).toBeNull();
+  });
+});
+
 describe('playerCardData and playerDescription', () => {
-  it('shows her squad number, name and position', () => {
-    const card = playerCardData(makePlayer());
-    expect(card).toEqual({ name: 'Tōko Koga', squadNumber: 32, position: 'Defender' });
+  it('shows a current player: squad number, legacy number, name, flag, country and position', () => {
+    const card = playerCardData(
+      makePlayer({ legacy_number: 177, nationality: '🇯🇵 Japan', history: [spursRow()] }),
+      NOW
+    );
+    expect(card).toEqual({
+      name: 'Tōko Koga',
+      squadNumber: 32,
+      legacyNumber: 177,
+      position: 'Defender',
+      flag: '🇯🇵',
+      country: 'Japan',
+      clubLine: 'Tottenham Hotspur Women',
+    });
     expect(playerDescription(card)).toBe(
-      'Tōko Koga, number 32, Defender. Player profile and appearances for Tottenham Hotspur Women.'
+      'Tōko Koga, number 32, Defender, Japan, legacy number 177. Player profile and appearances for Tottenham Hotspur Women.'
     );
   });
 
-  it('leaves out a squad number or position she doesn’t have', () => {
-    const card = playerCardData(makePlayer({ squad_number: null, position: '  ' }));
-    expect(card).toEqual({ name: 'Tōko Koga', squadNumber: null, position: null });
+  it('calls a player whose Tottenham spell has ended a former player', () => {
+    const card = playerCardData(
+      makePlayer({
+        first_name: 'Ria',
+        last_name: 'Percival',
+        squad_number: null,
+        legacy_number: 111,
+        nationality: '🇳🇿 New Zealand',
+        history: [spursRow({ left_on: '2023-06-30' })],
+      }),
+      NOW
+    );
+    expect(card.clubLine).toBe('Former Tottenham Hotspur Women player');
+    expect(playerDescription(card)).toBe(
+      'Ria Percival, Defender, New Zealand, legacy number 111. Former Tottenham Hotspur Women player: profile and appearances.'
+    );
+  });
+
+  it('leaves out what she doesn’t have', () => {
+    const card = playerCardData(makePlayer({ squad_number: null, position: '  ' }), NOW);
+    expect(card).toMatchObject({ squadNumber: null, legacyNumber: null, position: null, flag: null, country: null });
+    expect(card.clubLine).toBe('Tottenham Hotspur Women');
     expect(playerDescription(card)).toBe('Tōko Koga. Player profile and appearances for Tottenham Hotspur Women.');
   });
 

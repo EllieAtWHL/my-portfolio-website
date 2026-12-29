@@ -18,9 +18,17 @@ image per page made from the page's own data.
   Ellie chose this from a set of mock-ups. A played match shows the
   competition, date, teams with the score, a FULL TIME tag (or AET/penalties)
   and the ground. A fixture shows the kick-off time in the score's place and an
-  outlined FIXTURE tag; a cancelled match shows an outlined CANCELLED tag. A
-  player shows her squad number, name and position. Every other page shows its
-  title. No crests, logos or photos.
+  outlined FIXTURE tag; a cancelled match shows an outlined CANCELLED tag.
+  Every other page shows its title. No crests, logos or photos.
+- **The player card** (Ellie chose this layout from mock-ups too): her squad
+  number large, with her legacy number in the site's own legacy shield under it
+  (the `LegacyNumberBadge` shape, not the crest); a player with no current
+  squad number gets a large shield in its place. Then her name with her flag,
+  position and country, and "Tottenham Hotspur Women" or "Former Tottenham
+  Hotspur Women player". She's former once her club history has no ongoing
+  Tottenham row, so a Spurs player out on loan is still current. With no
+  history on record the card says "Tottenham Hotspur Women" rather than guess.
+  It never says "Retired": Ellie found that made the line too long.
 - **Each route has its own `opengraph-image.tsx`**, a few lines that call the
   shared builders in `src/lib/og/`, rather than one image route taking a title
   in the query string. The file convention is what Next.js documents, gives
@@ -38,6 +46,11 @@ image per page made from the page's own data.
 - A crawler's first request for a detail page's card renders it on the server,
   which uses a little of the free-plan Vercel quota. The data comes from the
   cached data layer, so it doesn't add Supabase reads beyond the page's own.
+- Flags are Twemoji SVGs from the jsDelivr CDN (the version next/og itself
+  uses), fetched by `src/lib/og/flag.ts` with a timeout and a 30-day cache. A
+  failed fetch leaves the flag off rather than failing the card, which is why
+  the card doesn't use next/og's own emoji loader: that one throws. Twemoji's
+  graphics are licensed CC-BY 4.0.
 - The font paths in `src/lib/og/render.tsx` must stay written out in full: a
   path built from a variable makes the build trace and deploy the whole
   project.
