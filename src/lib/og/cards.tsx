@@ -308,7 +308,7 @@ export function PlayerCard({ card, flagSrc }: { card: PlayerCardData; flagSrc?: 
             </div>
             {flagSrc && (
               // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- ImageResponse needs a plain <img>, and the card is one image with its own alt text
-              <img src={flagSrc} width={64} height={64} />
+              <img src={flagSrc} width={64} height={48} style={{ borderRadius: 4 }} />
             )}
           </div>
           {details && <div style={{ display: 'flex', fontSize: 32, color: CARD_PALETTE.textSoft }}>{details}</div>}

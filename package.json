@@ -38,6 +38,7 @@
     "@vercel/speed-insights": "^2.0.0",
     "clsx": "^2.1.1",
     "dotenv": "^17.3.1",
+    "flag-icons": "^7.10.0",
     "leaflet": "^1.9.4",
     "mcp-handler": "^2.4.0",
     "next": "16.5.3",
