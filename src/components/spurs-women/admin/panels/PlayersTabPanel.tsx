@@ -73,7 +73,8 @@ export function PlayersTabPanel({
     relatedPlayerStatsForPlayer,
     relatedPlayerHistory,
     relatedLoading,
-    relatedError,
+    relatedPlayerStatsError,
+    relatedPlayerHistoryError,
     handleEditPlayer,
     handleCancelEditPlayer,
     handleDeletePlayer,
@@ -164,7 +165,7 @@ export function PlayersTabPanel({
             onRecordClick={(stat) => openEditPlayerStats(stat, 'player')}
             emptyMessage="No player stats records found"
             loading={relatedLoading}
-            error={relatedError}
+            error={relatedPlayerStatsError}
             search={{
               id: 'player-stats',
               placeholder: 'Search by match date or opponent...',
@@ -199,7 +200,7 @@ export function PlayersTabPanel({
             onRecordClick={openEditPlayerHistory}
             emptyMessage="No player history records found"
             loading={relatedLoading}
-            error={relatedError}
+            error={relatedPlayerHistoryError}
           />
         </div>
       )}

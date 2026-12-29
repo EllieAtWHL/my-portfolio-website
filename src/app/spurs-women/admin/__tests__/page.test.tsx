@@ -453,8 +453,9 @@ describe('AdminPage', () => {
 
   // WEB-259: a failed related-records fetch shows an error, not the empty messages.
   it.each([
-    { tab: 'Matches', row: '2026-03-01', related: 'media', lists: 6 },
-    { tab: 'Players', row: 'Alice Smith', related: 'player-history', lists: 2 },
+    // Media is five lists, one per type; the match's Player Stats list still loads.
+    { tab: 'Matches', row: '2026-03-01', related: 'media', lists: 5 },
+    { tab: 'Players', row: 'Alice Smith', related: 'player-history', lists: 1 },
     { tab: 'Stadiums', row: 'Tottenham Hotspur Stadium', related: 'stadium-names', lists: 1 },
   ])('shows an error in the $tab related lists when they fail to load', async ({ tab, row, related, lists }) => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -472,9 +473,13 @@ describe('AdminPage', () => {
     const alerts = await screen.findAllByRole('alert');
     expect(alerts).toHaveLength(lists);
     for (const alert of alerts) {
-      expect(alert).toHaveTextContent(/Couldn't load this (match|player|stadium)'s related records/);
+      expect(alert).toHaveTextContent(/Couldn't load these records\. Open the (match|player|stadium) again/);
     }
-    expect(screen.queryByText(/No .* records found|No stadium names found/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        /No (photo|photo album|article|social media|video-external|player history) records found|No stadium names found/
+      )
+    ).not.toBeInTheDocument();
     (console.error as jest.Mock).mockRestore();
   });
 
