@@ -15,6 +15,7 @@ describe('buildGalleryFolderKey', () => {
   it('maps every supported competition to its abbreviation', () => {
     const cases: [string, string][] = [
       ["Women's Super League", 'WSL'],
+      ['Womens Super League', 'WSL'], // pre-WEB-385 alias
       ["Women's FA Cup", 'WFA Cup'],
       ["Women's League Cup", 'WLeague Cup'],
       ['Friendly', 'Friendly'],

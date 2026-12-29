@@ -8,6 +8,10 @@
 // add a competition here, add it there too.
 const COMPETITION_ABBREVIATIONS: Record<string, string> = {
   "Women's Super League": 'WSL',
+  // Pre-WEB-385 spelling, kept while the deployed code and the database can
+  // disagree (a PR preview, or the gap between deploy and migration). Remove
+  // once the rename migration has applied in production.
+  'Womens Super League': 'WSL',
   "Women's FA Cup": 'WFA Cup',
   "Women's League Cup": 'WLeague Cup',
   Friendly: 'Friendly',
