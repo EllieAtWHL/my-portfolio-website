@@ -1,56 +1,50 @@
-import { loadFlagImage, twemojiCode } from '../flag';
+import fs from 'node:fs';
+import path from 'node:path';
+import { flagIconCode, loadFlagImage } from '../flag';
 
-describe('twemojiCode', () => {
-  it('names a regional-indicator flag by its code points', () => {
-    expect(twemojiCode('🇯🇵')).toBe('1f1ef-1f1f5');
+describe('flagIconCode', () => {
+  it('turns a regional-indicator flag into its ISO country code', () => {
+    expect(flagIconCode('🇯🇵')).toBe('jp');
+    expect(flagIconCode('🇺🇸')).toBe('us');
   });
 
-  it('names a tag-sequence flag (England) by all its code points', () => {
-    expect(twemojiCode('🏴󠁧󠁢󠁥󠁮󠁧󠁿')).toBe('1f3f4-e0067-e0062-e0065-e006e-e0067-e007f');
+  it('turns the England, Scotland and Wales tag sequences into flag-icons codes', () => {
+    expect(flagIconCode('🏴󠁧󠁢󠁥󠁮󠁧󠁿')).toBe('gb-eng');
+    expect(flagIconCode('🏴󠁧󠁢󠁳󠁣󠁴󠁿')).toBe('gb-sct');
+    expect(flagIconCode('🏴󠁧󠁢󠁷󠁬󠁳󠁿')).toBe('gb-wls');
   });
 
-  it('drops the FE0F variation selector, as Twemoji file names do', () => {
-    expect(twemojiCode('\u2764\ufe0f')).toBe('2764');
+  it('returns null for anything that is not a flag', () => {
+    expect(flagIconCode('')).toBeNull();
+    expect(flagIconCode('JP')).toBeNull();
+    expect(flagIconCode('🏴')).toBeNull();
+    expect(flagIconCode('\u2764\ufe0f')).toBeNull();
+    expect(flagIconCode('🇯')).toBeNull();
   });
 });
 
 describe('loadFlagImage', () => {
-  const originalFetch = global.fetch;
-  afterEach(() => {
-    global.fetch = originalFetch;
+  const flagFile = (code: string) =>
+    fs.readFileSync(path.join(process.cwd(), 'node_modules', 'flag-icons', 'flags', '4x3', `${code}.svg`));
+
+  it('returns the bundled flag-icons SVG as a data URI', async () => {
+    expect(await loadFlagImage('🇳🇿')).toBe(`data:image/svg+xml;base64,${flagFile('nz').toString('base64')}`);
   });
 
-  function mockFetch(response: Partial<Response> | Error) {
-    const fetchMock = jest.fn(() =>
-      response instanceof Error ? Promise.reject(response) : Promise.resolve(response as Response)
-    );
-    global.fetch = fetchMock as unknown as typeof fetch;
-    return fetchMock;
-  }
-
-  it('fetches the Twemoji SVG and returns it as a data URI, then serves it from memory', async () => {
-    const fetchMock = mockFetch({ ok: true, text: () => Promise.resolve('<svg xmlns="http://www.w3.org/2000/svg"/>') });
-    const first = await loadFlagImage('🇳🇿');
-    expect(first).toBe(
-      `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64')}`
-    );
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f3-1f1ff.svg',
-      expect.objectContaining({ signal: expect.anything() })
-    );
-    expect(await loadFlagImage('🇳🇿')).toBe(first);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+  it('has the home nations', async () => {
+    expect(await loadFlagImage('🏴󠁧󠁢󠁥󠁮󠁧󠁿')).toBe(`data:image/svg+xml;base64,${flagFile('gb-eng').toString('base64')}`);
+    expect(await loadFlagImage('🏴󠁧󠁢󠁷󠁬󠁳󠁿')).not.toBeNull();
   });
 
-  it('returns null, rather than failing the card, when the fetch fails', async () => {
-    mockFetch(new Error('network down'));
-    expect(await loadFlagImage('🇫🇷')).toBeNull();
+  it('gives the same flag the second time, from memory', async () => {
+    const first = await loadFlagImage('🇫🇷');
+    expect(first).not.toBeNull();
+    expect(await loadFlagImage('🇫🇷')).toBe(first);
   });
 
-  it('returns null for a missing flag or a response that isn’t an SVG', async () => {
-    mockFetch({ ok: false, text: () => Promise.resolve('Not found') });
-    expect(await loadFlagImage('🇩🇪')).toBeNull();
-    mockFetch({ ok: true, text: () => Promise.resolve('<html>error</html>') });
-    expect(await loadFlagImage('🇩🇰')).toBeNull();
+  it('returns null, rather than failing the card, for a flag the set lacks or a non-flag', async () => {
+    // 🇦🇨 (Ascension Island) is a valid emoji with no flag-icons file.
+    expect(await loadFlagImage('🇦🇨')).toBeNull();
+    expect(await loadFlagImage('not a flag')).toBeNull();
   });
 });

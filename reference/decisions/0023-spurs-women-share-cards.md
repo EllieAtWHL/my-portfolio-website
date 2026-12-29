@@ -57,11 +57,17 @@ image per page made from the page's own data.
 - A crawler's first request for a detail page's card renders it on the server,
   which uses a little of the free-plan Vercel quota. The data comes from the
   cached data layer, so it doesn't add Supabase reads beyond the page's own.
-- Flags are Twemoji SVGs from the jsDelivr CDN (the version next/og itself
-  uses), fetched by `src/lib/og/flag.ts` with a timeout and a 30-day cache. A
-  failed fetch leaves the flag off rather than failing the card, which is why
-  the card doesn't use next/og's own emoji loader: that one throws. Twemoji's
-  graphics are licensed CC-BY 4.0.
+- Flags come from the MIT-licensed `flag-icons` package, read from disk by
+  `src/lib/og/flag.ts` ([WEB-387](https://eleanormatthewman.atlassian.net/browse/WEB-387)).
+  next/og can't draw a flag emoji itself: its fonts have no flag glyphs and it
+  can't read colour emoji fonts. The first version used Twemoji from the
+  jsDelivr CDN, as next/og's own emoji option does, but Twemoji's graphics are
+  CC-BY 4.0, which needs a visible credit on the site, and a fetch can fail.
+  `flag-icons` needs neither (MIT asks only that its licence stays with the
+  code, which it does in `node_modules`). A flag the set lacks is left off
+  rather than failing the card. Its folder path is written out with only the
+  file name variable, so the build traces just the flag files (as with the
+  fonts below).
 - The font paths in `src/lib/og/render.tsx` must stay written out in full: a
   path built from a variable makes the build trace and deploy the whole
   project.
