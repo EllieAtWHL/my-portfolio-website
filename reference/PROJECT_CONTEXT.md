@@ -311,6 +311,16 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
   - Spurs Women opts out of the template: its layout has its own `%s`
     template, and `src/lib/metadata.ts`'s helpers return `absolute` titles (a
     layout's template doesn't reach the `page.tsx` beside it).
+  - Spurs Women share tags (WEB-318): `generatePageMetadata(title,
+    description, path)` in `src/lib/metadata.ts` also sets the page's
+    canonical, `openGraph` (url, type, `siteName` "EllieAtWHL · Spurs Women
+    (Unofficial)") and a `summary_large_image` Twitter card. Pass the page's
+    relative path, or `null` for a not-found result. Match and player pages
+    get a description built from the match or player (`src/lib/og/card-data.ts`).
+    The image comes from each route's `opengraph-image.tsx`, which draws a
+    text-only card with the builders in `src/lib/og/`. A page without its own
+    file shows its parent section's card. Why text-only and generated:
+    decision [0023](./decisions/0023-spurs-women-share-cards.md).
   - Favicons (WEB-363) are set in each layout's `metadata.icons`, never with
     an `app/favicon.ico` or `app/icon.*` file: Next.js adds those to every
     page, so the Spurs Women pages would get the main site's icon as well as
