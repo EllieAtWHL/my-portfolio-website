@@ -773,7 +773,7 @@ describe('useMatchesAdmin', () => {
         await result.current.handleMatchSubmit(fakeEvent);
       });
 
-      expect(global.fetch).toHaveBeenCalledWith('/api/admin/matches', {
+      expect(global.fetch).toHaveBeenCalledWith('/spurs-women/api/admin/matches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -889,7 +889,7 @@ describe('useMatchesAdmin', () => {
         await result.current.handleMatchSubmit(fakeEvent);
       });
 
-      expect(global.fetch).toHaveBeenNthCalledWith(2, '/api/admin/matches');
+      expect(global.fetch).toHaveBeenNthCalledWith(2, '/spurs-women/api/admin/matches');
       expect(setMatches).toHaveBeenCalledWith(reloaded);
     });
 

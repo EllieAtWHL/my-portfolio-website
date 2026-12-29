@@ -191,13 +191,13 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
 
         let response;
         if (isPlayerEditMode && editingPlayerId) {
-          response = await fetch('/api/admin/players', {
+          response = await fetch('/spurs-women/api/admin/players', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: editingPlayerId, ...payload }),
           });
         } else {
-          response = await fetch('/api/admin/players', {
+          response = await fetch('/spurs-women/api/admin/players', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -219,7 +219,7 @@ export function usePlayersAdmin({ players, setPlayers, setLoading, showMessage }
         handleCancelEditPlayer();
 
         try {
-          const playersResponse = await fetch('/api/admin/players');
+          const playersResponse = await fetch('/spurs-women/api/admin/players');
           const playersResult = await playersResponse.json();
           if (playersResult.data) setPlayers(playersResult.data as Player[]);
         } catch (error) {

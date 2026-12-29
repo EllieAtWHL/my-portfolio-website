@@ -325,20 +325,20 @@ async function main() {
 
 // Writing straight to Supabase skips the admin UI's cache invalidation, and
 // stadium data caches for 24 hours - so revalidate the `stadiums` tag via the
-// production /api/cache/revalidate endpoint (same approach as
+// production /spurs-women/api/cache/revalidate endpoint (same approach as
 // scripts/apply-player-stats.js). Never fails the run: the writes have already
 // happened, so a revalidation problem only warns.
 async function revalidateSiteCache() {
   const tags = ['stadiums'];
   const siteUrl = process.env.SITE_URL || 'https://www.ellieatwhl.co.uk';
-  const manualHint = `Revalidate manually: POST ${siteUrl}/api/cache/revalidate with {"tags": ${JSON.stringify(tags)}} (see reference/spurs-women/cache/README.md).`;
+  const manualHint = `Revalidate manually: POST ${siteUrl}/spurs-women/api/cache/revalidate with {"tags": ${JSON.stringify(tags)}} (see reference/spurs-women/cache/README.md).`;
 
   if (!process.env.CACHE_API_KEY) {
     console.warn(`\nWarning: CACHE_API_KEY not set, so the site cache wasn't revalidated. ${manualHint}`);
     return;
   }
   try {
-    const res = await fetch(`${siteUrl}/api/cache/revalidate`, {
+    const res = await fetch(`${siteUrl}/spurs-women/api/cache/revalidate`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.CACHE_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ tags }),

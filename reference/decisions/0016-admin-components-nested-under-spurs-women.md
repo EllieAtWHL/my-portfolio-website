@@ -39,7 +39,8 @@ Deliberately **not** moved:
 - `src/hooks/admin/`
 - `src/lib/admin/` (its services are also used by the admin MCP write tools)
 - `src/types/spurs-women-admin.ts`
-- `src/app/api/admin/`
+- `src/app/api/admin/` (since moved to `src/app/spurs-women/api/admin/`, see
+  History)
 
 Those directories are organised by concern, not by section. Spurs-only code in
 them already sits un-nested (`src/hooks/useGroundhopperGame.ts`, all of
@@ -59,3 +60,7 @@ than follow the existing one. Each directory follows its own existing rule:
   whole.
 - Revisit if a non-Spurs admin ever exists, which would mean revisiting 0005
   first.
+
+## History
+
+- 2026-12-29: the API routes, admin ones included, moved under `src/app/spurs-women/api/`. `src/app/` is the URL tree, not a by-concern folder, so this decision's reasoning doesn't cover it. See [0025](./0025-api-routes-under-spurs-women.md) ([WEB-255](https://eleanormatthewman.atlassian.net/browse/WEB-255)).

@@ -364,7 +364,7 @@ describe('usePlayersAdmin', () => {
         await result.current.handlePlayerSubmit(fakeEvent);
       });
 
-      expect(global.fetch).toHaveBeenNthCalledWith(1, '/api/admin/players', {
+      expect(global.fetch).toHaveBeenNthCalledWith(1, '/spurs-women/api/admin/players', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -404,7 +404,7 @@ describe('usePlayersAdmin', () => {
 
       expect(global.fetch).toHaveBeenNthCalledWith(
         1,
-        '/api/admin/players',
+        '/spurs-women/api/admin/players',
         expect.objectContaining({
           method: 'PUT',
           body: expect.stringContaining('"id":"player-1"'),

@@ -1,5 +1,5 @@
 // Admin write services (WEB-83): one validated code path for every admin
-// write, shared by the /api/admin/* route handlers and the admin MCP write
+// write, shared by the /spurs-women/api/admin/* route handlers and the admin MCP write
 // tools (WEB-251). Server-only - they use the service-role client, which
 // bypasses RLS, so never import this from a client component or from the
 // public MCP server's read tools.

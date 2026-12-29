@@ -1,7 +1,7 @@
 import { SITE_URL } from '@/lib/site';
 
 /**
- * Clears the site's cache tags by calling its own `/api/cache/revalidate`
+ * Clears the site's cache tags by calling its own `/spurs-women/api/cache/revalidate`
  * route (WEB-330). `revalidateTag` called from inside an admin MCP tool has no
  * effect (WEB-329): the tool doesn't run in a request context Next.js flushes
  * revalidations from. A separate request to the site does.
@@ -22,7 +22,7 @@ export async function revalidateSiteTags(tags: string[], env: NodeJS.ProcessEnv 
   }
 
   // A redirect would drop the Authorization header, so treat one as a failure.
-  const response = await fetch(`${siteOrigin(env)}/api/cache/revalidate`, {
+  const response = await fetch(`${siteOrigin(env)}/spurs-women/api/cache/revalidate`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ tags }),
@@ -30,7 +30,7 @@ export async function revalidateSiteTags(tags: string[], env: NodeJS.ProcessEnv 
     cache: 'no-store',
   });
   if (!response.ok) {
-    throw new Error(`Cache refresh failed: /api/cache/revalidate returned ${response.status}`);
+    throw new Error(`Cache refresh failed: /spurs-women/api/cache/revalidate returned ${response.status}`);
   }
 }
 

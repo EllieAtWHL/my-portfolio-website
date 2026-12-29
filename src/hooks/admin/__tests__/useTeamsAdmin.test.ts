@@ -320,7 +320,7 @@ describe('useTeamsAdmin', () => {
 
       expect(global.fetch).toHaveBeenNthCalledWith(
         1,
-        '/api/admin/teams',
+        '/spurs-women/api/admin/teams',
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -345,7 +345,7 @@ describe('useTeamsAdmin', () => {
 
       expect(global.fetch).toHaveBeenNthCalledWith(
         1,
-        '/api/admin/teams',
+        '/spurs-women/api/admin/teams',
         expect.objectContaining({
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },

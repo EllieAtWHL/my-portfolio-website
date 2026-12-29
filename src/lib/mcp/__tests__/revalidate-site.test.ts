@@ -26,7 +26,7 @@ describe('revalidateSiteTags', () => {
   it('posts the tags to the revalidate route with the cache API key, refusing redirects', async () => {
     await revalidateSiteTags(['media'], env({ CACHE_API_KEY: 'key' }));
 
-    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3000/api/cache/revalidate', {
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3000/spurs-women/api/cache/revalidate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer key' },
       body: JSON.stringify({ tags: ['media'] }),

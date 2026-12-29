@@ -299,13 +299,13 @@ export function useMatchesAdmin({
 
         let response;
         if (isEditMode && editingMatchId) {
-          response = await fetch('/api/admin/matches', {
+          response = await fetch('/spurs-women/api/admin/matches', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: editingMatchId, ...payload }),
           });
         } else {
-          response = await fetch('/api/admin/matches', {
+          response = await fetch('/spurs-women/api/admin/matches', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -327,7 +327,7 @@ export function useMatchesAdmin({
         handleCancelEdit();
 
         try {
-          const matchesResponse = await fetch('/api/admin/matches');
+          const matchesResponse = await fetch('/spurs-women/api/admin/matches');
           const matchesResult = await matchesResponse.json();
           if (matchesResult.data) setMatches(matchesResult.data as Match[]);
         } catch (error) {

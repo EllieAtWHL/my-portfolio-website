@@ -432,7 +432,7 @@ describe('useStadiumsAdmin', () => {
         await result.current.handleStadiumSubmit(fakeEvent);
       });
 
-      expect(global.fetch).toHaveBeenCalledWith('/api/admin/stadia', {
+      expect(global.fetch).toHaveBeenCalledWith('/spurs-women/api/admin/stadia', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: 'stadium-1', ...expectedPayload }),

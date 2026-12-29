@@ -11,6 +11,11 @@ info:
 
     The site also exposes `/cache/revalidate` and `/cache/revalidate-all`, which require a Bearer API key and are not part of this public API.
 
+    ## Moved URLs
+    The API moved from `/api/*` to `/spurs-women/api/*` (version 2.0.0), and the news
+    and videos endpoints lost their `spurs-women-` prefix. The old URLs permanently
+    redirect (308) to the new ones, so existing callers keep working.
+
     ## Rate Limiting
     The news, videos, and podcasts endpoints are rate-limited to 30 requests/minute per IP
     (in-memory/best-effort, no Redis/KV infra) - exceeding the limit returns 429 with a
@@ -24,7 +29,7 @@ info:
     - Podcasts: 24 hours
     - Upcoming/Previous Matches: 30 minutes
     - Seasons: 24 hours
-  version: 1.0.0
+  version: 2.0.0
   contact:
     name: API Support
     url: https://www.ellieatwhl.co.uk
@@ -33,11 +38,11 @@ info:
     url: https://opensource.org/licenses/MIT
 
 servers:
-  - url: https://www.ellieatwhl.co.uk/api
+  - url: https://www.ellieatwhl.co.uk/spurs-women/api
     description: Production server
 
 paths:
-  /spurs-women-news:
+  /news:
     get:
       tags:
         - News
@@ -87,7 +92,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /spurs-women-videos:
+  /videos:
     get:
       tags:
         - Videos

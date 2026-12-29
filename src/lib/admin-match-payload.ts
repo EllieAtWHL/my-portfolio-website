@@ -59,7 +59,7 @@ function orNull<T>(value: T | null | undefined): T | null {
 }
 
 /**
- * Builds the payload sent to /api/admin/matches when creating or updating a
+ * Builds the payload sent to /spurs-women/api/admin/matches when creating or updating a
  * match from the admin form. Preserves nulls for any blank score/stat field
  * instead of coercing them to 0.
  */

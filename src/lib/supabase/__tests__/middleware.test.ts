@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { createServerClient } from '@supabase/ssr';
 import type { NextRequest } from 'next/server';
 import { updateSession } from '../middleware';
@@ -35,6 +37,14 @@ function makeRequest(pathname: string, options: { method?: string; origin?: stri
     method,
     headers: new Headers(headerEntries),
   } as unknown as NextRequest;
+}
+
+function findRouteFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return findRouteFiles(full);
+    return entry.name === 'route.ts' ? [full] : [];
+  });
 }
 
 function mockUser(user: { email: string } | null) {
@@ -196,7 +206,7 @@ describe('updateSession', () => {
     expect(response.headers.get('location')).toBeNull();
   });
 
-  describe('/api/admin/* routes', () => {
+  describe('/spurs-women/api/admin/* routes', () => {
     // Body content on these NextResponse.json(...) responses isn't asserted:
     // whatwg-fetch's Response polyfill (used for jsdom in this Jest env) has no
     // `.body` stream getter, which NextResponse.json's `new NextResponse(response.body, response)`
@@ -205,7 +215,7 @@ describe('updateSession', () => {
     // and are what's actually verified below. See jest.setup.js's Response.json polyfill comment.
     it('returns 401 (not a redirect) for an unauthenticated request', async () => {
       mockUser(null);
-      const request = makeRequest('/api/admin/matches');
+      const request = makeRequest('/spurs-women/api/admin/matches');
 
       const response = await updateSession(request);
 
@@ -216,7 +226,7 @@ describe('updateSession', () => {
     it('returns 403 for an authenticated user who is not ADMIN_EMAIL', async () => {
       process.env.ADMIN_EMAIL = 'admin@example.com';
       mockUser({ email: 'someone-else@example.com' });
-      const request = makeRequest('/api/admin/matches');
+      const request = makeRequest('/spurs-women/api/admin/matches');
 
       const response = await updateSession(request);
 
@@ -227,7 +237,7 @@ describe('updateSession', () => {
     it('treats a missing ADMIN_EMAIL env var as forbidden for any authenticated user', async () => {
       delete process.env.ADMIN_EMAIL;
       mockUser({ email: 'admin@example.com' });
-      const request = makeRequest('/api/admin/matches');
+      const request = makeRequest('/spurs-women/api/admin/matches');
 
       const response = await updateSession(request);
 
@@ -237,7 +247,7 @@ describe('updateSession', () => {
     it('lets a GET from the correct admin through with no Origin header required', async () => {
       process.env.ADMIN_EMAIL = 'admin@example.com';
       mockUser({ email: 'admin@example.com' });
-      const request = makeRequest('/api/admin/matches', { method: 'GET' });
+      const request = makeRequest('/spurs-women/api/admin/matches', { method: 'GET' });
 
       const response = await updateSession(request);
 
@@ -247,7 +257,7 @@ describe('updateSession', () => {
     it('lets a same-origin POST from the correct admin through', async () => {
       process.env.ADMIN_EMAIL = 'admin@example.com';
       mockUser({ email: 'admin@example.com' });
-      const request = makeRequest('/api/admin/matches', {
+      const request = makeRequest('/spurs-women/api/admin/matches', {
         method: 'POST',
         origin: 'http://localhost',
       });
@@ -260,7 +270,7 @@ describe('updateSession', () => {
     it('rejects a POST with no Origin header as a CSRF guard, even from the correct admin', async () => {
       process.env.ADMIN_EMAIL = 'admin@example.com';
       mockUser({ email: 'admin@example.com' });
-      const request = makeRequest('/api/admin/matches', { method: 'POST' });
+      const request = makeRequest('/spurs-women/api/admin/matches', { method: 'POST' });
 
       const response = await updateSession(request);
 
@@ -270,7 +280,7 @@ describe('updateSession', () => {
     it('rejects a POST whose Origin does not match the request origin (cross-site forgery attempt)', async () => {
       process.env.ADMIN_EMAIL = 'admin@example.com';
       mockUser({ email: 'admin@example.com' });
-      const request = makeRequest('/api/admin/matches', {
+      const request = makeRequest('/spurs-women/api/admin/matches', {
         method: 'POST',
         origin: 'https://evil.example.com',
       });
@@ -280,10 +290,38 @@ describe('updateSession', () => {
       expect(response.status).toBe(403);
     });
 
+    // Every admin route handler on disk, as the URL it serves. Read from the
+    // filesystem rather than listed by hand, so a newly added route is
+    // covered without anyone remembering to add it here (WEB-255).
+    const adminRouteUrls = findRouteFiles(path.join(process.cwd(), 'src/app/spurs-women/api/admin')).map(
+      (file) => '/' + path.relative(path.join(process.cwd(), 'src/app'), path.dirname(file)).split(path.sep).join('/')
+    );
+
+    it('finds the admin route handlers to check', () => {
+      expect(adminRouteUrls).toEqual(expect.arrayContaining(['/spurs-women/api/admin/matches']));
+    });
+
+    it.each(adminRouteUrls)('guards %s: 401 for an unauthenticated request', async (url) => {
+      mockUser(null);
+
+      const response = await updateSession(makeRequest(url, { method: 'POST', origin: 'http://localhost' }));
+
+      expect(response.status).toBe(401);
+    });
+
+    it('guards a route that does not exist yet, so a new admin route is protected by its path alone', async () => {
+      mockUser(null);
+
+      const response = await updateSession(makeRequest('/spurs-women/api/admin/some-future-route/nested'));
+
+      expect(response.status).toBe(401);
+      expect(response.headers.get('location')).toBeNull();
+    });
+
     it.each(['PUT', 'DELETE', 'PATCH'])('applies the same Origin check to %s as it does to POST', async (method) => {
       process.env.ADMIN_EMAIL = 'admin@example.com';
       mockUser({ email: 'admin@example.com' });
-      const request = makeRequest('/api/admin/matches', { method });
+      const request = makeRequest('/spurs-women/api/admin/matches', { method });
 
       const response = await updateSession(request);
 

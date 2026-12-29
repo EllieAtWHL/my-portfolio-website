@@ -1,6 +1,6 @@
 // The validation rules for a player_stats row: the zod schema of its writable
 // columns and the cross-field checks. Shared by the admin player stats
-// service (src/lib/admin/services/player-stats.ts, used by /api/admin/* and
+// service (src/lib/admin/services/player-stats.ts, used by /spurs-women/api/admin/* and
 // the admin MCP tools) and scripts/apply-player-stats.js (WEB-260), so every
 // way a player_stats row is written applies the same rules.
 //

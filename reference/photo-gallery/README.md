@@ -310,7 +310,7 @@ uploaded, resized, and committed automatically:
    fine in any browser. JPEGs are recognised by their bytes, not the
    file's declared type, and one ImageDecoder can't handle (e.g. CMYK)
    falls back to the full-size decode.
-2. `POST /api/admin/photo-upload` (one request per photo - keeps each
+2. `POST /spurs-women/api/admin/photo-upload` (one request per photo - keeps each
    request well clear of serverless duration limits and isolates a failure
    to one photo) resizes/compresses it server-side with `sharp` (WebP, 82%
    quality, ≤2000px - the same settings as the desktop ImageMagick step)
@@ -319,7 +319,7 @@ uploaded, resized, and committed automatically:
    anything yet.
 3. Once every picked photo has settled (uploaded or given up after a
    retry), the browser sends the accumulated blobs to
-   `POST /api/admin/photo-upload/finalize` in a single request, which
+   `POST /spurs-women/api/admin/photo-upload/finalize` in a single request, which
    builds one tree, one commit, and moves `spurs-women-photo-gallery`'s
    `main` **once** - regardless of how many photos are in the album - then
    creates/updates the match's `media` "photo album" row with the folder

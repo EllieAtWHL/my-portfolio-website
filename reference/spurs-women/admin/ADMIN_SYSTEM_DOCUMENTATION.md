@@ -16,7 +16,7 @@ The admin system provides a web-based interface for managing Spurs Women's footb
    - Authentication via Supabase Auth
    - Pagination for data tables, via the generic `useSearchPagination` hook
 
-2. **API Routes** (`src/app/api/admin/*/route.ts`)
+2. **API Routes** (`src/app/spurs-women/api/admin/*/route.ts`)
    - Next.js API routes for server-side operations
    - Authentication and authorization checks
    - Supabase service role client for admin operations (bypasses RLS)
@@ -65,7 +65,7 @@ Signing in brings you back to the page you were trying to reach (WEB-322):
 ### Authorization
 - Admin access restricted to a single email address
 - Configured via `ADMIN_EMAIL` environment variable. It's server-only (no `NEXT_PUBLIC_` prefix), so any check against it must run on the server: the profile page is a server component for that reason
-- Enforced centrally for every `/api/admin/*` request in `src/lib/supabase/middleware.ts#updateSession` - not per-route-handler. Individual route handlers under `src/app/api/admin/*/route.ts` don't check auth themselves; they can assume the request already passed the check below and just call the shared `supabaseAdmin` client from `@/lib/admin-api`. This was previously duplicated in every route handler (~30+ copies of the same block), which is exactly how two routes shipped without it before WEB-70 - centralizing it means a new admin route can't ship unprotected by omission.
+- Enforced centrally for every `/spurs-women/api/admin/*` request in `src/lib/supabase/middleware.ts#updateSession` - not per-route-handler. Individual route handlers under `src/app/spurs-women/api/admin/*/route.ts` don't check auth themselves; they can assume the request already passed the check below and just call the shared `supabaseAdmin` client from `@/lib/admin-api`. This was previously duplicated in every route handler (~30+ copies of the same block), which is exactly how two routes shipped without it before WEB-70 - centralizing it means a new admin route can't ship unprotected by omission.
 
 ```typescript
 if (!user) {
@@ -80,11 +80,11 @@ if (!adminEmail || user.email !== adminEmail) {
 
 ### CSRF protection
 
-Also enforced in `updateSession` for the same `/api/admin/*` requests: non-GET/HEAD requests are rejected unless their `Origin` header matches the app's own origin. These routes authenticate via cookies, which browsers attach automatically even to cross-site requests, so this Origin check is what actually blocks cross-site form/fetch forgery - the `ADMIN_EMAIL` check alone doesn't, since a forged request would carry the legitimate admin's cookies.
+Also enforced in `updateSession` for the same `/spurs-women/api/admin/*` requests: non-GET/HEAD requests are rejected unless their `Origin` header matches the app's own origin. These routes authenticate via cookies, which browsers attach automatically even to cross-site requests, so this Origin check is what actually blocks cross-site form/fetch forgery - the `ADMIN_EMAIL` check alone doesn't, since a forged request would carry the legitimate admin's cookies.
 
 ### Rate limiting
 
-`/api/admin/*` requests are also capped (120 requests/minute per IP, see `src/lib/rate-limit.ts`) purely to stop a runaway script or buggy client-side loop from hammering the database - generous enough not to affect normal single-admin usage. It's an in-memory, per-instance, best-effort limiter (no Redis/KV in this app's infra), so it resets on cold start rather than being globally consistent.
+`/spurs-women/api/admin/*` requests are also capped (120 requests/minute per IP, see `src/lib/rate-limit.ts`) purely to stop a runaway script or buggy client-side loop from hammering the database - generous enough not to affect normal single-admin usage. It's an in-memory, per-instance, best-effort limiter (no Redis/KV in this app's infra), so it resets on cold start rather than being globally consistent.
 
 ## Data Entities
 
@@ -248,7 +248,7 @@ constraint, and index, not just the ones the admin UI touches - see
 
 ## API Routes
 
-The centralized middleware described above protects every `/api/admin/*` route for every method, including `GET` - there are no unauthenticated admin endpoints. (An earlier version of this doc described several `GET` routes, e.g. teams/players/stadiums, as not requiring authentication because they're used to populate dropdowns; that stopped being true once auth was centralized in `updateSession` - it now runs before any route handler, regardless of method.)
+The centralized middleware described above protects every `/spurs-women/api/admin/*` route for every method, including `GET` - there are no unauthenticated admin endpoints. (An earlier version of this doc described several `GET` routes, e.g. teams/players/stadiums, as not requiring authentication because they're used to populate dropdowns; that stopped being true once auth was centralized in `updateSession` - it now runs before any route handler, regardless of method.)
 
 All entity routes below also implement `PUT` (update by `id`) and `DELETE` (delete by `id`), both requiring authentication and admin authorization, except Seasons/Competitions (read-only, see bottom).
 
@@ -258,10 +258,10 @@ The `GET`s behind a record's "Related Records" tab take an optional id filter, s
 
 | Endpoint | Filter parameters |
 | --- | --- |
-| `/api/admin/stadium-names` | `stadium_id` |
-| `/api/admin/player-stats` | `player_id`, `match_id` |
-| `/api/admin/player-history` | `player_id` |
-| `/api/admin/media` | `match_id` |
+| `/spurs-women/api/admin/stadium-names` | `stadium_id` |
+| `/spurs-women/api/admin/player-stats` | `player_id`, `match_id` |
+| `/spurs-women/api/admin/player-history` | `player_id` |
+| `/spurs-women/api/admin/media` | `match_id` |
 
 - Without a filter parameter the `GET` returns the whole table, as before. The page's initial load still needs the whole of `stadium-names` to resolve match stadium names.
 - Each filter must be a single uuid. A blank, malformed or repeated one gets a 400 `{ error: '<param> must be a single valid id', code: 'VALIDATION_ERROR' }` instead of the whole table. Other query parameters are ignored.
@@ -302,7 +302,7 @@ Cross-field rules:
 Every stored row passed all of these when they were introduced (checked against the full database on 2026-11-27), so none blocks editing existing data.
 
 ### Matches API
-**Endpoint**: `/api/admin/matches`
+**Endpoint**: `/spurs-women/api/admin/matches`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new match
@@ -321,7 +321,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires authentication and admin authorization
 
 ### Media API
-**Endpoint**: `/api/admin/media`
+**Endpoint**: `/spurs-women/api/admin/media`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new media entry
@@ -338,7 +338,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires authentication and admin authorization
 
 ### Teams API
-**Endpoint**: `/api/admin/teams`
+**Endpoint**: `/spurs-women/api/admin/teams`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new team
@@ -347,14 +347,14 @@ Every stored row passed all of these when they were introduced (checked against 
 - Returns created team data
 
 **GET** - Fetch all teams
-- Requires authentication and admin authorization (used for dropdowns in the admin UI, but still gated like every other `/api/admin/*` route)
+- Requires authentication and admin authorization (used for dropdowns in the admin UI, but still gated like every other `/spurs-women/api/admin/*` route)
 - Returns teams ordered by name
 
 **PUT** / **DELETE** - Update / delete a team by `id`
 - Requires authentication and admin authorization
 
 ### Players API
-**Endpoint**: `/api/admin/players`
+**Endpoint**: `/spurs-women/api/admin/players`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new player
@@ -363,14 +363,14 @@ Every stored row passed all of these when they were introduced (checked against 
 - Returns created player data
 
 **GET** - Fetch all players
-- Requires authentication and admin authorization (used for dropdowns in the admin UI, but still gated like every other `/api/admin/*` route)
+- Requires authentication and admin authorization (used for dropdowns in the admin UI, but still gated like every other `/spurs-women/api/admin/*` route)
 - Returns players ordered by last name
 
 **PUT** / **DELETE** - Update / delete a player by `id`
 - Requires authentication and admin authorization
 
 ### Player Stats API
-**Endpoint**: `/api/admin/player-stats`
+**Endpoint**: `/spurs-women/api/admin/player-stats`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create or update player stats
@@ -387,7 +387,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires authentication and admin authorization
 
 ### Player History API
-**Endpoint**: `/api/admin/player-history`
+**Endpoint**: `/spurs-women/api/admin/player-history`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new player history entry
@@ -403,7 +403,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Requires authentication and admin authorization
 
 ### Stadiums API
-**Endpoint**: `/api/admin/stadia`
+**Endpoint**: `/spurs-women/api/admin/stadia`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new stadium
@@ -412,7 +412,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - Returns created stadium data
 
 **GET** - Fetch all stadiums
-- Requires authentication and admin authorization (used for dropdowns in the admin UI, but still gated like every other `/api/admin/*` route)
+- Requires authentication and admin authorization (used for dropdowns in the admin UI, but still gated like every other `/spurs-women/api/admin/*` route)
 - Returns stadiums ordered by name
 
 **PUT** / **DELETE** - Update / delete a stadium by `id`
@@ -420,7 +420,7 @@ Every stored row passed all of these when they were introduced (checked against 
 - `PUT` refuses to set `spurs_women` to false on a ground with matches, with an error the admin form shows
 
 ### Stadium Names API
-**Endpoint**: `/api/admin/stadium-names`
+**Endpoint**: `/spurs-women/api/admin/stadium-names`
 **Methods**: GET, POST, PUT, DELETE
 
 **POST** - Create a new stadium name entry
@@ -436,21 +436,21 @@ Every stored row passed all of these when they were introduced (checked against 
 - `PUT` was missing until WEB-83, so editing a stadium name in the admin UI always failed
 
 ### Seasons API
-**Endpoint**: `/api/admin/seasons`
+**Endpoint**: `/spurs-women/api/admin/seasons`
 **Methods**: GET only
 
 **GET** - Fetch all seasons (used for dropdowns)
 - Requires authentication and admin authorization
 
 ### Competitions API
-**Endpoint**: `/api/admin/competitions`
+**Endpoint**: `/spurs-women/api/admin/competitions`
 **Methods**: GET only
 
 **GET** - Fetch all competitions (used for dropdowns)
 - Requires authentication and admin authorization
 
 ### Cache API
-**Endpoint**: `/api/admin/cache/revalidate`
+**Endpoint**: `/spurs-women/api/admin/cache/revalidate`
 **Methods**: POST
 
 **POST** - Invalidate all data-layer cache tags via `revalidateAllCache()` (WEB-132's "Invalidate Cache" admin button)
@@ -458,11 +458,11 @@ Every stored row passed all of these when they were introduced (checked against 
 - Returns the list of revalidated tags
 
 ### Photo Upload API
-**Endpoints**: `/api/admin/photo-upload`, `/api/admin/photo-upload/finalize`
+**Endpoints**: `/spurs-women/api/admin/photo-upload`, `/spurs-women/api/admin/photo-upload/finalize`
 **Methods**: POST
 
-The mobile photo-album upload flow added in WEB-149 (built on the WEB-148 spike) - see "Adding photos from a phone" in `reference/photo-gallery/README.md` for the full picture. `/api/admin/photo-upload` resizes/compresses one photo and creates a git blob for it (one photo per request by design, to stay clear of serverless duration limits and isolate per-photo failures); `/api/admin/photo-upload/finalize` is the single point where a whole batch is pushed to the gallery repo and the match's `media` row is upserted, so an N-photo album triggers the gallery repo's manifest-regeneration webhook once, not N times.
-- Both require authentication and admin authorization (via the same centralized `/api/admin/*` middleware)
+The mobile photo-album upload flow added in WEB-149 (built on the WEB-148 spike) - see "Adding photos from a phone" in `reference/photo-gallery/README.md` for the full picture. `/spurs-women/api/admin/photo-upload` resizes/compresses one photo and creates a git blob for it (one photo per request by design, to stay clear of serverless duration limits and isolate per-photo failures); `/spurs-women/api/admin/photo-upload/finalize` is the single point where a whole batch is pushed to the gallery repo and the match's `media` row is upserted, so an N-photo album triggers the gallery repo's manifest-regeneration webhook once, not N times.
+- Both require authentication and admin authorization (via the same centralized `/spurs-women/api/admin/*` middleware)
 - Node.js runtime (not Edge) - `sharp`'s native bindings require it
 
 ## Admin UI Features
@@ -577,7 +577,7 @@ Required environment variables:
 
 ## Database Schema Notes
 
-1. **Stadium Table Name**: The stadium table is named `stadia` (plural) in the database. The code queries `stadia` consistently (`src/lib/data/stadiums.ts`, `src/lib/data/query-builders.ts`, `src/app/api/admin/stadia/route.ts`) - there's no fallback to `stadiums`/`stadium` table names.
+1. **Stadium Table Name**: The stadium table is named `stadia` (plural) in the database. The code queries `stadia` consistently (`src/lib/data/stadiums.ts`, `src/lib/data/query-builders.ts`, `src/app/spurs-women/api/admin/stadia/route.ts`) - there's no fallback to `stadiums`/`stadium` table names.
 
 2. **ID Types**: Every entity uses UUID string IDs except teams, which use serial integer IDs.
 

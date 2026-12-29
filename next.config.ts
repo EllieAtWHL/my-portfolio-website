@@ -78,7 +78,7 @@ const LOCALHOST = [{ type: 'host' as const, value: 'localhost' }];
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  // sharp (src/app/api/admin/photo-upload/route.ts, WEB-148) ships a
+  // sharp (src/app/spurs-women/api/admin/photo-upload/route.ts, WEB-148) ships a
   // platform-specific native binary. Without this, Next's serverless bundler
   // can mis-trace/exclude that binary for the Vercel Lambda's target platform,
   // so the function crashes at import time before our route handler's own
@@ -96,18 +96,18 @@ const nextConfig: NextConfig = {
   // itself), so both need to be force-included.
   //
   // Scoped to the one route that runs sharp in a function, and to the Linux
-  // x64 (glibc) packages Vercel's functions run on (WEB-340): a "/api/**/*"
+  // x64 (glibc) packages Vercel's functions run on (WEB-340): an "/api/**/*"
   // key with all of @img put ~84 MB into every API route and filled the free
   // plan's Function Storage. The talk QR PNG route also uses sharp, but it's
   // force-static, so sharp only runs at build time there. On a non-Linux
   // machine the @img patterns match nothing, which is expected.
   //
   // The key ends in /route on purpose: Turbopack matches keys as substrings,
-  // so a bare "/api/admin/photo-upload" also matched .../finalize (which
+  // so a bare ".../api/admin/photo-upload" also matched .../finalize (which
   // doesn't use sharp), and outputFileTracingExcludes can't take an included
   // file back out. Checked against the build's .nft.json trace files.
   outputFileTracingIncludes: {
-    '/api/admin/photo-upload/route': [
+    '/spurs-women/api/admin/photo-upload/route': [
       './node_modules/sharp/**/*',
       // Plain JS, required by sharp at load time (tiny, so forced too).
       './node_modules/@img/colour/**/*',
@@ -193,7 +193,21 @@ const nextConfig: NextConfig = {
     // prefixes get their own entries and the wildcards use :path+ (not
     // :path*): on Vercel an empty :path* left a trailing slash on the
     // destination, costing a second redirect hop (WEB-236).
+    //
+    // The API moved from /api/* into /spurs-women/api/* (WEB-255, decision
+    // 0025). Its public and cache-revalidate URLs are published and called by
+    // scripts, so they redirect permanently: 308 keeps the method and body, so
+    // a POST to the old revalidate URL still works. These must stay redirects,
+    // never rewrites: middleware runs before rewrites, so it would see the old
+    // path and skip the admin guard. That's also why the old /api/admin/*
+    // paths get nothing and just 404 - only the site's own admin page called
+    // them.
     return [
+      { source: '/api/spurs-women-news', destination: '/spurs-women/api/news', permanent: true },
+      { source: '/api/spurs-women-videos', destination: '/spurs-women/api/videos', permanent: true },
+      { source: '/api/podcasts', destination: '/spurs-women/api/podcasts', permanent: true },
+      { source: '/api/seasons', destination: '/spurs-women/api/seasons', permanent: true },
+      { source: '/api/cache/:path+', destination: '/spurs-women/api/cache/:path+', permanent: true },
       { source: '/bobbin', destination: '/bobbin/play', permanent: false },
       { source: '/salesforce-orgs', destination: '/salesforce/free-and-trial-orgs', permanent: true },
       {

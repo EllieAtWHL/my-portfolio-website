@@ -59,10 +59,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Protect admin API routes. Centralized here (rather than duplicated per
-  // route handler) so a new /api/admin/* route can't ship without auth by
+  // route handler) so a new /spurs-women/api/admin/* route can't ship without auth by
   // omission - that's exactly how two routes ended up unprotected before
   // (see WEB-70 security audit).
-  if (request.nextUrl.pathname.startsWith('/api/admin')) {
+  if (request.nextUrl.pathname.startsWith('/spurs-women/api/admin')) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

@@ -108,13 +108,13 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
 
         let response;
         if (isTeamEditMode && editingTeamId) {
-          response = await fetch('/api/admin/teams', {
+          response = await fetch('/spurs-women/api/admin/teams', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: editingTeamId, ...payload }),
           });
         } else {
-          response = await fetch('/api/admin/teams', {
+          response = await fetch('/spurs-women/api/admin/teams', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -132,7 +132,7 @@ export function useTeamsAdmin({ teams, setTeams, setLoading, showMessage }: UseT
         handleCancelEditTeam();
 
         try {
-          const teamsResponse = await fetch('/api/admin/teams');
+          const teamsResponse = await fetch('/spurs-women/api/admin/teams');
           const teamsResult = await teamsResponse.json();
           if (teamsResult.data) setTeams(teamsResult.data as Team[]);
         } catch (error) {

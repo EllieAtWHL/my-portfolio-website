@@ -11,7 +11,7 @@ jest.mock('@/lib/admin-api', () => ({
 }));
 
 const request = (body: string) =>
-  new Request('http://localhost/api/admin/matches', { method: 'POST', body }) as unknown as NextRequest;
+  new Request('http://localhost/spurs-women/api/admin/matches', { method: 'POST', body }) as unknown as NextRequest;
 
 describe('adminWriteRoute', () => {
   it('passes the parsed body to the service and returns its data and warnings', async () => {
@@ -59,7 +59,7 @@ describe('adminWriteRoute', () => {
 describe('parseIdFilters (WEB-380)', () => {
   const PLAYER = '0b6a3b9e-6f1c-4c55-9d43-2f1f3c1f8a01';
   const MATCH = '7d2f8c4a-1e3b-4a6d-8b9c-0e5f4a3b2c1d';
-  const get = (query: string) => new Request(`http://localhost/api/admin/player-stats${query}`);
+  const get = (query: string) => new Request(`http://localhost/spurs-women/api/admin/player-stats${query}`);
 
   it('returns no filters without a filter parameter, so the GET returns the whole table', () => {
     expect(parseIdFilters(get(''), ['player_id', 'match_id'])).toEqual({ filters: {} });

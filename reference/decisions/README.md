@@ -54,7 +54,7 @@ number in the index below, and add a row to the index.
 | [0013](./0013-relatedlist-not-merged-into-datatable.md) | `RelatedList` stays separate from `DataTable` | Accepted |
 | [0014](./0014-automated-testing-is-mandatory.md) | Automated testing is mandatory for new code | Accepted |
 | [0015](./0015-player-retirement-as-a-players-column.md) | Player retirement is a `players.retired_on` column, not a history row | Accepted |
-| [0016](./0016-admin-components-nested-under-spurs-women.md) | Admin components live under `components/spurs-women/`; admin hooks, lib, types and API routes stay top-level | Accepted |
+| [0016](./0016-admin-components-nested-under-spurs-women.md) | Admin components live under `components/spurs-women/`; admin hooks, lib and types stay top-level | Accepted (API routes part superseded by 0025) |
 | [0017](./0017-single-destination-cards-are-one-link.md) | A card with one destination is one link across the whole card | Accepted |
 | [0018](./0018-prettier-for-code-formatting.md) | Prettier formats the code, and CI checks it | Accepted |
 | [0019](./0019-jsdom-override-for-jest.md) | Jest's jsdom is overridden to 29.1.1 until jest-environment-jsdom ships a patched one | Accepted |
@@ -63,3 +63,4 @@ number in the index below, and add a row to the index.
 | [0022](./0022-one-look-colours-differ.md) | One look across the site, Spurs Women and the games, with only colours differing; flat three-level buttons, one forest green in both modes, slim navbar | Accepted |
 | [0023](./0023-spurs-women-share-cards.md) | Spurs Women share cards are generated, text-only images | Accepted |
 | [0024](./0024-no-instagram-feed-on-spurs-women-home.md) | No Instagram feed on the Spurs Women home page, just links to the official accounts | Accepted |
+| [0025](./0025-api-routes-under-spurs-women.md) | The API lives under `/spurs-women/api`, and old URLs redirect rather than rewrite | Accepted |

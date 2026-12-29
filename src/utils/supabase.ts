@@ -12,7 +12,7 @@ if (!supabaseUrl || !supabaseKey) {
 // Anon-key client - safe to bundle into client components (see cache-utils.ts's
 // createCachedFunction, which several data-layer modules use to call straight
 // through to this client in the browser). The service-role admin client lives
-// separately in @/lib/admin-api, imported only by /api/admin/* route handlers -
+// separately in @/lib/admin-api, imported only by /spurs-women/api/admin/* route handlers -
 // this file used to also export its own supabaseAdmin, but it had no callers
 // (every admin route already used @/lib/admin-api's) and, being a sibling
 // export in this same module, was creating a second GoTrueClient instance

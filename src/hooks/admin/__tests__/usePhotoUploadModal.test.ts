@@ -46,7 +46,7 @@ function mockFetchRouter(uploadResponses: Response[], finalizeResponses: Respons
   let uploadIndex = 0;
   let finalizeIndex = 0;
   global.fetch = jest.fn((url: string) => {
-    if (url === '/api/admin/photo-upload/finalize') {
+    if (url === '/spurs-women/api/admin/photo-upload/finalize') {
       return Promise.resolve(finalizeResponses[Math.min(finalizeIndex++, finalizeResponses.length - 1)]);
     }
     return Promise.resolve(uploadResponses[Math.min(uploadIndex++, uploadResponses.length - 1)]);
@@ -195,9 +195,12 @@ describe('usePhotoUploadModal', () => {
     });
 
     expect(result.current.photoQueue[0].optimisedSizeBytes).toBe(1234);
-    expect(global.fetch).toHaveBeenCalledWith('/api/admin/photo-upload', expect.objectContaining({ method: 'POST' }));
     expect(global.fetch).toHaveBeenCalledWith(
-      '/api/admin/photo-upload/finalize',
+      '/spurs-women/api/admin/photo-upload',
+      expect.objectContaining({ method: 'POST' })
+    );
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/spurs-women/api/admin/photo-upload/finalize',
       expect.objectContaining({ method: 'POST' })
     );
     expect(refreshRelatedMedia).toHaveBeenCalled();
@@ -234,7 +237,7 @@ describe('usePhotoUploadModal', () => {
     });
 
     const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(
-      ([url]) => url === '/api/admin/photo-upload/finalize'
+      ([url]) => url === '/spurs-women/api/admin/photo-upload/finalize'
     );
     expect(finalizeCalls).toHaveLength(1);
     const finalizeBody = JSON.parse(finalizeCalls[0][1].body);
@@ -273,7 +276,7 @@ describe('usePhotoUploadModal', () => {
     let releaseSecondRead: (file: File) => void = () => {};
     let uploadCall = 0;
     global.fetch = jest.fn((url: string) => {
-      if (url === '/api/admin/photo-upload/finalize') return Promise.resolve(finalizeSuccess());
+      if (url === '/spurs-women/api/admin/photo-upload/finalize') return Promise.resolve(finalizeSuccess());
       uploadCall += 1;
       if (uploadCall === 1)
         return new Promise<Response>((resolve) => {
@@ -312,7 +315,7 @@ describe('usePhotoUploadModal', () => {
     });
     await waitFor(() => expect(result.current.photoQueue[0].status).toBe('done'));
     expect(
-      (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/admin/photo-upload/finalize')
+      (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/spurs-women/api/admin/photo-upload/finalize')
     ).toHaveLength(0);
 
     await act(async () => {
@@ -323,7 +326,7 @@ describe('usePhotoUploadModal', () => {
     });
 
     const finalizeCalls = (global.fetch as jest.Mock).mock.calls.filter(
-      ([url]) => url === '/api/admin/photo-upload/finalize'
+      ([url]) => url === '/spurs-women/api/admin/photo-upload/finalize'
     );
     expect(finalizeCalls).toHaveLength(1);
     expect(JSON.parse(finalizeCalls[0][1].body).blobs).toEqual([
@@ -486,7 +489,7 @@ describe('usePhotoUploadModal', () => {
 
     expect(result.current.photoQueue[0].error).toContain('boom again');
     // Nothing succeeded, so finalize should never have been called.
-    expect(global.fetch).not.toHaveBeenCalledWith('/api/admin/photo-upload/finalize', expect.anything());
+    expect(global.fetch).not.toHaveBeenCalledWith('/spurs-women/api/admin/photo-upload/finalize', expect.anything());
   });
 
   it('includes compression-fallback diagnostics in the error when a "Failed to fetch" never reaches the server', async () => {
