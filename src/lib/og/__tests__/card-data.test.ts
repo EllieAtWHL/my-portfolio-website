@@ -301,16 +301,22 @@ describe('isAtTottenham', () => {
     expect(isAtTottenham({ history: [loan, spursRow()] }, NOW)).toBe(true);
   });
 
-  it('is false once her Tottenham rows have ended, or with only other clubs', () => {
+  it('is false once her Tottenham rows have ended', () => {
     expect(isAtTottenham({ history: [spursRow({ left_on: '2024-05-15' })] }, NOW)).toBe(false);
-    expect(isAtTottenham({ history: [{ ...spursRow(), team: { id: 9, name: 'Brighton' } }] }, NOW)).toBe(false);
+    const laterClub = { ...spursRow(), team: { id: 9, name: 'Brighton' }, joined_on: '2024-07-01' };
+    expect(
+      isAtTottenham({ history: [laterClub, spursRow({ joined_on: '2020-07-01', left_on: '2024-05-15' })] }, NOW)
+    ).toBe(false);
   });
 
-  it('is false for a Tottenham spell that has not started yet', () => {
-    expect(isAtTottenham({ history: [spursRow({ joined_on: '2027-01-15' })] }, NOW)).toBe(false);
+  // Never "former" for someone who hasn't played for Spurs yet.
+  it('is null for an announced signing whose Tottenham spell has not started', () => {
+    const previousClub = { ...spursRow(), team: { id: 9, name: 'Brighton' }, joined_on: '2023-07-01' };
+    expect(isAtTottenham({ history: [previousClub, spursRow({ joined_on: '2027-01-15' })] }, NOW)).toBeNull();
   });
 
-  it('is null with no history on record, so the card does not guess', () => {
+  it('is null with only other clubs, or no history, on record', () => {
+    expect(isAtTottenham({ history: [{ ...spursRow(), team: { id: 9, name: 'Brighton' } }] }, NOW)).toBeNull();
     expect(isAtTottenham({ history: [] }, NOW)).toBeNull();
     expect(isAtTottenham({}, NOW)).toBeNull();
   });

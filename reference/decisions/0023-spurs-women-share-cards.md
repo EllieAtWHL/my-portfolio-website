@@ -25,9 +25,10 @@ image per page made from the page's own data.
   (the `LegacyNumberBadge` shape, not the crest); a player with no current
   squad number gets a large shield in its place. Then her name with her flag,
   position and country, and "Tottenham Hotspur Women" or "Former Tottenham
-  Hotspur Women player". She's former once her club history has no ongoing
-  Tottenham row, so a Spurs player out on loan is still current. With no
-  history on record the card says "Tottenham Hotspur Women" rather than guess.
+  Hotspur Women player". She's former once every Tottenham spell that has
+  started has ended, so a Spurs player out on loan is still current. With no
+  Tottenham spell started (an announced signing, or history listing only
+  other clubs) the card says "Tottenham Hotspur Women" rather than guess.
   It never says "Retired": Ellie found that made the line too long.
 - **Each route has its own `opengraph-image.tsx`**, a few lines that call the
   shared builders in `src/lib/og/`, rather than one image route taking a title

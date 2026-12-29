@@ -174,18 +174,18 @@ export function splitNationality(nationality: string | null | undefined): {
 }
 
 /**
- * Whether she's at Tottenham now: an ongoing Tottenham row in her club
- * history, so a Spurs player out on loan still counts. null when there's no
- * history on record, so the card doesn't guess.
+ * Whether she's at Tottenham now: true with an ongoing Tottenham row in her
+ * club history (so a Spurs player out on loan still counts), false once every
+ * Tottenham spell that has started has ended. null when no Tottenham row has
+ * started - an announced signing, or history that lists only other clubs - so
+ * the card never calls someone a former player who hasn't played for Spurs.
  */
 export function isAtTottenham(player: Pick<Player, 'history'>, now: Date = new Date()): boolean | null {
-  if (!player.history?.length) return null;
-  return player.history.some(
-    (row) =>
-      row.team?.id === TOTTENHAM_TEAM_ID &&
-      (!row.joined_on || new Date(row.joined_on) <= now) &&
-      (!row.left_on || new Date(row.left_on) > now)
+  const started = (player.history ?? []).filter(
+    (row) => row.team?.id === TOTTENHAM_TEAM_ID && (!row.joined_on || new Date(row.joined_on) <= now)
   );
+  if (!started.length) return null;
+  return started.some((row) => !row.left_on || new Date(row.left_on) > now);
 }
 
 export function playerCardData(player: Player, now: Date = new Date()): PlayerCardData {
