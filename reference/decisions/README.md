@@ -62,3 +62,4 @@ number in the index below, and add a row to the index.
 | [0021](./0021-pr-labels-from-a-rules-module.md) | PR labels come from a tested rules module, not actions/labeler | Accepted |
 | [0022](./0022-one-look-colours-differ.md) | One look across the site, Spurs Women and the games, with only colours differing; flat three-level buttons, one forest green in both modes, slim navbar | Accepted |
 | [0023](./0023-spurs-women-share-cards.md) | Spurs Women share cards are generated, text-only images | Accepted |
+| [0024](./0024-no-instagram-feed-on-spurs-women-home.md) | No Instagram feed on the Spurs Women home page, just links to the official accounts | Accepted |
