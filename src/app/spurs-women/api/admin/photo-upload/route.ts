@@ -6,7 +6,7 @@ import { createBlob } from '@/lib/photo-gallery-github';
 // WEB-149: the real mobile upload feature, built on the WEB-148 spike's
 // proven resize+commit mechanism (see
 // reference/photo-gallery/README.md ("Adding photos from a phone")). Auth/CSRF/rate-limit
-// are already enforced for every /api/admin/* route in
+// are already enforced for every /spurs-women/api/admin/* route in
 // src/lib/supabase/middleware.ts - this route adds nothing on top of that.
 //
 // One photo per request by design (per WEB-148/WEB-149 findings): keeps
@@ -18,7 +18,7 @@ import { createBlob } from '@/lib/photo-gallery-github';
 // This route only resizes/compresses the photo and creates a git blob for
 // it - it does NOT push to the gallery repo's `main` or touch the `media`
 // row. That happens once for the whole batch in
-// /api/admin/photo-upload/finalize, so an album of N photos triggers the
+// /spurs-women/api/admin/photo-upload/finalize, so an album of N photos triggers the
 // gallery repo's manifest-regeneration webhook exactly once, not N times
 // (seeing N of those in a row was what caused a pile-up of near-duplicate
 // auto-merging PRs and congested CI/Vercel during WEB-149 testing).

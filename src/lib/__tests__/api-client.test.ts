@@ -29,7 +29,7 @@ describe('API Client Utils', () => {
 
       const result = await callAdminApi('test-endpoint', 'POST', { name: 'Test' });
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/test-endpoint', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/test-endpoint', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -44,7 +44,7 @@ describe('API Client Utils', () => {
 
       await callAdminApi('player-stats', 'GET', undefined, { player_id: 'abc', note: 'a b&c' });
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/player-stats?player_id=abc&note=a+b%26c', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/player-stats?player_id=abc&note=a+b%26c', {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         body: undefined,
@@ -56,7 +56,7 @@ describe('API Client Utils', () => {
 
       await callAdminApi('player-stats', 'GET', undefined, {});
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/player-stats', expect.anything());
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/player-stats', expect.anything());
     });
 
     it('should call GET endpoint successfully', async () => {
@@ -68,7 +68,7 @@ describe('API Client Utils', () => {
 
       const result = await callAdminApi('test-endpoint', 'GET');
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/test-endpoint', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/test-endpoint', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -114,7 +114,7 @@ describe('API Client Utils', () => {
 
       await callAdminApi('test-endpoint', 'GET');
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/test-endpoint', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/test-endpoint', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -132,7 +132,7 @@ describe('API Client Utils', () => {
 
       await callAdminApi('test-endpoint', 'POST', { name: 'Test' });
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/test-endpoint', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/test-endpoint', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -165,14 +165,14 @@ describe('API Client Utils', () => {
 
       await createEntityAndReload('test-endpoint', { name: 'Test' }, 'reload-endpoint', setDataMock);
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/test-endpoint', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/test-endpoint', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ name: 'Test' }),
       });
-      expect(fetchMock).toHaveBeenCalledWith('/api/admin/reload-endpoint', {
+      expect(fetchMock).toHaveBeenCalledWith('/spurs-women/api/admin/reload-endpoint', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

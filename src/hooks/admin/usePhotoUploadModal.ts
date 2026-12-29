@@ -47,7 +47,7 @@ interface UsePhotoUploadModalArgs {
 /**
  * Manages the "upload match photos from this device" flow: a queue of
  * picked photos, each compressed client-side then POSTed individually to
- * /api/admin/photo-upload (one request per photo - see WEB-148/WEB-149
+ * /spurs-women/api/admin/photo-upload (one request per photo - see WEB-148/WEB-149
  * findings in reference/photo-gallery/README.md ("Adding photos from a phone") on why this
  * is per-photo rather than one batched request). Photos are processed
  * sequentially so a dropped connection only affects the one in flight, and
@@ -65,7 +65,7 @@ interface UsePhotoUploadModalArgs {
  * Each per-photo request only resizes the photo and creates a git blob -
  * it does not push to the gallery repo. Once every queued photo has
  * settled, finalizeBatch sends the accumulated blobs to
- * /api/admin/photo-upload/finalize in one request, which is the only place
+ * /spurs-women/api/admin/photo-upload/finalize in one request, which is the only place
  * that actually commits+pushes - so an album of many photos triggers the
  * gallery repo's manifest webhook once, not once per photo (see WEB-149:
  * one-push-per-photo caused a pile-up of near-duplicate auto-merging PRs
@@ -205,7 +205,7 @@ export function usePhotoUploadModal({
       body.append('photo', compressed, item.name);
       body.append('matchId', editingMatchId as string);
 
-      const response = await fetch('/api/admin/photo-upload', { method: 'POST', body });
+      const response = await fetch('/spurs-women/api/admin/photo-upload', { method: 'POST', body });
       const result = await response.json();
 
       if (!response.ok) {
@@ -282,7 +282,7 @@ export function usePhotoUploadModal({
 
     try {
       await withOneAutoRetry(async () => {
-        const response = await fetch('/api/admin/photo-upload/finalize', {
+        const response = await fetch('/spurs-women/api/admin/photo-upload/finalize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

@@ -13,7 +13,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 // duplicating a row across that page boundary. Each call site's own ordering (e.g.
 // created_at + id) only makes a *single* read's row order deterministic; it doesn't
 // make separate sequential reads consistent with each other. Accepted here rather
-// than switching to keyset pagination, given every /api/admin/* route this feeds is
+// than switching to keyset pagination, given every /spurs-women/api/admin/* route this feeds is
 // restricted to the single ADMIN_EMAIL account, making the write-during-read window
 // this needs already-in-flight concurrent admin requests, not just concurrent users.
 export async function fetchAllPaginated<T>(

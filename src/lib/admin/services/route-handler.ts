@@ -7,7 +7,7 @@ import { uuid } from './schema-helpers';
 type AdminWriteService = (input: unknown) => Promise<ServiceResult>;
 
 /**
- * Wraps an admin write service as a route handler, so every /api/admin/*
+ * Wraps an admin write service as a route handler, so every /spurs-women/api/admin/*
  * POST/PUT/DELETE answers the same way:
  *
  * - 200 `{ data, message, success, warnings }` on success
@@ -44,7 +44,7 @@ export function adminWriteRoute(service: AdminWriteService, successMessage: stri
 
 /**
  * Reads the optional id filters an admin GET accepts, e.g.
- * `GET /api/admin/player-stats?player_id=<uuid>`, so opening a record fetches
+ * `GET /spurs-women/api/admin/player-stats?player_id=<uuid>`, so opening a record fetches
  * only its related rows rather than the whole table (WEB-380). `columns` are
  * the uuid columns the route may be filtered on; each is also the query
  * parameter's name. The filters come back as `{ column: id }` for the

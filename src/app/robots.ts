@@ -11,6 +11,8 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       disallow: [
+        // The API (WEB-255), plus /api/ where its old URLs redirect from.
+        '/spurs-women/api/',
         '/api/',
         // The MCP server (WEB-249): an API endpoint, not a page, despite
         // living in the /spurs-women tree.

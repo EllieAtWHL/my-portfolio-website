@@ -204,11 +204,11 @@ beforeEach(() => {
   global.fetch = jest.fn(async (url: string, options?: { method?: string }) => {
     const method = options?.method || 'GET';
     if (method === 'GET') {
-      if (url.includes('/api/admin/teams'))
+      if (url.includes('/spurs-women/api/admin/teams'))
         return { ok: true, json: async () => ({ data: [mockTeam, mockOpponentTeam] }) } as Response;
-      if (url.includes('/api/admin/players'))
+      if (url.includes('/spurs-women/api/admin/players'))
         return { ok: true, json: async () => ({ data: [mockPlayer] }) } as Response;
-      if (url.includes('/api/admin/matches'))
+      if (url.includes('/spurs-women/api/admin/matches'))
         return { ok: true, json: async () => ({ data: [mockMatch] }) } as Response;
     }
     // POST/PUT/DELETE create-and-update calls
@@ -497,7 +497,7 @@ describe('AdminPage', () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        '/api/admin/teams',
+        '/spurs-women/api/admin/teams',
         expect.objectContaining({
           method: 'POST',
           body: expect.stringContaining('"name":"Chelsea"'),

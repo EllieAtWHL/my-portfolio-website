@@ -4,7 +4,7 @@
 // See reference/spurs-women/mcp/README.md.
 //
 // SECURITY: this route is OUTSIDE both admin middleware guards. The middleware
-// matcher (src/middleware.ts) covers /spurs-women/admin/* and /api/admin/*,
+// matcher (src/middleware.ts) covers /spurs-women/admin/* and /spurs-women/api/admin/*,
 // which authenticate by login cookie and redirect or reject token-only MCP
 // clients, so the route sits at /spurs-women/mcp/admin instead and does its own
 // bearer-token auth (src/lib/mcp/admin-auth.ts). Every request must pass that
@@ -42,7 +42,7 @@ const mcpHandler = createMcpHandler(
 );
 
 async function handler(request: Request): Promise<Response> {
-  // Same budget as /api/admin/*. Checked before auth so token guessing is
+  // Same budget as /spurs-women/api/admin/*. Checked before auth so token guessing is
   // throttled too. In-memory and per-instance (see src/lib/rate-limit.ts).
   const rateLimited = rateLimitResponse(request, {
     routeKey: 'mcp-admin',

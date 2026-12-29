@@ -19,7 +19,7 @@ export async function callAdminApi(
 ): Promise<ApiResponse> {
   const queryString = query ? new URLSearchParams(query).toString() : '';
   try {
-    const response = await fetch(`/api/admin/${endpoint}${queryString ? `?${queryString}` : ''}`, {
+    const response = await fetch(`/spurs-women/api/admin/${endpoint}${queryString ? `?${queryString}` : ''}`, {
       method,
       headers: {
         'Content-Type': 'application/json',

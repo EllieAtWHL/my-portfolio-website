@@ -208,7 +208,7 @@ export function useStadiumsAdmin({
         };
 
         if (isStadiumEditMode && editingStadiumId) {
-          const response = await fetch('/api/admin/stadia', {
+          const response = await fetch('/spurs-women/api/admin/stadia', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: editingStadiumId, ...payload }),
