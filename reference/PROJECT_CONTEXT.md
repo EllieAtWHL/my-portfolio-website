@@ -385,10 +385,14 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     and fails if its canonical doesn't match its own path, if any OpenGraph or
     Twitter URL is absolute, or if the root layout sets a canonical.
   - `src/app/robots.ts` / `src/app/sitemap.ts` serve `/robots.txt` and
-    `/sitemap.xml`. The sitemap is an explicit list of core-site routes;
-    `src/app/__tests__/sitemap.test.ts` fails if a core-site `page.tsx` is
-    neither listed nor in `EXCLUDED_ROUTES`. Spurs Women's data-driven routes
-    aren't in it yet (WEB-58).
+    `/sitemap.xml`. The sitemap is an explicit list of core-site routes and
+    Spurs Women index pages, plus each talk page and every Spurs Women match,
+    player, season, stadium and team page, read from the cached data layer
+    (WEB-317). Teams are only those with a match on record, like the teams
+    index's default list. `src/app/__tests__/sitemap.test.ts` fails if a
+    `page.tsx` in either section is neither listed nor excluded
+    (`EXCLUDED_ROUTES` / `SPURS_WOMEN_EXCLUDED_ROUTES`, which hold the private
+    pages `robots.ts` disallows).
   - Off-site (manual, not code): Google Search Console / Bing Webmaster Tools
     verification and sitemap submission, and keeping the `PROFILE_URLS`
     profiles linking back to the site.

@@ -1,20 +1,30 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
 import { talkPath, talksWithPages } from '@/lib/speaking';
+import { getAllMatches, getAllStadiums, getSeasons, getTeamsWithMatchCounts } from '@/lib/data';
+import { getAllPlayers } from '@/lib/data/players';
+
+// The Spurs Women detail pages come from the database, so the sitemap is
+// regenerated in the background rather than on every crawler hit (they share
+// the free-plan Vercel/Supabase quotas). Next.js lowers this to the shortest
+// TTL of the cached reads below (30 minutes, for matches), and each
+// regeneration is served from that data cache. A failed regeneration throws,
+// so the last good sitemap stays up rather than a partial one being cached.
+export const revalidate = 86400;
+
+type SitemapRoute = {
+  path: string;
+  priority: number;
+  changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+};
 
 /**
  * Core-site pages listed in /sitemap.xml (WEB-238). Kept as an explicit list
  * rather than read from the filesystem at runtime (src/ isn't deployed), with
  * a Jest test that fails if a new core-site page.tsx isn't listed here or in
- * EXCLUDED_ROUTES. Spurs Women's data-driven routes (matches, players,
- * seasons, stadiums, teams) are tracked separately in WEB-58, which can
- * append them here.
+ * EXCLUDED_ROUTES. Spurs Women pages are listed separately below (WEB-317).
  */
-export const CORE_SITE_ROUTES: ReadonlyArray<{
-  path: string;
-  priority: number;
-  changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
-}> = [
+export const CORE_SITE_ROUTES: ReadonlyArray<SitemapRoute> = [
   { path: '/', priority: 1, changeFrequency: 'monthly' },
   { path: '/about-me', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/experience', priority: 0.8, changeFrequency: 'monthly' },
@@ -46,12 +56,86 @@ export const CORE_SITE_ROUTES: ReadonlyArray<{
 export const EXCLUDED_ROUTES = ['/contact-me/thank-you'] as const;
 
 /** Data-driven core-site pages: one per talk with a page (WEB-304, /speaking/[slug]). */
-export function dynamicCoreSiteRoutes(): typeof CORE_SITE_ROUTES {
+export function dynamicCoreSiteRoutes(): ReadonlyArray<SitemapRoute> {
   return talksWithPages().map(({ slug }) => ({ path: talkPath(slug), priority: 0.6, changeFrequency: 'monthly' }));
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [...CORE_SITE_ROUTES, ...dynamicCoreSiteRoutes()].map(({ path, priority, changeFrequency }) => ({
+/** Spurs Women index pages (WEB-317), guarded by the same Jest test as CORE_SITE_ROUTES. */
+export const SPURS_WOMEN_ROUTES: ReadonlyArray<SitemapRoute> = [
+  { path: '/spurs-women', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/spurs-women/matches', priority: 0.7, changeFrequency: 'daily' },
+  { path: '/spurs-women/players', priority: 0.6, changeFrequency: 'weekly' },
+  { path: '/spurs-women/seasons', priority: 0.6, changeFrequency: 'weekly' },
+  { path: '/spurs-women/stadiums', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/spurs-women/teams', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/spurs-women/groundhopper', priority: 0.5, changeFrequency: 'daily' },
+];
+
+/**
+ * Spurs Women pages left out of the sitemap: the private ones robots.ts
+ * disallows, and the catch-all 404.
+ */
+export const SPURS_WOMEN_EXCLUDED_ROUTES = [
+  '/spurs-women/admin',
+  '/spurs-women/login',
+  '/spurs-women/profile',
+  '/spurs-women/unauthorised',
+  '/spurs-women/[...missing]',
+] as const;
+
+/**
+ * Every Spurs Women detail page, read through the cached data layer. The
+ * matches, players and teams lists grow every season, and their getAll*
+ * readers paginate past PostgREST's 1000-row cap (WEB-167/WEB-168).
+ * getAllStadiums returns Spurs Women grounds only, not Groundhopper-only ones,
+ * which have no page. Teams are limited to those with a match on record, the
+ * same list the teams index shows by default: the rest are mostly league
+ * rivals imported with the Groundhopper grounds, whose pages are near-empty.
+ */
+export async function dynamicSpursWomenRoutes(): Promise<SitemapRoute[]> {
+  const [matches, players, seasons, stadiums, teams] = await Promise.all([
+    getAllMatches(),
+    getAllPlayers(),
+    getSeasons(),
+    getAllStadiums(),
+    getTeamsWithMatchCounts(),
+  ]);
+
+  return [
+    ...seasons.map((s) => ({
+      path: `/spurs-women/seasons/${s.id}`,
+      priority: 0.6,
+      changeFrequency: 'weekly' as const,
+    })),
+    ...matches.map((m) => ({
+      path: `/spurs-women/matches/${m.id}`,
+      priority: 0.5,
+      changeFrequency: 'weekly' as const,
+    })),
+    ...players.map((p) => ({
+      path: `/spurs-women/players/${p.id}`,
+      priority: 0.5,
+      changeFrequency: 'weekly' as const,
+    })),
+    ...teams
+      .filter((t) => (t.match_count ?? 0) > 0)
+      .map((t) => ({ path: `/spurs-women/teams/${t.id}`, priority: 0.4, changeFrequency: 'monthly' as const })),
+    ...stadiums.map((s) => ({
+      path: `/spurs-women/stadiums/${s.slug}`,
+      priority: 0.4,
+      changeFrequency: 'monthly' as const,
+    })),
+  ];
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const routes = [
+    ...CORE_SITE_ROUTES,
+    ...dynamicCoreSiteRoutes(),
+    ...SPURS_WOMEN_ROUTES,
+    ...(await dynamicSpursWomenRoutes()),
+  ];
+  return routes.map(({ path, priority, changeFrequency }) => ({
     url: path === '/' ? SITE_URL : `${SITE_URL}${path}`,
     changeFrequency,
     priority,
