@@ -19,7 +19,7 @@ info:
     ## Caching
     All endpoints are cached server-side, via the data access layer wrappers in
     `src/lib/data/` rather than fetching upstream sources directly on every request:
-    - News: 24 hours
+    - News: 30 minutes
     - Videos: 1 hour
     - Podcasts: 24 hours
     - Upcoming/Previous Matches: 30 minutes
@@ -43,7 +43,7 @@ paths:
         - News
       summary: Get Spurs Women news
       description: |
-        Fetches the latest Tottenham Hotspur Women news by aggregating and filtering multiple RSS sources. Cached server-side for 24 hours (tag-based revalidation); a cache miss fetches and filters all source feeds live. Rate-limited to 30 requests/minute per IP.
+        Fetches the latest Tottenham Hotspur Women news by aggregating and filtering multiple RSS sources. Cached server-side for 30 minutes (tag-based revalidation); a cache miss fetches and filters all source feeds live. Rate-limited to 30 requests/minute per IP.
 
         Sources include:
         - Spurs Women Blog
@@ -55,6 +55,7 @@ paths:
         - The Guardian
         - Cartilage Free Captain
         - Girls on the Ball
+        - Tottenham Hotspur
 
         Content is filtered to include only Spurs Women related articles.
       operationId: getSpursWomenNews
