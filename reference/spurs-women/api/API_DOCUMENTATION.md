@@ -4,22 +4,24 @@ This document describes all public API endpoints available on ellieatwhl.co.uk.
 
 ## Base URL
 ```
-https://www.ellieatwhl.co.uk/api
+https://www.ellieatwhl.co.uk/spurs-women/api
 ```
+
+The API moved here from `https://www.ellieatwhl.co.uk/api` in December 2026, and the news and videos endpoints lost their `spurs-women-` prefix (`/api/spurs-women-news` is now `/spurs-women/api/news`). The old URLs permanently redirect (308) to the new ones, so existing callers keep working.
 
 ## Overview
 All endpoints below are publicly accessible with no authentication and return JSON data. The APIs are primarily focused on Tottenham Hotspur Women's content: news, videos, podcasts, seasons, and match information.
 
 The site also exposes `/spurs-women/api/cache/revalidate` and `/spurs-women/api/cache/revalidate-all`, which are **not public** — they require a `Bearer` token matching the server's `CACHE_API_KEY` and are used internally to invalidate cached data. They are not documented here.
 
-The same Spurs Women data is also available to AI assistants such as Claude through a public, read-only **MCP server** at `/spurs-women/mcp` (note: under the site, not under `/api`). It speaks the Model Context Protocol rather than plain REST/JSON, so it's documented separately: see `reference/spurs-women/mcp/README.md` in the repository.
+The same Spurs Women data is also available to AI assistants such as Claude through a public, read-only **MCP server** at `/spurs-women/mcp` (note: not under `/spurs-women/api`). It speaks the Model Context Protocol rather than plain REST/JSON, so it's documented separately: see `reference/spurs-women/mcp/README.md` in the repository.
 
 ---
 
 ## Public Endpoints
 
 ### 1. Spurs Women News
-**GET** `/spurs-women-news`
+**GET** `/news`
 
 Fetches the latest Tottenham Hotspur Women news by aggregating and filtering multiple RSS feeds. Cached server-side; see Details below.
 
@@ -54,7 +56,7 @@ Fetches the latest Tottenham Hotspur Women news by aggregating and filtering mul
 ---
 
 ### 2. Spurs Women Videos
-**GET** `/spurs-women-videos`
+**GET** `/videos`
 
 Fetches the latest Tottenham Hotspur Women videos from the official YouTube channel.
 
