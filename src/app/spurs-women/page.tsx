@@ -6,6 +6,8 @@ import NewsCard from '@/components/spurs-women/NewsCard';
 import PodcastCard from '@/components/spurs-women/PodcastCard';
 import VideoCard from '@/components/spurs-women/VideoCard';
 import SocialLinks from '@/components/spurs-women/SocialLinks';
+import TikTokProfileEmbed from '@/components/spurs-women/TikTokProfileEmbed';
+import FacebookPagePlugin from '@/components/spurs-women/FacebookPagePlugin';
 import { getHomePageContent } from '@/lib/data';
 import { Match, NewsArticle, YouTubeVideo } from '@/lib/data';
 import { PodcastEpisode } from '@/types/podcast';
@@ -151,6 +153,28 @@ export default async function HomePage() {
               </div>
             )}
           </div>
+        </section>
+
+        {/* WEB-390 MOCK-UP: TikTok Creator Profile Embed, behind "Embedded content" consent */}
+        <section>
+          <h2 className="font-semibold mb-6 text-center">Latest on TikTok</h2>
+          <div className="mt-6 mb-8 text-center">
+            <p className="text-[var(--spurs-text-muted)] text-sm mb-4">
+              The latest videos from the official Spurs Women TikTok account
+            </p>
+          </div>
+          <TikTokProfileEmbed />
+        </section>
+
+        {/* WEB-390 MOCK-UP (comparison only): Facebook Page Plugin */}
+        <section>
+          <h2 className="font-semibold mb-6 text-center">Latest on Facebook (comparison)</h2>
+          <div className="mt-6 mb-8 text-center">
+            <p className="text-[var(--spurs-text-muted)] text-sm mb-4">
+              Mock-up for comparison: Meta&apos;s Page Plugin for the official Spurs Women page
+            </p>
+          </div>
+          <FacebookPagePlugin />
         </section>
 
         {/* Official social media accounts (WEB-389): links, not embedded feeds - see decision 0024 */}
