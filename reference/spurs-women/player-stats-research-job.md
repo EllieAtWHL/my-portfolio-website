@@ -722,7 +722,7 @@ production write needs someone present to review the specific edit.
 
 Writes go straight to the production database via
 `SUPABASE_SERVICE_ROLE_KEY` (the same credential `src/lib/admin-api.ts` uses
-for the admin UI's `/api/admin/*` routes) - not through the admin UI itself,
+for the admin UI's `/spurs-women/api/admin/*` routes) - not through the admin UI itself,
 so its CSRF/auth/rate-limit middleware doesn't apply here. That's an
 accepted trade-off for a script only Ellie runs locally with the ticket open
 next to it, not a pattern to extend to anything unattended.

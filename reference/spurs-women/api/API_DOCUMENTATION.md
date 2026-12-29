@@ -10,7 +10,7 @@ https://www.ellieatwhl.co.uk/api
 ## Overview
 All endpoints below are publicly accessible with no authentication and return JSON data. The APIs are primarily focused on Tottenham Hotspur Women's content: news, videos, podcasts, seasons, and match information.
 
-The site also exposes `/api/cache/revalidate` and `/api/cache/revalidate-all`, which are **not public** — they require a `Bearer` token matching the server's `CACHE_API_KEY` and are used internally to invalidate cached data. They are not documented here.
+The site also exposes `/spurs-women/api/cache/revalidate` and `/spurs-women/api/cache/revalidate-all`, which are **not public** — they require a `Bearer` token matching the server's `CACHE_API_KEY` and are used internally to invalidate cached data. They are not documented here.
 
 The same Spurs Women data is also available to AI assistants such as Claude through a public, read-only **MCP server** at `/spurs-women/mcp` (note: under the site, not under `/api`). It speaks the Model Context Protocol rather than plain REST/JSON, so it's documented separately: see `reference/spurs-women/mcp/README.md` in the repository.
 
@@ -268,28 +268,28 @@ All endpoints are cached server-side, going through the data access layer wrappe
 
 ### Fetch latest news
 ```bash
-curl https://www.ellieatwhl.co.uk/api/spurs-women-news
+curl https://www.ellieatwhl.co.uk/spurs-women/api/news
 ```
 
 ### Fetch latest videos
 ```bash
-curl https://www.ellieatwhl.co.uk/api/spurs-women-videos
+curl https://www.ellieatwhl.co.uk/spurs-women/api/videos
 ```
 
 ### Fetch all endpoints
 ```bash
-curl https://www.ellieatwhl.co.uk/api/spurs-women-news
-curl https://www.ellieatwhl.co.uk/api/spurs-women-videos
-curl https://www.ellieatwhl.co.uk/api/podcasts
-curl https://www.ellieatwhl.co.uk/api/cache/matches/upcoming
-curl https://www.ellieatwhl.co.uk/api/cache/matches/previous
-curl https://www.ellieatwhl.co.uk/api/seasons
+curl https://www.ellieatwhl.co.uk/spurs-women/api/news
+curl https://www.ellieatwhl.co.uk/spurs-women/api/videos
+curl https://www.ellieatwhl.co.uk/spurs-women/api/podcasts
+curl https://www.ellieatwhl.co.uk/spurs-women/api/cache/matches/upcoming
+curl https://www.ellieatwhl.co.uk/spurs-women/api/cache/matches/previous
+curl https://www.ellieatwhl.co.uk/spurs-women/api/seasons
 ```
 
 ### Fetch matches with a custom limit
 ```bash
-curl "https://www.ellieatwhl.co.uk/api/cache/matches/upcoming?limit=5"
-curl "https://www.ellieatwhl.co.uk/api/cache/matches/previous?limit=10"
+curl "https://www.ellieatwhl.co.uk/spurs-women/api/cache/matches/upcoming?limit=5"
+curl "https://www.ellieatwhl.co.uk/spurs-women/api/cache/matches/previous?limit=10"
 ```
 
 ## Data Sources

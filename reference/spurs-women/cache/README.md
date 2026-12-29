@@ -56,7 +56,7 @@ A separate `CACHE_KEYS` helper (`cache-utils.ts`) *can* build dynamic, value-bea
 ## Invalidation
 
 Prefer tag-based revalidation (`revalidateTag`) over blanket purges. Every
-`/api/admin/*` write route (`players`, `player-history`, `player-stats`,
+`/spurs-women/api/admin/*` write route (`players`, `player-history`, `player-stats`,
 `teams`, `matches`, `media` + `photo-upload/finalize`, `stadia`,
 `stadium-names`) calls the matching `cache-invalidation.ts` function
 immediately after a successful insert/update/delete, so an admin edit is
@@ -94,13 +94,13 @@ restart:
 
 ```bash
 # Revalidate specific tags
-curl -X POST https://your-domain.com/api/cache/revalidate \
+curl -X POST https://your-domain.com/spurs-women/api/cache/revalidate \
   -H "Authorization: Bearer $CACHE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"tags": ["matches", "news", "stadiums", "stadium-names"]}'
 
 # Revalidate everything
-curl -X POST https://your-domain.com/api/cache/revalidate-all \
+curl -X POST https://your-domain.com/spurs-women/api/cache/revalidate-all \
   -H "Authorization: Bearer $CACHE_API_KEY"
 ```
 
@@ -145,8 +145,8 @@ deployments by hitting key pages.
 
 ```bash
 # Rough hit-rate check: second request should be noticeably faster
-time curl -s https://your-domain.com/api/spurs-women-news > /dev/null
-time curl -s https://your-domain.com/api/spurs-women-news > /dev/null
+time curl -s https://your-domain.com/spurs-women/api/news > /dev/null
+time curl -s https://your-domain.com/spurs-women/api/news > /dev/null
 ```
 
 ### Troubleshooting
@@ -184,7 +184,7 @@ it would help.
 Automated tests exist for `cache-utils.ts` and `cache-invalidation.ts`
 (`src/lib/data/__tests__/cache-utils.test.ts`,
 `src/lib/data/__tests__/cache-invalidation.test.ts`), asserting the correct
-tags are passed to `revalidateCacheTags` for every entity type. The `/api/admin/*`
+tags are passed to `revalidateCacheTags` for every entity type. The `/spurs-women/api/admin/*`
 route handlers that call these functions aren't Jest-tested (API routes
 generally aren't in this repo - see the root `CLAUDE.md`'s Testing section);
 verify a live admin edit reflects on the public page manually if changing

@@ -70,11 +70,10 @@ const BUCKETS = [
     name: 'spurs-women',
     labels: [SPURS],
     patterns: [
-      // Pages, components, API routes
+      // Pages, components, API routes (src/app/spurs-women/api/, WEB-255)
       /^src\/app\/spurs-women\//,
       /^src\/components\/spurs-women\//,
       /^src\/components\/(SpursWrapper|ErrorState)\./,
-      /^src\/app\/api\/(admin|cache|podcasts|seasons|spurs-women-[^/]+)\//,
       /^src\/middleware\./,
       // Data layer, admin, MCP, auth
       /^src\/lib\/(data|admin|mcp|supabase)\//,

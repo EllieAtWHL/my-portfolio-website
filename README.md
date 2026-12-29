@@ -59,7 +59,7 @@ Set these in `.env.local` for development and in Vercel's environment settings f
 | `SUPABASE_SERVICE_ROLE_KEY` | Admin writes (bypasses RLS: server-only, never expose it to the browser) | For admin | [Admin system](./reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md) |
 | `ADMIN_EMAIL` | The one account allowed into `/spurs-women/admin` | For admin | [Admin system](./reference/spurs-women/admin/ADMIN_SYSTEM_DOCUMENTATION.md) |
 | `MCP_ADMIN_TOKEN` | Bearer token for `/spurs-women/mcp/admin`. If unset, every request is rejected. | For the admin MCP server | [MCP servers](./reference/spurs-women/mcp/README.md) |
-| `CACHE_API_KEY` | Bearer token for `/api/cache/revalidate` and `/api/cache/revalidate-all`, and for scripts that clear the cache | For cache revalidation | [Cache](./reference/spurs-women/cache/README.md) |
+| `CACHE_API_KEY` | Bearer token for `/spurs-women/api/cache/revalidate` and `/spurs-women/api/cache/revalidate-all`, and for scripts that clear the cache | For cache revalidation | [Cache](./reference/spurs-women/cache/README.md) |
 | `GITHUB_TOKEN` | Photo uploads to the external photo-gallery repo, and the manifest scripts | For photo uploads | [Photo gallery](./reference/photo-gallery/README.md) |
 | `EXTERNAL_REPO_OWNER`, `EXTERNAL_REPO_NAME`, `EXTERNAL_REPO_BRANCH` | Which repo holds the photo gallery | No: defaults to `EllieAtWHL/spurs-women-photo-gallery` on `main` | [Photo gallery](./reference/photo-gallery/README.md) |
 | `CDN_PROVIDER`, `CDN_BASE_URL` | CDN for photo-gallery images | No: defaults to jsDelivr | [Photo gallery](./reference/photo-gallery/README.md) |
