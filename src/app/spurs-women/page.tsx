@@ -5,6 +5,7 @@ import MatchCard from '@/components/spurs-women/MatchCard';
 import NewsCard from '@/components/spurs-women/NewsCard';
 import PodcastCard from '@/components/spurs-women/PodcastCard';
 import VideoCard from '@/components/spurs-women/VideoCard';
+import SocialLinks from '@/components/spurs-women/SocialLinks';
 import { getHomePageContent } from '@/lib/data';
 import { Match, NewsArticle, YouTubeVideo } from '@/lib/data';
 import { PodcastEpisode } from '@/types/podcast';
@@ -150,6 +151,17 @@ export default async function HomePage() {
               </div>
             )}
           </div>
+        </section>
+
+        {/* Official social media accounts (WEB-389): links, not embedded feeds - see decision 0024 */}
+        <section>
+          <h2 className="font-semibold mb-6 text-center">Follow Spurs Women</h2>
+          <div className="mt-6 mb-8 text-center">
+            <p className="text-[var(--spurs-text-muted)] text-sm mb-4">
+              The team&apos;s official social media accounts
+            </p>
+          </div>
+          <SocialLinks />
         </section>
       </div>
     </main>

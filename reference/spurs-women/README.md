@@ -43,7 +43,7 @@ src/
 
 | Route | Purpose |
 |-------|---------|
-| `/spurs-women` | Homepage: next/previous 3 matches, latest news (6), podcasts (latest episode from each feed), YouTube videos |
+| `/spurs-women` | Homepage: next/previous 3 matches, latest news (6), podcasts (latest episode from each feed), YouTube videos, links to the team's official social media accounts (`SocialLinks`; links only, no embedded feeds - decision [0024](../decisions/0024-no-instagram-feed-on-spurs-women-home.md)) |
 | `/spurs-women/matches` | All matches with filtering (competition, season, team, venue, date range) |
 | `/spurs-women/matches/[matchId]` | Match detail: stats, lineups, media, head-to-head, prev/next navigation |
 | `/spurs-women/seasons` | Grid of all seasons with match counts |
@@ -68,7 +68,7 @@ Key components under `src/components/spurs-women/`:
 
 - **Layout**: `SpursHeader`, `SpursFooter`
 - **Matches**: `MatchCard`, `MatchStats` (see `match-stats.md`), `MatchFilterControls`, `SeasonStats` (see `SEASON_STATISTICS_CALCULATIONS.md`)
-- **Media**: `NewsCard`, `VideoCard`, `PodcastCard`, `LightboxGallery`, `SeasonReviewCard`, `MediaGallery` (see `reference/photo-gallery/README.md`); `MediaList` (match media - social post embeds plus plain links, see "Social post embeds" under External Integrations), `BlueskyPost`, `InstagramPost`
+- **Media**: `NewsCard`, `VideoCard`, `PodcastCard`, `LightboxGallery`, `SeasonReviewCard`, `MediaGallery` (see `reference/photo-gallery/README.md`); `MediaList` (match media - social post embeds plus plain links, see "Social post embeds" under External Integrations), `BlueskyPost`, `InstagramPost`, `SocialLinks` (the home page's links to the team's official Instagram, X, Facebook, TikTok and YouTube accounts, listed in `SPURS_WOMEN_SOCIAL_ACCOUNTS`)
 - **Players**: `PlayerTable` (with `PlayerRow`) - sortable by name, position, nationality, squad/legacy number, and career stats; shared between the team roster tabs and `/spurs-women/players`. Optional columns: `showCurrentClub` (the players index, and a non-Tottenham team's Former tab), `showSpursSpell` (a non-Tottenham team's tabs, from `tottenham_spells`), and `showStats={false}` to hide the stats columns (a non-Tottenham team, WEB-344). Sorting is a `Button` in each header with `aria-sort`, and the Name column stays put when the table scrolls sideways - `TeamLineup` (`MatchFilters` also exists under `src/components/spurs-women/` but is currently dead code - unimported anywhere, see `reference/TAILWIND_MIGRATION_PLAN.md`; `PlayerCard`, previously noted here in the same category, has since been deleted from the repo outright)
 - **Utility**: `TeamPill` (team-colored name pill), `SpursSwitch` (on/off switch), `InteractiveMap` (stadium location)
 - **Groundhopper**: `groundhopper/GroundhopperLoader`, `GroundhopperGame`, `GroundhopperMap` (see `groundhopper/README.md`)
