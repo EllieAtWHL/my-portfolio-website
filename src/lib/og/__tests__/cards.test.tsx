@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { render, screen } from '@testing-library/react';
-import { CARD_PALETTE, MatchCard, PlayerCard, TitleCard } from '../cards';
-import type { MatchCardData, PlayerCardData } from '../card-data';
+import { CARD_PALETTE, MatchCard, PlayerCard, TeamCard, TitleCard } from '../cards';
+import type { MatchCardData, PlayerCardData, TeamCardData } from '../card-data';
 import { INDEX_TITLE_CARDS, titleCardAlt } from '../title-cards';
 
 const played: MatchCardData = {
@@ -169,5 +169,62 @@ describe('CARD_PALETTE', () => {
     expect(variable).toBeDefined();
     const cssValue = variablesCss.match(new RegExp(`${variable}:\\s*(#[0-9a-fA-F]+);`))?.[1];
     expect(cssValue?.toLowerCase()).toBe(value);
+  });
+});
+
+const brighton: TeamCardData = {
+  name: 'Brighton & Hove Albion',
+  primaryColor: '#2563eb',
+  secondaryColor: '#f3f4f6',
+  kitPattern: 'stripes',
+  isTottenham: false,
+  record: { played: 16, wins: 10, draws: 3, losses: 3 },
+};
+
+function expectRecord(played: string, won: string, drawn: string, lost: string) {
+  const values = ['PLAYED', 'WON', 'DRAWN', 'LOST'].map(
+    (label) => screen.getByText(label).parentElement?.firstElementChild?.textContent
+  );
+  expect(values).toEqual([played, won, drawn, lost]);
+}
+
+describe('TeamCard', () => {
+  it("shows the kit shirt, the name and Tottenham's record against them", () => {
+    const { container } = render(<TeamCard card={brighton} />);
+    expect(screen.getByText('Brighton & Hove Albion')).toBeInTheDocument();
+    expect(screen.getByText('Tottenham Hotspur Women against them')).toBeInTheDocument();
+    expectRecord('16', '10', '3', '3');
+    expect(container.querySelector('rect')).toHaveAttribute('fill', '#2563eb');
+    expect(container.querySelector('g[fill="#f3f4f6"]')).not.toBeNull();
+    expectFooter();
+  });
+
+  it("calls Tottenham's own record the record in every match on file", () => {
+    render(<TeamCard card={{ ...brighton, name: 'Tottenham Hotspur', isTottenham: true, kitPattern: null }} />);
+    expect(screen.getByText('Record in every match on file')).toBeInTheDocument();
+  });
+
+  it('draws a plain shirt outlined in the second colour, and a plain line with no record', () => {
+    const { container } = render(<TeamCard card={{ ...brighton, kitPattern: null, record: null }} />);
+    expect(screen.getByText('Matches and players')).toBeInTheDocument();
+    expect(screen.queryByText('PLAYED')).not.toBeInTheDocument();
+    expect(container.querySelector('path[fill="none"]')).toHaveAttribute('stroke', '#f3f4f6');
+  });
+});
+
+describe('TitleCard with a record', () => {
+  it("shows a season's record under the subtitle", () => {
+    render(
+      <TitleCard
+        card={{
+          eyebrow: 'Season',
+          title: '2026/2027',
+          subtitle: 'Tottenham Hotspur Women results and statistics',
+          record: { played: 23, wins: 15, draws: 4, losses: 4 },
+        }}
+      />
+    );
+    expect(screen.getByText('Record')).toBeInTheDocument();
+    expectRecord('23', '15', '4', '4');
   });
 });

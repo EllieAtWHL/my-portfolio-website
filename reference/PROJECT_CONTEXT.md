@@ -315,10 +315,12 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     description, path)` in `src/lib/metadata.ts` also sets the page's
     canonical, `openGraph` (url, type, `siteName` "EllieAtWHL · Spurs Women
     (Unofficial)") and a `summary_large_image` Twitter card. Pass the page's
-    relative path, or `null` for a not-found result. Match and player pages
-    get a description built from the match or player (`src/lib/og/card-data.ts`):
-    for a player, her squad number, position, country and legacy number, and
-    whether she's a current or former player.
+    relative path, or `null` for a not-found result. Match, player, team and
+    season pages get a description built from their data
+    (`src/lib/og/card-data.ts`): for a player, her squad number, position,
+    country and legacy number, and whether she's a current or former player;
+    for a team, Tottenham's played/won/drawn/lost against them; for a season,
+    its record so far.
     The image comes from each route's `opengraph-image.tsx`, which draws a
     text-only card with the builders in `src/lib/og/`. A page without its own
     file shows its parent section's card. Why text-only and generated:

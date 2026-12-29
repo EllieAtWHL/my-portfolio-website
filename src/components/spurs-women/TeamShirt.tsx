@@ -6,13 +6,15 @@ import type { KitPattern } from '@/lib/utils/kit-patterns';
 // which the fan site can't use (WEB-377).
 export const SHIRT_PATH = 'M11 4 4 8l2.5 6 3-1.3V28h13V12.7l3 1.3L28 8l-7-4c-.6 2-2.6 3.3-5 3.3S11.6 6 11 4Z';
 
-const VIEWBOX_SIZE = 32;
+export const SHIRT_VIEWBOX_SIZE = 32;
+const VIEWBOX_SIZE = SHIRT_VIEWBOX_SIZE;
 const BAND = 2.75;
 
 // Each pattern's shapes in the 32x32 box, filled with the secondary colour and
-// clipped to the shirt (WEB-378, WEB-381). Plain has none. The body runs from
+// clipped to the shirt (WEB-378, WEB-381). Plain has none. Also drawn on the
+// team share card (src/lib/og/cards.tsx, WEB-318). The body runs from
 // x 9.5 to 22.5, between the sleeves.
-const PATTERN_SHAPES: Record<Exclude<KitPattern, 'plain'>, ReactNode> = {
+export const KIT_PATTERN_SHAPES: Record<Exclude<KitPattern, 'plain'>, ReactNode> = {
   stripes: [9, 14.5, 20].map((x) => <rect key={x} x={x} y={0} width={BAND} height={VIEWBOX_SIZE} />),
   hoops: [10, 15.5, 21].map((y) => <rect key={y} x={0} y={y} width={VIEWBOX_SIZE} height={BAND} />),
   halves: <rect x={16} y={0} width={16} height={VIEWBOX_SIZE} />,
@@ -51,7 +53,9 @@ export default function TeamShirt({ primaryColor, secondaryColor, kitPattern, si
   const secondary = getTeamColor(secondaryColor || undefined);
   // An unknown value (e.g. a stale cache) draws plain rather than nothing.
   const pattern =
-    kitPattern && kitPattern in PATTERN_SHAPES ? PATTERN_SHAPES[kitPattern as keyof typeof PATTERN_SHAPES] : null;
+    kitPattern && kitPattern in KIT_PATTERN_SHAPES
+      ? KIT_PATTERN_SHAPES[kitPattern as keyof typeof KIT_PATTERN_SHAPES]
+      : null;
 
   return (
     <svg

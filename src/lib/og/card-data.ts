@@ -1,7 +1,10 @@
 import type { Match } from '@/lib/data/matches';
 import type { Player } from '@/lib/data/players';
 import { TOTTENHAM_TEAM_ID } from '@/lib/data/player-history';
-import { getFinalScore } from '@/lib/utils/match-result';
+import type { Team } from '@/lib/data/stadiums';
+import type { KitPattern } from '@/lib/utils/kit-patterns';
+import { getFinalScore, getMatchRecord, type MatchRecord } from '@/lib/utils/match-result';
+import { getTeamColor } from '@/lib/utils/team-colors';
 
 // What the Spurs Women share cards and descriptions show (WEB-318), worked
 // out from the data layer's rows. Pure, so Jest covers every case without
@@ -218,4 +221,54 @@ export function playerDescription(card: PlayerCardData): string {
       ? 'Former Tottenham Hotspur Women player: profile and appearances.'
       : 'Player profile and appearances for Tottenham Hotspur Women.'
   }`;
+}
+
+export interface TeamCardData {
+  name: string;
+  /** Hex colours, from the team's Tailwind colour names. */
+  primaryColor: string;
+  secondaryColor: string;
+  kitPattern: KitPattern | null;
+  isTottenham: boolean;
+  /** Tottenham's record against them (or overall, for Tottenham); null if none played. */
+  record: MatchRecord | null;
+}
+
+export function teamCardData(team: Team, matches: Match[]): TeamCardData {
+  const record = getMatchRecord(matches);
+  return {
+    name: team.name,
+    primaryColor: getTeamColor(team.primary_color || undefined),
+    secondaryColor: getTeamColor(team.secondary_color || undefined),
+    kitPattern: team.kit_pattern ?? null,
+    isTottenham: team.is_tottenham,
+    record: record.played > 0 ? record : null,
+  };
+}
+
+/** "played 14, won 5, drawn 3, lost 6" */
+function recordText(record: MatchRecord): string {
+  return `played ${record.played}, won ${record.wins}, drawn ${record.draws}, lost ${record.losses}`;
+}
+
+/** The share description for a team page: Tottenham's record against them. */
+export function teamDescription(card: TeamCardData): string {
+  if (!card.record) return `Matches and players for ${card.name} - Tottenham Hotspur Women`;
+  return card.isTottenham
+    ? `Tottenham Hotspur Women's record in every match on file: ${recordText(card.record)}.`
+    : `Tottenham Hotspur Women against ${card.name}: ${recordText(card.record)}. Matches and players.`;
+}
+
+/** The share description for a season page: the season's record, once a match has a result. */
+export function seasonDescription(seasonName: string, matches: Match[]): string {
+  const record = getMatchRecord(matches);
+  return record.played > 0
+    ? `Tottenham Hotspur Women in ${seasonName}: ${recordText(record)}. Results and statistics.`
+    : `View matches and statistics for ${seasonName}`;
+}
+
+/** The season card's record, or null before any match has a result. */
+export function seasonRecord(matches: Match[]): MatchRecord | null {
+  const record = getMatchRecord(matches);
+  return record.played > 0 ? record : null;
 }

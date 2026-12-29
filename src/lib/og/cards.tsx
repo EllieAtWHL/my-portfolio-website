@@ -1,7 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
 import { LEGACY_SHIELD_PATH, LEGACY_SHIELD_VIEWBOX } from '@/lib/legacy-shield';
 import { SITE_URL } from '@/lib/site';
-import type { MatchCardData, MatchCardSide, PlayerCardData } from './card-data';
+import { KIT_PATTERN_SHAPES, SHIRT_PATH, SHIRT_VIEWBOX_SIZE } from '@/components/spurs-women/TeamShirt';
+import type { MatchRecord } from '@/lib/utils/match-result';
+import type { MatchCardData, MatchCardSide, PlayerCardData, TeamCardData } from './card-data';
 
 // The Spurs Women share cards (WEB-318): 1200x630, text only, no crests or
 // logos (it's an unofficial fan site). Rendered by next/og's ImageResponse,
@@ -317,11 +319,103 @@ export function PlayerCard({ card, flagSrc }: { card: PlayerCardData; flagSrc?: 
   );
 }
 
+/** Played / won / drawn / lost, under a small heading. */
+function RecordStats({ heading, record }: { heading: string; record: MatchRecord }) {
+  const stats = [
+    ['PLAYED', record.played],
+    ['WON', record.wins],
+    ['DRAWN', record.draws],
+    ['LOST', record.losses],
+  ] as const;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', fontSize: 24, color: CARD_PALETTE.textSoft }}>{heading}</div>
+      <div style={{ display: 'flex', gap: 40 }}>
+        {stats.map(([label, value]) => (
+          <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', fontSize: 56, fontWeight: 900, lineHeight: 1 }}>{String(value)}</div>
+            <div
+              style={{ display: 'flex', fontSize: 18, fontWeight: 700, letterSpacing: 2, color: CARD_PALETTE.textSoft }}
+            >
+              {label}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The site's crest-free kit shirt (TeamShirt, WEB-377) in the team's colours.
+ * Its own copy because TeamShirt uses useId and a CSS variable, which the
+ * image renderer can't; the outline and pattern shapes are the same.
+ */
+function KitShirt({ card, size }: { card: TeamCardData; size: number }) {
+  const pattern =
+    card.kitPattern && card.kitPattern in KIT_PATTERN_SHAPES
+      ? KIT_PATTERN_SHAPES[card.kitPattern as keyof typeof KIT_PATTERN_SHAPES]
+      : null;
+  const strokeWidth = Math.max((1.5 * SHIRT_VIEWBOX_SIZE) / size, 1);
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${SHIRT_VIEWBOX_SIZE} ${SHIRT_VIEWBOX_SIZE}`}>
+      <defs>
+        <clipPath id="kit-shirt">
+          <path d={SHIRT_PATH} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#kit-shirt)">
+        <rect width={SHIRT_VIEWBOX_SIZE} height={SHIRT_VIEWBOX_SIZE} fill={card.primaryColor} />
+        {pattern && <g fill={card.secondaryColor}>{pattern}</g>}
+      </g>
+      <path
+        d={SHIRT_PATH}
+        fill="none"
+        stroke={pattern ? CARD_PALETTE.text : card.secondaryColor}
+        strokeOpacity={pattern ? 0.45 : 1}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** A team: its kit shirt where the player card has the number, its name, and Tottenham's record against it. */
+export function TeamCard({ card }: { card: TeamCardData }): ReactElement {
+  return (
+    <CardFrame markingsRight={-150}>
+      <Eyebrow parts={['Team']} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 48, marginTop: 48 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', minWidth: 220 }}>
+          <KitShirt card={card} size={220} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 780 }}>
+          <div
+            style={{ display: 'flex', fontSize: card.name.length > 16 ? 64 : 80, fontWeight: 900, lineHeight: 1.05 }}
+          >
+            {card.name}
+          </div>
+          {card.record ? (
+            <RecordStats
+              heading={card.isTottenham ? 'Record in every match on file' : 'Tottenham Hotspur Women against them'}
+              record={card.record}
+            />
+          ) : (
+            <div style={{ display: 'flex', fontSize: 32, color: CARD_PALETTE.textSoft }}>Matches and players</div>
+          )}
+        </div>
+      </div>
+    </CardFrame>
+  );
+}
+
 export interface TitleCardData {
   /** The small line above the title, e.g. "Season" or "Tottenham Hotspur Women". */
   eyebrow: string;
   title: string;
   subtitle?: string | null;
+  /** A record to show under the subtitle, e.g. a season's. */
+  record?: MatchRecord | null;
 }
 
 /** Every other page: its name, large, with an optional line under it. */
@@ -336,6 +430,11 @@ export function TitleCard({ card }: { card: TitleCardData }): ReactElement {
         {card.subtitle && (
           <div style={{ display: 'flex', fontSize: 34, lineHeight: 1.3, color: CARD_PALETTE.textSoft }}>
             {card.subtitle}
+          </div>
+        )}
+        {card.record && (
+          <div style={{ display: 'flex', marginTop: 12 }}>
+            <RecordStats heading="Record" record={card.record} />
           </div>
         )}
       </div>

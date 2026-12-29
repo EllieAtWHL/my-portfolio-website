@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import SeasonFilterClient from './SeasonFilterClient';
 import { getMatchesBySeason, getSeasonDetails, getSeasonReviewDetails } from '@/lib/data';
 import { generatePageMetadata } from '@/lib/metadata';
+import { seasonDescription } from '@/lib/og/card-data';
 
 interface SeasonDetailPageProps {
   params: {
@@ -15,7 +16,9 @@ export async function generateMetadata({ params }: SeasonDetailPageProps) {
 
   return generatePageMetadata(
     season ? `${season.name} - Tottenham Hotspur Women` : 'Season Details - Tottenham Hotspur Women',
-    season ? `View matches and statistics for ${season.name}` : 'Season details for Tottenham Hotspur Women',
+    season
+      ? seasonDescription(season.name, await getMatchesBySeason(season.id).catch(() => []))
+      : 'Season details for Tottenham Hotspur Women',
     season ? `/spurs-women/seasons/${season.id}` : null
   );
 }

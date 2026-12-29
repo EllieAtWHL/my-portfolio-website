@@ -30,6 +30,16 @@ image per page made from the page's own data.
   Tottenham spell started (an announced signing, or history listing only
   other clubs) the card says "Tottenham Hotspur Women" rather than guess.
   It never says "Retired": Ellie found that made the line too long.
+- **The team card** shows the team's kit shirt (the site's own `TeamShirt`
+  shape and kit pattern, in the team's colours) where the player card has the
+  number, then its name and Tottenham's played/won/drawn/lost against them; on
+  Tottenham's own card, the record in every match on file. **The season card**
+  is a title card with the season's record under it. Both records come from
+  `getMatchRecord` (`src/lib/utils/match-result.ts`), the same count the team
+  page shows, and from the cached match lists those pages already read, so
+  they add no queries. A failed match read leaves the record off.
+- **The ground card** uses the ground's own name (e.g. Brisbane Road), as its
+  URL slug does, not the current sponsor's name.
 - **Each route has its own `opengraph-image.tsx`**, a few lines that call the
   shared builders in `src/lib/og/`, rather than one image route taking a title
   in the query string. The file convention is what Next.js documents, gives

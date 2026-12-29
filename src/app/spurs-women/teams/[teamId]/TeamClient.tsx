@@ -16,7 +16,7 @@ import { Match } from '@/lib/data/matches';
 import TeamPill from '@/components/spurs-women/TeamPill';
 import TeamShirt from '@/components/spurs-women/TeamShirt';
 import { Team, Stadium } from '@/lib/data/stadiums';
-import { getMatchResult, MatchResult } from '@/lib/utils/match-result';
+import { getMatchRecord } from '@/lib/utils/match-result';
 
 interface TeamClientProps {
   team: Team;
@@ -44,15 +44,6 @@ function sortStadiumsByMatchCount(stadiums: Stadium[], matches: Match[]) {
     .sort((a, b) => b.matchCount - a.matchCount);
 }
 
-// Extra-time results count (a tie won after extra time is a win); a penalty
-// shootout doesn't (still a draw) - see match-result.ts.
-function computeMatchRecord(matches: Match[]) {
-  const results = matches.map(getMatchResult).filter((result) => result !== null);
-  const count = (result: MatchResult) => results.filter((r) => r === result).length;
-
-  return { played: results.length, wins: count('W'), draws: count('D'), losses: count('L') };
-}
-
 export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientProps) {
   const {
     data,
@@ -72,7 +63,7 @@ export default function TeamClient({ team, teamId, stadiums = [] }: TeamClientPr
   const { filteredMatches, onFilteredMatchesChange } = useFilteredMatches(matches);
   const [activeTab, setActiveTab] = useState<'current' | 'former'>('current');
 
-  const record = computeMatchRecord(matches);
+  const record = getMatchRecord(matches);
   const rankedStadiums = sortStadiumsByMatchCount(stadiums, matches);
 
   return (

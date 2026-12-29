@@ -9,7 +9,12 @@ import {
   matchDescription,
   playerCardData,
   playerDescription,
+  seasonDescription,
+  seasonRecord,
+  teamCardData,
+  teamDescription,
 } from '../card-data';
+import type { Team } from '@/lib/data/stadiums';
 
 const spurs = {
   id: 1,
@@ -370,5 +375,84 @@ describe('playerCardData and playerDescription', () => {
   it('uses whichever name is known', () => {
     expect(playerCardData(makePlayer({ first_name: null })).name).toBe('Koga');
     expect(playerCardData(makePlayer({ first_name: null, last_name: '' })).name).toBe('Player');
+  });
+});
+
+// One win, one draw (a shootout), one loss, plus a fixture and a cancelled
+// match, which don't count.
+const mixedMatches = [
+  makeMatch({ spurs_score: 2, opponent_score: 0 }),
+  makeMatch({ spurs_score: 1, opponent_score: 1, spurs_score_pens: 5, opponent_score_pens: 4 }),
+  makeMatch({ spurs_score: 0, opponent_score: 3 }),
+  makeMatch({ spurs_score: null, opponent_score: null }),
+  makeMatch({ spurs_score: null, opponent_score: null, cancelled: true }),
+];
+
+function makeTeam(overrides: Partial<Team> = {}): Team {
+  return {
+    id: 7,
+    name: 'Manchester City',
+    short_name: 'Man City',
+    primary_color: 'sky-300',
+    secondary_color: 'sky-900',
+    kit_pattern: null,
+    is_tottenham: false,
+    ...overrides,
+  } as Team;
+}
+
+describe('teamCardData', () => {
+  it('turns the team colours into hex and counts only matches with a result', () => {
+    const card = teamCardData(makeTeam({ kit_pattern: 'stripes' } as Partial<Team>), mixedMatches);
+    expect(card.name).toBe('Manchester City');
+    expect(card.primaryColor).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(card.secondaryColor).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(card.kitPattern).toBe('stripes');
+    expect(card.isTottenham).toBe(false);
+    expect(card.record).toEqual({ played: 3, wins: 1, draws: 1, losses: 1 });
+  });
+
+  it('falls back to grey with no colours, and has no record before a match has a result', () => {
+    const card = teamCardData(makeTeam({ primary_color: null, secondary_color: null }), [
+      makeMatch({ spurs_score: null, opponent_score: null }),
+    ]);
+    expect(card.primaryColor).toBe('#6b7280');
+    expect(card.kitPattern).toBeNull();
+    expect(card.record).toBeNull();
+  });
+});
+
+describe('teamDescription', () => {
+  it("gives Tottenham's record against an opponent", () => {
+    expect(teamDescription(teamCardData(makeTeam(), mixedMatches))).toBe(
+      'Tottenham Hotspur Women against Manchester City: played 3, won 1, drawn 1, lost 1. Matches and players.'
+    );
+  });
+
+  it("gives Tottenham's overall record on Tottenham's own page", () => {
+    expect(
+      teamDescription(teamCardData(makeTeam({ name: 'Tottenham Hotspur', is_tottenham: true }), mixedMatches))
+    ).toBe("Tottenham Hotspur Women's record in every match on file: played 3, won 1, drawn 1, lost 1.");
+  });
+
+  it('falls back to a plain line with no results', () => {
+    expect(teamDescription(teamCardData(makeTeam(), []))).toBe(
+      'Matches and players for Manchester City - Tottenham Hotspur Women'
+    );
+  });
+});
+
+describe('seasonDescription and seasonRecord', () => {
+  it("gives the season's record once a match has a result", () => {
+    expect(seasonDescription('2026/2027', mixedMatches)).toBe(
+      'Tottenham Hotspur Women in 2026/2027: played 3, won 1, drawn 1, lost 1. Results and statistics.'
+    );
+    expect(seasonRecord(mixedMatches)).toEqual({ played: 3, wins: 1, draws: 1, losses: 1 });
+  });
+
+  it('falls back before any match has a result', () => {
+    const fixtures = [makeMatch({ spurs_score: null, opponent_score: null })];
+    expect(seasonDescription('2027/2028', fixtures)).toBe('View matches and statistics for 2027/2028');
+    expect(seasonRecord(fixtures)).toBeNull();
   });
 });

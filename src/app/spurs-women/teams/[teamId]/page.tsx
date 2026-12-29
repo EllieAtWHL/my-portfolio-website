@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTeamById } from '@/lib/data/teams';
+import { getMatchesForTeam, getTeamById } from '@/lib/data/teams';
+import { teamCardData, teamDescription } from '@/lib/og/card-data';
 import { getStadiumsForTeam } from '@/lib/data/stadiums';
 import TeamClient from './TeamClient';
 import { generatePageMetadata } from '@/lib/metadata';
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return generatePageMetadata(
     `${team.name} - Tottenham Hotspur Women`,
-    `Matches and players for ${team.name} - Tottenham Hotspur Women`,
+    teamDescription(teamCardData(team, await getMatchesForTeam(String(team.id)).catch(() => []))),
     `/spurs-women/teams/${team.id}`
   );
 }

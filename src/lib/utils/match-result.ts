@@ -92,3 +92,22 @@ export function getScoreline(match: ScorelineFields): {
   }
   return { score: `${home} - ${away}`, label: null };
 }
+
+export interface MatchRecord {
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+}
+
+/**
+ * Tottenham's played/won/drawn/lost over a set of matches. Only matches with a
+ * result count, so fixtures and cancelled matches don't; extra time counts and
+ * a shootout doesn't, as in getMatchResult. Shared by the team page and the
+ * team and season share cards (WEB-318).
+ */
+export function getMatchRecord(matches: MatchScoreFields[]): MatchRecord {
+  const results = matches.map(getMatchResult).filter((result) => result !== null);
+  const count = (result: MatchResult) => results.filter((r) => r === result).length;
+  return { played: results.length, wins: count('W'), draws: count('D'), losses: count('L') };
+}
