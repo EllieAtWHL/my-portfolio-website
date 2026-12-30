@@ -226,4 +226,45 @@ describe('MicrobrewGame', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New game' }));
     expect(screen.getByRole('heading', { name: 'MICROBREW' })).toBeInTheDocument();
   });
+
+  describe('on phones and touch screens (WEB-185)', () => {
+    afterEach(() => {
+      // jsdom has no scrollIntoView; the tests below stub it on the prototype.
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    });
+
+    it('gives every button the 44px touch target, and Copper tokens a 44px-tall tap area', () => {
+      completeFixtureSetup();
+
+      const wrapper = screen.getByRole('heading', { name: /Round 1/ }).closest('.max-w-6xl');
+      expect(wrapper).toHaveClass('max-md:[&_button]:min-h-11', 'pointer-coarse:[&_button]:min-h-11');
+      fireEvent.click(jobSpace(/^Brew space 1/));
+      expect(aliceSlot(/column 1, slot 1 from the bottom/)).toHaveStyle({ height: '44px' });
+    });
+
+    it('brings the next decision into view when it is off screen', () => {
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      completeFixtureSetup();
+      scrollIntoView.mockClear();
+
+      // As if the player had scrolled down to the Brewery to tap Brew: the action panel is above the screen.
+      const panel = screen.getByRole('heading', { name: /Round 1/ }).closest('section')!;
+      jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: -600 } as DOMRect);
+      fireEvent.click(jobSpace(/^Brew space 1/));
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toBe(panel);
+    });
+
+    it('leaves the page alone when the next decision is already on screen', () => {
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      completeFixtureSetup();
+      scrollIntoView.mockClear();
+
+      fireEvent.click(jobSpace(/^Brew space 1/));
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+  });
 });

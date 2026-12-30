@@ -1,5 +1,11 @@
 // Class names shared by Microbrew's screen components.
 
+// Every button in the game is at least 44px each way (the usual touch-target
+// guidance) on phones and tablets, and on any touch screen. Desktop keeps the
+// denser small buttons.
+export const touchTargetsClassName =
+  'max-md:[&_button]:min-h-11 max-md:[&_button]:min-w-11 pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:min-w-11';
+
 // The site's flat panel (Card's surface): white or --dark-panel, a 1px line, card corners.
 export const panelClassName =
   'rounded-[var(--card-radius)] border border-light-line dark:border-dark-line bg-light-panel dark:bg-dark-panel p-4 text-left';

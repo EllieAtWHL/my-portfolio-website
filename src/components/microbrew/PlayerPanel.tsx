@@ -32,14 +32,16 @@ interface PlayerPanelProps {
   interaction?: CopperInteraction;
   /** Only for the player who has to act now: lets them look at their own hand and secret reputation cards. */
   secrets?: SecretCardsControl;
+  className?: string;
 }
 
-export function PlayerPanel({ game, index, recipeBacks, interaction, secrets }: PlayerPanelProps) {
+export function PlayerPanel({ game, index, recipeBacks, interaction, secrets, className }: PlayerPanelProps) {
   const player = game.players[index];
   const turn = game.phase === 'playing' && game.currentPlayer === index;
   return (
-    <section aria-label={`${player.name}'s brewery`} className={cn(panelClassName, 'space-y-3')}>
-      <h3 className="text-lg font-semibold">
+    <section aria-label={`${player.name}'s brewery`} className={cn(panelClassName, 'flex flex-col gap-3', className)}>
+      {/* On narrow screens, the Copper being worked jumps up under the name (order -1). */}
+      <h3 className="text-lg font-semibold max-md:-order-2">
         {player.name}
         {turn && <span className={cn(mutedClassName, 'ml-2 font-normal')}>(turn)</span>}
       </h3>
@@ -80,7 +82,7 @@ export function PlayerPanel({ game, index, recipeBacks, interaction, secrets }: 
           )}
         </div>
       )}
-      <div className={cn('py-2 rounded-[var(--corner-md)]', interaction && activeTintClassName)}>
+      <div className={cn('py-2 rounded-[var(--corner-md)]', interaction && cn(activeTintClassName, 'max-md:-order-1'))}>
         <Copper copper={player.copper} label={`${player.name}'s Copper`} {...interaction} />
       </div>
       {player.beers.length > 0 && (

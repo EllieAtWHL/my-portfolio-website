@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
 import { suggestArrangement } from '@/lib/microbrew/beer';
@@ -130,7 +130,7 @@ function BrewStep({
     <div className="space-y-3">
       <p>{instruction}</p>
       {/* Fixed-height row so the board below doesn't jump as buttons come and go mid-puzzle. */}
-      <div className="flex flex-wrap items-center gap-3 min-h-10">
+      <div className="flex flex-wrap items-center gap-3 min-h-11">
         {game.brew && (
           <Button variant="primary" size="sm" onClick={onEndBrew}>
             End brew
@@ -357,9 +357,39 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
 
   const recentLog = game.log.slice(-8);
 
+  // When the game moves to a new decision, bring where it's made into view if
+  // it's off screen: the Brewery for a placement, the action panel for
+  // anything else. On a phone the space just tapped can be a long way from
+  // either. Not on the first render, and not mid-Brew-chain.
+  const actionPanel = useRef<HTMLElement>(null);
+  const breweryPanel = useRef<HTMLDivElement>(null);
+  const decision = `${game.phase}-${step?.type}-${job}-${decider}`;
+  const placing = step?.type === 'place';
+  const lastDecision = useRef(decision);
+  useEffect(() => {
+    if (lastDecision.current === decision) return;
+    lastDecision.current = decision;
+    const panel = (placing ? breweryPanel.current : null) ?? actionPanel.current;
+    if (!panel) return;
+    // Its top already on screen (it can be taller than the screen): leave the page alone.
+    const { top } = panel.getBoundingClientRect();
+    if (top >= 0 && top < window.innerHeight * 0.6) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    panel.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [decision, placing]);
+
   return (
-    <div className="py-8 space-y-6">
-      <section aria-labelledby="microbrew-action-heading" className={cn(panelClassName, 'space-y-3')}>
+    // On narrow screens, while someone is working their Copper (the setup hop
+    // swap, Brew, Bottle), their brewery moves up under the action panel and the
+    // Brewery goes below it, so the board they tap is right there. Desktop
+    // keeps one layout.
+    <div className="py-8 flex flex-col gap-6">
+      <section
+        ref={actionPanel}
+        aria-labelledby="microbrew-action-heading"
+        // Clear of the site's fixed navbar when scrolled to.
+        className={cn(panelClassName, 'space-y-3 scroll-mt-20')}
+      >
         <h2 id="microbrew-action-heading" className="text-2xl font-bold">
           {headingFor(game)}
         </h2>
@@ -380,7 +410,9 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
       </section>
 
       {game.phase === 'playing' && (
-        <Brewery game={game} onPlace={step?.type === 'place' ? actions.placeBrewer : undefined} />
+        <div ref={breweryPanel} className={cn('scroll-mt-20', interaction && 'max-md:order-1')}>
+          <Brewery game={game} onPlace={step?.type === 'place' ? actions.placeBrewer : undefined} />
+        </div>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -391,6 +423,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
             index={index}
             recipeBacks={recipeBacks[index]}
             interaction={index === decider ? interaction : undefined}
+            className={cn(interaction && index === decider && 'max-md:order-first')}
             secrets={
               index === decider && (game.phase === 'playing' || game.phase === 'scoring')
                 ? { shown: cardsShown, onToggle: () => setCardsShown(!cardsShown) }
@@ -400,7 +433,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         ))}
       </div>
 
-      <section aria-label="Shared table" className={cn(panelClassName, 'space-y-4')}>
+      <section aria-label="Shared table" className={cn(panelClassName, 'space-y-4', interaction && 'max-md:order-2')}>
         <h3 className="text-lg font-semibold">Shared table</h3>
         <p className="text-sm">
           Brewmaster on <span className="capitalize">{board.brewmaster}</span> · Tin: {board.tin.length} tokens ·
@@ -436,7 +469,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
       </section>
 
       {recentLog.length > 0 && (
-        <section aria-label="Game log" className={cn(panelClassName, 'space-y-2')}>
+        <section aria-label="Game log" className={cn(panelClassName, 'space-y-2', interaction && 'max-md:order-3')}>
           <h3 className="text-lg font-semibold">What happened</h3>
           <ol className={cn('space-y-1 list-none', mutedClassName)}>
             {recentLog.map((entry, i) => (
