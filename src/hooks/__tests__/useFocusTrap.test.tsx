@@ -101,4 +101,32 @@ describe('useFocusTrap', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(trigger).toHaveFocus();
   });
+
+  it('counts <summary> toggles and skips what a closed <details> hides', () => {
+    function Sections() {
+      const ref = useFocusTrap<HTMLDivElement>(true, jest.fn());
+      return (
+        <div ref={ref}>
+          <button>Close</button>
+          <details open>
+            <summary>Open section</summary>
+            <a href="#a">Shown link</a>
+          </details>
+          <details>
+            <summary>Closed section</summary>
+            <a href="#b">Hidden link</a>
+          </details>
+        </div>
+      );
+    }
+    render(<Sections />);
+
+    // The last stop is the closed section's summary, not the link it hides.
+    screen.getByText('Closed section').focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByText('Close')).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(screen.getByText('Closed section')).toHaveFocus();
+  });
 });

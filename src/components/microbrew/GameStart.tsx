@@ -11,6 +11,8 @@ interface GameStartProps {
    * isMicrobrewPlayable): Play is then disabled and the name inputs hidden.
    */
   onStartGame?: (playerOneName: string, playerTwoName: string) => void;
+  /** Opens the rules. Available even before launch, while Play is disabled. */
+  onShowRules: () => void;
 }
 
 // The site's inline link, and its form field (as on Contact Me): a 3:1 edge, and the focus ring in the active colour.
@@ -21,7 +23,7 @@ const softTextClassName = 'text-light-text-soft dark:text-dark-text-soft';
 
 const DEFAULT_NAMES = ['Player One', 'Player Two'] as const;
 
-export function GameStart({ onStartGame }: GameStartProps) {
+export function GameStart({ onStartGame, onShowRules }: GameStartProps) {
   const [names, setNames] = useState<[string, string]>(['', '']);
 
   const handleSubmit = (event: FormEvent) => {
@@ -117,6 +119,9 @@ export function GameStart({ onStartGame }: GameStartProps) {
           Play Game
         </Button>
         {!onStartGame && <p className={cn('text-sm', softTextClassName)}>Coming soon</p>}
+        <Button type="button" variant="secondary" onClick={onShowRules}>
+          How to play
+        </Button>
       </form>
     </div>
   );

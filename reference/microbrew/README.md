@@ -66,12 +66,13 @@ printed logo.
 |---|---|
 | `src/app/microbrew/page.tsx` | Route + metadata; passes `playable` down. No OG/Twitter share image yet - add `public/microbrew/microbrew.png` (a gameplay screenshot, like Regicide's) once there's a play area - tracked in [WEB-189](https://eleanormatthewman.atlassian.net/browse/WEB-189) |
 | `src/components/MicrobrewGame.tsx` | Top-level screen switch: `GameStart` with no game, `GameScreen` once one is dealt |
-| `src/components/microbrew/GameStart.tsx` | Landing screen: title, description, attribution/buy link, why Ellie built it (WEB-392), player name inputs and Play (disabled with "Coming soon" when `onStartGame` isn't passed) |
+| `src/components/microbrew/GameStart.tsx` | Landing screen: title, description, attribution/buy link, why Ellie built it (WEB-392), player name inputs and Play (disabled with "Coming soon" when `onStartGame` isn't passed), plus How to play, which works before launch too |
 | `src/components/microbrew/GameScreen.tsx` | The in-game screen: an action panel for whatever `game.step` is waiting on, the Brewery, both players' breweries, the shared table and a log of recent events. A `role="status"` region reads out everything the last action did (the hook's `announcements`). The **deciding player's own Copper** (see `decidingPlayer`) is the interactive board |
 | `src/components/microbrew/Brewery.tsx` | The shared Brewery, laid out like the printed 2-player Brewery card (WEB-391): the striped brewing floor (Mash, both Brews, Bottle, Flush), the Break room with Advertise below, the Manage office with its price list, and Serve. Each space shows its occupant and the Brewmaster; dashed arrows (an SVG measured against the real tiles, so it never stretches) show the Brewmaster's path. While placing, each space is a shared `Button` on a solid panel surface, disabled with the reason from `getPlacementBlock` when it can't be used |
 | `src/components/microbrew/PlayerPanel.tsx` | One player's brewery: cash and brewers, public recipe backs, their secret cards (only for the deciding player, hidden until they press "Show my cards"), Copper, bottles and loyal customers |
 | `src/components/microbrew/steps.tsx` | Action-panel steps for jobs that need choices: `BottleStep`, `FermentStep`, `ServeStep`, `ReturnBrewerStep`, `FlushStep`, `AdvertiseStep`, `ManageStep`, `ResearchStep` (the 3 Recipes draw, hidden until "Show my cards") |
 | `src/components/microbrew/Scoring.tsx` | The end of the game: `RevealReputationStep` (each player's secret cards behind "Show my cards", saying which would score) and `FinalScores` (the score table and the winner) |
+| `src/components/microbrew/RulesModal.tsx` | The in-app rules (WEB-187), on the shared `ModalShell` and `RulesSection` like Regicide's. Opened from `GameStart` and the action panel; an overlay held in `MicrobrewGame`, so the game underneath is untouched. Numbers come from the engine's constants |
 | `src/components/microbrew/cards.tsx` | Portrait board-game cards (WEB-391): `RecipeCard` (dark face, beer-coloured band, bottle, malts, payouts, flavours), `CustomerCard` (light face, the country with its flag, drink, a pint glass in their beer colour, flavour bonus; face-down shows a card back that still names them), `ReputationCardFace`, `CardBack`, `RecipeBack` (the public colour tier), plus `BeerCard`, `BottleSpaces` (a recipe's 4 spaces, optionally as buttons) and `reputationLabel` |
 | `src/components/microbrew/ui.ts` | Class names shared by the screen components (the touch-target minimum, the panel, muted text, the "yours to play" tint, the card grid, a chosen card's outline) |
 | `src/components/microbrew/art.tsx` | Our own simple drawings: job icons, flavour icons, the bottle, the pint glass and simplified country flags (`Flag`, always beside the written country name). They follow what the physical game shows, but none of One Free Elephant's art is copied (see Attribution) |
@@ -234,8 +235,8 @@ printed 2-player Brewery card.
   placed. Then the player may swap any of the hops in their Copper for malts
   of their choice from the tin; the hops go into the tin. With no hop in the
   Copper or no malt in the tin there's nothing to choose, so it ends there.
-- **Advertise** costs $4 per loyal customer the player already has (so the
-  first is free). They pay, a new customer is drawn first, and then the
+- **Advertise** costs $4 per loyal customer the player has (so at least $4,
+  since everyone starts with one). They pay, a new customer is drawn first, and then the
   player wins any face-up thirsty customer with a fully fermented,
   **uncontaminated** beer. There's no tasting and no payment, and the recipe
   goes back to the hand. It's blocked without such a beer, the cash, or any
@@ -334,6 +335,19 @@ Everything is tap-to-select and tap-to-target (no drag), the same model as with 
   panel. This is instant with reduced motion.
 - No horizontal scroll at 375px, at any step, with a 5-column (upgraded)
   Copper included: it's 288px wide, and a phone panel has about 309px.
+
+## The in-app rules (WEB-187)
+
+`RulesModal.tsx` covers the 2-player rules in our own words, condensed from
+the sections above. It covers setup, a round, the Copper and Brew, the 8 jobs,
+fermenting, the rating table, the Brewmaster's path, the end of the game and
+scoring, and the rulebook's tips. The tips are credited to One Free Elephant
+and reworded, not quoted. Where this version made a call the rulebook leaves
+open (the Manage prices, collected recipes, who picks the fermenting token),
+the rules say what the game does. Prices, ratings, the Brewmaster's path, the
+customer count and the cash cap come from the engine's constants, so the text
+can't drift from play. The 3 and 4-player rules are left out, and the last
+section links to One Free Elephant for the full game.
 
 ## Keyboard and screen readers (WEB-186)
 
