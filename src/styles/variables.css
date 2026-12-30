@@ -149,6 +149,16 @@
   --microbrew-card-back: #14532d;
   --microbrew-card-back-pattern: #166534;
   --microbrew-card-back-on: #f0fdf4;
+  /* Country flags on the customer and reputation cards: a small shared
+     palette for our own simplified drawings, the same in both modes. */
+  --microbrew-flag-red: #c8102e;
+  --microbrew-flag-white: #ffffff;
+  --microbrew-flag-blue: #0052b4;
+  --microbrew-flag-navy: #0a3161;
+  --microbrew-flag-green: #169b62;
+  --microbrew-flag-gold: #fdd116;
+  --microbrew-flag-black: #111111;
+  --microbrew-flag-orange: #ff8c1a;
 
   /* Regicide game art (WEB-359): the playing card faces and medals. (The
      card backs follow the site's theme, from its own roles: Deck.tsx.)

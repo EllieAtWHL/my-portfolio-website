@@ -1,4 +1,5 @@
-import type { BeerColour, Flavour } from '@/lib/microbrew/data';
+import { useId } from 'react';
+import type { BeerColour, Country, Flavour } from '@/lib/microbrew/data';
 import type { JobId } from '@/lib/microbrew/brewery';
 import { cn } from '@/lib/utils';
 
@@ -111,6 +112,107 @@ export function GlassArt({ colour, className }: { colour: BeerColour; className?
         d="M6 11c0-4 4-6 7-5 2-3 8-3 10 0 3-2 9 0 10 5z"
         className="fill-[var(--microbrew-customer-face)] stroke-[var(--microbrew-card-edge)]"
         strokeWidth={1.5}
+      />
+    </svg>
+  );
+}
+
+// Country flags, simplified: the stripes, crosses and discs that make each
+// one recognisable, at a uniform 3:2. Decorative: the country name is always
+// written beside it.
+const RED = 'fill-[var(--microbrew-flag-red)]';
+const WHITE = 'fill-[var(--microbrew-flag-white)]';
+const BLUE = 'fill-[var(--microbrew-flag-blue)]';
+const NAVY = 'fill-[var(--microbrew-flag-navy)]';
+const GREEN = 'fill-[var(--microbrew-flag-green)]';
+const GOLD = 'fill-[var(--microbrew-flag-gold)]';
+const BLACK = 'fill-[var(--microbrew-flag-black)]';
+const ORANGE = 'fill-[var(--microbrew-flag-orange)]';
+
+const bands = (fills: string[], vertical: boolean) =>
+  fills.map((fill, i) =>
+    vertical ? (
+      <rect key={i} x={i * 10} y="0" width="10" height="20" className={fill} />
+    ) : (
+      <rect key={i} x="0" y={(i * 20) / fills.length} width="30" height={20 / fills.length + 0.01} className={fill} />
+    )
+  );
+
+const FLAGS: Record<Country, React.ReactNode> = {
+  Belgium: bands([BLACK, GOLD, RED], true),
+  Ireland: bands([GREEN, WHITE, ORANGE], true),
+  Germany: bands([BLACK, RED, GOLD], false),
+  Russia: bands([WHITE, BLUE, RED], false),
+  India: (
+    <>
+      {bands([ORANGE, WHITE, GREEN], false)}
+      <circle cx="15" cy="10" r="2.6" fill="none" strokeWidth="0.8" className="stroke-[var(--microbrew-flag-navy)]" />
+    </>
+  ),
+  Japan: (
+    <>
+      <rect width="30" height="20" className={WHITE} />
+      <circle cx="15" cy="10" r="6" className={RED} />
+    </>
+  ),
+  England: (
+    <>
+      <rect width="30" height="20" className={WHITE} />
+      <rect x="12.5" y="0" width="5" height="20" className={RED} />
+      <rect x="0" y="7.5" width="30" height="5" className={RED} />
+    </>
+  ),
+  Scotland: (
+    <>
+      <rect width="30" height="20" className={BLUE} />
+      <path d="M0 0 30 20M30 0 0 20" strokeWidth="4" className="stroke-[var(--microbrew-flag-white)]" />
+    </>
+  ),
+  Jamaica: (
+    <>
+      <path d="M0 0h30L15 10zM0 20h30L15 10z" className={GREEN} />
+      <path d="M0 0v20l15-10zM30 0v20L15 10z" className={BLACK} />
+      <path d="M0 0 30 20M30 0 0 20" strokeWidth="3" className="stroke-[var(--microbrew-flag-gold)]" />
+    </>
+  ),
+  Czechia: (
+    <>
+      <rect width="30" height="10" className={WHITE} />
+      <rect y="10" width="30" height="10" className={RED} />
+      <path d="M0 0v20l15-10z" className={BLUE} />
+    </>
+  ),
+  USA: (
+    <>
+      {bands([RED, WHITE, RED, WHITE, RED, WHITE, RED], false)}
+      <rect width="13" height="11.43" className={NAVY} />
+      {[2.5, 6.5, 10.5].flatMap((x) =>
+        [2.5, 5.7, 8.9].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="0.9" className={WHITE} />)
+      )}
+    </>
+  ),
+};
+
+export function Flag({ country, className }: { country: Country; className?: string }) {
+  // A flag can appear several times on a page, so each needs its own clip id.
+  const clipId = useId();
+  return (
+    <svg
+      viewBox="0 0 30 20"
+      aria-hidden="true"
+      className={cn('inline-block h-3 w-[18px] shrink-0 rounded-[2px]', className)}
+    >
+      <clipPath id={clipId}>
+        <rect width="30" height="20" rx="2" />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>{FLAGS[country]}</g>
+      <rect
+        width="30"
+        height="20"
+        rx="2"
+        fill="none"
+        strokeWidth="1"
+        className="stroke-[var(--microbrew-card-edge)] opacity-40"
       />
     </svg>
   );
