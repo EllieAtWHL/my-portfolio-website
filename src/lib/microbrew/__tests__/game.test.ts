@@ -15,13 +15,21 @@ import {
   placeBrewer,
   returnBrewer,
   returnRecipe,
+  returnableSpaces,
+  revealReputation,
   serve,
+  servableCustomers,
+  bottleableColumns,
   swapSetupHop,
   type Beer,
   type Copper,
   type GameState,
 } from '../game';
 import { CUSTOMERS, RECIPES, REPUTATION_CARDS, type TokenType } from '../data';
+import { getLegalTargets } from '../copper';
+import { isFullyFermented, suggestArrangement } from '../beer';
+import { JOB_SPACES, type SpaceId } from '../brewery';
+import { soleLeader } from '../scoring';
 
 // ---------------------------------------------------------------------------
 // Deterministic shuffle fixture
@@ -539,10 +547,10 @@ describe('the Work phase', () => {
     // The turn tracker keeps alternating: Bob acted last, so Alice starts round 2.
     expect(game.currentPlayer).toBe(0);
     expect(game.step).toEqual({ type: 'place' });
-    expect(game.log.slice(-2)).toEqual([
-      'Every brewer has worked. Rest phase: the brewers come home.',
-      'Round 2 begins. Alice goes first.',
-    ]);
+    expect(game.log).toContain(
+      'Every brewer has worked. Rest phase: the brewers come home and every customer is thirsty again.'
+    );
+    expect(game.log.at(-1)).toBe('Round 2 begins. Alice goes first.');
   });
 
   describe("the Brewmaster's space", () => {
@@ -1104,5 +1112,285 @@ describe('Mash, Flush, Advertise, Manage and Break', () => {
       expect(() => manage(game, 'upgrade')).toThrow(/Costs \$4/);
       expect(() => manage(game, 'overtime')).toThrow(/No other brewer/);
     });
+  });
+});
+
+describe('the Rest phase, the end of the game and scoring', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const recipe = (id: string) => RECIPES.find((r) => r.id === id)!;
+  const customer = (id: string) => CUSTOMERS.find((c) => c.id === id)!;
+  const fermented = (id: string): Beer => ({ recipe: recipe(id), bottle: [null, null, null, null], contaminant: null });
+
+  /**
+   * Ends the round: the current player sends their only ready brewer to Mash
+   * (a no-op on the fixture's full Coppers) and nobody else has one left.
+   */
+  function endRound(game: GameState): GameState {
+    const players = game.players.map((p, i) => ({
+      ...p,
+      readyBrewers: i === game.currentPlayer ? 1 : 0,
+    })) as GameState['players'];
+    return placeBrewer({ ...game, players }, 'mash');
+  }
+
+  it('runs the Rest phase in order: gather, flip, a new customer, a new recipe, then the Brewmaster works', () => {
+    const game = completeFixtureSetup();
+    const before: GameState = {
+      ...game,
+      board: { ...game.board, faceDown: ['tokyo-extra-dry-lager'], discard: [o, o] },
+    };
+    const after = endRound(before);
+
+    expect(after.players.map((p) => p.readyBrewers)).toEqual([2, 2]);
+    expect(Object.values(after.board.spaces).every((owner) => owner === null)).toBe(true);
+    expect(after.board.faceDown).toEqual([]);
+    expect(ids(after.board.thirstyCustomers)).toEqual(['tokyo-extra-dry-lager', 'czech-pilsner', 'english-milk-stout']);
+    expect(ids(after.board.revealedRecipes)).toEqual(recipeIds(4, 5, 6, 9));
+    expect(after.board.brewmaster).toBe('flush');
+    expect(after.board.discard).toEqual([]);
+    expect(after.board.tin).toHaveLength(before.board.tin.length + 2);
+
+    const order = [
+      'Every brewer has worked. Rest phase: the brewers come home and every customer is thirsty again.',
+      'English Milk Stout arrives, thirsty.',
+      'The Brewmaster moves to Flush.',
+      '2 discarded tokens go back in the tin.',
+      'Round 2 begins. Bob goes first.',
+    ].map((entry) => after.log.indexOf(entry));
+    expect(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1]))).toBe(true);
+    expect(after.round).toBe(2);
+    expect(after.currentPlayer).toBe(1);
+  });
+
+  it('moves the Brewmaster Manage -> Flush -> Advertise -> Manage, drawing an extra customer and an extra recipe', () => {
+    let game = endRound(completeFixtureSetup());
+    expect(game.board.brewmaster).toBe('flush');
+    expect(game.board.thirstyCustomers).toHaveLength(3);
+
+    game = endRound(game);
+    expect(game.board.brewmaster).toBe('advertise');
+    // The Rest phase's customer, then the Brewmaster's.
+    expect(ids(game.board.thirstyCustomers).slice(3)).toEqual(['russian-imperial-stout', 'belgian-blonde-ale']);
+
+    game = endRound(game);
+    expect(game.board.brewmaster).toBe('manage');
+    expect(game.board.thirstyCustomers).toHaveLength(6);
+    // The Rest phase's recipe, then the Brewmaster's.
+    expect(ids(game.board.revealedRecipes)).toEqual(recipeIds(4, 5, 6, 9, 10, 11, 12));
+  });
+
+  it('plays one more full round after the round in which the last customer was drawn', () => {
+    const game = completeFixtureSetup();
+    let next = endRound({ ...game, board: { ...game.board, customerDeck: [customer('english-milk-stout')] } });
+
+    expect(next.finalRound).toBe(2);
+    expect(next.log).toContain('That was the last customer in the deck: round 2 will be the final round.');
+    expect(next.log.at(-1)).toBe('Round 2 (the final round) begins. Bob goes first.');
+    expect(next.phase).toBe('playing');
+
+    next = endRound(next);
+    expect(next.phase).toBe('scoring');
+    expect(next.step).toBeNull();
+    expect(next.currentPlayer).toBe(next.firstPlayer);
+    expect(next.log).toContain('That was the final round. The game is over.');
+  });
+
+  it("counts an Advertise draw of the last customer: that round finishes, then there's one more", () => {
+    const game = completeFixtureSetup();
+    let next = placeBrewer(
+      {
+        ...game,
+        players: [{ ...game.players[0], cash: 10, recipeHand: [], beers: [fermented('recipe-02')] }, game.players[1]],
+        board: { ...game.board, customerDeck: [customer('english-milk-stout')] },
+      },
+      'advertise'
+    );
+    expect(next.finalRound).toBe(2);
+    next = advertise(next, 'recipe-02', 'english-milk-stout');
+    expect(next.phase).toBe('playing');
+    expect(endRound(next).round).toBe(2);
+  });
+
+  /** Alice is one customer away from every customer being loyal, with a beer ready to Advertise. */
+  function oneCustomerLeft(): GameState {
+    const game = completeFixtureSetup();
+    const bobs = ['munich-dark-lager'];
+    const last = 'czech-pilsner';
+    const alices = CUSTOMERS.filter((c) => c.id !== last && !bobs.includes(c.id));
+    return {
+      ...game,
+      players: [
+        { ...game.players[0], cash: 40, loyalCustomers: alices, recipeHand: [], beers: [fermented('recipe-02')] },
+        { ...game.players[1], loyalCustomers: bobs.map(customer) },
+      ],
+      board: { ...game.board, customerDeck: [], thirstyCustomers: [customer(last)] },
+    };
+  }
+
+  it('ends the game at once, mid-round, when every customer is loyal', () => {
+    const game = advertise(placeBrewer(oneCustomerLeft(), 'advertise'), 'recipe-02', 'czech-pilsner');
+
+    expect(game.phase).toBe('scoring');
+    expect(game.step).toBeNull();
+    expect(game.players[1].readyBrewers).toBe(2);
+    expect(game.log).toContain('Every customer is loyal. The game is over.');
+    expect(() => placeBrewer(game, 'mash')).toThrow();
+  });
+
+  it('has each player reveal one secret card, first player first, then scores the game', () => {
+    const game = advertise(placeBrewer(oneCustomerLeft(), 'advertise'), 'recipe-02', 'czech-pilsner');
+    // The fixture deals Alice reputation-3 (sweet) and -4 (Jamaica/USA), and Bob -5 and -6.
+    expect(() => revealReputation(game, 'reputation-5')).toThrow(/isn't one of Alice's/);
+
+    const alice = revealReputation(game, 'reputation-4');
+    expect(alice.phase).toBe('scoring');
+    expect(alice.currentPlayer).toBe(1);
+    expect(alice.log).toContain('Alice reveals the Jamaica and USA card.');
+
+    const done = revealReputation(alice, 'reputation-5');
+    expect(done.phase).toBe('finished');
+    // Shared card: malty, a 1 - 1 tie (Alice's recipe-02, Bob's recipe-03), so nobody gets it.
+    // Alice leads Jamaica/USA 2 - 0; Bob's India/Russia/Japan card is Alice's 2 - 0, so it doesn't score.
+    expect(done.result?.scores[0]).toMatchObject({ loyal: 11, publicBonus: 0, secretBonus: 1, total: 12 });
+    expect(done.result?.scores[1]).toMatchObject({ loyal: 1, publicBonus: 0, secretBonus: 0, total: 1 });
+    expect(done.result?.winner).toBe(0);
+    expect(done.log.at(-1)).toBe('Final score Alice 12, Bob 1. Alice wins!');
+    expect(() => revealReputation(done, 'reputation-3')).toThrow();
+  });
+
+  // -------------------------------------------------------------------------
+  // A scripted full game: a simple bot plays both players from the dealt
+  // fixture to the final score, using only legal moves the UI would offer.
+  // -------------------------------------------------------------------------
+
+  function botMove(game: GameState): GameState {
+    if (game.phase === 'scoring') {
+      return revealReputation(game, game.players[game.currentPlayer].reputation[0].id);
+    }
+    const step = game.step!;
+    switch (step.type) {
+      case 'place': {
+        const me = game.players[game.currentPlayer];
+        const preferred: SpaceId[] = ['serve', 'advertise', 'bottle'];
+        if (me.copper.some((column) => column.includes(null))) preferred.push('mash');
+        preferred.push('brew-1', 'brew-2', 'break', 'flush');
+        const fallback = JOB_SPACES.map((space) => space.id).filter((id) => id !== 'manage');
+        // Free spaces first: two bots displacing each other forever would never end the round.
+        const open = [...preferred, ...fallback].filter((id) => getPlacementBlock(game, id) === null);
+        const space = open.find((id) => game.board.spaces[id] === null) ?? open[0];
+        if (!space) throw new Error('The bot has nowhere to go');
+        return placeBrewer(game, space);
+      }
+      case 'brewmasterOffer':
+        return answerBrewmasterOffer(game, false);
+      case 'ferment': {
+        const { player, recipeId } = step.queue[0];
+        const beer = game.players[player].beers.find((b) => b.recipe.id === recipeId)!;
+        return chooseFermentToken(
+          game,
+          beer.bottle.findIndex((token) => token !== null)
+        );
+      }
+      case 'returnBrewer':
+        return returnBrewer(game, returnableSpaces(game)[0]);
+      case 'research':
+        return chooseResearch(game, step.drawn[0].id, step.drawn[1]?.id ?? null);
+      case 'job': {
+        const me = game.players[step.player];
+        switch (step.job) {
+          case 'brew': {
+            if (game.brew) return endBrew(game);
+            for (let column = 0; column < me.copper.length; column++) {
+              for (let slot = 0; slot < me.copper[column].length; slot++) {
+                const [to] = getLegalTargets(me.copper, { column, slot });
+                if (to) return brewSwap(game, { column, slot }, to);
+              }
+            }
+            throw new Error('Brew was offered with no legal swap');
+          }
+          case 'bottle': {
+            const card = me.recipeHand[0] ?? game.board.revealedRecipes[0];
+            const column = bottleableColumns(me.copper)[0];
+            return bottle(game, card.id, column, suggestArrangement(me.copper[column] as TokenType[], card.malts));
+          }
+          case 'serve': {
+            const beer = me.beers.find(isFullyFermented)!;
+            return serve(game, beer.recipe.id, servableCustomers(game, step.player)[0].id);
+          }
+          case 'advertise': {
+            const beer = me.beers.find((b) => isFullyFermented(b) && !b.contaminant)!;
+            const target = game.board.thirstyCustomers.find((c) => !game.board.faceDown.includes(c.id))!;
+            return advertise(game, beer.recipe.id, target.id);
+          }
+          case 'flush':
+            return flush(game, []);
+          case 'manage':
+            return manage(game, 'overtime');
+          default:
+            throw new Error(`The bot can't resolve ${step.job}`);
+        }
+      }
+    }
+  }
+
+  it('plays a whole scripted game from the deal to the final score', () => {
+    let game = completeFixtureSetup();
+    let moves = 0;
+    while (game.phase !== 'finished') {
+      game = botMove(game);
+      if (++moves > 5000)
+        throw new Error(
+          `The scripted game never ended: round ${game.round}, ${JSON.stringify(game.step)} ${game.log.slice(-12).join(' | ')}`
+        );
+    }
+
+    expect(game.board.customerDeck).toHaveLength(0);
+    expect(game.round).toBe(game.finalRound);
+
+    // Score it again by hand from the final state.
+    const totals = game.players.map((player, i) => {
+      const shared = soleLeader(game.players, game.board.publicReputation) === i ? 1 : 0;
+      const secret = soleLeader(game.players, player.revealedReputation!) === i ? 1 : 0;
+      return player.loyalCustomers.length + shared + secret;
+    });
+    expect(game.result?.scores.map((s) => s.total)).toEqual(totals);
+    expect(game.players.map((p) => p.revealedReputation?.id)).toEqual(['reputation-3', 'reputation-5']);
+
+    const expectedWinner =
+      totals[0] !== totals[1]
+        ? totals[0] > totals[1]
+          ? 0
+          : 1
+        : game.players[0].cash !== game.players[1].cash
+          ? game.players[0].cash > game.players[1].cash
+            ? 0
+            : 1
+          : null;
+    expect(game.result?.winner).toBe(expectedWinner);
+    // This one is a 1 - 1 draw on customers, settled on cash.
+    expect(game.result?.decidedBy).toBe('cash');
+    // Pinned, so a rules change that alters this deterministic game shows up here.
+    expect({
+      round: game.round,
+      totals,
+      cash: game.players.map((p) => p.cash),
+      winner: game.result?.winner,
+    }).toMatchInlineSnapshot(`
+     {
+       "cash": [
+         6,
+         3,
+       ],
+       "round": 7,
+       "totals": [
+         1,
+         1,
+       ],
+       "winner": 0,
+     }
+    `);
   });
 });

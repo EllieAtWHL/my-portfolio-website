@@ -103,7 +103,10 @@ describe('useMicrobrewGame', () => {
     // Bob's last brewer ends the round.
     expect(result.current.announcements).toEqual([
       'Bob brews: 1 swap.',
-      'Every brewer has worked. Rest phase: the brewers come home.',
+      'Every brewer has worked. Rest phase: the brewers come home and every customer is thirsty again.',
+      'English Milk Stout arrives, thirsty.',
+      'A medium OOOB recipe is revealed.',
+      'The Brewmaster moves to Flush.',
       'Round 2 begins. Alice goes first.',
     ]);
   });

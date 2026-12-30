@@ -16,6 +16,7 @@ import {
   placeBrewer,
   returnBrewer,
   returnRecipe,
+  revealReputation,
   serve,
   swapSetupHop,
   type GameState,
@@ -80,6 +81,7 @@ export function useMicrobrewGame() {
       advertise: wrap(advertise),
       manage: wrap(manage),
       chooseResearch: wrap(chooseResearch),
+      revealReputation: wrap(revealReputation),
     };
   }, []);
 

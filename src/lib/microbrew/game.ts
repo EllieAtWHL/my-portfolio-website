@@ -40,12 +40,23 @@ import {
   type CopperSlot,
   type CopperToken,
 } from './copper';
-import { emptySpaces, jobOf, JOB_LABELS, type JobId, type SpaceId, type SpaceOccupancy } from './brewery';
+import {
+  BREWMASTER_NEXT,
+  emptySpaces,
+  jobOf,
+  JOB_LABELS,
+  type JobId,
+  type SpaceId,
+  type SpaceOccupancy,
+} from './brewery';
 import { fermentBeer, isFullyFermented, RATING_LABELS, recipeName, servePayout, type Beer } from './beer';
+import { scoreGame, type GameResult } from './scoring';
 
 export type { Beer } from './beer';
 
 export type { Copper, CopperSlot, CopperToken } from './copper';
+
+export type { GameResult, PlayerScore } from './scoring';
 
 /**
  * - `returnRecipe`: the second player has drawn an extra recipe and must choose
@@ -54,13 +65,15 @@ export type { Copper, CopperSlot, CopperToken } from './copper';
  *   (first player, then second).
  * - `playing`: rounds of a Work phase then a Rest phase. `step` says what the
  *   game is waiting for.
- * - `finished`: the game is over (WEB-184).
+ * - `scoring`: the game is over and `currentPlayer` picks which of their 2
+ *   secret reputation cards to reveal (first player, then second).
+ * - `finished`: both have revealed; `result` holds the final scores.
  */
-export type GamePhase = 'returnRecipe' | 'hopSwap' | 'playing' | 'finished';
+export type GamePhase = 'returnRecipe' | 'hopSwap' | 'playing' | 'scoring' | 'finished';
 
 export type PlayerIndex = 0 | 1;
 
-/** Spaces on the Brewmaster's path (Manage -> Flush -> Advertise -> Manage, WEB-184). */
+/** Spaces on the Brewmaster's path (Manage -> Flush -> Advertise -> Manage). */
 export type BrewmasterSpace = 'manage' | 'flush' | 'advertise';
 
 export interface PlayerState {
@@ -74,8 +87,10 @@ export interface PlayerState {
   /** Secret. Only the colour tier (card back) is public - see getRecipeBacks. */
   recipeHand: Recipe[];
   loyalCustomers: Customer[];
-  /** Secret reputation cards, scored at game end (WEB-184). */
+  /** Secret reputation cards. At game end the player reveals one, and only that one can score. */
   reputation: ReputationCard[];
+  /** The secret reputation card revealed for scoring; null until then. */
+  revealedReputation: ReputationCard | null;
   /** Recipes being bottled and fermented, in the order they were bottled. Public. */
   beers: Beer[];
   /** Bought the Copper Upgrade: the Copper has a 5th column, the side tank. */
@@ -85,7 +100,7 @@ export interface PlayerState {
 export interface BoardState {
   /**
    * The shared token pool. It's a bag: order is meaningless after setup, so
-   * later draws (Mash, WEB-183) must draw at random rather than from the front.
+   * later draws (Mash) draw at random rather than from the front.
    */
   tin: TokenType[];
   customerDeck: Customer[];
@@ -131,6 +146,13 @@ export interface GameState {
   round: number;
   /** What has happened, newest last, in plain sentences (also read out to screen readers). */
   log: string[];
+  /**
+   * Set when the last customer leaves the deck: that round finishes, then one
+   * more full round is played, and this is its number. null until then.
+   */
+  finalRound: number | null;
+  /** The final scores, once `finished`. */
+  result: GameResult | null;
 }
 
 /**
@@ -200,6 +222,7 @@ function newPlayer(name: string, copper: Copper): PlayerState {
     recipeHand: [],
     loyalCustomers: [],
     reputation: [],
+    revealedReputation: null,
     beers: [],
     upgraded: false,
   };
@@ -280,6 +303,8 @@ export function createNewGame(playerOneName: string, playerTwoName: string): Gam
     step: null,
     round: 0,
     log: [],
+    finalRound: null,
+    result: null,
   };
 }
 
@@ -594,31 +619,109 @@ export function advertise(game: GameState, recipeId: string, customerId: string)
   const customer = game.board.thirstyCustomers.find((c) => c.id === customerId && !game.board.faceDown.includes(c.id));
   if (!customer) throw new Error(`${customerId} isn't a thirsty customer`);
   const name = game.players[player].name;
-  return finishJob(
-    withLog(
-      {
-        ...game,
-        players: updatePlayer(game.players, player, (p) => ({
-          ...p,
-          beers: p.beers.filter((b) => b !== beer),
-          recipeHand: [...p.recipeHand, beer.recipe],
-          loyalCustomers: [...p.loyalCustomers, customer],
-        })),
-        board: { ...game.board, thirstyCustomers: game.board.thirstyCustomers.filter((c) => c !== customer) },
-      },
-      `${name} advertises the ${recipeName(beer.recipe)}: ${customer.name} becomes their loyal customer.`
-    )
+  const won = withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({
+        ...p,
+        beers: p.beers.filter((b) => b !== beer),
+        recipeHand: [...p.recipeHand, beer.recipe],
+        loyalCustomers: [...p.loyalCustomers, customer],
+      })),
+      board: { ...game.board, thirstyCustomers: game.board.thirstyCustomers.filter((c) => c !== customer) },
+    },
+    `${name} advertises the ${recipeName(beer.recipe)}: ${customer.name} becomes their loyal customer.`
   );
+  return allCustomersLoyal(won) ? endGame(won, 'Every customer is loyal.') : finishJob(won);
 }
 
-/** Draws the top customer into the Thirsty Customers, if the deck has one. */
+/**
+ * Draws the top customer into the Thirsty Customers, if the deck has one.
+ * Drawing the last one starts the end: this round finishes, then one more.
+ */
 function drawCustomer(game: GameState): GameState {
   if (game.board.customerDeck.length === 0) return game;
   const [customer, ...customerDeck] = game.board.customerDeck;
-  return withLog(
+  const drawn = withLog(
     { ...game, board: { ...game.board, customerDeck, thirstyCustomers: [...game.board.thirstyCustomers, customer] } },
     `${customer.name} arrives, thirsty.`
   );
+  if (customerDeck.length > 0 || game.finalRound !== null) return drawn;
+  const finalRound = game.round + 1;
+  return withLog(
+    { ...drawn, finalRound },
+    `That was the last customer in the deck: round ${finalRound} will be the final round.`
+  );
+}
+
+/** Draws the top recipe into the revealed recipes, if the deck has one. */
+function revealRecipe(game: GameState): GameState {
+  if (game.board.recipeDeck.length === 0) return game;
+  const [recipe, ...recipeDeck] = game.board.recipeDeck;
+  return withLog(
+    { ...game, board: { ...game.board, recipeDeck, revealedRecipes: [...game.board.revealedRecipes, recipe] } },
+    `A ${recipeName(recipe)} recipe is revealed.`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The end of the game and scoring (WEB-184)
+// ---------------------------------------------------------------------------
+
+/** Every customer is loyal to someone, which ends the game at once. */
+function allCustomersLoyal(game: GameState): boolean {
+  return game.players.reduce((sum, p) => sum + p.loyalCustomers.length, 0) === CUSTOMERS.length;
+}
+
+/** The game is over: each player now reveals one secret reputation card, first player first. */
+function endGame(game: GameState, reason: string): GameState {
+  return withLog(
+    { ...game, phase: 'scoring', step: null, brew: null, currentPlayer: game.firstPlayer },
+    `${reason} The game is over.`,
+    `${game.players[game.firstPlayer].name}, reveal one of your secret reputation cards.`
+  );
+}
+
+/**
+ * Scoring: `currentPlayer` reveals the secret reputation card `cardId`; the
+ * other is discarded and never scores. Once both have revealed, the game is
+ * scored and finished.
+ */
+export function revealReputation(game: GameState, cardId: string): GameState {
+  assertPhase(game, 'scoring');
+  const player = game.currentPlayer;
+  const card = game.players[player].reputation.find((c) => c.id === cardId);
+  if (!card) throw new Error(`${cardId} isn't one of ${game.players[player].name}'s reputation cards`);
+  const revealed = withLog(
+    { ...game, players: updatePlayer(game.players, player, (p) => ({ ...p, revealedReputation: card })) },
+    `${game.players[player].name} reveals ${describeReputation(card)}.`
+  );
+  const next = otherPlayer(player);
+  if (!revealed.players[next].revealedReputation) {
+    return withLog(
+      { ...revealed, currentPlayer: next },
+      `${revealed.players[next].name}, reveal one of your secret reputation cards.`
+    );
+  }
+
+  const [one, two] = revealed.players;
+  const result = scoreGame(revealed.players, revealed.board.publicReputation, [
+    one.revealedReputation as ReputationCard,
+    two.revealedReputation as ReputationCard,
+  ]);
+  const totals = `${one.name} ${result.scores[0].total}, ${two.name} ${result.scores[1].total}`;
+  const outcome =
+    result.winner === null
+      ? `Final score ${totals}, and the same cash: beer itself is the winner. It's a draw.`
+      : `Final score ${totals}. ${revealed.players[result.winner].name} wins${result.decidedBy === 'cash' ? ' on cash' : ''}!`;
+  return withLog({ ...revealed, phase: 'finished', result }, outcome);
+}
+
+/** A reputation card in words, e.g. "the spicy card" or "the Jamaica and USA card". */
+export function describeReputation(card: ReputationCard): string {
+  if (card.type === 'flavour') return `the ${card.flavour} card`;
+  const countries = card.countries;
+  return `the ${countries.length > 1 ? `${countries.slice(0, -1).join(', ')} and ${countries.at(-1)}` : countries[0]} card`;
 }
 
 /** Manage: pays for one option and applies it. Overtime and 3 Recipes then need the player's pick. */
@@ -1007,6 +1110,7 @@ export function serve(game: GameState, recipeId: string, customerId: string): Ga
       : `${customer.name} isn't thirsty any more.`
   );
   if (!perfect) return finishJob(served);
+  if (allCustomersLoyal(served)) return endGame(served, 'Every customer is loyal.');
 
   const placed = placedSpaces(served, player);
   if (placed.length === 1) return finishJob(returnBrewerFrom(served, player, placed[0]));
@@ -1061,24 +1165,45 @@ function advanceTurn(game: GameState): GameState {
 }
 
 /**
- * The Rest phase: every brewer comes home and a new round starts with whoever
- * the turn tracker points at (it keeps alternating across rounds). The rest
- * of the Rest phase arrives in WEB-184.
+ * The Rest phase, in the rulebook's order: the brewers come home, every
+ * customer is thirsty again, a new customer arrives, a recipe is revealed,
+ * and the Brewmaster moves on and works. Then the next round starts with
+ * whoever the turn tracker points at (it keeps alternating across rounds),
+ * unless that was the final round.
  */
 function endWorkPhase(game: GameState): GameState {
-  const next = otherPlayer(game.currentPlayer);
-  const round = game.round + 1;
-  return withLog(
+  let rest = withLog(
     {
       ...game,
       players: game.players.map((p) => ({ ...p, readyBrewers: p.brewers })) as GameState['players'],
-      board: { ...game.board, spaces: emptySpaces() },
-      currentPlayer: next,
-      step: { type: 'place' },
-      round,
+      board: { ...game.board, spaces: emptySpaces(), faceDown: [] },
     },
-    'Every brewer has worked. Rest phase: the brewers come home.',
-    `Round ${round} begins. ${game.players[next].name} goes first.`
+    'Every brewer has worked. Rest phase: the brewers come home and every customer is thirsty again.'
+  );
+  rest = revealRecipe(drawCustomer(rest));
+
+  const brewmaster = BREWMASTER_NEXT[rest.board.brewmaster];
+  rest = withLog(
+    { ...rest, board: { ...rest.board, brewmaster } },
+    `The Brewmaster moves to ${JOB_LABELS[brewmaster]}.`
+  );
+  if (brewmaster === 'flush') {
+    const returned = rest.board.discard.length;
+    if (returned > 0) rest = withLog(emptyDiscardIntoTin(rest), `${returned} discarded tokens go back in the tin.`);
+  } else if (brewmaster === 'advertise') {
+    rest = drawCustomer(rest);
+  } else {
+    rest = revealRecipe(rest);
+  }
+
+  if (rest.finalRound !== null && rest.round >= rest.finalRound) {
+    return endGame(rest, `That was the final round.`);
+  }
+  const next = otherPlayer(game.currentPlayer);
+  const round = rest.round + 1;
+  return withLog(
+    { ...rest, currentPlayer: next, step: { type: 'place' }, round },
+    `Round ${round}${round === rest.finalRound ? ' (the final round)' : ''} begins. ${game.players[next].name} goes first.`
   );
 }
 
