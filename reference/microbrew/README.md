@@ -56,7 +56,7 @@ image - that would make the page read as official.
 |---|---|
 | `src/app/microbrew/page.tsx` | Route + metadata; passes `playable` down. No OG/Twitter share image yet - add `public/microbrew/microbrew.png` (a gameplay screenshot, like Regicide's) once there's a play area - tracked in [WEB-189](https://eleanormatthewman.atlassian.net/browse/WEB-189) |
 | `src/components/MicrobrewGame.tsx` | Top-level screen switch: `GameStart` with no game, `GameScreen` once one is dealt |
-| `src/components/microbrew/GameStart.tsx` | Landing screen: title, description, attribution/buy link, player name inputs and Play (disabled with "Coming soon" when `onStartGame` isn't passed) |
+| `src/components/microbrew/GameStart.tsx` | Landing screen: title, description, attribution/buy link, why Ellie built it (WEB-392), player name inputs and Play (disabled with "Coming soon" when `onStartGame` isn't passed) |
 | `src/components/microbrew/GameScreen.tsx` | The in-game screen: an action panel for whatever `game.step` is waiting on, the Brewery, both players' breweries, the shared table and a log of recent events. A `role="status"` region reads out everything the last action did (the hook's `announcements`). The **deciding player's own Copper** (see `decidingPlayer`) is the interactive board |
 | `src/components/microbrew/Brewery.tsx` | The shared Brewery: one tile per job space with its occupant and the Brewmaster. While placing, each tile is a shared `Button`, disabled with the reason from `getPlacementBlock` when it can't be used |
 | `src/components/microbrew/PlayerPanel.tsx` | One player's brewery: cash and brewers, public recipe backs, their secret cards (only for the deciding player, hidden until they press "Show my cards"), Copper, bottles and loyal customers |

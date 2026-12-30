@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/Button';
 import { cn } from '@/lib/utils';
@@ -60,6 +61,15 @@ export function GameStart({ onStartGame }: GameStartProps) {
             print and play your own copy or buy the physical game
           </a>
           .
+        </p>
+        <p className={cn('max-w-2xl mx-auto mt-4', softTextClassName)}>
+          Why I built this: I really enjoyed playing Microbrew, but it&apos;s such a tiny game that I found the small
+          pieces fiddly, and I thought it would work really well on a screen instead. There wasn&apos;t a digital
+          version at the time, so having already built{' '}
+          <Link href="/regicide" className={linkClassName}>
+            Regicide
+          </Link>
+          , I decided to make my own.
         </p>
       </div>
 
