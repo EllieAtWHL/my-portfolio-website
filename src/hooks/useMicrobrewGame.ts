@@ -2,13 +2,17 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import {
+  advertise,
   answerBrewmasterOffer,
   bottle,
   brewSwap,
   chooseFermentToken,
+  chooseResearch,
   createNewGame,
   endBrew,
+  flush,
   getRecipeBacks,
+  manage,
   placeBrewer,
   returnBrewer,
   returnRecipe,
@@ -72,6 +76,10 @@ export function useMicrobrewGame() {
       chooseFermentToken: wrap(chooseFermentToken),
       serve: wrap(serve),
       returnBrewer: wrap(returnBrewer),
+      flush: wrap(flush),
+      advertise: wrap(advertise),
+      manage: wrap(manage),
+      chooseResearch: wrap(chooseResearch),
     };
   }, []);
 

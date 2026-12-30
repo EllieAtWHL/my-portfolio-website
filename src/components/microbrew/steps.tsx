@@ -4,8 +4,21 @@ import { Button } from '@/components/Button';
 import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
 import { fermentOutcome, isFullyFermented, RATING_LABELS, recipeName, servePayout } from '@/lib/microbrew/beer';
 import { spaceLabel } from '@/lib/microbrew/brewery';
-import type { Recipe, TokenType } from '@/lib/microbrew/data';
-import { decidingPlayer, placedSpaces, servableCustomers, type GameState } from '@/lib/microbrew/game';
+import type { MaltColour, Recipe, TokenType } from '@/lib/microbrew/data';
+import {
+  decidingPlayer,
+  hopSlots,
+  manageBlock,
+  MANAGE_COSTS,
+  MANAGE_LABELS,
+  MANAGE_OPTIONS,
+  returnableSpaces,
+  servableCustomers,
+  tinMalts,
+  type CopperSlot,
+  type GameState,
+  type ManageOption,
+} from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { BottleSpaces, RecipeCard } from './cards';
 import { activeTintClassName, mutedClassName } from './ui';
@@ -222,19 +235,272 @@ export function ServeStep({ game, actions, recipeId, onChooseBeer }: ServeStepPr
 }
 
 export function ReturnBrewerStep({ game, actions }: StepProps) {
-  const index = decidingPlayer(game);
+  const step = game.step;
+  if (step?.type !== 'returnBrewer') return null;
+  const name = game.players[step.player].name;
   return (
     <div className="space-y-3">
       <p>
-        Perfect! {game.players[index].name}, pick one of your brewers in the Brewery to come home to your Ready Area.
+        {step.job === 'serve' ? `Perfect! ${name}, pick` : `Overtime: ${name}, pick`} one of your brewers in the Brewery
+        to come home to your Ready Area.
       </p>
       <div className="flex flex-wrap gap-2">
-        {placedSpaces(game, index).map((space) => (
+        {returnableSpaces(game).map((space) => (
           <Button key={space} variant="secondary" size="sm" onClick={() => actions.returnBrewer(space)}>
             The brewer on {spaceLabel(space)}
           </Button>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function ManageStep({ game, actions }: StepProps) {
+  const index = decidingPlayer(game);
+  const player = game.players[index];
+  return (
+    <div className="space-y-3">
+      <p>
+        {player.name}, Manage: pay for one of these. You have ${player.cash}.
+      </p>
+      <ul className="grid gap-2 sm:grid-cols-2 list-none">
+        {MANAGE_OPTIONS.map((option) => {
+          const block = manageBlock(game, index, option);
+          return (
+            <li key={option}>
+              <Button
+                variant="secondary"
+                fullWidth
+                disabled={!!block}
+                onClick={() => actions.manage(option)}
+                className="!justify-between flex-wrap"
+              >
+                <span>
+                  {MANAGE_LABELS[option]} · ${MANAGE_COSTS[option]}
+                </span>
+                <span className={cn('text-xs', mutedClassName)}>{block ?? MANAGE_EFFECTS[option]}</span>
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+const MANAGE_EFFECTS: Record<ManageOption, string> = {
+  overtime: 'Take back one of your other brewers',
+  research: 'Draw 3: reveal one, keep one',
+  hireStaff: 'Your third brewer joins the crew',
+  upgrade: "Open your Copper's side tank",
+};
+
+export interface ResearchPicks {
+  reveal: string | null;
+  keep: string | null;
+}
+
+interface ResearchStepProps extends StepProps {
+  picks: ResearchPicks;
+  onPicks: (picks: ResearchPicks) => void;
+  /** The drawn cards are as secret as a hand, so they wait for "Show my cards". */
+  cardsShown: boolean;
+  onShowCards: () => void;
+}
+
+/** 3 Recipes: the drawn cards are the player's to see, like a hand, so this is the deciding player's view. */
+export function ResearchStep({ game, actions, picks, onPicks, cardsShown, onShowCards }: ResearchStepProps) {
+  const step = game.step;
+  if (step?.type !== 'research') return null;
+  const name = game.players[step.player].name;
+  const needed = Math.min(step.drawn.length, 2);
+  const chosen = [picks.reveal, picks.keep].filter(Boolean).length;
+  if (!cardsShown) {
+    return (
+      <div className="space-y-3">
+        <p>
+          {name} drew {step.drawn.length === 1 ? 'a recipe' : `${step.drawn.length} recipes`}. Everyone else, look away.
+        </p>
+        <Button variant="primary" onClick={onShowCards}>
+          Show my cards
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <p>
+        {name}, 3 Recipes: choose one to add to the revealed recipes and one to keep in your hand.
+        {step.drawn.length > 2 && ' The last is shuffled back into the deck.'}
+        {step.drawn.length === 1 && ' Only one was left in the deck: reveal it or keep it.'}
+      </p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {step.drawn.map((recipe) => {
+          const role = picks.reveal === recipe.id ? 'reveal' : picks.keep === recipe.id ? 'keep' : null;
+          const set = (next: 'reveal' | 'keep') => {
+            const cleared = {
+              reveal: picks.reveal === recipe.id ? null : picks.reveal,
+              keep: picks.keep === recipe.id ? null : picks.keep,
+            };
+            onPicks({ ...cleared, [next]: role === next ? null : recipe.id });
+          };
+          return (
+            <div key={recipe.id} className="space-y-2">
+              <RecipeCard recipe={recipe} className={cn(role && activeTintClassName)} />
+              <div className="flex gap-2">
+                <Button
+                  variant={role === 'reveal' ? 'primary' : 'secondary'}
+                  size="sm"
+                  aria-pressed={role === 'reveal'}
+                  onClick={() => set('reveal')}
+                >
+                  Reveal
+                </Button>
+                <Button
+                  variant={role === 'keep' ? 'primary' : 'secondary'}
+                  size="sm"
+                  aria-pressed={role === 'keep'}
+                  onClick={() => set('keep')}
+                >
+                  Keep
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <Button
+        variant="primary"
+        disabled={chosen !== needed}
+        onClick={() => actions.chooseResearch(picks.reveal, picks.keep)}
+      >
+        Confirm
+      </Button>
+    </div>
+  );
+}
+
+const MALT_OPTIONS: { malt: MaltColour; label: string }[] = [
+  { malt: 'yellow', label: 'Light' },
+  { malt: 'orange', label: 'Medium' },
+  { malt: 'brown', label: 'Dark' },
+];
+
+interface FlushStepProps extends StepProps {
+  /** Malt chosen for each hop slot ("column-slot"); a hop with no entry is kept. */
+  picks: Record<string, MaltColour>;
+  onPicks: (picks: Record<string, MaltColour>) => void;
+}
+
+export function FlushStep({ game, actions, picks, onPicks }: FlushStepProps) {
+  const index = decidingPlayer(game);
+  const player = game.players[index];
+  const inTin = tinMalts(game);
+  const hops = hopSlots(player.copper);
+  const used = (malt: MaltColour) => Object.values(picks).filter((m) => m === malt).length;
+  const key = (slot: CopperSlot) => `${slot.column}-${slot.slot}`;
+
+  return (
+    <div className="space-y-3">
+      <p>
+        {player.name}, Flush: the discarded tokens are back in the tin. You may swap any of the hops in your Copper for
+        malts you choose from the tin. The tin has {inTin.yellow} light, {inTin.orange} medium and {inTin.brown} dark
+        malts.
+      </p>
+      <ul className="space-y-2 list-none">
+        {hops.map((slot) => {
+          const current = picks[key(slot)] ?? null;
+          return (
+            <li key={key(slot)} className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                Hop in column {slot.column + 1}, slot {slot.slot + 1}:
+              </span>
+              <Button
+                variant={current === null ? 'primary' : 'secondary'}
+                size="sm"
+                aria-pressed={current === null}
+                onClick={() => {
+                  const next = { ...picks };
+                  delete next[key(slot)];
+                  onPicks(next);
+                }}
+              >
+                Keep hop
+              </Button>
+              {MALT_OPTIONS.map(({ malt, label }) => (
+                <Button
+                  key={malt}
+                  variant={current === malt ? 'primary' : 'secondary'}
+                  size="sm"
+                  aria-pressed={current === malt}
+                  disabled={current !== malt && used(malt) >= inTin[malt]}
+                  onClick={() => onPicks({ ...picks, [key(slot)]: malt })}
+                >
+                  {label}
+                </Button>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+      <Button
+        variant="primary"
+        onClick={() =>
+          actions.flush(hops.filter((slot) => picks[key(slot)]).map((slot) => ({ slot, malt: picks[key(slot)] })))
+        }
+      >
+        Done
+      </Button>
+    </div>
+  );
+}
+
+interface AdvertiseStepProps extends StepProps {
+  recipeId: string | null;
+  onChooseBeer: (recipeId: string) => void;
+}
+
+export function AdvertiseStep({ game, actions, recipeId, onChooseBeer }: AdvertiseStepProps) {
+  const index = decidingPlayer(game);
+  const player = game.players[index];
+  const clean = player.beers.filter((b) => isFullyFermented(b) && !b.contaminant);
+  const beer = clean.length === 1 ? clean[0] : (clean.find((b) => b.recipe.id === recipeId) ?? null);
+  const customers = game.board.thirstyCustomers.filter((c) => !game.board.faceDown.includes(c.id));
+
+  return (
+    <div className="space-y-3">
+      <p>
+        {player.name}, Advertise: choose a thirsty customer to become your loyal customer. There&apos;s no tasting and
+        they don&apos;t pay; your recipe goes back to your hand.
+      </p>
+      {clean.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {clean.map((b) => (
+            <Button
+              key={b.recipe.id}
+              variant={b === beer ? 'primary' : 'secondary'}
+              size="sm"
+              aria-pressed={b === beer}
+              onClick={() => onChooseBeer(b.recipe.id)}
+            >
+              <span className="first-letter:uppercase">{recipeName(b.recipe)}</span>
+            </Button>
+          ))}
+        </div>
+      )}
+      {beer && (
+        <div className="flex flex-wrap gap-2">
+          {customers.map((customer) => (
+            <Button
+              key={customer.id}
+              variant="secondary"
+              onClick={() => actions.advertise(beer.recipe.id, customer.id)}
+            >
+              Win {customer.name}
+            </Button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
