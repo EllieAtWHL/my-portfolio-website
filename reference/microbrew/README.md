@@ -325,10 +325,12 @@ Everything is tap-to-select and tap-to-target (no drag), the same model as with 
 - **Layout:** while a player is working their Copper (the setup hop swap,
   Brew, Bottle), narrow screens move that player's brewery up under the action
   panel, with the Copper at the top of it, and the Brewery below. Desktop
-  keeps one layout.
+  keeps one layout. This reorders the DOM (via `useMediaQuery`), not CSS
+  `order`, so keyboard and screen-reader order match the screen.
 - **Scrolling:** when the game moves to a new decision, `GameScreen` scrolls
-  where it's made into view, but only if it's off screen: the Brewery for a
-  placement, otherwise the action panel. This is instant with reduced motion.
+  where it's made into view, but only if it's off screen or hidden under the
+  site's fixed navbar: the Brewery for a placement, otherwise the action
+  panel. This is instant with reduced motion.
 - No horizontal scroll at 375px, at any step, with a 5-column (upgraded)
   Copper included: it's 288px wide, and a phone panel has about 309px.
 

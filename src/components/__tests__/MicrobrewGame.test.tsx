@@ -263,8 +263,48 @@ describe('MicrobrewGame', () => {
       completeFixtureSetup();
       scrollIntoView.mockClear();
 
+      const panel = screen.getByRole('heading', { name: /Round 1/ }).closest('section')!;
+      jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: 120 } as DOMRect);
       fireEvent.click(jobSpace(/^Brew space 1/));
       expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("still scrolls when the panel's top is hidden under the site's fixed navbar", () => {
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      completeFixtureSetup();
+      scrollIntoView.mockClear();
+
+      const panel = screen.getByRole('heading', { name: /Round 1/ }).closest('section')!;
+      jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: 30 } as DOMRect);
+      fireEvent.click(jobSpace(/^Brew space 1/));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it('on a narrow screen, puts the brewing player and their Copper before the Brewery in the page order', () => {
+      const original = window.matchMedia;
+      window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+        matches: query === '(width < 48rem)',
+        media: query,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+      }));
+      try {
+        completeFixtureSetup();
+        const brewery = () => screen.getByRole('heading', { name: 'Brewery' });
+        const alice = () => screen.getByRole('region', { name: "Alice's brewery" });
+        // Placing: the Brewery comes first, as on desktop.
+        expect(brewery().compareDocumentPosition(alice()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+        fireEvent.click(jobSpace(/^Brew space 1/));
+        expect(alice().compareDocumentPosition(brewery()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        // The Copper comes straight after her name, before her cash and cards.
+        const copper = within(alice()).getByRole('group', { name: "Alice's Copper" });
+        const cash = within(alice()).getByText(/^Cash/);
+        expect(copper.compareDocumentPosition(cash) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      } finally {
+        window.matchMedia = original;
+      }
     });
   });
 });
