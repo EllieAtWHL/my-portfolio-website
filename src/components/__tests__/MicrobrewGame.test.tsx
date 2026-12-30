@@ -84,7 +84,7 @@ describe('MicrobrewGame', () => {
 
     fireEvent.click(jobSpace(/^Mash/));
     expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toBeInTheDocument();
-    expect(jobSpace(/^Mash/)).toHaveTextContent("Alice's brewer");
+    expect(jobSpace(/^Mash/)).toHaveAccessibleName(/Alice's brewer/);
     expect(screen.getByRole('status')).toHaveTextContent('Alice sends a brewer to Mash.');
 
     // Bob can take the space; Alice's brewer goes home.

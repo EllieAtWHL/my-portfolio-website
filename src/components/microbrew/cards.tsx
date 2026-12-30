@@ -1,11 +1,21 @@
 import { Button } from '@/components/Button';
 import { isFullyFermented, recipeName, type Beer } from '@/lib/microbrew/beer';
-import type { BeerColour, Customer, MaltColour, Recipe, ReputationCard, TokenType } from '@/lib/microbrew/data';
+import type {
+  BeerColour,
+  Customer,
+  Flavour,
+  MaltColour,
+  Recipe,
+  ReputationCard,
+  TokenType,
+} from '@/lib/microbrew/data';
 import { cn } from '@/lib/utils';
+import { BottleArt, FlavourIcon, GlassArt } from './art';
 import { TOKEN_LABELS, TokenChip } from './Copper';
 import { activeTintClassName, mutedClassName, panelClassName } from './ui';
 
-// Plain card faces for recipes, customers and reputation cards.
+// Card faces and backs for recipes, customers and reputation cards, drawn as
+// portrait board-game cards (WEB-391), plus a bottled beer.
 
 // The printed beer colours, from the --microbrew-* variables (variables.css).
 const BEER_COLOUR_STYLES: Record<BeerColour, string> = {
@@ -14,39 +24,118 @@ const BEER_COLOUR_STYLES: Record<BeerColour, string> = {
   dark: 'bg-[var(--microbrew-beer-dark)] text-[var(--microbrew-beer-dark-on)]',
 };
 
-export function BeerColourBadge({ colour }: { colour: BeerColour }) {
+/** A portrait card: the shape every Microbrew card face and back shares. */
+function CardFrame({
+  className,
+  children,
+  label,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  /** For a card back, which has no readable face: its accessible name. */
+  label?: string;
+}) {
+  return (
+    <div
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      className={cn(
+        'relative flex flex-col overflow-hidden aspect-[5/7] w-full rounded-[var(--corner-lg)] border-2 border-[var(--microbrew-card-edge)] shadow-md text-left',
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function FlavourList({ flavours }: { flavours: readonly Flavour[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-2 gap-y-0.5 list-none text-xs">
+      {flavours.map((flavour) => (
+        <li key={flavour} className="flex items-center gap-1 capitalize">
+          <FlavourIcon flavour={flavour} />
+          {flavour}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A recipe card face: a dark card with a beer-coloured band, its 4 malts, a bottle and the payout table. */
+export function RecipeCard({ recipe, className }: { recipe: Recipe; className?: string }) {
+  const { perfect, smooth, rough, muddled } = recipe.payouts;
+  return (
+    <CardFrame
+      className={cn('bg-[var(--microbrew-recipe-face)] text-[var(--microbrew-recipe-face-on)] max-w-44', className)}
+    >
+      <div
+        className={cn(
+          'flex items-center justify-between gap-1 px-2 py-1 text-xs font-semibold',
+          BEER_COLOUR_STYLES[recipe.colour]
+        )}
+      >
+        <span className="capitalize">{recipe.colour}</span>
+        <span>
+          Perfect <span className={recipe.perfectStruckThrough ? 'line-through' : undefined}>${perfect}</span>
+        </span>
+      </div>
+      <div className="flex flex-1 items-center justify-center gap-2 px-2 py-1">
+        <BottleArt colour={recipe.colour} />
+        <span className="flex flex-col gap-0.5">
+          {recipe.malts.map((malt, i) => (
+            <TokenChip key={i} token={malt} className="w-5 h-[18px]" />
+          ))}
+        </span>
+      </div>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-2 px-2 text-xs">
+        <dt>Smooth</dt>
+        <dd className="font-semibold">${smooth}</dd>
+        <dt>Rough</dt>
+        <dd className="font-semibold">${rough}</dd>
+        <dt>Muddled</dt>
+        <dd className="font-semibold">${muddled}</dd>
+      </dl>
+      <div className="min-h-6 px-2 py-1">
+        {recipe.flavours.length > 0 && <FlavourList flavours={recipe.flavours} />}
+      </div>
+    </CardFrame>
+  );
+}
+
+/** A card back: Microbrew's own hex pattern (not the printed logo), with what kind of card it is. */
+export function CardBack({ title, subtitle, className }: { title: string; subtitle?: string; className?: string }) {
+  return (
+    <CardFrame
+      label={subtitle ? `${title}: ${subtitle}` : title}
+      className={cn(
+        'items-center justify-center gap-1 bg-[var(--microbrew-card-back)] text-[var(--microbrew-card-back-on)] bg-[radial-gradient(var(--microbrew-card-back-pattern)_2px,transparent_2.5px)] [background-size:12px_12px]',
+        className
+      )}
+    >
+      <span aria-hidden="true" className="text-sm font-bold tracking-wide uppercase">
+        {title}
+      </span>
+      {subtitle && (
+        <span aria-hidden="true" className="px-2 text-center text-xs">
+          {subtitle}
+        </span>
+      )}
+    </CardFrame>
+  );
+}
+
+/** A small recipe card back, showing just its colour tier (which is public). */
+export function RecipeBack({ colour }: { colour: BeerColour }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-[var(--corner-sm)] px-2 py-0.5 text-xs font-medium capitalize',
+        'inline-flex items-end justify-center w-12 h-16 rounded-[var(--corner-sm)] border-2 border-[var(--microbrew-card-edge)] pb-0.5 text-[10px] font-semibold capitalize',
         BEER_COLOUR_STYLES[colour]
       )}
     >
       {colour}
     </span>
-  );
-}
-
-export function RecipeCard({ recipe, className }: { recipe: Recipe; className?: string }) {
-  const { perfect, smooth, rough, muddled } = recipe.payouts;
-  return (
-    <div className={cn(panelClassName, 'space-y-2', className)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex gap-1">
-          {recipe.malts.map((malt, i) => (
-            <TokenChip key={i} token={malt} />
-          ))}
-        </span>
-        <BeerColourBadge colour={recipe.colour} />
-      </div>
-      <p className="text-sm">
-        Perfect <span className={recipe.perfectStruckThrough ? 'line-through' : undefined}>${perfect}</span> · Smooth $
-        {smooth} · Rough ${rough} · Muddled ${muddled}
-      </p>
-      {recipe.flavours.length > 0 && (
-        <p className={cn(mutedClassName, 'first-letter:uppercase')}>{recipe.flavours.join(', ')}</p>
-      )}
-    </div>
   );
 }
 
@@ -60,29 +149,70 @@ export function CustomerCard({
   faceDown?: boolean;
   className?: string;
 }) {
+  if (faceDown) {
+    // The digital game still says who it is, so nobody has to remember.
+    return <CardBack title="Not thirsty" subtitle={customer.name} className={cn('max-w-44', className)} />;
+  }
   return (
-    <div className={cn(panelClassName, 'space-y-2', faceDown && 'border-dashed', className)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-medium">
-          {customer.name}
-          {faceDown && <span className={cn(mutedClassName, 'ml-2 font-normal')}>(not thirsty)</span>}
-        </span>
-        <BeerColourBadge colour={customer.colour} />
+    <CardFrame
+      className={cn('bg-[var(--microbrew-customer-face)] text-[var(--microbrew-customer-face-on)] max-w-44', className)}
+    >
+      <div className="px-2 pt-1.5">
+        <p className="text-sm font-bold leading-tight">{customer.name}</p>
+        <p className="text-xs">{customer.country}</p>
       </div>
-      <p className="flex items-center gap-2 text-sm">
-        <span className="flex gap-1">
-          {customer.drink.map((malt, i) => (
-            <TokenChip key={i} token={malt} />
-          ))}
-        </span>
-        <span className={mutedClassName}>{customer.country}</span>
+      <span className="flex gap-1 px-2 py-1">
+        {customer.drink.map((malt, i) => (
+          <TokenChip key={i} token={malt} className="w-5 h-[18px]" />
+        ))}
+      </span>
+      {/* The slanted band across the middle of the printed card, with our own pint glass. */}
+      <div className="flex flex-1 items-center justify-center bg-[var(--microbrew-customer-band)] [clip-path:polygon(0_18%,100%_0,100%_82%,0_100%)]">
+        <GlassArt colour={customer.colour} />
+      </div>
+      <p className="min-h-6 px-2 py-1 text-xs">
+        {customer.flavourBonus ? (
+          <span className="flex items-center gap-1">
+            <FlavourIcon flavour={customer.flavourBonus.flavour} />
+            <span className="first-letter:uppercase">
+              {customer.flavourBonus.flavour} bonus +${customer.flavourBonus.amount}
+            </span>
+          </span>
+        ) : (
+          <span className="inline-block first-letter:uppercase">{customer.colour} beer</span>
+        )}
       </p>
-      {customer.flavourBonus && (
-        <p className={cn(mutedClassName, 'first-letter:uppercase')}>
-          {customer.flavourBonus.flavour} bonus +${customer.flavourBonus.amount}
-        </p>
+    </CardFrame>
+  );
+}
+
+/** A reputation card face: what it counts, for the player who alone has the most. */
+export function ReputationCardFace({ card, className }: { card: ReputationCard; className?: string }) {
+  return (
+    <CardFrame
+      className={cn(
+        'items-center justify-center gap-2 p-2 text-center bg-[var(--microbrew-customer-face)] text-[var(--microbrew-customer-face-on)] max-w-36',
+        className
       )}
-    </div>
+    >
+      <span className="text-xs font-semibold uppercase tracking-wide">Reputation</span>
+      {card.type === 'flavour' ? (
+        <>
+          <FlavourIcon flavour={card.flavour} className="w-10 h-10" />
+          <span className="text-sm font-bold capitalize">{card.flavour}</span>
+          <span className="text-xs">Most {card.flavour} recipes</span>
+        </>
+      ) : (
+        <>
+          <ul className="list-none text-sm font-bold leading-tight">
+            {card.countries.map((country) => (
+              <li key={country}>{country}</li>
+            ))}
+          </ul>
+          <span className="text-xs">Most loyal customers from here</span>
+        </>
+      )}
+    </CardFrame>
   );
 }
 

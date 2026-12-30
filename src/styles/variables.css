@@ -132,6 +132,23 @@
   --microbrew-beer-medium-on: #431407;
   --microbrew-beer-dark: #78350f;
   --microbrew-beer-dark-on: #fffbeb;
+  /* The printed Brewery and the card faces (WEB-391): our own drawing of
+     the physical pieces, so like the tokens they're the same in both modes.
+     Text on each surface uses its "-on" colour (all at least 7:1). */
+  --microbrew-wall: #7f1d1d;
+  --microbrew-floor: #374151;
+  --microbrew-floor-stripe: #4b5563;
+  --microbrew-room: #475569;
+  --microbrew-floor-on: #f9fafb;
+  --microbrew-card-edge: #111827;
+  --microbrew-recipe-face: #1f2937;
+  --microbrew-recipe-face-on: #f9fafb;
+  --microbrew-customer-face: #e5e7eb;
+  --microbrew-customer-band: #6b7280;
+  --microbrew-customer-face-on: #111827;
+  --microbrew-card-back: #14532d;
+  --microbrew-card-back-pattern: #166534;
+  --microbrew-card-back-on: #f0fdf4;
 
   /* Regicide game art (WEB-359): the playing card faces and medals. (The
      card backs follow the site's theme, from its own roles: Deck.tsx.)

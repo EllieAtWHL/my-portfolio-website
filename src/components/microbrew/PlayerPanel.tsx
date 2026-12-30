@@ -5,9 +5,9 @@ import { Button } from '@/components/Button';
 import type { BeerColour } from '@/lib/microbrew/data';
 import type { GameState, PlayerIndex } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
-import { BeerCard, BeerColourBadge, CustomerCard, RecipeCard, reputationLabel } from './cards';
+import { BeerCard, CustomerCard, RecipeBack, RecipeCard, ReputationCardFace } from './cards';
 import { Copper } from './Copper';
-import { activeTintClassName, mutedClassName, panelClassName } from './ui';
+import { activeTintClassName, cardGridClassName, mutedClassName, panelClassName } from './ui';
 
 // One player's brewery: their cash and brewers, their public recipe backs,
 // their secret cards (hidden until they ask), Copper, bottles and loyal
@@ -51,7 +51,7 @@ export function PlayerPanel({ game, index, recipeBacks, interaction, secrets }: 
         {recipeBacks.length === 0 ? (
           <span className={mutedClassName}>none</span>
         ) : (
-          recipeBacks.map((colour, i) => <BeerColourBadge key={i} colour={colour} />)
+          recipeBacks.map((colour, i) => <RecipeBack key={i} colour={colour} />)
         )}
       </div>
       {secrets && (
@@ -63,13 +63,17 @@ export function PlayerPanel({ game, index, recipeBacks, interaction, secrets }: 
             <div className="space-y-2">
               <h4 className="text-sm font-medium">Your recipes</h4>
               {player.recipeHand.length === 0 && <p className={mutedClassName}>None in your hand.</p>}
-              {player.recipeHand.map((recipe) => (
-                <RecipeCard key={recipe.id} recipe={recipe} />
-              ))}
+              <div className={cardGridClassName}>
+                {player.recipeHand.map((recipe) => (
+                  <RecipeCard key={recipe.id} recipe={recipe} />
+                ))}
+              </div>
               <h4 className="text-sm font-medium">Your secret reputation cards</h4>
-              <ul className="list-disc pl-5 text-sm">
+              <ul className={cardGridClassName}>
                 {player.reputation.map((card) => (
-                  <li key={card.id}>{reputationLabel(card)}</li>
+                  <li key={card.id}>
+                    <ReputationCardFace card={card} />
+                  </li>
                 ))}
               </ul>
             </div>
@@ -91,7 +95,7 @@ export function PlayerPanel({ game, index, recipeBacks, interaction, secrets }: 
       )}
       <div>
         <h4 className="text-sm font-medium mb-2">Loyal customers ({player.loyalCustomers.length})</h4>
-        <div className="space-y-2">
+        <div className={cardGridClassName}>
           {player.loyalCustomers.map((customer) => (
             <CustomerCard key={customer.id} customer={customer} faceDown={game.board.faceDown.includes(customer.id)} />
           ))}

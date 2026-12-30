@@ -53,6 +53,13 @@ sale, and link to the publisher's page to print-and-play or buy the physical
 game. Don't use the game's box art/logo as a primary design element or share
 image - that would make the page read as official.
 
+The Brewery and the cards (WEB-391) follow the physical game's **layout** (where
+the rooms are, what each card shows), drawn from scratch in the site's own
+`--microbrew-*` colours. They never use scans of the cards, the characters'
+faces, the box art or the logo: customers get a pint glass of their beer
+colour instead of a face, and card backs get a plain hex pattern instead of the
+printed logo.
+
 ## Files
 
 | File | Responsibility |
@@ -61,12 +68,13 @@ image - that would make the page read as official.
 | `src/components/MicrobrewGame.tsx` | Top-level screen switch: `GameStart` with no game, `GameScreen` once one is dealt |
 | `src/components/microbrew/GameStart.tsx` | Landing screen: title, description, attribution/buy link, why Ellie built it (WEB-392), player name inputs and Play (disabled with "Coming soon" when `onStartGame` isn't passed) |
 | `src/components/microbrew/GameScreen.tsx` | The in-game screen: an action panel for whatever `game.step` is waiting on, the Brewery, both players' breweries, the shared table and a log of recent events. A `role="status"` region reads out everything the last action did (the hook's `announcements`). The **deciding player's own Copper** (see `decidingPlayer`) is the interactive board |
-| `src/components/microbrew/Brewery.tsx` | The shared Brewery: one tile per job space with its occupant and the Brewmaster. While placing, each tile is a shared `Button`, disabled with the reason from `getPlacementBlock` when it can't be used |
+| `src/components/microbrew/Brewery.tsx` | The shared Brewery, laid out like the printed 2-player Brewery card (WEB-391): the striped brewing floor (Mash, both Brews, Bottle, Flush), the Break room with Advertise below, the Manage office with its price list, and Serve. Each space shows its occupant and the Brewmaster; dashed arrows (an SVG measured against the real tiles, so it never stretches) show the Brewmaster's path. While placing, each space is a shared `Button` on a solid panel surface, disabled with the reason from `getPlacementBlock` when it can't be used |
 | `src/components/microbrew/PlayerPanel.tsx` | One player's brewery: cash and brewers, public recipe backs, their secret cards (only for the deciding player, hidden until they press "Show my cards"), Copper, bottles and loyal customers |
 | `src/components/microbrew/steps.tsx` | Action-panel steps for jobs that need choices: `BottleStep`, `FermentStep`, `ServeStep`, `ReturnBrewerStep`, `FlushStep`, `AdvertiseStep`, `ManageStep`, `ResearchStep` (the 3 Recipes draw, hidden until "Show my cards") |
 | `src/components/microbrew/Scoring.tsx` | The end of the game: `RevealReputationStep` (each player's secret cards behind "Show my cards", saying which would score) and `FinalScores` (the score table and the winner) |
-| `src/components/microbrew/cards.tsx` | Card faces: `RecipeCard`, `CustomerCard` (with a face-down state), `BeerCard`, `BottleSpaces` (a recipe's 4 spaces, optionally as buttons), `BeerColourBadge`, `reputationLabel` |
-| `src/components/microbrew/ui.ts` | Class names shared by the screen components (the panel, muted text, the "yours to play" tint) |
+| `src/components/microbrew/cards.tsx` | Portrait board-game cards (WEB-391): `RecipeCard` (dark face, beer-coloured band, bottle, malts, payouts, flavours), `CustomerCard` (light face, drink, a pint glass in their beer colour, flavour bonus; face-down shows a card back that still names them), `ReputationCardFace`, `CardBack`, `RecipeBack` (the public colour tier), plus `BeerCard`, `BottleSpaces` (a recipe's 4 spaces, optionally as buttons) and `reputationLabel` |
+| `src/components/microbrew/ui.ts` | Class names shared by the screen components (the panel, muted text, the "yours to play" tint, the card grid, a chosen card's outline) |
+| `src/components/microbrew/art.tsx` | Our own simple drawings: job icons, flavour icons, the bottle and the pint glass. They follow what the physical game shows, but none of One Free Elephant's art is copied (see Attribution) |
 | `src/components/microbrew/Copper.tsx` | The Copper board: hexagonal tokens (lettered Y/O/B/H so they don't rely on colour alone) on the staggered layout, with the diagonal swap lines drawn in an SVG underneath. Tokens are absolutely positioned buttons, driven by `onSlotClick` / `isSlotEnabled` / `selectedSlot` / `targetSlots`. While a token is picked, everything except it and its legal targets is muted. Token and beer colours are the `--microbrew-*` variables in `variables.css`; everything else uses the site's shared colour roles and corner tokens (WEB-359) |
 | `src/lib/microbrew/data.ts` | Typed static data: tokens, 12 customers, 16 recipes, 7 reputation cards, Copper size, component counts |
 | `src/lib/microbrew/copper.ts` | The Copper as pure functions: `Copper`/`CopperSlot` types, `slotHeight`, `getNeighbours`, `isLegalSwap`, `getLegalTargets`, `swapTokens` |
