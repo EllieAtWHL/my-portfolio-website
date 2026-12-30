@@ -10,7 +10,7 @@ import type {
   TokenType,
 } from '@/lib/microbrew/data';
 import { cn } from '@/lib/utils';
-import { BottleArt, FlavourIcon, GlassArt } from './art';
+import { BottleArt, Flag, FlavourIcon, GlassArt } from './art';
 import { TOKEN_LABELS, TokenChip } from './Copper';
 import { activeTintClassName, mutedClassName, panelClassName } from './ui';
 
@@ -160,7 +160,10 @@ export function CustomerCard({
     >
       <div className="px-2 pt-1.5">
         <p className="text-sm font-bold leading-tight">{customer.name}</p>
-        <p className="text-xs">{customer.country}</p>
+        <p className="flex items-center gap-1 text-xs">
+          <Flag country={customer.country} />
+          {customer.country}
+        </p>
       </div>
       <span className="flex gap-1 px-2 py-1">
         {customer.drink.map((malt, i) => (
@@ -207,7 +210,10 @@ export function ReputationCardFace({ card, className }: { card: ReputationCard; 
         <>
           <ul className="list-none text-sm font-bold leading-tight">
             {card.countries.map((country) => (
-              <li key={country}>{country}</li>
+              <li key={country} className="flex items-center justify-center gap-1">
+                <Flag country={country} />
+                {country}
+              </li>
             ))}
           </ul>
           <span className="text-xs">Most loyal customers from here</span>

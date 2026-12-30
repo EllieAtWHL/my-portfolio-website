@@ -22,7 +22,8 @@ describe('Microbrew cards', () => {
   it('shows a customer face up, and as a named card back when not thirsty', () => {
     const { rerender } = render(<CustomerCard customer={customer('munich-dark-lager')} />);
     expect(screen.getByText('Munich Dark Lager')).toBeInTheDocument();
-    expect(screen.getByText('Germany')).toBeInTheDocument();
+    // The country is written out, with its flag beside it.
+    expect(screen.getByText('Germany').querySelector('svg')).toBeInTheDocument();
     expect(screen.getByText(/bonus \+\$2/)).toBeInTheDocument();
 
     rerender(<CustomerCard customer={customer('munich-dark-lager')} faceDown />);
