@@ -2,13 +2,14 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import {
-  brewSwap as brewSwapTransition,
+  answerBrewmasterOffer,
+  brewSwap,
   createNewGame,
-  endBrew as endBrewTransition,
+  endBrew,
   getRecipeBacks,
-  returnRecipe as returnRecipeTransition,
-  swapSetupHop as swapSetupHopTransition,
-  type CopperSlot,
+  placeBrewer,
+  returnRecipe,
+  swapSetupHop,
   type GameState,
 } from '@/lib/microbrew/game';
 import type { BeerColour } from '@/lib/microbrew/data';
@@ -24,6 +25,7 @@ export type {
   GameState,
   PlayerIndex,
   PlayerState,
+  Step,
 } from '@/lib/microbrew/game';
 
 // Like useRegicideGame, this hook owns all game state and actions and is used
@@ -39,20 +41,21 @@ export function useMicrobrewGame() {
   /** Abandons the current game and returns to the start screen. */
   const resetGame = useCallback(() => setGame(null), []);
 
-  const returnRecipe = useCallback((recipeId: string) => {
-    setGame((current) => (current ? returnRecipeTransition(current, recipeId) : current));
-  }, []);
-
-  const swapSetupHop = useCallback((target: CopperSlot) => {
-    setGame((current) => (current ? swapSetupHopTransition(current, target) : current));
-  }, []);
-
-  const brewSwap = useCallback((from: CopperSlot, to: CopperSlot) => {
-    setGame((current) => (current ? brewSwapTransition(current, from, to) : current));
-  }, []);
-
-  const endBrew = useCallback(() => {
-    setGame((current) => (current ? endBrewTransition(current) : current));
+  // Every game action is a pure (game, ...args) -> game transition; before a
+  // game has started they do nothing.
+  const actions = useMemo(() => {
+    const wrap =
+      <A extends unknown[]>(transition: (game: GameState, ...args: A) => GameState) =>
+      (...args: A) =>
+        setGame((current) => (current ? transition(current, ...args) : current));
+    return {
+      returnRecipe: wrap(returnRecipe),
+      swapSetupHop: wrap(swapSetupHop),
+      placeBrewer: wrap(placeBrewer),
+      answerBrewmasterOffer: wrap(answerBrewmasterOffer),
+      brewSwap: wrap(brewSwap),
+      endBrew: wrap(endBrew),
+    };
   }, []);
 
   /** Public: each player's recipe card backs (colour tiers), per player index. */
@@ -61,5 +64,7 @@ export function useMicrobrewGame() {
     [game]
   );
 
-  return { game, recipeBacks, startGame, resetGame, returnRecipe, swapSetupHop, brewSwap, endBrew };
+  return { game, recipeBacks, startGame, resetGame, ...actions };
 }
+
+export type MicrobrewActions = Omit<ReturnType<typeof useMicrobrewGame>, 'game' | 'recipeBacks' | 'startGame'>;

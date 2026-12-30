@@ -2,108 +2,30 @@
 
 import { useState, type ComponentProps } from 'react';
 import { Button } from '@/components/Button';
-import type { BeerColour, Customer, Recipe, ReputationCard } from '@/lib/microbrew/data';
-import { getLegalTargets, sameSlot, swapTokens, tokenAt } from '@/lib/microbrew/copper';
-import type { CopperSlot, GameState, PlayerIndex } from '@/lib/microbrew/game';
+import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
+import type { BeerColour } from '@/lib/microbrew/data';
+import { getLegalTargets, sameSlot, tokenAt } from '@/lib/microbrew/copper';
+import { decidingPlayer, type CopperSlot, type GameState, type PlayerIndex } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
-import { Copper, TokenChip } from './Copper';
+import { Brewery } from './Brewery';
+import { BeerColourBadge, CustomerCard, RecipeCard, reputationLabel } from './cards';
+import { Copper } from './Copper';
+import { activeTintClassName, mutedClassName, panelClassName } from './ui';
 
-// The game screen: an action panel for whatever the game is waiting on (setup
-// choices, then Brew), both players' breweries, and the shared table. The
-// current player's own Copper is the interactive board. Turns and the other
-// actions arrive in WEB-181 onwards; the cards and summaries are still plain
-// placeholders.
+// The game screen: an action panel for whatever the game is waiting on, the
+// shared Brewery, both players' breweries, the shared table and a log. The
+// deciding player's own Copper is the interactive board.
 
 interface GameScreenProps {
   game: GameState;
   recipeBacks: [BeerColour[], BeerColour[]];
-  onReturnRecipe: (recipeId: string) => void;
-  onSwapHop: (slot: CopperSlot) => void;
-  onBrewSwap: (from: CopperSlot, to: CopperSlot) => void;
-  onEndBrew: () => void;
-  onNewGame: () => void;
+  actions: MicrobrewActions;
 }
 
 type CopperInteraction = Pick<
   ComponentProps<typeof Copper>,
   'onSlotClick' | 'isSlotEnabled' | 'selectedSlot' | 'targetSlots'
 >;
-
-// The site's flat panel (Card's surface): white or --dark-panel, a 1px line, card corners.
-const panelClassName =
-  'rounded-[var(--card-radius)] border border-light-line dark:border-dark-line bg-light-panel dark:bg-dark-panel p-4 text-left';
-const mutedClassName = 'text-sm text-light-text-soft dark:text-dark-text-soft';
-
-// The printed beer colours, from the --microbrew-* variables (variables.css).
-const BEER_COLOUR_STYLES: Record<BeerColour, string> = {
-  light: 'bg-[var(--microbrew-beer-light)] text-[var(--microbrew-beer-light-on)]',
-  medium: 'bg-[var(--microbrew-beer-medium)] text-[var(--microbrew-beer-medium-on)]',
-  dark: 'bg-[var(--microbrew-beer-dark)] text-[var(--microbrew-beer-dark-on)]',
-};
-
-function BeerColourBadge({ colour }: { colour: BeerColour }) {
-  return (
-    <span
-      className={cn(
-        'inline-block rounded-[var(--corner-sm)] px-2 py-0.5 text-xs font-medium capitalize',
-        BEER_COLOUR_STYLES[colour]
-      )}
-    >
-      {colour}
-    </span>
-  );
-}
-
-function RecipeCard({ recipe }: { recipe: Recipe }) {
-  const { perfect, smooth, rough, muddled } = recipe.payouts;
-  return (
-    <div className={cn(panelClassName, 'space-y-2')}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex gap-1">
-          {recipe.malts.map((malt, i) => (
-            <TokenChip key={i} token={malt} />
-          ))}
-        </span>
-        <BeerColourBadge colour={recipe.colour} />
-      </div>
-      <p className="text-sm">
-        Perfect <span className={recipe.perfectStruckThrough ? 'line-through' : undefined}>${perfect}</span> · Smooth $
-        {smooth} · Rough ${rough} · Muddled ${muddled}
-      </p>
-      {recipe.flavours.length > 0 && (
-        <p className={cn(mutedClassName, 'first-letter:uppercase')}>{recipe.flavours.join(', ')}</p>
-      )}
-    </div>
-  );
-}
-
-function CustomerCard({ customer }: { customer: Customer }) {
-  return (
-    <div className={cn(panelClassName, 'space-y-2')}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-medium">{customer.name}</span>
-        <BeerColourBadge colour={customer.colour} />
-      </div>
-      <p className="flex items-center gap-2 text-sm">
-        <span className="flex gap-1">
-          {customer.drink.map((malt, i) => (
-            <TokenChip key={i} token={malt} />
-          ))}
-        </span>
-        <span className={mutedClassName}>{customer.country}</span>
-      </p>
-      {customer.flavourBonus && (
-        <p className={cn(mutedClassName, 'first-letter:uppercase')}>
-          {customer.flavourBonus.flavour} bonus +${customer.flavourBonus.amount}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function reputationLabel(card: ReputationCard) {
-  return card.type === 'flavour' ? `Flavour: ${card.flavour}` : `Regional: ${card.countries.join(', ')}`;
-}
 
 interface PlayerPanelProps {
   game: GameState;
@@ -115,14 +37,16 @@ interface PlayerPanelProps {
 
 function PlayerPanel({ game, index, recipeBacks, interaction }: PlayerPanelProps) {
   const player = game.players[index];
+  const turn = game.phase === 'playing' && game.currentPlayer === index;
   return (
     <section aria-label={`${player.name}'s brewery`} className={cn(panelClassName, 'space-y-3')}>
       <h3 className="text-lg font-semibold">
         {player.name}
-        {game.firstPlayer === index && <span className={cn(mutedClassName, 'ml-2 font-normal')}>(first player)</span>}
+        {turn && <span className={cn(mutedClassName, 'ml-2 font-normal')}>(turn)</span>}
       </h3>
       <p className="text-sm">
-        Cash ${player.cash} · {player.readyBrewers} ready brewers · {player.reputation.length} secret reputation cards
+        Cash ${player.cash} · {player.readyBrewers} of {player.brewers} brewers ready · {player.reputation.length}{' '}
+        secret reputation cards
       </p>
       <div className="flex items-center gap-2 text-sm">
         Recipe backs:
@@ -130,26 +54,22 @@ function PlayerPanel({ game, index, recipeBacks, interaction }: PlayerPanelProps
           <BeerColourBadge key={i} colour={colour} />
         ))}
       </div>
-      {/* The board you're playing on: a soft see-through tint of the brand colour, like a secondary button. */}
-      <div
-        className={cn(
-          'py-2 rounded-[var(--corner-md)]',
-          interaction && 'bg-[var(--brand-opacity-10)] dark:bg-[var(--accent-bright-opacity-15)]'
-        )}
-      >
+      <div className={cn('py-2 rounded-[var(--corner-md)]', interaction && activeTintClassName)}>
         <Copper copper={player.copper} label={`${player.name}'s Copper`} {...interaction} />
       </div>
       <div>
-        <h4 className="text-sm font-medium mb-2">Loyal customer</h4>
-        {player.loyalCustomers.map((customer) => (
-          <CustomerCard key={customer.id} customer={customer} />
-        ))}
+        <h4 className="text-sm font-medium mb-2">Loyal customers</h4>
+        <div className="space-y-2">
+          {player.loyalCustomers.map((customer) => (
+            <CustomerCard key={customer.id} customer={customer} />
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-function ReturnRecipeStep({ game, onReturnRecipe }: Pick<GameScreenProps, 'game' | 'onReturnRecipe'>) {
+function ReturnRecipeStep({ game, onReturnRecipe }: { game: GameState; onReturnRecipe: (id: string) => void }) {
   // Hot-seat: the hand stays hidden until the player it belongs to asks to see it.
   const [revealed, setRevealed] = useState(false);
   const player = game.players[game.currentPlayer];
@@ -189,13 +109,12 @@ function ReturnRecipeStep({ game, onReturnRecipe }: Pick<GameScreenProps, 'game'
 interface BrewStepProps {
   game: GameState;
   picked: CopperSlot | null;
-  notice: string | null;
   onCancel: () => void;
   onEndBrew: () => void;
 }
 
-function BrewStep({ game, picked, notice, onCancel, onEndBrew }: BrewStepProps) {
-  const player = game.players[game.currentPlayer];
+function BrewStep({ game, picked, onCancel, onEndBrew }: BrewStepProps) {
+  const player = game.players[decidingPlayer(game)];
   const swaps = game.brew?.swaps ?? 0;
   const instruction = game.brew
     ? `${player.name} is brewing: ${swaps} ${swaps === 1 ? 'swap' : 'swaps'} so far. Keep swapping the same token into a highlighted spot, or end the brew here.`
@@ -218,49 +137,123 @@ function BrewStep({ game, picked, notice, onCancel, onEndBrew }: BrewStepProps) 
             Cancel
           </Button>
         )}
-        <p role="status" className="text-sm font-medium">
-          {notice}
-        </p>
       </div>
       <p className={mutedClassName}>
         Tokens swap along the lines. Light malts rise and dark malts sink: a swap always leaves the lighter malt on top.
         Hops swap with anything.
       </p>
-      <p className={mutedClassName}>Other actions and turns arrive in later updates.</p>
     </div>
   );
 }
 
-export function GameScreen({
+/** The action panel's heading and instructions for the current step. */
+function StepPanel({
   game,
-  recipeBacks,
-  onReturnRecipe,
-  onSwapHop,
-  onBrewSwap,
-  onEndBrew,
-  onNewGame,
-}: GameScreenProps) {
+  actions,
+  picked,
+  setPicked,
+}: {
+  game: GameState;
+  actions: MicrobrewActions;
+  picked: CopperSlot | null;
+  setPicked: (slot: CopperSlot | null) => void;
+}) {
+  const step = game.step;
+  const deciding = game.players[decidingPlayer(game)];
+  const opponent = game.players[game.currentPlayer === 0 ? 1 : 0];
+
+  if (game.phase === 'returnRecipe') {
+    return <ReturnRecipeStep game={game} onReturnRecipe={actions.returnRecipe} />;
+  }
+  if (game.phase === 'hopSwap') {
+    return (
+      <>
+        <p>
+          {deciding.name}, pick a malt in your highlighted Copper to replace with your starting hop. The malt goes back
+          in the tin.
+        </p>
+        <p className={mutedClassName}>Tip: choose one of the 4 malts in the middle.</p>
+      </>
+    );
+  }
+  if (step?.type === 'place') {
+    const ready = deciding.readyBrewers;
+    return (
+      <p>
+        {deciding.name}, send one of your {ready} ready {ready === 1 ? 'brewer' : 'brewers'} to a job in the Brewery.
+        You can take a space from {opponent.name}&apos;s brewer, but not from your own.
+      </p>
+    );
+  }
+  if (step?.type === 'brewmasterOffer') {
+    return (
+      <div className="space-y-3">
+        <p>
+          {game.players[game.currentPlayer].name} sent a brewer to the Brewmaster&apos;s space, so {deciding.name} may
+          take a free Brew now, without using a brewer.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="primary" size="sm" onClick={() => actions.answerBrewmasterOffer(true)}>
+            Take the free Brew
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => actions.answerBrewmasterOffer(false)}>
+            No thanks
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  if (step?.type === 'job' && step.job === 'brew') {
+    return (
+      <BrewStep
+        game={game}
+        picked={picked}
+        onCancel={() => setPicked(null)}
+        onEndBrew={() => {
+          setPicked(null);
+          actions.endBrew();
+        }}
+      />
+    );
+  }
+  return null;
+}
+
+function headingFor(game: GameState): string {
+  if (game.phase === 'returnRecipe' || game.phase === 'hopSwap') return 'Setup';
+  if (game.phase === 'finished') return 'Game over';
+  const step = game.step;
+  const name = game.players[decidingPlayer(game)].name;
+  if (step?.type === 'brewmasterOffer' || (step?.type === 'job' && step.space === null)) {
+    return `Round ${game.round} · ${name}'s free Brew`;
+  }
+  return `Round ${game.round} · ${name}'s turn`;
+}
+
+export function GameScreen({ game, recipeBacks, actions }: GameScreenProps) {
   const { board } = game;
-  const player = game.players[game.currentPlayer];
+  const decider = decidingPlayer(game);
+  const player = game.players[decider];
+  const step = game.step;
 
   // Brew: a token picked but not yet swapped is UI-only; once it has swapped,
   // the engine's game.brew says which token is moving.
   const [picked, setPicked] = useState<CopperSlot | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const movingSlot = game.brew?.slot ?? picked;
+  const brewing = step?.type === 'job' && step.job === 'brew';
+  const movingSlot = game.brew?.slot ?? (brewing ? picked : null);
   const targets = movingSlot ? getLegalTargets(player.copper, movingSlot) : [];
   const isTarget = (slot: CopperSlot) => targets.some((t) => sameSlot(t, slot));
 
   let interaction: CopperInteraction | undefined;
   if (game.phase === 'hopSwap') {
     interaction = {
-      onSlotClick: onSwapHop,
+      onSlotClick: actions.swapSetupHop,
       isSlotEnabled: (slot) => {
         const token = tokenAt(player.copper, slot);
         return !!token && token !== 'hops';
       },
     };
-  } else if (game.phase === 'playing') {
+  } else if (brewing) {
     interaction = {
       selectedSlot: movingSlot,
       targetSlots: targets,
@@ -269,56 +262,36 @@ export function GameScreen({
       isSlotEnabled: (slot) => isTarget(slot) || (!game.brew && getLegalTargets(player.copper, slot).length > 0),
       onSlotClick: (slot) => {
         if (movingSlot && isTarget(slot)) {
-          const after = swapTokens(player.copper, movingSlot, slot);
-          setNotice(
-            getLegalTargets(after, slot).length === 0 ? "Brew finished: that token can't move any further." : null
-          );
           setPicked(null);
-          onBrewSwap(movingSlot, slot);
+          actions.brewSwap(movingSlot, slot);
           return;
         }
-        setNotice(null);
         setPicked(picked && sameSlot(picked, slot) ? null : slot);
       },
     };
   }
 
-  const handleEndBrew = () => {
-    setNotice('Brew finished.');
-    onEndBrew();
-  };
-
-  const heading = game.phase === 'playing' ? `${player.name}'s turn` : 'Setup';
+  const recentLog = game.log.slice(-6);
 
   return (
-    <div className="py-8 space-y-8">
+    <div className="py-8 space-y-6">
       <section aria-labelledby="microbrew-action-heading" className={cn(panelClassName, 'space-y-3')}>
         <h2 id="microbrew-action-heading" className="text-2xl font-bold">
-          {heading}
+          {headingFor(game)}
         </h2>
-        {game.phase === 'returnRecipe' && <ReturnRecipeStep game={game} onReturnRecipe={onReturnRecipe} />}
-        {game.phase === 'hopSwap' && (
-          <>
-            <p>
-              {player.name}, pick a malt in your highlighted Copper to replace with your starting hop. The malt goes
-              back in the tin.
-            </p>
-            <p className={mutedClassName}>Tip: choose one of the 4 malts in the middle.</p>
-          </>
-        )}
-        {game.phase === 'playing' && (
-          <BrewStep
-            game={game}
-            picked={picked}
-            notice={notice}
-            onCancel={() => setPicked(null)}
-            onEndBrew={handleEndBrew}
-          />
-        )}
-        <Button variant="ghost" size="sm" onClick={onNewGame}>
+        <StepPanel game={game} actions={actions} picked={picked} setPicked={setPicked} />
+        {/* The newest event, read out to screen readers as it happens. */}
+        <p role="status" className="text-sm font-medium">
+          {game.log.at(-1)}
+        </p>
+        <Button variant="ghost" size="sm" onClick={actions.resetGame}>
           New game
         </Button>
       </section>
+
+      {game.phase === 'playing' && (
+        <Brewery game={game} onPlace={step?.type === 'place' ? actions.placeBrewer : undefined} />
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         {([0, 1] as const).map((index) => (
@@ -327,7 +300,7 @@ export function GameScreen({
             game={game}
             index={index}
             recipeBacks={recipeBacks[index]}
-            interaction={index === game.currentPlayer ? interaction : undefined}
+            interaction={index === decider ? interaction : undefined}
           />
         ))}
       </div>
@@ -357,6 +330,17 @@ export function GameScreen({
           </div>
         </div>
       </section>
+
+      {recentLog.length > 0 && (
+        <section aria-label="Game log" className={cn(panelClassName, 'space-y-2')}>
+          <h3 className="text-lg font-semibold">What happened</h3>
+          <ol className={cn('space-y-1 list-none', mutedClassName)}>
+            {recentLog.map((entry, i) => (
+              <li key={game.log.length - recentLog.length + i}>{entry}</li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

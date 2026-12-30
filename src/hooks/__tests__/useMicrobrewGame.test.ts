@@ -51,6 +51,9 @@ describe('useMicrobrewGame', () => {
     act(() => result.current.swapSetupHop({ column: 1, slot: 1 }));
     act(() => result.current.swapSetupHop({ column: 2, slot: 1 }));
 
+    act(() => result.current.placeBrewer('brew-1'));
+    expect(result.current.game?.board.spaces['brew-1']).toBe(0);
+
     // Alice's hop is at (1,1); move it down-left.
     act(() => result.current.brewSwap({ column: 1, slot: 1 }, { column: 0, slot: 0 }));
     expect(result.current.game?.brew).toEqual({ slot: { column: 0, slot: 0 }, swaps: 1 });
@@ -58,6 +61,21 @@ describe('useMicrobrewGame', () => {
 
     act(() => result.current.endBrew());
     expect(result.current.game?.brew).toBeNull();
+    expect(result.current.game?.currentPlayer).toBe(1);
+  });
+
+  it('answers the Brewmaster offer', () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useMicrobrewGame());
+    act(() => result.current.startGame('Alice', 'Bob'));
+    act(() => result.current.returnRecipe('recipe-07'));
+    act(() => result.current.swapSetupHop({ column: 1, slot: 1 }));
+    act(() => result.current.swapSetupHop({ column: 2, slot: 1 }));
+
+    act(() => result.current.placeBrewer('manage'));
+    expect(result.current.game?.step).toEqual({ type: 'brewmasterOffer', player: 1 });
+    act(() => result.current.answerBrewmasterOffer(false));
+    expect(result.current.game?.step).toEqual({ type: 'place' });
   });
 
   it('ignores Brew actions before a game has started', () => {

@@ -69,15 +69,48 @@ describe('MicrobrewGame', () => {
     expect(screen.getByText(/Bob, pick a malt/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /column 3, slot 2 from the bottom/i }));
 
-    expect(screen.getByRole('heading', { name: "Alice's turn" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: "Round 1 · Alice's turn" })).toBeInTheDocument();
     expect(screen.getByText(/Tin: 22 tokens/)).toBeInTheDocument();
-    // Alice's Copper is now the interactive board (buttons); Bob's is read-only (images).
-    expect(aliceSlot(/column 2, slot 2 from the bottom: hops$/)).toBeInTheDocument();
+    expect(screen.getByText(/Alice, send one of your 2 ready brewers/)).toBeInTheDocument();
+    // Both Coppers are read-only (images) until someone brews.
+    expect(screen.getByRole('img', { name: /column 2, slot 2 from the bottom: hops$/i })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /column 3, slot 2 from the bottom: hops$/i })).toBeInTheDocument();
+  });
+
+  const jobSpace = (name: RegExp) => screen.getByRole('button', { name });
+
+  it('places brewers on the Brewery, passing the turn after each placement', () => {
+    completeFixtureSetup();
+
+    fireEvent.click(jobSpace(/^Mash/));
+    expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toBeInTheDocument();
+    expect(jobSpace(/^Mash/)).toHaveTextContent("Alice's brewer");
+    expect(screen.getByRole('status')).toHaveTextContent('Alice sends a brewer to Mash.');
+
+    // Bob can take the space; Alice's brewer goes home.
+    fireEvent.click(jobSpace(/^Mash/));
+    expect(screen.getByRole('status')).toHaveTextContent("sending Alice's brewer back");
+    expect(screen.getByRole('heading', { name: "Round 1 · Alice's turn" })).toBeInTheDocument();
+    expect(jobSpace(/^Mash/)).toBeEnabled();
+
+    // ...but Bob can't then replace his own brewer.
+    fireEvent.click(jobSpace(/^Break/));
+    expect(jobSpace(/^Mash/)).toBeDisabled();
+    expect(jobSpace(/^Mash/)).toHaveTextContent('You already have a brewer here');
+  });
+
+  it("offers a free Brew to the opponent when a brewer goes to the Brewmaster's space", () => {
+    completeFixtureSetup();
+
+    fireEvent.click(jobSpace(/^Manage/));
+    expect(screen.getByRole('heading', { name: "Round 1 · Bob's free Brew" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'No thanks' }));
+    expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toBeInTheDocument();
   });
 
   it('brews: pick a token, swap it along a line, keep going, then end the brew', () => {
     completeFixtureSetup();
+    fireEvent.click(jobSpace(/^Brew space 1/));
 
     // A yellow whose only neighbour is another yellow can't be picked.
     expect(aliceSlot(/column 1, slot 4 from the bottom/i)).toBeDisabled();
@@ -96,12 +129,14 @@ describe('MicrobrewGame', () => {
     expect(aliceSlot(/column 4, slot 4 from the bottom/i)).toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: 'End brew' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Brew finished.');
+    expect(screen.getByRole('status')).toHaveTextContent('Alice brews: 1 swap.');
     expect(screen.queryByRole('button', { name: 'End brew' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toBeInTheDocument();
   });
 
   it('lets the player cancel or change their pick before the first swap', () => {
     completeFixtureSetup();
+    fireEvent.click(jobSpace(/^Brew space 1/));
 
     fireEvent.click(aliceSlot(/column 2, slot 2 from the bottom: hops$/));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
