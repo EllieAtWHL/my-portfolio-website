@@ -10,12 +10,12 @@ interface MicrobrewGameProps {
 }
 
 export default function MicrobrewGame({ playable }: MicrobrewGameProps) {
-  const { game, recipeBacks, startGame, ...actions } = useMicrobrewGame();
+  const { game, recipeBacks, announcements, startGame, ...actions } = useMicrobrewGame();
 
   return (
     <div className="w-full max-w-6xl mx-auto">
       {game && recipeBacks ? (
-        <GameScreen game={game} recipeBacks={recipeBacks} actions={actions} />
+        <GameScreen game={game} recipeBacks={recipeBacks} announcements={announcements} actions={actions} />
       ) : (
         <GameStart onStartGame={playable ? startGame : undefined} />
       )}

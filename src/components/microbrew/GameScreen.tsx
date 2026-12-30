@@ -19,6 +19,8 @@ import { activeTintClassName, mutedClassName, panelClassName } from './ui';
 interface GameScreenProps {
   game: GameState;
   recipeBacks: [BeerColour[], BeerColour[]];
+  /** What the last action did (possibly several events), read out to screen readers. */
+  announcements: string[];
   actions: MicrobrewActions;
 }
 
@@ -230,7 +232,7 @@ function headingFor(game: GameState): string {
   return `Round ${game.round} · ${name}'s turn`;
 }
 
-export function GameScreen({ game, recipeBacks, actions }: GameScreenProps) {
+export function GameScreen({ game, recipeBacks, announcements, actions }: GameScreenProps) {
   const { board } = game;
   const decider = decidingPlayer(game);
   const player = game.players[decider];
@@ -280,9 +282,9 @@ export function GameScreen({ game, recipeBacks, actions }: GameScreenProps) {
           {headingFor(game)}
         </h2>
         <StepPanel game={game} actions={actions} picked={picked} setPicked={setPicked} />
-        {/* The newest event, read out to screen readers as it happens. */}
+        {/* Everything the last action did, read out to screen readers as it happens. */}
         <p role="status" className="text-sm font-medium">
-          {game.log.at(-1)}
+          {announcements.join(' ')}
         </p>
         <Button variant="ghost" size="sm" onClick={actions.resetGame}>
           New game

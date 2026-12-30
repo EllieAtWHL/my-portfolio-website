@@ -78,6 +78,27 @@ describe('useMicrobrewGame', () => {
     expect(result.current.game?.step).toEqual({ type: 'place' });
   });
 
+  it('announces every event the last action caused, not just the newest', () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useMicrobrewGame());
+    act(() => result.current.startGame('Alice', 'Bob'));
+    act(() => result.current.returnRecipe('recipe-07'));
+    act(() => result.current.swapSetupHop({ column: 1, slot: 1 }));
+    act(() => result.current.swapSetupHop({ column: 2, slot: 1 }));
+
+    act(() => result.current.placeBrewer('mash'));
+    expect(result.current.announcements).toEqual(['Alice sends a brewer to Mash.']);
+    act(() => result.current.placeBrewer('break'));
+    act(() => result.current.placeBrewer('bottle'));
+    act(() => result.current.placeBrewer('flush'));
+    // Bob's last brewer ends the round.
+    expect(result.current.announcements).toEqual([
+      'Bob sends a brewer to Flush.',
+      'Every brewer has worked. Rest phase: the brewers come home.',
+      'Round 2 begins. Alice goes first.',
+    ]);
+  });
+
   it('ignores Brew actions before a game has started', () => {
     const { result } = renderHook(() => useMicrobrewGame());
 
