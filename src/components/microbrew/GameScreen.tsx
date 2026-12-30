@@ -44,6 +44,8 @@ interface GameScreenProps {
   /** What the last action did (possibly several events), read out to screen readers. */
   announcements: string[];
   actions: MicrobrewActions;
+  /** Opens the rules over the game, which carries on where it was. */
+  onShowRules: () => void;
 }
 
 /**
@@ -186,7 +188,7 @@ function headingFor(game: GameState): string {
   return `${round} · ${name}'s turn`;
 }
 
-export function GameScreen({ game, recipeBacks, announcements, actions }: GameScreenProps) {
+export function GameScreen({ game, recipeBacks, announcements, actions, onShowRules }: GameScreenProps) {
   const { board } = game;
   const decider = decidingPlayer(game);
   const player = game.players[decider];
@@ -469,15 +471,20 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         <p role="status" className="text-sm font-medium">
           {announcements.join(' ')}
         </p>
-        {game.phase === 'finished' ? (
-          <Button variant="primary" onClick={actions.resetGame}>
-            Play again
+        <div className="flex flex-wrap items-center gap-3">
+          {game.phase === 'finished' ? (
+            <Button variant="primary" onClick={actions.resetGame}>
+              Play again
+            </Button>
+          ) : (
+            <Button variant="ghost" size="sm" onClick={actions.resetGame}>
+              New game
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" onClick={onShowRules}>
+            How to play
           </Button>
-        ) : (
-          <Button variant="ghost" size="sm" onClick={actions.resetGame}>
-            New game
-          </Button>
-        )}
+        </div>
       </section>
 
       {!copperFirst && brewery}

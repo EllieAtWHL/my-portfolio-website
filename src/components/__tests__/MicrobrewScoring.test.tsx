@@ -54,6 +54,7 @@ function renderScreen(game: GameState, actions: Partial<MicrobrewActions> = {}) 
       recipeBacks={[getRecipeBacks(game.players[0]), getRecipeBacks(game.players[1])]}
       announcements={[]}
       actions={all}
+      onShowRules={jest.fn()}
     />
   );
   return all;
