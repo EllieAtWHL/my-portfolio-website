@@ -16,10 +16,10 @@ visual/behavioural reference, not built or deployed). Tracked under epic
 
 ## Rules reference
 
-`reference/regicide/RegicideRulesA4.pdf` is the official rules PDF, kept
-here for development reference only. It's the publisher's copyrighted
-rulebook (with Sketchgoblin's art), so it's deliberately **not** served by
-the app.
+The official rules PDF is on the publisher's site (`OFFICIAL_RULES_URL` in
+`regicide/RulesModal.tsx`). It's the publisher's copyrighted rulebook (with
+Sketchgoblin's art), so it's deliberately **not** kept in this repo (it's
+public) or served by the app.
 
 Players get `regicide/RulesModal.tsx` instead
 ([WEB-78](https://eleanormatthewman.atlassian.net/browse/WEB-78)): a
