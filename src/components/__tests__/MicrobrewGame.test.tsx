@@ -254,6 +254,14 @@ describe('MicrobrewGame', () => {
       expect(aliceSlot(/column 1, slot 3 from the bottom/)).toHaveFocus();
       expect(aliceSlot(/column 1, slot 3 from the bottom/)).toHaveAttribute('tabindex', '0');
       expect(hop).toHaveAttribute('tabindex', '-1');
+      // Across the columns the arrows keep to the row, so opposite keys undo each other.
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+      expect(aliceSlot(/column 2, slot 3 from the bottom/)).toHaveFocus();
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+      expect(aliceSlot(/column 3, slot 3 from the bottom/)).toHaveFocus();
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+      expect(aliceSlot(/column 1, slot 3 from the bottom/)).toHaveFocus();
     });
 
     it('plays a whole Brew chain without losing focus, and Escape drops a pick', () => {

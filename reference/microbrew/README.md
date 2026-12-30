@@ -341,9 +341,10 @@ Every control is a real button, so the whole game plays from the keyboard:
 Tab between controls, Enter or Space to use one.
 
 - **The Copper** is one Tab stop (a roving `tabIndex`). The arrow keys move
-  between tokens: up and down a column, left and right to the nearest token in
-  the next column (the upper one when two are equally near). Enter picks a
-  token or swaps it into a target, and Escape drops a pick before the first
+  between tokens: up and down a column, and left and right to the same row
+  (slot number) in the next column. That is always a diagonal neighbour, and
+  opposite arrows undo each other. Enter picks a token or swaps it into a
+  target, and Escape drops a pick before the first
   swap (mid-chain only End brew ends it). Slots that can't be picked are
   `aria-disabled`, not `disabled`, so they stay focusable: mid-Brew the moving
   token can't be clicked, and a disabled button would lose the focus the

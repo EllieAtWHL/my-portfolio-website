@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 // buttons on top so they keep native button/keyboard behaviour.
 //
 // Keyboard (WEB-186): the board is one Tab stop. The arrow keys move between
-// tokens (up and down a column, left and right to the nearest token in the
+// tokens (up and down a column, left and right along the same row to the
 // next column), Enter or Space picks, and Escape calls onEscape. Slots that
 // can't be picked are aria-disabled rather than disabled, so they stay
 // focusable: mid-Brew the moving token itself can't be clicked, and a
@@ -152,15 +152,10 @@ export function slotInDirection(copper: CopperState, from: CopperSlot, key: stri
   if (key !== 'ArrowLeft' && key !== 'ArrowRight') return null;
   const next = column + (key === 'ArrowRight' ? 1 : -1);
   if (next < 0 || next >= copper.length || copper[next].length === 0) return null;
-  // The nearest slot by height; between two equally near (the two diagonal
-  // neighbours), the upper one.
-  let best: CopperSlot | null = null;
-  for (let s = 0; s < copper[next].length; s++) {
-    const candidate = { column: next, slot: s };
-    const distance = Math.abs(slotHeight(candidate) - slotHeight(from));
-    if (!best || distance <= Math.abs(slotHeight(best) - slotHeight(from))) best = candidate;
-  }
-  return best;
+  // The same slot number (the same row of the zigzag): always a diagonal
+  // neighbour, and Right then Left comes back to where it started. A shorter
+  // column clamps to its top slot.
+  return { column: next, slot: Math.min(slot, copper[next].length - 1) };
 }
 
 export function Copper({
