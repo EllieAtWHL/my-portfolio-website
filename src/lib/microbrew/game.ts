@@ -21,6 +21,7 @@ import {
   MAX_BREWERS,
   TOKEN_COUNTS,
   UPGRADE_TOKENS,
+  MAX_CASH,
   type BeerColour,
   type Customer,
   type MaltColour,
@@ -31,6 +32,9 @@ import {
 import { deal, shuffle } from './deck';
 import { getLegalTargets, isLegalSwap, sameSlot, swapTokens, type Copper, type CopperSlot } from './copper';
 import { emptySpaces, jobOf, JOB_LABELS, type JobId, type SpaceId, type SpaceOccupancy } from './brewery';
+import { fermentBeer, isFullyFermented, RATING_LABELS, recipeName, servePayout, type Beer } from './beer';
+
+export type { Beer } from './beer';
 
 export type { Copper, CopperSlot, CopperToken } from './copper';
 
@@ -63,6 +67,8 @@ export interface PlayerState {
   loyalCustomers: Customer[];
   /** Secret reputation cards, scored at game end (WEB-184). */
   reputation: ReputationCard[];
+  /** Recipes being bottled and fermented, in the order they were bottled. Public. */
+  beers: Beer[];
 }
 
 export interface BoardState {
@@ -73,6 +79,14 @@ export interface BoardState {
   tin: TokenType[];
   customerDeck: Customer[];
   thirstyCustomers: Customer[];
+  /**
+   * Ids of customers flipped face-down (not thirsty) after a beer they didn't
+   * rate Perfect. Thirsty or loyal, they can't be served until Break or the
+   * Rest phase flips them back.
+   */
+  faceDown: string[];
+  /** Fermented-away tokens. They go back to the tin only via Flush or a Mash that empties the tin. */
+  discard: TokenType[];
   recipeDeck: Recipe[];
   revealedRecipes: Recipe[];
   /** The shared face-up reputation card. The 2 set-aside cards aren't kept anywhere. */
@@ -114,11 +128,23 @@ export interface GameState {
  *   free out-of-turn Brew, which uses no brewer.
  * - `brewmasterOffer`: `player`'s opponent just sent a brewer to the
  *   Brewmaster's space, so `player` may take a free Brew, or decline.
+ * - `returnBrewer`: `player` served a Perfect beer and picks one of their
+ *   brewers in the Brewery to come home.
+ * - `ferment`: bottles are fermenting after an action or pass. The owner of
+ *   the first beer in `queue` picks which of its tokens ferments.
  */
 export type Step =
   | { type: 'place' }
   | { type: 'job'; job: JobId; space: SpaceId | null; player: PlayerIndex }
-  | { type: 'brewmasterOffer'; player: PlayerIndex };
+  | { type: 'brewmasterOffer'; player: PlayerIndex }
+  | { type: 'returnBrewer'; player: PlayerIndex }
+  | { type: 'ferment'; queue: FermentTurn[] };
+
+/** A beer waiting for its owner to pick the token that ferments. */
+export interface FermentTurn {
+  player: PlayerIndex;
+  recipeId: string;
+}
 
 export interface BrewState {
   /** Where the moving token is now. Only this token may keep swapping. */
@@ -159,6 +185,7 @@ function newPlayer(name: string, copper: Copper): PlayerState {
     recipeHand: [],
     loyalCustomers: [],
     reputation: [],
+    beers: [],
   };
 }
 
@@ -221,6 +248,8 @@ export function createNewGame(playerOneName: string, playerTwoName: string): Gam
       tin: filledTwo.tin,
       customerDeck: thirsty.remaining,
       thirstyCustomers: thirsty.dealt,
+      faceDown: [],
+      discard: [],
       recipeDeck: extra.remaining,
       revealedRecipes: revealed.dealt,
       publicReputation: reputation.dealt[0],
@@ -331,6 +360,7 @@ const withLog = (game: GameState, ...entries: string[]): GameState => ({ ...game
 /** Whose decision the game is waiting on: usually `currentPlayer`, but not during an out-of-turn step. */
 export function decidingPlayer(game: GameState): PlayerIndex {
   const step = game.step;
+  if (step?.type === 'ferment') return step.queue[0].player;
   return step && 'player' in step ? step.player : game.currentPlayer;
 }
 
@@ -344,12 +374,32 @@ export function placedSpaces(game: GameState, player: PlayerIndex): SpaceId[] {
   return (Object.keys(game.board.spaces) as SpaceId[]).filter((space) => game.board.spaces[space] === player);
 }
 
+/** Copper columns `player` can Bottle from: every slot holds a token. */
+export function bottleableColumns(copper: Copper): number[] {
+  return copper.flatMap((column, c) => (column.every((token) => token !== null) ? [c] : []));
+}
+
+/** Customers `player` can serve: face-up thirsty customers, then their own face-up loyal ones. */
+export function servableCustomers(game: GameState, player: PlayerIndex): Customer[] {
+  const faceUp = (customer: Customer) => !game.board.faceDown.includes(customer.id);
+  return [...game.board.thirstyCustomers.filter(faceUp), ...game.players[player].loyalCustomers.filter(faceUp)];
+}
+
 /** Why `player` can't do `job` right now, or null if they can. */
 function jobBlock(game: GameState, player: PlayerIndex, job: JobId): string | null {
-  if (job === 'brew' && !canBrew(game.players[player].copper)) {
-    return 'No token in your Copper has a legal swap';
+  const { copper, recipeHand, beers } = game.players[player];
+  switch (job) {
+    case 'brew':
+      return canBrew(copper) ? null : 'No token in your Copper has a legal swap';
+    case 'bottle':
+      if (recipeHand.length === 0 && game.board.revealedRecipes.length === 0) return 'No recipe to bottle';
+      return bottleableColumns(copper).length > 0 ? null : 'No full Copper column to bottle';
+    case 'serve':
+      if (!beers.some(isFullyFermented)) return 'No fully fermented beer';
+      return servableCustomers(game, player).length > 0 ? null : 'No thirsty customer to serve';
+    default:
+      return null;
   }
-  return null;
 }
 
 /**
@@ -401,10 +451,12 @@ function startJob(game: GameState, job: JobId, space: SpaceId | null, player: Pl
   const started: GameState = { ...game, step: { type: 'job', job, space, player } };
   switch (job) {
     case 'brew':
-      // The Brew puzzle: brewSwap / endBrew finish the job.
+    case 'bottle':
+    case 'serve':
+      // Waiting on the player's choices: brewSwap / endBrew, bottle, serve.
       return started;
     default:
-      // Job effects arrive in WEB-182 (Bottle, Serve) and WEB-183 (the rest).
+      // Job effects arrive in WEB-183.
       return finishJob(started);
   }
 }
@@ -437,17 +489,210 @@ export function answerBrewmasterOffer(game: GameState, accept: boolean): GameSta
   return startJob(withLog(game, `${name} takes the Brewmaster's free Brew.`), 'brew', null, step.player);
 }
 
-/**
- * Bottles ferment after every action or pass. A no-op until fermentation
- * arrives in WEB-182.
- */
-function ferment(game: GameState): GameState {
-  return game;
-}
-
 /** An action (or pass) is over: bottles ferment, then the turn passes. */
 function endAction(game: GameState): GameState {
-  return advanceTurn(ferment(game));
+  return startFerment(game);
+}
+
+// ---------------------------------------------------------------------------
+// Fermentation (WEB-182)
+//
+// After every action or pass, every beer with tokens left on its bottle
+// spaces ferments one token, including a beer bottled this action. The owner
+// picks the token (the turn player's beers first). A beer with a single token
+// left has no choice to make, so it ferments by itself.
+// ---------------------------------------------------------------------------
+
+function findBeer(game: GameState, player: PlayerIndex, recipeId: string): Beer {
+  const beer = game.players[player].beers.find((b) => b.recipe.id === recipeId);
+  if (!beer) throw new Error(`${game.players[player].name} has no beer from ${recipeId}`);
+  return beer;
+}
+
+/** Ferments the token on bottle space `index` of `player`'s beer, discarding or contaminating it. */
+function fermentToken(game: GameState, player: PlayerIndex, recipeId: string, index: number): GameState {
+  const before = findBeer(game, player, recipeId);
+  const token = TOKEN_NAMES[before.bottle[index] ?? 'hops'];
+  const { beer, discarded } = fermentBeer(before, index);
+  const owner = game.players[player].name;
+  const done = isFullyFermented(beer) ? ' It is ready to serve.' : '';
+  return withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({
+        ...p,
+        beers: p.beers.map((b) => (b.recipe.id === recipeId ? beer : b)),
+      })),
+      board: discarded ? { ...game.board, discard: [...game.board.discard, discarded] } : game.board,
+    },
+    discarded
+      ? `${owner}'s ${recipeName(beer.recipe)} ferments: a ${token} is discarded.${done}`
+      : `${owner}'s ${recipeName(beer.recipe)} ferments: a ${token} contaminates it.${done}`
+  );
+}
+
+/** Ferments every beer that has no choice to make, then asks the owners of the rest, or passes the turn. */
+function continueFerment(game: GameState, queue: FermentTurn[]): GameState {
+  let next = game;
+  const remaining: FermentTurn[] = [];
+  for (const turn of queue) {
+    const beer = findBeer(next, turn.player, turn.recipeId);
+    const tokens = beer.bottle.flatMap((token, i) => (token === null ? [] : [i]));
+    if (tokens.length === 1) next = fermentToken(next, turn.player, turn.recipeId, tokens[0]);
+    else remaining.push(turn);
+  }
+  if (remaining.length > 0) return { ...next, step: { type: 'ferment', queue: remaining } };
+  return advanceTurn({ ...next, step: null });
+}
+
+function startFerment(game: GameState): GameState {
+  const order = [game.currentPlayer, otherPlayer(game.currentPlayer)];
+  const queue = order.flatMap((player) =>
+    game.players[player].beers
+      .filter((beer) => !isFullyFermented(beer))
+      .map((beer) => ({ player, recipeId: beer.recipe.id }))
+  );
+  return continueFerment(game, queue);
+}
+
+/** The owner of the next beer in the fermentation queue picks the token on bottle space `index`. */
+export function chooseFermentToken(game: GameState, index: number): GameState {
+  const step = game.step;
+  if (step?.type !== 'ferment') throw new Error('Nothing is fermenting');
+  const [turn, ...rest] = step.queue;
+  return continueFerment(fermentToken(game, turn.player, turn.recipeId, index), rest);
+}
+
+// ---------------------------------------------------------------------------
+// Bottle and Serve (WEB-182)
+// ---------------------------------------------------------------------------
+
+const TOKEN_NAMES: Record<TokenType, string> = {
+  yellow: 'light malt',
+  orange: 'medium malt',
+  brown: 'dark malt',
+  hops: 'hop',
+};
+
+/** The job step for `job`, or throws. */
+function assertJob(game: GameState, job: JobId): { player: PlayerIndex } {
+  assertPhase(game, 'playing');
+  const step = game.step;
+  if (step?.type !== 'job' || step.job !== job) throw new Error(`No ${JOB_LABELS[job]} is being taken`);
+  return { player: step.player };
+}
+
+/**
+ * Bottle: pours every token in Copper `column` onto the recipe `recipeId`
+ * (from the player's hand or the revealed recipes), leaving the column empty.
+ * `arrangement[i]` is the column slot whose token goes on bottle space `i`.
+ */
+export function bottle(game: GameState, recipeId: string, column: number, arrangement: number[]): GameState {
+  const { player } = assertJob(game, 'bottle');
+  const state = game.players[player];
+  const fromHand = state.recipeHand.find((r) => r.id === recipeId);
+  const recipe = fromHand ?? game.board.revealedRecipes.find((r) => r.id === recipeId);
+  if (!recipe) throw new Error(`Recipe ${recipeId} is neither in ${state.name}'s hand nor revealed`);
+  if (!bottleableColumns(state.copper).includes(column)) throw new Error(`Column ${column} isn't a full Copper column`);
+  const tokens = state.copper[column] as TokenType[];
+  const valid =
+    arrangement.length === recipe.malts.length &&
+    new Set(arrangement).size === arrangement.length &&
+    arrangement.every((i) => Number.isInteger(i) && i >= 0 && i < tokens.length);
+  if (!valid || tokens.length !== recipe.malts.length) {
+    throw new Error("The arrangement must put each of the column's tokens on one bottle space");
+  }
+
+  const beer: Beer = { recipe, bottle: arrangement.map((i) => tokens[i]), contaminant: null };
+  const bottled = withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({
+        ...p,
+        copper: p.copper.map((col, c) => (c === column ? col.map(() => null) : col)),
+        recipeHand: p.recipeHand.filter((r) => r !== recipe),
+        beers: [...p.beers, beer],
+      })),
+      board: fromHand
+        ? game.board
+        : { ...game.board, revealedRecipes: game.board.revealedRecipes.filter((r) => r !== recipe) },
+    },
+    `${state.name} bottles a ${recipeName(recipe)}${fromHand ? '' : ' from the revealed recipes'}.`
+  );
+  return finishJob(bottled);
+}
+
+/**
+ * Serve: `customerId` (a face-up thirsty customer, or one of the player's own
+ * face-up loyal customers) drinks the fully fermented beer from `recipeId`
+ * and pays for it. Perfect wins a loyal customer and a brewer back; anything
+ * else leaves the customer face-down. The recipe goes back to the hand.
+ */
+export function serve(game: GameState, recipeId: string, customerId: string): GameState {
+  const { player } = assertJob(game, 'serve');
+  const state = game.players[player];
+  const beer = findBeer(game, player, recipeId);
+  if (!isFullyFermented(beer)) throw new Error(`The ${recipeName(beer.recipe)} isn't fully fermented yet`);
+  const customer = servableCustomers(game, player).find((c) => c.id === customerId);
+  if (!customer) throw new Error(`${customerId} can't be served by ${state.name}`);
+
+  const { rating, payment, bonus } = servePayout(beer, customer);
+  const perfect = rating === 'perfect';
+  const alreadyLoyal = state.loyalCustomers.includes(customer);
+  const served: GameState = withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({
+        ...p,
+        cash: Math.min(p.cash + payment, MAX_CASH),
+        beers: p.beers.filter((b) => b !== beer),
+        recipeHand: [...p.recipeHand, beer.recipe],
+        loyalCustomers: perfect && !alreadyLoyal ? [...p.loyalCustomers, customer] : p.loyalCustomers,
+      })),
+      board: {
+        ...game.board,
+        thirstyCustomers:
+          perfect && !alreadyLoyal
+            ? game.board.thirstyCustomers.filter((c) => c !== customer)
+            : game.board.thirstyCustomers,
+        faceDown: perfect ? game.board.faceDown : [...game.board.faceDown, customer.id],
+      },
+    },
+    `${state.name} serves the ${recipeName(beer.recipe)} to ${customer.name}: ${RATING_LABELS[rating]}. They pay $${payment}${bonus ? ` (including a $${bonus} flavour bonus)` : ''}.`,
+    perfect
+      ? alreadyLoyal
+        ? `${customer.name} loved it.`
+        : `${customer.name} becomes ${state.name}'s loyal customer.`
+      : `${customer.name} isn't thirsty any more.`
+  );
+  if (!perfect) return finishJob(served);
+
+  const placed = placedSpaces(served, player);
+  if (placed.length === 1) return finishJob(returnBrewerFrom(served, player, placed[0]));
+  return { ...served, step: { type: 'returnBrewer', player } };
+}
+
+function returnBrewerFrom(game: GameState, player: PlayerIndex, space: SpaceId): GameState {
+  return withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({ ...p, readyBrewers: p.readyBrewers + 1 })),
+      board: { ...game.board, spaces: { ...game.board.spaces, [space]: null } },
+    },
+    `${game.players[player].name}'s brewer on ${JOB_LABELS[jobOf(space)]} goes back to their Ready Area.`
+  );
+}
+
+/** After a Perfect serve: one of the player's brewers in the Brewery comes home. */
+export function returnBrewer(game: GameState, space: SpaceId): GameState {
+  const step = game.step;
+  if (step?.type !== 'returnBrewer') throw new Error('No brewer is due to come home');
+  if (game.board.spaces[space] !== step.player) {
+    throw new Error(`${game.players[step.player].name} has no brewer on ${space}`);
+  }
+  // Back in the Serve job, so finishJob sees where the brewer was placed.
+  const serving: GameState = { ...game, step: { type: 'job', job: 'serve', space: 'serve', player: step.player } };
+  return finishJob(returnBrewerFrom(serving, step.player, space));
 }
 
 /**

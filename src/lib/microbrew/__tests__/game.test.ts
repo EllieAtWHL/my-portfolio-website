@@ -1,13 +1,18 @@
 import {
   answerBrewmasterOffer,
+  bottle,
   brewSwap,
+  chooseFermentToken,
   createNewGame,
   endBrew,
   getPlacementBlock,
   getRecipeBacks,
   placeBrewer,
+  returnBrewer,
   returnRecipe,
+  serve,
   swapSetupHop,
+  type Beer,
   type Copper,
   type GameState,
 } from '../game';
@@ -522,7 +527,7 @@ describe('the Work phase', () => {
     expect(game.step).toEqual({ type: 'place' });
     expect(game.round).toBe(1);
 
-    game = placeBrewer(game, 'bottle'); // Bob: 0 left -> both out
+    game = placeBrewer(game, 'flush'); // Bob: 0 left -> both out
     expect(game.round).toBe(2);
     expect(game.players.map((p) => p.readyBrewers)).toEqual([2, 3]);
     expect(Object.values(game.board.spaces).every((occupant) => occupant === null)).toBe(true);
@@ -579,6 +584,267 @@ describe('the Work phase', () => {
 
     it('rejects an answer when nothing was offered', () => {
       expect(() => answerBrewmasterOffer(completeFixtureSetup(), true)).toThrow(/no Brewmaster offer/);
+    });
+  });
+});
+
+describe('Bottle, fermentation and Serve', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // After setup, Alice's Copper is [y,y,y,y] [y,H,y,y] [y,y,y,y] [y,y,y,o] and
+  // she holds recipe-02 (y,o,o,o). Bob's is [o,o,o,o] [o,o,o,o] [o,H,o,o]
+  // [o,o,o,b] and he holds recipe-03 (y,b,b,b). Revealed: 04 (y,y,b,b), 05, 06.
+  // Thirsty: Tokyo (oooo) and Czech (yybb). Loyal: Alice India (yyyo), Bob Munich (yooo).
+  const recipe = (id: string) => RECIPES.find((r) => r.id === id)!;
+  const fermented = (id: string, contaminant: TokenType | null = null): Beer => ({
+    recipe: recipe(id),
+    bottle: [null, null, null, null],
+    contaminant,
+  });
+
+  /** The fixture game after setup, with Alice holding `beers`. */
+  function withAliceBeers(...beers: Beer[]): GameState {
+    const game = completeFixtureSetup();
+    return { ...game, players: [{ ...game.players[0], beers }, game.players[1]] };
+  }
+
+  describe('Bottle', () => {
+    it('needs a recipe and a full Copper column', () => {
+      const game = completeFixtureSetup();
+      expect(getPlacementBlock(game, 'bottle')).toBeNull();
+
+      const emptyCopper = game.players[0].copper.map((column) => column.map(() => null));
+      const noColumn = {
+        ...game,
+        players: [{ ...game.players[0], copper: emptyCopper }, game.players[1]],
+      } as GameState;
+      expect(getPlacementBlock(noColumn, 'bottle')).toBe('No full Copper column to bottle');
+    });
+
+    it("pours a whole column onto a recipe from the hand, in the player's order, leaving the column empty", () => {
+      let game = placeBrewer(completeFixtureSetup(), 'bottle');
+      expect(game.step).toEqual({ type: 'job', job: 'bottle', space: 'bottle', player: 0 });
+
+      // Column 4 (index 3) is y,y,y,o bottom-up: put the orange on space 2.
+      game = bottle(game, 'recipe-02', 3, [0, 3, 1, 2]);
+      const alice = game.players[0];
+      expect(alice.copper[3]).toEqual([null, null, null, null]);
+      expect(alice.recipeHand).toEqual([]);
+      expect(alice.beers).toEqual([{ recipe: recipe('recipe-02'), bottle: [y, o, y, y], contaminant: null }]);
+      expect(game.log).toContain('Alice bottles a medium YOOO.');
+    });
+
+    it('takes a revealed recipe off the table', () => {
+      let game = placeBrewer(completeFixtureSetup(), 'bottle');
+      game = bottle(game, 'recipe-04', 0, [0, 1, 2, 3]);
+
+      expect(ids(game.board.revealedRecipes)).toEqual(recipeIds(5, 6));
+      expect(ids(game.players[0].recipeHand)).toEqual(recipeIds(2));
+      expect(game.players[0].beers.map((b) => b.recipe.id)).toEqual(['recipe-04']);
+    });
+
+    it('rejects a recipe the player can’t use, a partial column or a bad arrangement', () => {
+      const game = placeBrewer(completeFixtureSetup(), 'bottle');
+      expect(() => bottle(game, 'recipe-03', 0, [0, 1, 2, 3])).toThrow(/neither in Alice's hand nor revealed/);
+      expect(() => bottle(game, 'recipe-02', 4, [0, 1, 2, 3])).toThrow(/isn't a full Copper column/);
+      expect(() => bottle(game, 'recipe-02', 0, [0, 0, 1, 2])).toThrow(/arrangement/);
+      expect(() => bottle(game, 'recipe-02', 0, [0, 1, 2])).toThrow(/arrangement/);
+    });
+  });
+
+  describe('fermentation', () => {
+    it('ferments a beer straight after it is bottled, with its owner picking the token', () => {
+      let game = placeBrewer(completeFixtureSetup(), 'bottle');
+      game = bottle(game, 'recipe-02', 3, [0, 3, 1, 2]);
+
+      expect(game.step).toEqual({ type: 'ferment', queue: [{ player: 0, recipeId: 'recipe-02' }] });
+      expect(game.currentPlayer).toBe(0);
+
+      // Space 1 is marked orange and holds the orange: a clean discard.
+      game = chooseFermentToken(game, 1);
+      expect(game.players[0].beers[0]).toEqual({
+        recipe: recipe('recipe-02'),
+        bottle: [y, null, y, y],
+        contaminant: null,
+      });
+      expect(game.board.discard).toEqual([o]);
+      expect(game.board.tin).toHaveLength(22);
+      expect(game.step).toEqual({ type: 'place' });
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it("ferments both players' beers after every action within one Work phase, the turn player's first", () => {
+      let game = placeBrewer(completeFixtureSetup(), 'bottle');
+      game = chooseFermentToken(bottle(game, 'recipe-02', 3, [0, 3, 1, 2]), 1);
+
+      // Bob takes Bottle from Alice: her brewer goes home and his beer is bottled.
+      game = bottle(placeBrewer(game, 'bottle'), 'recipe-03', 0, [0, 1, 2, 3]);
+      expect(game.step).toEqual({
+        type: 'ferment',
+        queue: [
+          { player: 1, recipeId: 'recipe-03' },
+          { player: 0, recipeId: 'recipe-02' },
+        ],
+      });
+      // Bob's o,o,o,o on y,b,b,b: the orange on the yellow space contaminates.
+      game = chooseFermentToken(game, 0);
+      expect(game.players[1].beers[0].contaminant).toBe(o);
+      // Alice's yellow on the orange-marked space 2 contaminates too.
+      game = chooseFermentToken(game, 2);
+      expect(game.players[0].beers[0]).toEqual({
+        recipe: recipe('recipe-02'),
+        bottle: [y, null, null, y],
+        contaminant: y,
+      });
+      expect(game.step).toEqual({ type: 'place' });
+      expect(game.currentPlayer).toBe(0);
+    });
+
+    it('ferments a beer with one token left by itself, and flags it ready to serve', () => {
+      const game = withAliceBeers({ recipe: recipe('recipe-02'), bottle: [null, null, o, null], contaminant: null });
+      const after = placeBrewer(game, 'mash');
+
+      expect(after.players[0].beers[0].bottle).toEqual([null, null, null, null]);
+      expect(after.board.discard).toEqual([o]);
+      expect(after.log).toContain("Alice's medium YOOO ferments: a medium malt is discarded. It is ready to serve.");
+      expect(after.step).toEqual({ type: 'place' });
+    });
+
+    it('also ferments after a pass', () => {
+      let game = completeFixtureSetup();
+      game = {
+        ...game,
+        players: [
+          {
+            ...game.players[0],
+            readyBrewers: 0,
+            beers: [{ recipe: recipe('recipe-02'), bottle: [y, null, null, o], contaminant: null }],
+          },
+          game.players[1],
+        ],
+        currentPlayer: 1,
+      };
+      // Bob places; Alice's beer ferments (her pick), then Alice passes and it ferments again.
+      game = placeBrewer(game, 'mash');
+      expect(game.step).toEqual({ type: 'ferment', queue: [{ player: 0, recipeId: 'recipe-02' }] });
+      game = chooseFermentToken(game, 0);
+      expect(game.log).toContain('Alice has no ready brewers and passes.');
+      expect(game.players[0].beers[0].bottle).toEqual([null, null, null, null]);
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it('rejects a pick when nothing is fermenting', () => {
+      expect(() => chooseFermentToken(completeFixtureSetup(), 0)).toThrow(/Nothing is fermenting/);
+    });
+  });
+
+  describe('Serve', () => {
+    it('needs a fully fermented beer, contaminated or not', () => {
+      expect(getPlacementBlock(completeFixtureSetup(), 'serve')).toBe('No fully fermented beer');
+      const fermenting = withAliceBeers({
+        recipe: recipe('recipe-02'),
+        bottle: [y, null, null, null],
+        contaminant: null,
+      });
+      expect(getPlacementBlock(fermenting, 'serve')).toBe('No fully fermented beer');
+      expect(getPlacementBlock(withAliceBeers(fermented('recipe-02', 'hops')), 'serve')).toBeNull();
+    });
+
+    it('below Perfect: pays the printed amount, flips the customer face-down and returns the recipe to the hand', () => {
+      // recipe-02 (yooo) for Tokyo (oooo): one different, Smooth, $3.
+      let game = placeBrewer(withAliceBeers(fermented('recipe-02')), 'serve');
+      game = serve(game, 'recipe-02', 'tokyo-extra-dry-lager');
+
+      const alice = game.players[0];
+      expect(alice.cash).toBe(3);
+      expect(alice.beers).toEqual([]);
+      expect(ids(alice.recipeHand)).toEqual(recipeIds(2, 2));
+      expect(game.board.faceDown).toEqual(['tokyo-extra-dry-lager']);
+      // The customer stays in the row (face-down), and no new customer is drawn.
+      expect(ids(game.board.thirstyCustomers)).toEqual(['tokyo-extra-dry-lager', 'czech-pilsner']);
+      expect(game.board.customerDeck).toHaveLength(8);
+      expect(game.log).toContain('Alice serves the medium YOOO to Tokyo Extra Dry Lager: Smooth. They pay $3.');
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it('lowers the rating for a contaminated beer', () => {
+      let game = placeBrewer(withAliceBeers(fermented('recipe-10', 'hops')), 'serve');
+      game = serve(game, 'recipe-10', 'tokyo-extra-dry-lager');
+      // Perfect -> Smooth: $5.
+      expect(game.players[0].cash).toBe(5);
+      expect(game.board.faceDown).toEqual(['tokyo-extra-dry-lager']);
+    });
+
+    it('Perfect: wins the customer and, with only the Serve brewer out, brings it straight home', () => {
+      let game = placeBrewer(withAliceBeers(fermented('recipe-10')), 'serve');
+      game = serve(game, 'recipe-10', 'tokyo-extra-dry-lager');
+
+      const alice = game.players[0];
+      expect(alice.cash).toBe(6);
+      expect(ids(alice.loyalCustomers)).toEqual(['india-pale-ale', 'tokyo-extra-dry-lager']);
+      expect(ids(game.board.thirstyCustomers)).toEqual(['czech-pilsner']);
+      expect(game.board.faceDown).toEqual([]);
+      expect(alice.readyBrewers).toBe(2);
+      expect(game.board.spaces.serve).toBeNull();
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it('Perfect with several brewers out: the player picks which one comes home', () => {
+      let game = placeBrewer(withAliceBeers(fermented('recipe-10')), 'mash');
+      game = placeBrewer(game, 'break');
+      game = serve(placeBrewer(game, 'serve'), 'recipe-10', 'tokyo-extra-dry-lager');
+
+      expect(game.step).toEqual({ type: 'returnBrewer', player: 0 });
+      expect(() => returnBrewer(game, 'break')).toThrow(/has no brewer on break/);
+      game = returnBrewer(game, 'mash');
+      expect(game.board.spaces.mash).toBeNull();
+      expect(game.board.spaces.serve).toBe(0);
+      expect(game.players[0].readyBrewers).toBe(1);
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it("serves the player's own loyal customer, with their flavour bonus, keeping them loyal", () => {
+      // India Pale Ale (yyyo, +$2 malty) and recipe-05 (yyyo, sweet + malty): Perfect $3 + $2.
+      let game = placeBrewer(withAliceBeers(fermented('recipe-05')), 'serve');
+      game = serve(game, 'recipe-05', 'india-pale-ale');
+
+      expect(game.players[0].cash).toBe(5);
+      expect(ids(game.players[0].loyalCustomers)).toEqual(['india-pale-ale']);
+      expect(game.log).toContain(
+        'Alice serves the light YYYO to India Pale Ale: Perfect. They pay $5 (including a $2 flavour bonus).'
+      );
+    });
+
+    it("can't serve a face-down customer, or the opponent's loyal customer", () => {
+      const game = placeBrewer(
+        {
+          ...withAliceBeers(fermented('recipe-10')),
+          board: { ...completeFixtureSetup().board, faceDown: ['tokyo-extra-dry-lager'] },
+        },
+        'serve'
+      );
+      expect(() => serve(game, 'recipe-10', 'tokyo-extra-dry-lager')).toThrow(/can't be served/);
+      expect(() => serve(game, 'recipe-10', 'munich-dark-lager')).toThrow(/can't be served/);
+    });
+
+    it("rejects a beer that isn't fermented yet", () => {
+      const game = placeBrewer(
+        withAliceBeers(fermented('recipe-10'), {
+          recipe: recipe('recipe-02'),
+          bottle: [y, null, null, null],
+          contaminant: null,
+        }),
+        'serve'
+      );
+      expect(() => serve(game, 'recipe-02', 'tokyo-extra-dry-lager')).toThrow(/isn't fully fermented/);
+    });
+
+    it('caps cash at $49, the top of the printed cash track', () => {
+      const game = withAliceBeers(fermented('recipe-10'));
+      const rich = { ...game, players: [{ ...game.players[0], cash: 47 }, game.players[1]] } as GameState;
+      expect(serve(placeBrewer(rich, 'serve'), 'recipe-10', 'tokyo-extra-dry-lager').players[0].cash).toBe(49);
     });
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/Button';
-import { JOB_LABELS, JOB_SPACES, JOB_SUMMARIES, type SpaceId } from '@/lib/microbrew/brewery';
+import { JOB_LABELS, JOB_SPACES, JOB_SUMMARIES, spaceLabel, type SpaceId } from '@/lib/microbrew/brewery';
 import { getPlacementBlock, type GameState } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { activeTintClassName, mutedClassName, panelClassName } from './ui';
@@ -36,8 +36,7 @@ export function Brewery({ game, onPlace }: BreweryProps) {
           const detail = [occupant ? `${occupant}'s brewer` : 'Empty', brewmaster ? 'Brewmaster' : null]
             .filter(Boolean)
             .join(' · ');
-          const name = `${JOB_LABELS[job]}${id.startsWith('brew-') ? ` space ${id.slice(-1)}` : ''}`;
-          const label = `${name}: ${detail}${placing && block ? `. ${block}` : ''}`;
+          const label = `${spaceLabel(id)}: ${detail}${placing && block ? `. ${block}` : ''}`;
           const content = (
             <>
               <span className="block font-semibold">{JOB_LABELS[job]}</span>

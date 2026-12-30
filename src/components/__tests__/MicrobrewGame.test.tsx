@@ -148,6 +148,54 @@ describe('MicrobrewGame', () => {
     expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   });
 
+  it("keeps each player's secret cards hidden until they ask, and hides them again when the turn passes", () => {
+    completeFixtureSetup();
+    const panel = (name: string) => screen.getByRole('region', { name: `${name}'s brewery` });
+
+    expect(within(panel('Bob')).queryByRole('button', { name: 'Show my cards' })).not.toBeInTheDocument();
+    fireEvent.click(within(panel('Alice')).getByRole('button', { name: 'Show my cards' }));
+    expect(within(panel('Alice')).getByText('Your secret reputation cards')).toBeInTheDocument();
+
+    fireEvent.click(jobSpace(/^Mash/));
+    expect(within(panel('Alice')).queryByText('Your secret reputation cards')).not.toBeInTheDocument();
+    expect(within(panel('Alice')).queryByRole('button', { name: 'Show my cards' })).not.toBeInTheDocument();
+    expect(within(panel('Bob')).getByRole('button', { name: 'Show my cards' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+
+    // Bob acts, and when it's Alice's turn again her cards start hidden.
+    fireEvent.click(jobSpace(/^Break/));
+    expect(within(panel('Alice')).getByRole('button', { name: 'Show my cards' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('bottles a column onto a recipe, then asks the owner which token ferments', () => {
+    completeFixtureSetup();
+    fireEvent.click(jobSpace(/^Bottle/));
+
+    // The first revealed recipe is recipe-04 (y, y, b, b); Alice's column 1 is all light malt.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Use this recipe' })[0]);
+    fireEvent.click(aliceSlot(/column 1, slot 1 from the bottom/));
+    expect(screen.getByText('Column 1 chosen.')).toBeInTheDocument();
+
+    // Swap spaces 1 and 3 (both light malts, so nothing visibly changes), then bottle.
+    fireEvent.click(screen.getByRole('button', { name: /^Space 1 \(marked light malt\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Space 3 \(marked dark malt\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bottle the medium YYBB' }));
+
+    expect(screen.getByRole('heading', { name: 'Round 1 · Fermenting' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Space 1 .*Discarded$/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Space 3 .*Contaminates$/ }));
+
+    expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent("Alice's medium YYBB ferments: a light malt contaminates it.");
+    expect(screen.getByRole('img', { name: /column 1, slot 1 from the bottom: empty/i })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: "Alice's brewery" })).getByText('Fermenting')).toBeInTheDocument();
+  });
+
   it('returns to the start screen on New game', () => {
     startFixtureGame();
 
