@@ -25,7 +25,7 @@ import {
   type Copper,
   type GameState,
 } from '../game';
-import { CUSTOMERS, RECIPES, REPUTATION_CARDS, type TokenType } from '../data';
+import { CUSTOMERS, RECIPES, REPUTATION_CARDS, TOKEN_COUNTS, type TokenType } from '../data';
 import { getLegalTargets } from '../copper';
 import { isFullyFermented, suggestArrangement } from '../beer';
 import { JOB_SPACES, type SpaceId } from '../brewery';
@@ -788,6 +788,8 @@ describe('Bottle, fermentation and Serve', () => {
       // Perfect -> Smooth: $5.
       expect(game.players[0].cash).toBe(5);
       expect(game.board.faceDown).toEqual(['tokyo-extra-dry-lager']);
+      // The contaminant leaves with the beer: to the discard pile, not out of the game.
+      expect(game.board.discard).toEqual(['hops']);
     });
 
     it('Perfect: wins the customer and, with only the Serve brewer out, brings it straight home', () => {
@@ -1336,11 +1338,26 @@ describe('the Rest phase, the end of the game and scoring', () => {
     }
   }
 
+  /** Every token in the game, wherever it is: none should ever appear or vanish. */
+  const tokensInPlay = (game: GameState): number =>
+    game.board.tin.length +
+    game.board.discard.length +
+    game.players.reduce(
+      (sum, p) =>
+        sum +
+        p.copper.flat().filter((token) => token !== null).length +
+        p.beers.reduce((n, b) => n + b.bottle.filter((token) => token !== null).length + (b.contaminant ? 1 : 0), 0),
+      0
+    );
+
   it('plays a whole scripted game from the deal to the final score', () => {
     let game = completeFixtureSetup();
+    const allTokens = Object.values(TOKEN_COUNTS).reduce((a, b) => a + b, 0);
+    expect(tokensInPlay(game)).toBe(allTokens);
     let moves = 0;
     while (game.phase !== 'finished') {
       game = botMove(game);
+      expect(tokensInPlay(game)).toBe(allTokens);
       if (++moves > 5000)
         throw new Error(
           `The scripted game never ended: round ${game.round}, ${JSON.stringify(game.step)} ${game.log.slice(-12).join(' | ')}`

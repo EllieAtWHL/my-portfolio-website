@@ -1070,7 +1070,8 @@ export function bottle(game: GameState, recipeId: string, column: number, arrang
  * Serve: `customerId` (a face-up thirsty customer, or one of the player's own
  * face-up loyal customers) drinks the fully fermented beer from `recipeId`
  * and pays for it. Perfect wins a loyal customer and a brewer back; anything
- * else leaves the customer face-down. The recipe goes back to the hand.
+ * else leaves the customer face-down. The recipe goes back to the hand, and
+ * a contaminant goes to the discard pile.
  */
 export function serve(game: GameState, recipeId: string, customerId: string): GameState {
   const { player } = assertJob(game, 'serve');
@@ -1095,6 +1096,10 @@ export function serve(game: GameState, recipeId: string, customerId: string): Ga
       })),
       board: {
         ...game.board,
+        // The rulebook doesn't say where a served beer's contaminant goes. It's
+        // a token that has left the bottle, like any that ferment away, so it
+        // joins them in the discard pile (back in the tin at the next Flush).
+        discard: beer.contaminant ? [...game.board.discard, beer.contaminant] : game.board.discard,
         thirstyCustomers:
           perfect && !alreadyLoyal
             ? game.board.thirstyCustomers.filter((c) => c !== customer)

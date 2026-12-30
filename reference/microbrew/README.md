@@ -71,6 +71,7 @@ below. Change them on purpose, not by accident.
 | What are "collected" recipes for flavour reputation? | The recipes the player holds at the end: their hand plus the recipes on their bottles | The rulebook doesn't define it |
 | The black badges on the Brewery card | Ignored | The second Brew space and the Serve space each carry a small black cog-edged badge with a glass on it. Neither the card nor the rulebook explains them |
 | Manage prices | The printed Brewery card's: Overtime $1, 3 Recipes $2, Hire Staff $3, Copper Upgrade $4 | The rulebook's table swaps the last two; the card is what players see |
+| Where does a served beer's contaminant go? | The discard pile, like the tokens that fermented away | The rulebook doesn't say. Until this was fixed, it vanished from the game |
 | Does Serve below Perfect draw a new customer? | No | The WEB-182 ticket said so, but that's Advertise's text, not Serve's |
 | Advertise | Pays $4 per loyal customer you have, then a new customer is drawn before you pick one to win | The rulebook's order |
 | Cash | Capped at $49 | The top of the printed cash track |
@@ -270,7 +271,7 @@ Checked against the rulebook's Bottle, Serve and Fermenting Beer sections
   (Perfect / Smooth / Rough / Muddled for 0 / 1 / 2 / 3+ differences), one step
   lower if contaminated, never below Muddled. They pay the recipe's printed
   amount plus their flavour bonus if the recipe has their flavour. The recipe
-  goes back to the hand.
+  goes back to the hand, and a contaminant goes to the discard pile.
   - **Perfect:** the customer becomes loyal (if not already) and one of the
     player's brewers in the Brewery comes home (their pick; automatic when the
     Serve brewer is the only one out).
