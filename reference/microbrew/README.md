@@ -8,7 +8,7 @@ serve it to customers for cash and reputation. Lives at `/microbrew` in the
 personal-site section. Tracked under epic
 [WEB-1](https://eleanormatthewman.atlassian.net/browse/WEB-1).
 
-**Status: setup, Brew, worker placement, and making and selling beer.** Scaffolding and data landed in
+**Status: setup, worker placement and every job.** Scaffolding and data landed in
 [WEB-178](https://eleanormatthewman.atlassian.net/browse/WEB-178); dealing a
 new game and the two setup choices (returning a recipe, the hop swaps) in
 [WEB-179](https://eleanormatthewman.atlassian.net/browse/WEB-179); the Copper
@@ -17,8 +17,10 @@ board and the Brew puzzle in
 and the Work phase's turns in
 [WEB-181](https://eleanormatthewman.atlassian.net/browse/WEB-181); Bottle,
 fermentation and Serve in
-[WEB-182](https://eleanormatthewman.atlassian.net/browse/WEB-182). Mash,
-Flush, Advertise, Manage and Break take a brewer but do nothing until WEB-183. MVP scope is 2-player local hot-seat only.
+[WEB-182](https://eleanormatthewman.atlassian.net/browse/WEB-182); Mash,
+Flush, Advertise, Manage and Break in
+[WEB-183](https://eleanormatthewman.atlassian.net/browse/WEB-183). The Rest
+phase, the end of the game and scoring are WEB-184. MVP scope is 2-player local hot-seat only.
 
 It follows the same shape as Regicide (see [`../regicide/README.md`](../regicide/README.md)):
 one route, one top-level screen switch, screen components in a folder, and one
@@ -60,7 +62,7 @@ image - that would make the page read as official.
 | `src/components/microbrew/GameScreen.tsx` | The in-game screen: an action panel for whatever `game.step` is waiting on, the Brewery, both players' breweries, the shared table and a log of recent events. A `role="status"` region reads out everything the last action did (the hook's `announcements`). The **deciding player's own Copper** (see `decidingPlayer`) is the interactive board |
 | `src/components/microbrew/Brewery.tsx` | The shared Brewery: one tile per job space with its occupant and the Brewmaster. While placing, each tile is a shared `Button`, disabled with the reason from `getPlacementBlock` when it can't be used |
 | `src/components/microbrew/PlayerPanel.tsx` | One player's brewery: cash and brewers, public recipe backs, their secret cards (only for the deciding player, hidden until they press "Show my cards"), Copper, bottles and loyal customers |
-| `src/components/microbrew/steps.tsx` | Action-panel steps for jobs that need choices: `BottleStep`, `FermentStep`, `ServeStep`, `ReturnBrewerStep` |
+| `src/components/microbrew/steps.tsx` | Action-panel steps for jobs that need choices: `BottleStep`, `FermentStep`, `ServeStep`, `ReturnBrewerStep`, `FlushStep`, `AdvertiseStep`, `ManageStep`, `ResearchStep` (the 3 Recipes draw, hidden until "Show my cards") |
 | `src/components/microbrew/cards.tsx` | Card faces: `RecipeCard`, `CustomerCard` (with a face-down state), `BeerCard`, `BottleSpaces` (a recipe's 4 spaces, optionally as buttons), `BeerColourBadge`, `reputationLabel` |
 | `src/components/microbrew/ui.ts` | Class names shared by the screen components (the panel, muted text, the "yours to play" tint) |
 | `src/components/microbrew/Copper.tsx` | The Copper board: hexagonal tokens (lettered Y/O/B/H so they don't rely on colour alone) on the staggered layout, with the diagonal swap lines drawn in an SVG underneath. Tokens are absolutely positioned buttons, driven by `onSlotClick` / `isSlotEnabled` / `selectedSlot` / `targetSlots`. While a token is picked, everything except it and its legal targets is muted. Token and beer colours are the `--microbrew-*` variables in `variables.css`; everything else uses the site's shared colour roles and corner tokens (WEB-359) |
@@ -69,7 +71,7 @@ image - that would make the page read as official.
 | `src/lib/microbrew/deck.ts` | Pure `shuffle` (Fisher-Yates, matching the prototype) and `deal` helpers |
 | `src/lib/microbrew/brewery.ts` | The Brewery's job spaces (`JOB_SPACES`, Brew has two), their labels and summaries, and the Brewmaster's path |
 | `src/lib/microbrew/beer.ts` | A single bottled `Beer` as pure functions: `fermentOutcome`/`fermentBeer`, `isFullyFermented`, `maltDifferences`, `rateBeer`, `servePayout`, `suggestArrangement`, `recipeName` |
-| `src/lib/microbrew/game.ts` | `GameState` types and pure transitions: `createNewGame`, `returnRecipe`, `swapSetupHop`, `placeBrewer`, `answerBrewmasterOffer`, `brewSwap`, `endBrew`, `bottle`, `chooseFermentToken`, `serve`, `returnBrewer`, plus `getPlacementBlock`, `decidingPlayer`, `bottleableColumns`, `servableCustomers` and `getRecipeBacks` |
+| `src/lib/microbrew/game.ts` | `GameState` types and pure transitions: `createNewGame`, `returnRecipe`, `swapSetupHop`, `placeBrewer`, `answerBrewmasterOffer`, `brewSwap`, `endBrew`, `bottle`, `chooseFermentToken`, `serve`, `returnBrewer`, `flush`, `advertise`, `manage`, `chooseResearch`, plus `getPlacementBlock`, `manageBlock`, `decidingPlayer`, `bottleableColumns`, `servableCustomers`, `returnableSpaces`, `tinMalts`, `hopSlots` and `getRecipeBacks`. Mash and Break have no transition of their own: they resolve as soon as the brewer is placed |
 | `src/lib/microbrew/availability.ts` | `isMicrobrewPlayable()` - see above |
 | `src/hooks/useMicrobrewGame.ts` | Owns the `GameState` and exposes `startGame`, `resetGame`, the public `recipeBacks`, and one action per pure transition (each wrapped the same way, so a new transition is one line). `MicrobrewActions` is the actions' type, passed to `GameScreen` as one prop |
 
@@ -77,8 +79,8 @@ image - that would make the page read as official.
 
 - **Copper:** `(TokenType | null)[][]` - 4 columns, each ordered bottom
   (index 0) to top; `null` is an empty slot (after a Bottle, until a Mash
-  refills it). See "The Copper and Brew" below for the layout. The 5th "side
-  tank" column comes with the Copper Upgrade (WEB-183).
+  refills it). See "The Copper and Brew" below for the layout. The Copper
+  Upgrade adds a 5th "side tank" column (`upgraded`), empty until a Mash.
 - **`brew`:** an open Brew chain (`{ slot, swaps }`: where the moving token is
   now, and how many swaps it has made), or `null`.
 - **Phases:** `returnRecipe` -> `hopSwap` (first player, then second) ->
@@ -87,8 +89,9 @@ image - that would make the page read as official.
 - **`step`** (while `playing`) says what the game is waiting for: `place` (the
   current player sends a brewer to a job), `job` (a player resolving a job;
   `space` is null for the Brewmaster's free Brew), `brewmasterOffer`,
-  `returnBrewer` (after a Perfect serve) or `ferment` (a queue of beers whose
-  owners pick the fermenting token). In
+  `returnBrewer` (after a Perfect serve or Overtime; `job` says which),
+  `research` (picking from Manage's 3 Recipes draw) or `ferment` (a queue of
+  beers whose owners pick the fermenting token). In
   play, `currentPlayer` is whose turn it is (the turn tracker), and
   `decidingPlayer(game)` is who has to act now, which differs during an
   out-of-turn step.
@@ -104,7 +107,7 @@ image - that would make the page read as official.
 - **`round`** (1 from the start of play) and **`log`**: plain-sentence events,
   newest last.
 - **The tin** is a bag. After setup its order is meaningless, so later draws
-  (Mash, WEB-183) must draw at random, not from the front.
+  (Mash) draw at random, not from the front.
 - **Secret vs public:** recipe hands and each player's 2 reputation cards are
   secret. A recipe's colour tier is printed on its back, so `getRecipeBacks`
   (and the hook's `recipeBacks`) expose just that. The 2 unused reputation
@@ -143,7 +146,7 @@ p.9-11).
 - Players alternate **single actions**: the current player sends one ready
   brewer to a job space, the job resolves, all bottles ferment, and the turn
   tracker passes. A player with no ready brewers **passes** automatically
-  (bottles still ferment, which matters once WEB-182 lands) and the other
+  (bottles still ferment) and the other
   carries on, until neither has a ready brewer.
 - **Displacing:** a brewer may go to a space the opponent's brewer is on. The
   displaced brewer goes back to its owner's Ready Area and can be used again
@@ -154,8 +157,10 @@ p.9-11).
   if they have no legal swap. The free Brew doesn't count as an action, so no
   extra fermentation.
 - A job can't be chosen when it couldn't do anything (`getPlacementBlock`):
-  for Brew, when no token in the Copper has a legal swap. Brew must make at
-  least one swap.
+  for Brew, when no token in the Copper has a legal swap; for Bottle, Serve and
+  Advertise, with no beer or recipe to use; for Advertise and Manage, when the
+  player can't pay. Brew must make at least one swap. Mash is never blocked,
+  even on a full Copper (it then does nothing).
 - **Who starts the next round:** the turn tracker keeps alternating across
   rounds, so the player after whoever acted (or passed) last goes first.
 - **The Rest phase** (for now): every brewer comes home and the next round
@@ -195,6 +200,40 @@ Checked against the rulebook's Bottle, Serve and Fermenting Beer sections
     section doesn't (that's Advertise's text), and the rulebook wins.
 - **Cash** is capped at $49, the top of the printed cash track (`MAX_CASH`).
 
+## Mash, Flush, Advertise, Manage and Break (`flush`, `advertise`, `manage`)
+
+Checked against the rulebook's section for each job and the
+printed 2-player Brewery card.
+
+- **Mash** fills every empty Copper slot, the side tank too, by blind draw
+  from the tin: column by column from the left, bottom-up. If the tin runs out
+  partway, the discard pile goes back in and filling carries on.
+- **Break** earns $1 and makes every customer thirsty again (the face-down
+  ones flip up).
+- **Flush** puts the discard pile back in the tin as soon as the brewer is
+  placed. Then the player may swap any of the hops in their Copper for malts
+  of their choice from the tin; the hops go into the tin. With no hop in the
+  Copper or no malt in the tin there's nothing to choose, so it ends there.
+- **Advertise** costs $4 per loyal customer the player already has (so the
+  first is free). They pay, a new customer is drawn first, and then the
+  player wins any face-up thirsty customer with a fully fermented,
+  **uncontaminated** beer. There's no tasting and no payment, and the recipe
+  goes back to the hand. It's blocked without such a beer, the cash, or any
+  customer to win.
+- **Manage** pays for one option. The prices follow the printed Brewery card
+  (Overtime $1, 3 Recipes $2, Hire Staff $3, Copper Upgrade $4); the
+  rulebook's table has the last two the other way round, and the card wins
+  because it's what players see on the table.
+  - **Overtime:** one of the player's other brewers in the Brewery comes home
+    (not the Manage brewer itself). Automatic when only one other is out.
+  - **3 Recipes:** draw 3 recipes, reveal one to the table, keep one, and
+    shuffle the third back into the deck. With fewer cards in the deck, the
+    player places what there is. The drawn cards are secret, so they sit
+    behind "Show my cards" like the hand.
+  - **Hire Staff:** the third brewer joins, ready to use this Work phase.
+  - **Copper Upgrade:** the side tank (a 5th column) opens, empty until the
+    next Mash. Once per player, and only while Upgrade tokens last.
+
 ## The Copper and Brew (`copper.ts`, `brewSwap`)
 
 Checked against the rulebook's Brew section and its two worked examples
@@ -206,8 +245,8 @@ Slots are joined only by **diagonal** lines between adjacent columns: no
 vertical or horizontal lines. With `slotHeight = 2 * slot (+1 in a raised
 column)`, two slots are neighbours exactly when their columns differ by 1 and
 their heights by 1, so a slot has up to 4 neighbours. Adjacency is derived from
-the Copper's own column count, so adding the side tank column (WEB-183) needs
-no change here.
+the Copper's own column count, so the side tank column needs no special
+case here.
 
 **Swap rules** (`isLegalSwap`), judged from the moving token's point of view:
 

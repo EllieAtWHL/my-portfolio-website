@@ -30,7 +30,16 @@ import {
   type TokenType,
 } from './data';
 import { deal, shuffle } from './deck';
-import { getLegalTargets, isLegalSwap, sameSlot, swapTokens, type Copper, type CopperSlot } from './copper';
+import {
+  getLegalTargets,
+  isLegalSwap,
+  sameSlot,
+  swapTokens,
+  tokenAt,
+  type Copper,
+  type CopperSlot,
+  type CopperToken,
+} from './copper';
 import { emptySpaces, jobOf, JOB_LABELS, type JobId, type SpaceId, type SpaceOccupancy } from './brewery';
 import { fermentBeer, isFullyFermented, RATING_LABELS, recipeName, servePayout, type Beer } from './beer';
 
@@ -69,6 +78,8 @@ export interface PlayerState {
   reputation: ReputationCard[];
   /** Recipes being bottled and fermented, in the order they were bottled. Public. */
   beers: Beer[];
+  /** Bought the Copper Upgrade: the Copper has a 5th column, the side tank. */
+  upgraded: boolean;
 }
 
 export interface BoardState {
@@ -128,8 +139,11 @@ export interface GameState {
  *   free out-of-turn Brew, which uses no brewer.
  * - `brewmasterOffer`: `player`'s opponent just sent a brewer to the
  *   Brewmaster's space, so `player` may take a free Brew, or decline.
- * - `returnBrewer`: `player` served a Perfect beer and picks one of their
- *   brewers in the Brewery to come home.
+ * - `returnBrewer`: one of `player`'s brewers in the Brewery comes home, and
+ *   they pick which: after a Perfect `serve`, or Manage's Overtime (`manage`,
+ *   which can't take back the Manage brewer itself).
+ * - `research`: `player` drew recipes with Manage's 3 Recipes and picks one to
+ *   reveal and one to keep; the rest are shuffled back.
  * - `ferment`: bottles are fermenting after an action or pass. The owner of
  *   the first beer in `queue` picks which of its tokens ferments.
  */
@@ -137,7 +151,8 @@ export type Step =
   | { type: 'place' }
   | { type: 'job'; job: JobId; space: SpaceId | null; player: PlayerIndex }
   | { type: 'brewmasterOffer'; player: PlayerIndex }
-  | { type: 'returnBrewer'; player: PlayerIndex }
+  | { type: 'returnBrewer'; player: PlayerIndex; job: 'serve' | 'manage' }
+  | { type: 'research'; player: PlayerIndex; drawn: Recipe[] }
   | { type: 'ferment'; queue: FermentTurn[] };
 
 /** A beer waiting for its owner to pick the token that ferments. */
@@ -186,6 +201,7 @@ function newPlayer(name: string, copper: Copper): PlayerState {
     loyalCustomers: [],
     reputation: [],
     beers: [],
+    upgraded: false,
   };
 }
 
@@ -397,9 +413,313 @@ function jobBlock(game: GameState, player: PlayerIndex, job: JobId): string | nu
     case 'serve':
       if (!beers.some(isFullyFermented)) return 'No fully fermented beer';
       return servableCustomers(game, player).length > 0 ? null : 'No thirsty customer to serve';
+    case 'advertise': {
+      if (!beers.some((b) => isFullyFermented(b) && !b.contaminant)) return 'No fully fermented, uncontaminated beer';
+      if (game.players[player].cash < advertiseCost(game.players[player])) {
+        return `Costs $${advertiseCost(game.players[player])} ($4 per loyal customer)`;
+      }
+      const faceUp = game.board.thirstyCustomers.some((c) => !game.board.faceDown.includes(c.id));
+      return faceUp || game.board.customerDeck.length > 0 ? null : 'No thirsty customer to win';
+    }
+    case 'manage':
+      return MANAGE_OPTIONS.some((option) => manageBlock(game, player, option) === null)
+        ? null
+        : "You can't afford or use any Manage option";
     default:
       return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Mash, Flush, Advertise, Manage and Break (WEB-183)
+// ---------------------------------------------------------------------------
+
+/** Advertise costs $4 per loyal customer the player has. */
+export const advertiseCost = (player: PlayerState): number => 4 * player.loyalCustomers.length;
+
+export type ManageOption = 'overtime' | 'research' | 'hireStaff' | 'upgrade';
+
+export const MANAGE_OPTIONS: readonly ManageOption[] = ['overtime', 'research', 'hireStaff', 'upgrade'];
+
+/** As printed on the 2-player Brewery card. (The rulebook's table swaps the last two prices.) */
+export const MANAGE_COSTS: Record<ManageOption, number> = { overtime: 1, research: 2, hireStaff: 3, upgrade: 4 };
+
+export const MANAGE_LABELS: Record<ManageOption, string> = {
+  overtime: 'Overtime',
+  research: '3 Recipes',
+  hireStaff: 'Hire Staff',
+  upgrade: 'Copper Upgrade',
+};
+
+/** Why `player` can't take this Manage option now, or null if they can. */
+export function manageBlock(game: GameState, player: PlayerIndex, option: ManageOption): string | null {
+  const state = game.players[player];
+  if (state.cash < MANAGE_COSTS[option]) return `Costs $${MANAGE_COSTS[option]}`;
+  switch (option) {
+    case 'overtime':
+      // Another brewer of theirs must be out: the Manage brewer itself can't come back.
+      return placedSpaces(game, player).some((space) => space !== 'manage') ? null : 'No other brewer to take back';
+    case 'research':
+      return game.board.recipeDeck.length > 0 ? null : 'The recipe deck is empty';
+    case 'hireStaff':
+      return game.board.supply.spareBrewers[player] > 0 ? null : 'Already hired';
+    case 'upgrade':
+      if (state.upgraded) return 'Already upgraded';
+      return game.board.supply.upgradeTokens > 0 ? null : 'No Upgrade tokens left';
+  }
+}
+
+/** Draws one token at random from the tin (it's a bag), or null if it's empty. */
+function drawFromTin(tin: TokenType[]): { token: TokenType | null; tin: TokenType[] } {
+  if (tin.length === 0) return { token: null, tin };
+  const index = Math.floor(Math.random() * tin.length);
+  return { token: tin[index], tin: [...tin.slice(0, index), ...tin.slice(index + 1)] };
+}
+
+/**
+ * Mash: fills every empty Copper slot (the side tank too) by blind draw,
+ * column by column from the left, bottom-up. If the tin runs out, the discard
+ * pile goes back in and filling carries on.
+ */
+function mash(game: GameState, player: PlayerIndex): GameState {
+  let { tin, discard } = game.board;
+  let refilled = false;
+  let drawn = 0;
+  const copper = game.players[player].copper.map((column) =>
+    column.map((token) => {
+      if (token !== null) return token;
+      if (tin.length === 0 && discard.length > 0) {
+        tin = [...discard];
+        discard = [];
+        refilled = true;
+      }
+      const draw = drawFromTin(tin);
+      tin = draw.tin;
+      if (draw.token) drawn++;
+      return draw.token;
+    })
+  );
+  const name = game.players[player].name;
+  return withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({ ...p, copper })),
+      board: { ...game.board, tin, discard },
+    },
+    ...(refilled ? ['The tin ran out, so the discarded tokens go back in.'] : []),
+    drawn === 0
+      ? `${name}'s Copper is already full.`
+      : `${name} mashes ${drawn} ${drawn === 1 ? 'token' : 'tokens'} into their Copper.`
+  );
+}
+
+/** Break: $1 from the vending machines, and every customer is thirsty again. */
+function takeBreak(game: GameState, player: PlayerIndex): GameState {
+  const flipped = game.board.faceDown.length;
+  return withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({ ...p, cash: Math.min(p.cash + 1, MAX_CASH) })),
+      board: { ...game.board, faceDown: [] },
+    },
+    `${game.players[player].name} takes a break and earns $1.${flipped > 0 ? ' Every customer is thirsty again.' : ''}`
+  );
+}
+
+/** Puts every discarded token back in the tin. */
+function emptyDiscardIntoTin(game: GameState): GameState {
+  if (game.board.discard.length === 0) return game;
+  return { ...game, board: { ...game.board, tin: [...game.board.tin, ...game.board.discard], discard: [] } };
+}
+
+/** Malts in the tin, by colour: what Flush can swap hops for. */
+export function tinMalts(game: GameState): Record<MaltColour, number> {
+  const counts: Record<MaltColour, number> = { yellow: 0, orange: 0, brown: 0 };
+  for (const token of game.board.tin) if (token !== 'hops') counts[token]++;
+  return counts;
+}
+
+/** Copper slots holding a hop. */
+export function hopSlots(copper: Copper): CopperSlot[] {
+  return copper.flatMap((column, c) =>
+    column.flatMap((token, s) => (token === 'hops' ? [{ column: c, slot: s }] : []))
+  );
+}
+
+/**
+ * Flush, second half (the discards went back in the tin when the brewer was
+ * placed): swap any of the hops in the Copper for malts chosen from the tin.
+ * An empty list keeps every hop.
+ */
+export function flush(game: GameState, swaps: { slot: CopperSlot; malt: MaltColour }[]): GameState {
+  const { player } = assertJob(game, 'flush');
+  let { copper } = game.players[player];
+  let tin = [...game.board.tin];
+  for (const { slot, malt } of swaps) {
+    if (tokenAt(copper, slot) !== 'hops') throw new Error(`No hop at column ${slot.column}, slot ${slot.slot}`);
+    const index = tin.indexOf(malt);
+    if (index === -1) throw new Error(`No ${malt} malt left in the tin`);
+    tin = [...tin.slice(0, index), ...tin.slice(index + 1), 'hops'];
+    copper = copper.map((column, c) =>
+      c === slot.column ? column.map((t, s) => (s === slot.slot ? malt : t)) : column
+    );
+  }
+  const name = game.players[player].name;
+  return finishJob(
+    withLog(
+      {
+        ...game,
+        players: updatePlayer(game.players, player, (p) => ({ ...p, copper })),
+        board: { ...game.board, tin },
+      },
+      swaps.length === 0
+        ? `${name} keeps their hops.`
+        : `${name} swaps ${swaps.length} ${swaps.length === 1 ? 'hop' : 'hops'} for malts from the tin.`
+    )
+  );
+}
+
+/**
+ * Advertise, second half (the brewer's owner has paid and a new customer was
+ * drawn when the brewer was placed): win the face-up thirsty customer
+ * `customerId` with the fully fermented, uncontaminated beer `recipeId`. No
+ * tasting and no payment; the recipe goes back to the hand.
+ */
+export function advertise(game: GameState, recipeId: string, customerId: string): GameState {
+  const { player } = assertJob(game, 'advertise');
+  const beer = findBeer(game, player, recipeId);
+  if (!isFullyFermented(beer) || beer.contaminant) {
+    throw new Error(`The ${recipeName(beer.recipe)} must be fully fermented and uncontaminated to Advertise`);
+  }
+  const customer = game.board.thirstyCustomers.find((c) => c.id === customerId && !game.board.faceDown.includes(c.id));
+  if (!customer) throw new Error(`${customerId} isn't a thirsty customer`);
+  const name = game.players[player].name;
+  return finishJob(
+    withLog(
+      {
+        ...game,
+        players: updatePlayer(game.players, player, (p) => ({
+          ...p,
+          beers: p.beers.filter((b) => b !== beer),
+          recipeHand: [...p.recipeHand, beer.recipe],
+          loyalCustomers: [...p.loyalCustomers, customer],
+        })),
+        board: { ...game.board, thirstyCustomers: game.board.thirstyCustomers.filter((c) => c !== customer) },
+      },
+      `${name} advertises the ${recipeName(beer.recipe)}: ${customer.name} becomes their loyal customer.`
+    )
+  );
+}
+
+/** Draws the top customer into the Thirsty Customers, if the deck has one. */
+function drawCustomer(game: GameState): GameState {
+  if (game.board.customerDeck.length === 0) return game;
+  const [customer, ...customerDeck] = game.board.customerDeck;
+  return withLog(
+    { ...game, board: { ...game.board, customerDeck, thirstyCustomers: [...game.board.thirstyCustomers, customer] } },
+    `${customer.name} arrives, thirsty.`
+  );
+}
+
+/** Manage: pays for one option and applies it. Overtime and 3 Recipes then need the player's pick. */
+export function manage(game: GameState, option: ManageOption): GameState {
+  const { player } = assertJob(game, 'manage');
+  const block = manageBlock(game, player, option);
+  if (block) throw new Error(`Can't take ${MANAGE_LABELS[option]}: ${block}`);
+  const name = game.players[player].name;
+  let next = withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, player, (p) => ({ ...p, cash: p.cash - MANAGE_COSTS[option] })),
+    },
+    `${name} pays $${MANAGE_COSTS[option]} for ${MANAGE_LABELS[option]}.`
+  );
+  switch (option) {
+    case 'overtime': {
+      const others = placedSpaces(next, player).filter((space) => space !== 'manage');
+      if (others.length === 1) return finishJob(returnBrewerFrom(next, player, others[0]));
+      return { ...next, step: { type: 'returnBrewer', player, job: 'manage' } };
+    }
+    case 'research': {
+      const draw = deal(next.board.recipeDeck, Math.min(3, next.board.recipeDeck.length));
+      next = { ...next, board: { ...next.board, recipeDeck: draw.remaining } };
+      return { ...next, step: { type: 'research', player, drawn: draw.dealt } };
+    }
+    case 'hireStaff': {
+      const spareBrewers: [number, number] = [...next.board.supply.spareBrewers];
+      spareBrewers[player]--;
+      return finishJob(
+        withLog(
+          {
+            ...next,
+            players: updatePlayer(next.players, player, (p) => ({
+              ...p,
+              brewers: p.brewers + 1,
+              readyBrewers: p.readyBrewers + 1,
+            })),
+            board: { ...next.board, supply: { ...next.board.supply, spareBrewers } },
+          },
+          `${name}'s third brewer joins the crew, ready to work.`
+        )
+      );
+    }
+    case 'upgrade':
+      return finishJob(
+        withLog(
+          {
+            ...next,
+            players: updatePlayer(next.players, player, (p) => ({
+              ...p,
+              upgraded: true,
+              copper: [...p.copper, Array<CopperToken>(COPPER_COLUMN_HEIGHT).fill(null)],
+            })),
+            board: {
+              ...next.board,
+              supply: { ...next.board.supply, upgradeTokens: next.board.supply.upgradeTokens - 1 },
+            },
+          },
+          `${name} upgrades their Copper: the side tank is open, empty until their next Mash.`
+        )
+      );
+  }
+}
+
+/**
+ * 3 Recipes: of the drawn recipes, `revealId` joins the revealed recipes and
+ * `keepId` goes into the hand; any other is shuffled back into the deck. With
+ * fewer than 2 drawn, the one card can go either way (pass null for the other).
+ */
+export function chooseResearch(game: GameState, revealId: string | null, keepId: string | null): GameState {
+  const step = game.step;
+  if (step?.type !== 'research') throw new Error('No recipes were drawn to choose from');
+  const reveal = step.drawn.find((r) => r.id === revealId) ?? null;
+  const keep = step.drawn.find((r) => r.id === keepId) ?? null;
+  const needed = Math.min(step.drawn.length, 2);
+  if ((revealId !== null && !reveal) || (keepId !== null && !keep) || (reveal && reveal === keep)) {
+    throw new Error('Pick different recipes from the ones drawn');
+  }
+  if ([reveal, keep].filter(Boolean).length !== needed) {
+    throw new Error(`Pick ${needed === 2 ? 'one recipe to reveal and one to keep' : 'where the recipe goes'}`);
+  }
+  const rest = step.drawn.filter((r) => r !== reveal && r !== keep);
+  const name = game.players[step.player].name;
+  const chosen: GameState = withLog(
+    {
+      ...game,
+      players: updatePlayer(game.players, step.player, (p) => ({
+        ...p,
+        recipeHand: keep ? [...p.recipeHand, keep] : p.recipeHand,
+      })),
+      board: {
+        ...game.board,
+        revealedRecipes: reveal ? [...game.board.revealedRecipes, reveal] : game.board.revealedRecipes,
+        recipeDeck: rest.length > 0 ? shuffle([...game.board.recipeDeck, ...rest]) : game.board.recipeDeck,
+      },
+      step: { type: 'job', job: 'manage', space: 'manage', player: step.player },
+    },
+    `${name} ${[reveal && `reveals a ${recipeName(reveal)}`, keep && 'keeps a recipe'].filter(Boolean).join(' and ')}${rest.length > 0 ? ', and shuffles the other back' : ''}.`
+  );
+  return finishJob(chosen);
 }
 
 /**
@@ -453,11 +773,32 @@ function startJob(game: GameState, job: JobId, space: SpaceId | null, player: Pl
     case 'brew':
     case 'bottle':
     case 'serve':
-      // Waiting on the player's choices: brewSwap / endBrew, bottle, serve.
+    case 'manage':
+      // Waiting on the player's choices: brewSwap / endBrew, bottle, serve, manage.
       return started;
-    default:
-      // Job effects arrive in WEB-183.
-      return finishJob(started);
+    case 'mash':
+      return finishJob(mash(started, player));
+    case 'break':
+      return finishJob(takeBreak(started, player));
+    case 'flush': {
+      const returned = started.board.discard.length;
+      const flushed =
+        returned > 0
+          ? withLog(emptyDiscardIntoTin(started), `${returned} discarded tokens go back in the tin.`)
+          : started;
+      // Nothing to choose without a hop in the Copper or a malt in the tin.
+      const malts = tinMalts(flushed);
+      const canSwap = hopSlots(game.players[player].copper).length > 0 && malts.yellow + malts.orange + malts.brown > 0;
+      return canSwap ? flushed : finishJob(flushed);
+    }
+    case 'advertise': {
+      const cost = advertiseCost(game.players[player]);
+      const paid = withLog(
+        { ...started, players: updatePlayer(started.players, player, (p) => ({ ...p, cash: p.cash - cost })) },
+        `${game.players[player].name} pays $${cost} to Advertise.`
+      );
+      return drawCustomer(paid);
+    }
   }
 }
 
@@ -669,7 +1010,7 @@ export function serve(game: GameState, recipeId: string, customerId: string): Ga
 
   const placed = placedSpaces(served, player);
   if (placed.length === 1) return finishJob(returnBrewerFrom(served, player, placed[0]));
-  return { ...served, step: { type: 'returnBrewer', player } };
+  return { ...served, step: { type: 'returnBrewer', player, job: 'serve' } };
 }
 
 function returnBrewerFrom(game: GameState, player: PlayerIndex, space: SpaceId): GameState {
@@ -683,16 +1024,23 @@ function returnBrewerFrom(game: GameState, player: PlayerIndex, space: SpaceId):
   );
 }
 
-/** After a Perfect serve: one of the player's brewers in the Brewery comes home. */
+/** Spaces whose brewer may come home in a `returnBrewer` step (Overtime can't take back the Manage brewer). */
+export function returnableSpaces(game: GameState): SpaceId[] {
+  const step = game.step;
+  if (step?.type !== 'returnBrewer') return [];
+  return placedSpaces(game, step.player).filter((space) => step.job !== 'manage' || space !== 'manage');
+}
+
+/** After a Perfect serve or Overtime: one of the player's brewers in the Brewery comes home. */
 export function returnBrewer(game: GameState, space: SpaceId): GameState {
   const step = game.step;
   if (step?.type !== 'returnBrewer') throw new Error('No brewer is due to come home');
-  if (game.board.spaces[space] !== step.player) {
-    throw new Error(`${game.players[step.player].name} has no brewer on ${space}`);
+  if (!returnableSpaces(game).includes(space)) {
+    throw new Error(`${game.players[step.player].name} has no brewer on ${space} that can come home`);
   }
-  // Back in the Serve job, so finishJob sees where the brewer was placed.
-  const serving: GameState = { ...game, step: { type: 'job', job: 'serve', space: 'serve', player: step.player } };
-  return finishJob(returnBrewerFrom(serving, step.player, space));
+  // Back in the job, so finishJob sees where its brewer was placed (Serve and Manage spaces share the job's name).
+  const resuming: GameState = { ...game, step: { type: 'job', job: step.job, space: step.job, player: step.player } };
+  return finishJob(returnBrewerFrom(resuming, step.player, space));
 }
 
 /**

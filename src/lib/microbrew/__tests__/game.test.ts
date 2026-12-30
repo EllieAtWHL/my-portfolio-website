@@ -1,7 +1,12 @@
 import {
   answerBrewmasterOffer,
+  advertise,
   bottle,
   brewSwap,
+  chooseResearch,
+  flush,
+  manage,
+  manageBlock,
   chooseFermentToken,
   createNewGame,
   endBrew,
@@ -527,7 +532,7 @@ describe('the Work phase', () => {
     expect(game.step).toEqual({ type: 'place' });
     expect(game.round).toBe(1);
 
-    game = placeBrewer(game, 'flush'); // Bob: 0 left -> both out
+    game = flush(placeBrewer(game, 'flush'), []); // Bob: 0 left -> both out
     expect(game.round).toBe(2);
     expect(game.players.map((p) => p.readyBrewers)).toEqual([2, 3]);
     expect(Object.values(game.board.spaces).every((occupant) => occupant === null)).toBe(true);
@@ -541,16 +546,19 @@ describe('the Work phase', () => {
   });
 
   describe("the Brewmaster's space", () => {
-    // The Brewmaster starts on Manage.
+    // Moves the Brewmaster to Flush and sends the current player's brewer there, keeping their hops.
+    const sendToBrewmaster = (game: GameState): GameState =>
+      flush(placeBrewer({ ...game, board: { ...game.board, brewmaster: 'flush' } }, 'flush'), []);
+
     it('offers the opponent a free out-of-turn Brew', () => {
-      const game = placeBrewer(completeFixtureSetup(), 'manage');
+      const game = sendToBrewmaster(completeFixtureSetup());
 
       expect(game.step).toEqual({ type: 'brewmasterOffer', player: 1 });
-      expect(game.board.spaces.manage).toBe(0);
+      expect(game.board.spaces.flush).toBe(0);
     });
 
     it('lets the opponent decline, and the turn passes as usual', () => {
-      const game = answerBrewmasterOffer(placeBrewer(completeFixtureSetup(), 'manage'), false);
+      const game = answerBrewmasterOffer(sendToBrewmaster(completeFixtureSetup()), false);
 
       expect(game.step).toEqual({ type: 'place' });
       expect(game.currentPlayer).toBe(1);
@@ -559,7 +567,7 @@ describe('the Work phase', () => {
     });
 
     it('lets the opponent accept a Brew that uses no brewer, then the turn passes to them', () => {
-      let game = answerBrewmasterOffer(placeBrewer(completeFixtureSetup(), 'manage'), true);
+      let game = answerBrewmasterOffer(sendToBrewmaster(completeFixtureSetup()), true);
       expect(game.step).toEqual({ type: 'job', job: 'brew', space: null, player: 1 });
 
       // Bob's hop is at (2,1): swap it up-left.
@@ -574,10 +582,7 @@ describe('the Work phase', () => {
     it('is not offered when the opponent has no legal swap', () => {
       const game = completeFixtureSetup();
       const stuck: Copper = Array.from({ length: 4 }, () => [b, b, b, b]);
-      const placed = placeBrewer(
-        { ...game, players: [game.players[0], { ...game.players[1], copper: stuck }] },
-        'manage'
-      );
+      const placed = sendToBrewmaster({ ...game, players: [game.players[0], { ...game.players[1], copper: stuck }] });
       expect(placed.step).toEqual({ type: 'place' });
       expect(placed.currentPlayer).toBe(1);
     });
@@ -796,7 +801,7 @@ describe('Bottle, fermentation and Serve', () => {
       game = placeBrewer(game, 'break');
       game = serve(placeBrewer(game, 'serve'), 'recipe-10', 'tokyo-extra-dry-lager');
 
-      expect(game.step).toEqual({ type: 'returnBrewer', player: 0 });
+      expect(game.step).toEqual({ type: 'returnBrewer', player: 0, job: 'serve' });
       expect(() => returnBrewer(game, 'break')).toThrow(/has no brewer on break/);
       game = returnBrewer(game, 'mash');
       expect(game.board.spaces.mash).toBeNull();
@@ -845,6 +850,259 @@ describe('Bottle, fermentation and Serve', () => {
       const game = withAliceBeers(fermented('recipe-10'));
       const rich = { ...game, players: [{ ...game.players[0], cash: 47 }, game.players[1]] } as GameState;
       expect(serve(placeBrewer(rich, 'serve'), 'recipe-10', 'tokyo-extra-dry-lager').players[0].cash).toBe(49);
+    });
+  });
+});
+
+describe('Mash, Flush, Advertise, Manage and Break', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // After setup the tin is brown x15, yellow, then the two displaced malts
+  // (Alice's yellow, Bob's orange), then 4 hops. With Math.random pinned to 0,
+  // every blind draw takes the first token.
+  const recipe = (id: string) => RECIPES.find((r) => r.id === id)!;
+  const fermented = (id: string, contaminant: TokenType | null = null): Beer => ({
+    recipe: recipe(id),
+    bottle: [null, null, null, null],
+    contaminant,
+  });
+
+  /** The fixture game after setup, with changes to Alice and the board. */
+  function setUp(alice: Partial<GameState['players'][0]> = {}, board: Partial<GameState['board']> = {}): GameState {
+    const game = completeFixtureSetup();
+    return {
+      ...game,
+      players: [{ ...game.players[0], ...alice }, game.players[1]],
+      board: { ...game.board, ...board },
+    };
+  }
+
+  const emptyFirstColumn = (game: GameState) =>
+    game.players[0].copper.map((column, c) => (c === 0 ? column.map(() => null) : column));
+
+  describe('Mash', () => {
+    it('fills every empty Copper slot by blind draw, column by column, bottom-up', () => {
+      const game = setUp();
+      const after = placeBrewer(
+        { ...game, players: [{ ...game.players[0], copper: emptyFirstColumn(game) }, game.players[1]] },
+        'mash'
+      );
+
+      expect(after.players[0].copper[0]).toEqual([b, b, b, b]);
+      expect(after.board.tin).toHaveLength(18);
+      expect(after.log).toContain('Alice mashes 4 tokens into their Copper.');
+      expect(after.currentPlayer).toBe(1);
+    });
+
+    it('pours the discards back into the tin when it runs out, then carries on', () => {
+      const game = setUp({}, { tin: [y], discard: [o, o, 'hops'] });
+      const after = placeBrewer(
+        { ...game, players: [{ ...game.players[0], copper: emptyFirstColumn(game) }, game.players[1]] },
+        'mash'
+      );
+
+      expect(after.players[0].copper[0]).toEqual([y, o, o, 'hops']);
+      expect(after.board.tin).toEqual([]);
+      expect(after.board.discard).toEqual([]);
+      expect(after.log).toContain('The tin ran out, so the discarded tokens go back in.');
+    });
+
+    it('fills the side tank after a Copper Upgrade', () => {
+      const game = setUp({
+        upgraded: true,
+        copper: [...completeFixtureSetup().players[0].copper, [null, null, null, null]],
+      });
+      expect(placeBrewer(game, 'mash').players[0].copper[4]).toEqual([b, b, b, b]);
+    });
+
+    it('does nothing to a full Copper', () => {
+      const after = placeBrewer(setUp(), 'mash');
+      expect(after.players[0].copper).toEqual(completeFixtureSetup().players[0].copper);
+      expect(after.log).toContain("Alice's Copper is already full.");
+    });
+  });
+
+  describe('Break', () => {
+    it('earns $1 and flips every customer face-up', () => {
+      const after = placeBrewer(setUp({}, { faceDown: ['tokyo-extra-dry-lager', 'india-pale-ale'] }), 'break');
+      expect(after.players[0].cash).toBe(1);
+      expect(after.board.faceDown).toEqual([]);
+      expect(after.log).toContain('Alice takes a break and earns $1. Every customer is thirsty again.');
+    });
+  });
+
+  describe('Flush', () => {
+    it('returns the discards to the tin, then swaps hops for malts the player picks from the tin', () => {
+      let game = placeBrewer(setUp({}, { discard: [o, y] }), 'flush');
+      expect(game.board.discard).toEqual([]);
+      expect(game.board.tin).toHaveLength(24);
+      expect(game.step).toEqual({ type: 'job', job: 'flush', space: 'flush', player: 0 });
+
+      // Alice's hop is at (1,1).
+      game = flush(game, [{ slot: { column: 1, slot: 1 }, malt: o }]);
+      expect(game.players[0].copper[1]).toEqual([y, y, y, y].map((t, i) => (i === 1 ? o : t)));
+      expect(count(game.board.tin, 'hops')).toBe(5);
+      expect(count(game.board.tin, o)).toBe(1);
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it('lets the player keep every hop', () => {
+      const game = flush(placeBrewer(setUp(), 'flush'), []);
+      expect(game.players[0].copper[1][1]).toBe('hops');
+      expect(game.log).toContain('Alice keeps their hops.');
+    });
+
+    it("rejects swapping a malt, or for a malt the tin doesn't have", () => {
+      const game = placeBrewer(setUp({}, { tin: [b, 'hops'] }), 'flush');
+      expect(() => flush(game, [{ slot: { column: 0, slot: 0 }, malt: b }])).toThrow(/No hop/);
+      expect(() => flush(game, [{ slot: { column: 1, slot: 1 }, malt: y }])).toThrow(/No yellow malt left/);
+    });
+
+    it('needs no choice without a hop in the Copper', () => {
+      const noHop = setUp({ copper: completeFixtureSetup().players[0].copper.map((col) => col.map(() => y)) });
+      const after = placeBrewer(noHop, 'flush');
+      expect(after.step).toEqual({ type: 'place' });
+      expect(after.currentPlayer).toBe(1);
+    });
+  });
+
+  describe('Advertise', () => {
+    it('needs a fully fermented, uncontaminated beer and $4 per loyal customer', () => {
+      expect(getPlacementBlock(setUp({ cash: 10 }), 'advertise')).toBe('No fully fermented, uncontaminated beer');
+      expect(getPlacementBlock(setUp({ cash: 10, beers: [fermented('recipe-02', 'hops')] }), 'advertise')).toBe(
+        'No fully fermented, uncontaminated beer'
+      );
+      // Alice has 1 loyal customer: $4.
+      expect(getPlacementBlock(setUp({ cash: 3, beers: [fermented('recipe-02')] }), 'advertise')).toBe(
+        'Costs $4 ($4 per loyal customer)'
+      );
+      expect(getPlacementBlock(setUp({ cash: 4, beers: [fermented('recipe-02')] }), 'advertise')).toBeNull();
+    });
+
+    it('pays, draws a new thirsty customer, then wins a thirsty customer with no tasting or payment', () => {
+      let game = placeBrewer(setUp({ cash: 5, beers: [fermented('recipe-02')] }), 'advertise');
+      expect(game.players[0].cash).toBe(1);
+      expect(ids(game.board.thirstyCustomers)).toEqual([
+        'tokyo-extra-dry-lager',
+        'czech-pilsner',
+        'english-milk-stout',
+      ]);
+      expect(game.board.customerDeck).toHaveLength(7);
+
+      game = advertise(game, 'recipe-02', 'czech-pilsner');
+      const alice = game.players[0];
+      expect(ids(alice.loyalCustomers)).toEqual(['india-pale-ale', 'czech-pilsner']);
+      expect(alice.cash).toBe(1);
+      expect(alice.beers).toEqual([]);
+      expect(ids(alice.recipeHand)).toEqual(recipeIds(2, 2));
+      expect(ids(game.board.thirstyCustomers)).toEqual(['tokyo-extra-dry-lager', 'english-milk-stout']);
+      expect(game.currentPlayer).toBe(1);
+    });
+
+    it("can't win a face-down customer or one of the player's own loyal customers", () => {
+      const game = placeBrewer(
+        setUp({ cash: 5, beers: [fermented('recipe-02')] }, { faceDown: ['tokyo-extra-dry-lager'] }),
+        'advertise'
+      );
+      expect(() => advertise(game, 'recipe-02', 'tokyo-extra-dry-lager')).toThrow(/isn't a thirsty customer/);
+      expect(() => advertise(game, 'recipe-02', 'india-pale-ale')).toThrow(/isn't a thirsty customer/);
+    });
+  });
+
+  describe('Manage', () => {
+    it("can't be used without the money for an option", () => {
+      expect(getPlacementBlock(setUp(), 'manage')).toBe("You can't afford or use any Manage option");
+    });
+
+    it('Hire Staff ($3): adds the third brewer, ready to work, once per player', () => {
+      let game = manage(placeBrewer(setUp({ cash: 7 }), 'manage'), 'hireStaff');
+      expect(game.players[0]).toMatchObject({ cash: 4, brewers: 3, readyBrewers: 2 });
+      expect(game.board.supply.spareBrewers).toEqual([0, 1]);
+      // Bob declines the Brewmaster's Brew (it starts on Manage).
+      game = answerBrewmasterOffer(game, false);
+      expect(manageBlock(game, 0, 'hireStaff')).toBe('Already hired');
+    });
+
+    it('Copper Upgrade ($4): opens an empty side tank, once per player', () => {
+      const game = manage(placeBrewer(setUp({ cash: 9 }), 'manage'), 'upgrade');
+      expect(game.players[0].cash).toBe(5);
+      expect(game.players[0].upgraded).toBe(true);
+      expect(game.players[0].copper[4]).toEqual([null, null, null, null]);
+      expect(game.board.supply.upgradeTokens).toBe(1);
+      expect(manageBlock(game, 0, 'upgrade')).toBe('Already upgraded');
+      expect(
+        manageBlock(
+          {
+            ...game,
+            players: [game.players[0], { ...game.players[1], cash: 4 }],
+            board: { ...game.board, supply: { ...game.board.supply, upgradeTokens: 0 } },
+          },
+          1,
+          'upgrade'
+        )
+      ).toBe('No Upgrade tokens left');
+    });
+
+    it('3 Recipes ($2): one to reveal, one to keep, the third shuffled back', () => {
+      let game = manage(placeBrewer(setUp({ cash: 2 }), 'manage'), 'research');
+      expect(game.step).toEqual({
+        type: 'research',
+        player: 0,
+        drawn: [recipe('recipe-09'), recipe('recipe-10'), recipe('recipe-11')],
+      });
+      expect(() => chooseResearch(game, 'recipe-09', 'recipe-09')).toThrow(/different recipes/);
+      expect(() => chooseResearch(game, 'recipe-09', null)).toThrow(/one recipe to reveal and one to keep/);
+
+      game = chooseResearch(game, 'recipe-09', 'recipe-10');
+      expect(ids(game.board.revealedRecipes)).toEqual(recipeIds(4, 5, 6, 9));
+      expect(ids(game.players[0].recipeHand)).toEqual(recipeIds(2, 10));
+      expect(game.board.recipeDeck).toHaveLength(9);
+      expect(ids(game.board.recipeDeck)).toContain('recipe-11');
+      expect(game.players[0].cash).toBe(0);
+      expect(game.step).toEqual({ type: 'brewmasterOffer', player: 1 });
+    });
+
+    it('3 Recipes with a single card left lets it go either way', () => {
+      const game = manage(placeBrewer(setUp({ cash: 2 }, { recipeDeck: [recipe('recipe-09')] }), 'manage'), 'research');
+      const after = chooseResearch(game, null, 'recipe-09');
+      expect(ids(after.players[0].recipeHand)).toEqual(recipeIds(2, 9));
+      expect(after.board.recipeDeck).toEqual([]);
+    });
+
+    it('Overtime ($1): takes back another brewer, straight away when there is only one', () => {
+      let game = placeBrewer(setUp({ cash: 1 }), 'mash');
+      game = placeBrewer(game, 'break');
+      game = manage(placeBrewer(game, 'manage'), 'overtime');
+
+      expect(game.board.spaces.mash).toBeNull();
+      expect(game.board.spaces.manage).toBe(0);
+      expect(game.players[0].readyBrewers).toBe(1);
+      expect(game.step).toEqual({ type: 'brewmasterOffer', player: 1 });
+    });
+
+    it('Overtime with several brewers out: the player picks, but never the Manage brewer', () => {
+      let game = setUp({ cash: 1, brewers: 3, readyBrewers: 3 });
+      game = placeBrewer(game, 'mash');
+      game = placeBrewer(game, 'break');
+      game = placeBrewer(game, 'bottle');
+      game = chooseFermentToken(bottle(game, 'recipe-02', 3, [0, 3, 1, 2]), 1);
+      game = placeBrewer(game, 'flush');
+      game = chooseFermentToken(flush(game, []), 0);
+      game = manage(placeBrewer(game, 'manage'), 'overtime');
+
+      expect(game.step).toEqual({ type: 'returnBrewer', player: 0, job: 'manage' });
+      expect(() => returnBrewer(game, 'manage')).toThrow(/can come home/);
+      game = returnBrewer(game, 'bottle');
+      expect(game.board.spaces.bottle).toBeNull();
+      expect(game.step).toEqual({ type: 'brewmasterOffer', player: 1 });
+    });
+
+    it('rejects an option the player can’t take', () => {
+      const game = placeBrewer(setUp({ cash: 2 }), 'manage');
+      expect(() => manage(game, 'upgrade')).toThrow(/Costs \$4/);
+      expect(() => manage(game, 'overtime')).toThrow(/No other brewer/);
     });
   });
 });

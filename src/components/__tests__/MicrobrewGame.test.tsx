@@ -102,7 +102,14 @@ describe('MicrobrewGame', () => {
   it("offers a free Brew to the opponent when a brewer goes to the Brewmaster's space", () => {
     completeFixtureSetup();
 
+    // Alice earns $1 on Break, then pays it for Overtime at Manage, where the Brewmaster starts.
+    fireEvent.click(jobSpace(/^Break/));
+    fireEvent.click(jobSpace(/^Mash/));
     fireEvent.click(jobSpace(/^Manage/));
+    expect(screen.getByRole('button', { name: /^3 Recipes/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^3 Recipes/ })).toHaveTextContent('Costs $2');
+    fireEvent.click(screen.getByRole('button', { name: /^Overtime/ }));
+    expect(screen.getByRole('status')).toHaveTextContent("Alice's brewer on Break goes back to their Ready Area.");
     expect(screen.getByRole('heading', { name: "Round 1 · Bob's free Brew" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'No thanks' }));
     expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toBeInTheDocument();
@@ -194,6 +201,23 @@ describe('MicrobrewGame', () => {
     expect(screen.getByRole('status')).toHaveTextContent("Alice's medium YYBB ferments: a light malt contaminates it.");
     expect(screen.getByRole('img', { name: /column 1, slot 1 from the bottom: empty/i })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: "Alice's brewery" })).getByText('Fermenting')).toBeInTheDocument();
+  });
+
+  it('flushes: swaps a hop in the Copper for a malt chosen from the tin', () => {
+    completeFixtureSetup();
+    fireEvent.click(jobSpace(/^Flush/));
+
+    // The tin holds 1 medium malt (Bob's setup swap).
+    expect(screen.getByText(/The tin has 2 light, 1 medium and 15 dark malts/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent('Alice swaps 1 hop for malts from the tin.');
+    expect(
+      within(screen.getByRole('region', { name: "Alice's brewery" })).getByRole('img', {
+        name: /column 2, slot 2 from the bottom: medium malt/i,
+      })
+    ).toBeInTheDocument();
   });
 
   it('returns to the start screen on New game', () => {

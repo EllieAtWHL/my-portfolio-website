@@ -72,7 +72,12 @@ describe('useMicrobrewGame', () => {
     act(() => result.current.swapSetupHop({ column: 1, slot: 1 }));
     act(() => result.current.swapSetupHop({ column: 2, slot: 1 }));
 
+    // Alice earns $1 on Break, then spends it on Overtime at Manage (the Brewmaster's space).
+    act(() => result.current.placeBrewer('break'));
+    act(() => result.current.placeBrewer('mash'));
     act(() => result.current.placeBrewer('manage'));
+    act(() => result.current.manage('overtime'));
+    expect(result.current.game?.board.spaces.break).toBeNull();
     expect(result.current.game?.step).toEqual({ type: 'brewmasterOffer', player: 1 });
     act(() => result.current.answerBrewmasterOffer(false));
     expect(result.current.game?.step).toEqual({ type: 'place' });
@@ -87,7 +92,7 @@ describe('useMicrobrewGame', () => {
     act(() => result.current.swapSetupHop({ column: 2, slot: 1 }));
 
     act(() => result.current.placeBrewer('mash'));
-    expect(result.current.announcements).toEqual(['Alice sends a brewer to Mash.']);
+    expect(result.current.announcements).toEqual(['Alice sends a brewer to Mash.', "Alice's Copper is already full."]);
     act(() => result.current.placeBrewer('break'));
     act(() => result.current.placeBrewer('brew-1'));
     act(() => result.current.brewSwap({ column: 1, slot: 1 }, { column: 0, slot: 0 }));

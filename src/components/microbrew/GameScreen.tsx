@@ -4,14 +4,25 @@ import { useCallback, useState } from 'react';
 import { Button } from '@/components/Button';
 import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
 import { suggestArrangement } from '@/lib/microbrew/beer';
-import type { BeerColour, TokenType } from '@/lib/microbrew/data';
+import type { BeerColour, MaltColour, TokenType } from '@/lib/microbrew/data';
 import { getLegalTargets, sameSlot, tokenAt } from '@/lib/microbrew/copper';
 import { bottleableColumns, decidingPlayer, type CopperSlot, type GameState } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { Brewery } from './Brewery';
 import { CustomerCard, RecipeCard, reputationLabel } from './cards';
 import { PlayerPanel, type CopperInteraction } from './PlayerPanel';
-import { BottleStep, FermentStep, ReturnBrewerStep, ServeStep, type BottlePicks } from './steps';
+import {
+  AdvertiseStep,
+  BottleStep,
+  FermentStep,
+  FlushStep,
+  ManageStep,
+  ResearchStep,
+  ReturnBrewerStep,
+  ServeStep,
+  type BottlePicks,
+  type ResearchPicks,
+} from './steps';
 import { mutedClassName, panelClassName } from './ui';
 
 // The game screen: an action panel for whatever the game is waiting on, the
@@ -43,14 +54,19 @@ interface StepPicks {
   /** Brew: a token picked but not yet swapped. */
   brewToken: CopperSlot | null;
   bottle: BottlePicks;
-  /** Serve: the beer chosen, when there's more than one. */
+  /** Serve and Advertise: the beer chosen, when there's more than one. */
   serveRecipe: string | null;
+  research: ResearchPicks;
+  /** Flush: the malt chosen for each hop ("column-slot"). */
+  flush: Record<string, MaltColour>;
 }
 
 const NO_PICKS: StepPicks = {
   brewToken: null,
   bottle: { recipeId: null, column: null, arrangement: null, swapFrom: null },
   serveRecipe: null,
+  research: { reveal: null, keep: null },
+  flush: {},
 };
 
 function ReturnRecipeStep({ game, onReturnRecipe }: { game: GameState; onReturnRecipe: (id: string) => void }) {
@@ -265,6 +281,17 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
     stepPanel = <FermentStep game={game} actions={actions} />;
   } else if (step?.type === 'returnBrewer') {
     stepPanel = <ReturnBrewerStep game={game} actions={actions} />;
+  } else if (step?.type === 'research') {
+    stepPanel = (
+      <ResearchStep
+        game={game}
+        actions={actions}
+        picks={picks.research}
+        onPicks={(research) => setPicks({ ...picks, research })}
+        cardsShown={cardsShown}
+        onShowCards={() => setCardsShown(true)}
+      />
+    );
   } else if (job === 'brew') {
     stepPanel = (
       <BrewStep
@@ -286,6 +313,21 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         onPicks={bottlePicks}
         handShown={cardsShown}
         onShowHand={() => setCardsShown(true)}
+      />
+    );
+  } else if (job === 'manage') {
+    stepPanel = <ManageStep game={game} actions={actions} />;
+  } else if (job === 'flush') {
+    stepPanel = (
+      <FlushStep game={game} actions={actions} picks={picks.flush} onPicks={(flush) => setPicks({ ...picks, flush })} />
+    );
+  } else if (job === 'advertise') {
+    stepPanel = (
+      <AdvertiseStep
+        game={game}
+        actions={actions}
+        recipeId={picks.serveRecipe}
+        onChooseBeer={(serveRecipe) => setPicks({ ...picks, serveRecipe })}
       />
     );
   } else if (job === 'serve') {
