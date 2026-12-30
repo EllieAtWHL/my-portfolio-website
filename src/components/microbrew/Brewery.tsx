@@ -85,7 +85,12 @@ function useBrewmasterArrows() {
     };
     measure();
     const observer = new ResizeObserver(measure);
+    // The board, plus each Brewmaster space: a tile can move or resize inside a board that stays the same size.
     observer.observe(element);
+    for (const space of PATH) {
+      const tile = spaces.current[space];
+      if (tile) observer.observe(tile);
+    }
     return () => observer.disconnect();
   }, []);
 

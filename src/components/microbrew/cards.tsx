@@ -40,7 +40,8 @@ function CardFrame({
       role={label ? 'img' : undefined}
       aria-label={label}
       className={cn(
-        'relative flex flex-col overflow-hidden aspect-[5/7] w-full rounded-[var(--corner-lg)] border-2 border-[var(--microbrew-card-edge)] shadow-md text-left',
+        // No overflow-hidden: an aspect-ratio box only grows to fit its content when it isn't clipped.
+        'relative flex flex-col aspect-[5/7] w-full rounded-[var(--corner-lg)] border-2 border-[var(--microbrew-card-edge)] shadow-md text-left',
         className
       )}
     >
@@ -71,7 +72,7 @@ export function RecipeCard({ recipe, className }: { recipe: Recipe; className?: 
     >
       <div
         className={cn(
-          'flex items-center justify-between gap-1 px-2 py-1 text-xs font-semibold',
+          'flex items-center justify-between gap-1 px-2 py-1 text-xs font-semibold rounded-t-[calc(var(--corner-lg)-2px)]',
           BEER_COLOUR_STYLES[recipe.colour]
         )}
       >
