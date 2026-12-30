@@ -21,13 +21,70 @@ fermentation and Serve in
 Flush, Advertise, Manage and Break in
 [WEB-183](https://eleanormatthewman.atlassian.net/browse/WEB-183); the Rest
 phase, the end of the game and scoring in
-[WEB-184](https://eleanormatthewman.atlassian.net/browse/WEB-184). MVP scope is 2-player local hot-seat only.
+[WEB-184](https://eleanormatthewman.atlassian.net/browse/WEB-184); the
+printed-card look of the Brewery and cards in
+[WEB-391](https://eleanormatthewman.atlassian.net/browse/WEB-391); phones and
+touch in [WEB-185](https://eleanormatthewman.atlassian.net/browse/WEB-185);
+keyboard and screen readers in
+[WEB-186](https://eleanormatthewman.atlassian.net/browse/WEB-186); the in-app
+rules in [WEB-187](https://eleanormatthewman.atlassian.net/browse/WEB-187).
+MVP scope is 2-player local hot-seat only. Still to come before launch:
+[WEB-189](https://eleanormatthewman.atlassian.net/browse/WEB-189) and
+[WEB-191](https://eleanormatthewman.atlassian.net/browse/WEB-191).
 
 It follows the same shape as Regicide (see [`../regicide/README.md`](../regicide/README.md)):
 one route, one top-level screen switch, screen components in a folder, and one
 hook owning all game state and actions. One difference: the rules live as pure
 functions in `src/lib/microbrew/game.ts` rather than inside the hook, because
 Microbrew's rules are much larger and are easier to test without React.
+
+## Rules reference
+
+`reference/microbrew/MicrobrewRules.pdf` is the publisher's rulebook (the
+28-page "Prod Final" edition, January 2019), kept here for development
+reference only. Every rule in this port was checked against it, and page
+numbers in this doc ("rules p.14") are its PDF pages. It's One Free Elephant's copyrighted
+rulebook, so, like Regicide's, it's deliberately **not** served by the app:
+players get `microbrew/RulesModal.tsx` instead (see "The in-app rules"
+below). The old prototype's `microbrew/pdf/Microbrew Rules.pdf` (on the
+`microbrew` branch of `myPortfolioWebsite`) is an earlier 2-page concertina
+draft from October 2018, so it wasn't used.
+
+The card sheets (`Microbrew Recipes.pdf`, `Microbrew Face.pdf`,
+`Microbrew Misc.pdf`, plus the player mats) are **not** checked in. They were
+used once, to check the static data card by card (see "Data notes"), and
+`data.ts` and its tests now hold everything they say. They're 4 to 15 MB each,
+and they are the game's components and art rather than a reference. They're
+part of One Free Elephant's free print-and-play download, linked from the
+landing page, if anyone needs to check a card again.
+
+## Rules interpretations
+
+Where the rulebook is silent, unclear or contradicts the printed cards, this
+port made a deliberate call. Each one is described in full in its section
+below. Change them on purpose, not by accident.
+
+| Question | What the game does | Why |
+|---|---|---|
+| Who draws the extra recipe at setup? | The player going **second**, who then chooses one to shuffle back. The first player is chosen before recipes are dealt | Setup step 9 (p.6): "The other player may draw an additional secret recipe". The rulebook picks the first player last; the game picks them first so it knows who "the other player" is. The draw is automatic rather than optional, because drawing and then returning one is never worse than not drawing |
+| Who chooses which token ferments? | The beer's **owner**, every time, unless only one token is left | Ellie's call (always ask). The rulebook doesn't say |
+| What are "collected" recipes for flavour reputation? | The recipes the player holds at the end: their hand plus the recipes on their bottles | The rulebook doesn't define it |
+| The black badges on the Brewery card | Ignored | The second Brew space and the Serve space each carry a small black cog-edged badge with a glass on it. Neither the card nor the rulebook explains them |
+| Manage prices | The printed Brewery card's: Overtime $1, 3 Recipes $2, Hire Staff $3, Copper Upgrade $4 | The rulebook's table swaps the last two; the card is what players see |
+| Does Serve below Perfect draw a new customer? | No | The WEB-182 ticket said so, but that's Advertise's text, not Serve's |
+| Advertise | Pays $4 per loyal customer you have, then a new customer is drawn before you pick one to win | The rulebook's order |
+| Cash | Capped at $49 | The top of the printed cash track |
+| The Brewmaster's free Brew | Offered after the job, only with a legal swap, and it adds no extra fermentation | It isn't an action |
+| Displacing | Unlimited, and two players could loop forever | The rulebook allows every such move |
+| Brew | At least one swap; any number after, with revisits allowed | The rulebook's "power moves" tip moves a hop in a circle |
+| Mash on a full Copper | Allowed (it does nothing) | Nothing forbids it |
+| Overtime | Brings home one of your *other* brewers, never the Manage brewer; automatic when only one is out | The rulebook: "Take back one of your other, previously placed brewers" |
+| Hire Staff | The new brewer is ready straight away | The rulebook doesn't hold it back |
+| Copper Upgrade | The side tank starts empty, until the next Mash | Nothing fills it |
+| 3 Recipes with fewer than 3 cards in the deck | Place what there is | There's nothing else to draw |
+| The last customer | Drawn by the Rest phase, the Brewmaster or Advertise: all start the final round | They all empty the deck |
+| All 12 customers loyal | The game ends straight after that Serve or Advertise | The rulebook's "immediately" |
+| Who starts each round | The turn tracker keeps alternating across rounds | The rulebook's turn tracker never resets |
 
 ## Not playable on the live site yet
 
@@ -87,6 +144,7 @@ printed logo.
 | `src/lib/microbrew/scoring.ts` | Final scoring as pure functions: `collectedRecipes`, `reputationCount`, `soleLeader`, `scoreGame` (`GameResult`) |
 | `src/lib/microbrew/availability.ts` | `isMicrobrewPlayable()` - see above |
 | `src/hooks/useMicrobrewGame.ts` | Owns the `GameState` and exposes `startGame`, `resetGame`, the public `recipeBacks`, and one action per pure transition (each wrapped the same way, so a new transition is one line). `MicrobrewActions` is the actions' type, passed to `GameScreen` as one prop |
+| `src/hooks/useMediaQuery.ts` | A small `matchMedia` hook (false on the server and first render), used by `GameScreen` for the narrow-screen layout (WEB-185). Not Microbrew-specific |
 
 ## Game state
 
