@@ -3,7 +3,24 @@
 import { useEffect, useRef } from 'react';
 
 const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Inside a closed <details> (other than its own <summary>), so not shown and
+ * not in the Tab order: the games' collapsible rules sections. Checks every
+ * enclosing <details>, since a summary of an open section inside a closed one
+ * is hidden too.
+ */
+function isInClosedDetails(element: HTMLElement): boolean {
+  for (let details = element.closest('details'); details; details = details.parentElement?.closest('details') ?? null) {
+    const ownSummary = element.tagName === 'SUMMARY' && element.parentElement === details;
+    if (!details.open && !ownSummary) return true;
+  }
+  return false;
+}
+
+const focusableIn = (container: HTMLElement): HTMLElement[] =>
+  Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => !isInClosedDetails(el));
 
 /**
  * Standard dialog focus behaviour: moves focus into the container when it
@@ -31,8 +48,8 @@ export function useFocusTrap<T extends HTMLElement>(isOpen: boolean, onClose: ()
     previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
 
     const container = containerRef.current;
-    const initialFocusable = container?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-    (initialFocusable?.[0] ?? container)?.focus();
+    const initialFocusable = container ? focusableIn(container) : [];
+    (initialFocusable[0] ?? container)?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -42,7 +59,7 @@ export function useFocusTrap<T extends HTMLElement>(isOpen: boolean, onClose: ()
 
       if (event.key !== 'Tab' || !container) return;
 
-      const focusableElements = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      const focusableElements = focusableIn(container);
       if (focusableElements.length === 0) {
         event.preventDefault();
         return;
