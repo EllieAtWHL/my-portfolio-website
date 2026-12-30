@@ -40,18 +40,20 @@ Microbrew's rules are much larger and are easier to test without React.
 
 ## Rules reference
 
-`reference/microbrew/MicrobrewRules.pdf` is the publisher's rulebook (the
-28-page "Prod Final" edition, January 2019), kept here for development
-reference only. Every rule in this port was checked against it, and page
-numbers in this doc ("rules p.14") are its PDF pages. It's One Free Elephant's copyrighted
-rulebook, so, like Regicide's, it's deliberately **not** served by the app:
-players get `microbrew/RulesModal.tsx` instead (see "The in-app rules"
-below). The old prototype's `microbrew/pdf/Microbrew Rules.pdf` (on the
-`microbrew` branch of `myPortfolioWebsite`) is an earlier 2-page concertina
-draft from October 2018, so it wasn't used.
+The rulebook is One Free Elephant's 28-page "Prod Final" edition (January
+2019), part of their free print-and-play download, linked from the landing page
+and from the in-app rules (`MICROBREW_RULES_URL`). Every rule in this port was
+checked against it, and page numbers in this doc ("rules p.14") are its PDF
+pages. It's their copyrighted rulebook, so it's deliberately **not** kept in
+this repo (it's public) or served by the app: players get
+`microbrew/RulesModal.tsx` instead (see "The in-app rules" below), and
+developers download it from the publisher. The old prototype's
+`microbrew/pdf/Microbrew Rules.pdf` (on the `microbrew` branch of
+`myPortfolioWebsite`) is an earlier 2-page concertina draft from October 2018,
+so it wasn't used.
 
 The card sheets (`Microbrew Recipes.pdf`, `Microbrew Face.pdf`,
-`Microbrew Misc.pdf`, plus the player mats) are **not** checked in. They were
+`Microbrew Misc.pdf`, plus the player mats) aren't checked in either. They were
 used once, to check the static data card by card (see "Data notes"), and
 `data.ts` and its tests now hold everything they say. They're 4 to 15 MB each,
 and they are the game's components and art rather than a reference. They're
