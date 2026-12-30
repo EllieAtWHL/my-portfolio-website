@@ -89,11 +89,15 @@ describe('useMicrobrewGame', () => {
     act(() => result.current.placeBrewer('mash'));
     expect(result.current.announcements).toEqual(['Alice sends a brewer to Mash.']);
     act(() => result.current.placeBrewer('break'));
-    act(() => result.current.placeBrewer('bottle'));
-    act(() => result.current.placeBrewer('flush'));
+    act(() => result.current.placeBrewer('brew-1'));
+    act(() => result.current.brewSwap({ column: 1, slot: 1 }, { column: 0, slot: 0 }));
+    act(() => result.current.endBrew());
+    act(() => result.current.placeBrewer('brew-2'));
+    act(() => result.current.brewSwap({ column: 2, slot: 1 }, { column: 1, slot: 2 }));
+    act(() => result.current.endBrew());
     // Bob's last brewer ends the round.
     expect(result.current.announcements).toEqual([
-      'Bob sends a brewer to Flush.',
+      'Bob brews: 1 swap.',
       'Every brewer has worked. Rest phase: the brewers come home.',
       'Round 2 begins. Alice goes first.',
     ]);

@@ -1,16 +1,18 @@
 'use client';
 
-import { useState, type ComponentProps } from 'react';
+import { useCallback, useState } from 'react';
 import { Button } from '@/components/Button';
 import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
-import type { BeerColour } from '@/lib/microbrew/data';
+import { suggestArrangement } from '@/lib/microbrew/beer';
+import type { BeerColour, TokenType } from '@/lib/microbrew/data';
 import { getLegalTargets, sameSlot, tokenAt } from '@/lib/microbrew/copper';
-import { decidingPlayer, type CopperSlot, type GameState, type PlayerIndex } from '@/lib/microbrew/game';
+import { bottleableColumns, decidingPlayer, type CopperSlot, type GameState } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { Brewery } from './Brewery';
-import { BeerColourBadge, CustomerCard, RecipeCard, reputationLabel } from './cards';
-import { Copper } from './Copper';
-import { activeTintClassName, mutedClassName, panelClassName } from './ui';
+import { CustomerCard, RecipeCard, reputationLabel } from './cards';
+import { PlayerPanel, type CopperInteraction } from './PlayerPanel';
+import { BottleStep, FermentStep, ReturnBrewerStep, ServeStep, type BottlePicks } from './steps';
+import { mutedClassName, panelClassName } from './ui';
 
 // The game screen: an action panel for whatever the game is waiting on, the
 // shared Brewery, both players' breweries, the shared table and a log. The
@@ -24,52 +26,32 @@ interface GameScreenProps {
   actions: MicrobrewActions;
 }
 
-type CopperInteraction = Pick<
-  ComponentProps<typeof Copper>,
-  'onSlotClick' | 'isSlotEnabled' | 'selectedSlot' | 'targetSlots'
->;
-
-interface PlayerPanelProps {
-  game: GameState;
-  index: PlayerIndex;
-  recipeBacks: BeerColour[];
-  /** Makes this player's Copper the interactive board. */
-  interaction?: CopperInteraction;
+/**
+ * State that starts over whenever `key` changes. The reset happens during
+ * render (not in an effect), so stale state is never shown even for a frame -
+ * which matters for the pass-and-play secret cards.
+ */
+function useResettingState<T>(key: string, initial: T): [T, (value: T) => void] {
+  const [state, setState] = useState({ key, value: initial });
+  if (state.key !== key) setState({ key, value: initial });
+  const set = useCallback((value: T) => setState({ key, value }), [key]);
+  return [state.key === key ? state.value : initial, set];
 }
 
-function PlayerPanel({ game, index, recipeBacks, interaction }: PlayerPanelProps) {
-  const player = game.players[index];
-  const turn = game.phase === 'playing' && game.currentPlayer === index;
-  return (
-    <section aria-label={`${player.name}'s brewery`} className={cn(panelClassName, 'space-y-3')}>
-      <h3 className="text-lg font-semibold">
-        {player.name}
-        {turn && <span className={cn(mutedClassName, 'ml-2 font-normal')}>(turn)</span>}
-      </h3>
-      <p className="text-sm">
-        Cash ${player.cash} · {player.readyBrewers} of {player.brewers} brewers ready · {player.reputation.length}{' '}
-        secret reputation cards
-      </p>
-      <div className="flex items-center gap-2 text-sm">
-        Recipe backs:
-        {recipeBacks.map((colour, i) => (
-          <BeerColourBadge key={i} colour={colour} />
-        ))}
-      </div>
-      <div className={cn('py-2 rounded-[var(--corner-md)]', interaction && activeTintClassName)}>
-        <Copper copper={player.copper} label={`${player.name}'s Copper`} {...interaction} />
-      </div>
-      <div>
-        <h4 className="text-sm font-medium mb-2">Loyal customers</h4>
-        <div className="space-y-2">
-          {player.loyalCustomers.map((customer) => (
-            <CustomerCard key={customer.id} customer={customer} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+/** UI-only picks for the current step, before they're sent to the engine. */
+interface StepPicks {
+  /** Brew: a token picked but not yet swapped. */
+  brewToken: CopperSlot | null;
+  bottle: BottlePicks;
+  /** Serve: the beer chosen, when there's more than one. */
+  serveRecipe: string | null;
 }
+
+const NO_PICKS: StepPicks = {
+  brewToken: null,
+  bottle: { recipeId: null, column: null, arrangement: null, swapFrom: null },
+  serveRecipe: null,
+};
 
 function ReturnRecipeStep({ game, onReturnRecipe }: { game: GameState; onReturnRecipe: (id: string) => void }) {
   // Hot-seat: the hand stays hidden until the player it belongs to asks to see it.
@@ -108,14 +90,17 @@ function ReturnRecipeStep({ game, onReturnRecipe }: { game: GameState; onReturnR
   );
 }
 
-interface BrewStepProps {
+function BrewStep({
+  game,
+  picked,
+  onCancel,
+  onEndBrew,
+}: {
   game: GameState;
   picked: CopperSlot | null;
   onCancel: () => void;
   onEndBrew: () => void;
-}
-
-function BrewStep({ game, picked, onCancel, onEndBrew }: BrewStepProps) {
+}) {
   const player = game.players[decidingPlayer(game)];
   const swaps = game.brew?.swaps ?? 0;
   const instruction = game.brew
@@ -148,50 +133,122 @@ function BrewStep({ game, picked, onCancel, onEndBrew }: BrewStepProps) {
   );
 }
 
-/** The action panel's heading and instructions for the current step. */
-function StepPanel({
-  game,
-  actions,
-  picked,
-  setPicked,
-}: {
-  game: GameState;
-  actions: MicrobrewActions;
-  picked: CopperSlot | null;
-  setPicked: (slot: CopperSlot | null) => void;
-}) {
+function headingFor(game: GameState): string {
+  if (game.phase === 'returnRecipe' || game.phase === 'hopSwap') return 'Setup';
+  if (game.phase === 'finished') return 'Game over';
   const step = game.step;
-  const deciding = game.players[decidingPlayer(game)];
-  const opponent = game.players[game.currentPlayer === 0 ? 1 : 0];
-
-  if (game.phase === 'returnRecipe') {
-    return <ReturnRecipeStep game={game} onReturnRecipe={actions.returnRecipe} />;
+  const name = game.players[decidingPlayer(game)].name;
+  if (step?.type === 'brewmasterOffer' || (step?.type === 'job' && step.space === null)) {
+    return `Round ${game.round} · ${name}'s free Brew`;
   }
+  if (step?.type === 'ferment') return `Round ${game.round} · Fermenting`;
+  return `Round ${game.round} · ${name}'s turn`;
+}
+
+export function GameScreen({ game, recipeBacks, announcements, actions }: GameScreenProps) {
+  const { board } = game;
+  const decider = decidingPlayer(game);
+  const player = game.players[decider];
+  const step = game.step;
+  const job = step?.type === 'job' ? step.job : null;
+
+  // Picks start over whenever the game logs something, i.e. once an action
+  // (or a whole Brew chain) has gone through.
+  const [picks, setPicks] = useResettingState<StepPicks>(String(game.log.length), NO_PICKS);
+  // Pass-and-play: secret cards hide again whenever someone else has to act.
+  const [cardsShown, setCardsShown] = useResettingState(`${game.phase}-${decider}`, false);
+
+  // Brew: a token picked but not yet swapped is UI-only; once it has swapped,
+  // the engine's game.brew says which token is moving.
+  const movingSlot = game.brew?.slot ?? (job === 'brew' ? picks.brewToken : null);
+  const targets = movingSlot ? getLegalTargets(player.copper, movingSlot) : [];
+  const isTarget = (slot: CopperSlot) => targets.some((t) => sameSlot(t, slot));
+  const setBrewToken = (brewToken: CopperSlot | null) => setPicks({ ...picks, brewToken });
+  const findRecipe = (id: string | null) =>
+    [...player.recipeHand, ...board.revealedRecipes].find((recipe) => recipe.id === id);
+
+  let interaction: CopperInteraction | undefined;
   if (game.phase === 'hopSwap') {
-    return (
+    interaction = {
+      onSlotClick: actions.swapSetupHop,
+      isSlotEnabled: (slot) => {
+        const token = tokenAt(player.copper, slot);
+        return !!token && token !== 'hops';
+      },
+    };
+  } else if (job === 'brew') {
+    interaction = {
+      selectedSlot: movingSlot,
+      targetSlots: targets,
+      // Mid-chain only the moving token's targets are live; otherwise any token
+      // with a legal move can be picked (or re-picked).
+      isSlotEnabled: (slot) => isTarget(slot) || (!game.brew && getLegalTargets(player.copper, slot).length > 0),
+      onSlotClick: (slot) => {
+        if (movingSlot && isTarget(slot)) {
+          setBrewToken(null);
+          actions.brewSwap(movingSlot, slot);
+          return;
+        }
+        setBrewToken(picks.brewToken && sameSlot(picks.brewToken, slot) ? null : slot);
+      },
+    };
+  } else if (job === 'bottle') {
+    const full = bottleableColumns(player.copper);
+    const column = picks.bottle.column;
+    interaction = {
+      targetSlots: column === null ? [] : player.copper[column].map((_, slot) => ({ column, slot })),
+      isSlotEnabled: (slot) => full.includes(slot.column),
+      onSlotClick: (slot) => {
+        const recipe = findRecipe(picks.bottle.recipeId);
+        const tokens = player.copper[slot.column] as TokenType[];
+        setPicks({
+          ...picks,
+          bottle: {
+            ...picks.bottle,
+            column: slot.column,
+            arrangement: recipe ? suggestArrangement(tokens, recipe.malts) : null,
+            swapFrom: null,
+          },
+        });
+      },
+    };
+  }
+
+  const bottlePicks = (bottle: BottlePicks) => {
+    // Suggest an arrangement once both a recipe and a column are chosen.
+    const recipe = findRecipe(bottle.recipeId);
+    const tokens = bottle.column === null ? null : (player.copper[bottle.column] as TokenType[]);
+    const arrangement = bottle.arrangement ?? (recipe && tokens ? suggestArrangement(tokens, recipe.malts) : null);
+    setPicks({ ...picks, bottle: { ...bottle, arrangement } });
+  };
+
+  let stepPanel = null;
+  if (game.phase === 'returnRecipe') {
+    stepPanel = <ReturnRecipeStep game={game} onReturnRecipe={actions.returnRecipe} />;
+  } else if (game.phase === 'hopSwap') {
+    stepPanel = (
       <>
         <p>
-          {deciding.name}, pick a malt in your highlighted Copper to replace with your starting hop. The malt goes back
-          in the tin.
+          {player.name}, pick a malt in your highlighted Copper to replace with your starting hop. The malt goes back in
+          the tin.
         </p>
         <p className={mutedClassName}>Tip: choose one of the 4 malts in the middle.</p>
       </>
     );
-  }
-  if (step?.type === 'place') {
-    const ready = deciding.readyBrewers;
-    return (
+  } else if (step?.type === 'place') {
+    const opponent = game.players[decider === 0 ? 1 : 0];
+    const ready = player.readyBrewers;
+    stepPanel = (
       <p>
-        {deciding.name}, send one of your {ready} ready {ready === 1 ? 'brewer' : 'brewers'} to a job in the Brewery.
-        You can take a space from {opponent.name}&apos;s brewer, but not from your own.
+        {player.name}, send one of your {ready} ready {ready === 1 ? 'brewer' : 'brewers'} to a job in the Brewery. You
+        can take a space from {opponent.name}&apos;s brewer, but not from your own.
       </p>
     );
-  }
-  if (step?.type === 'brewmasterOffer') {
-    return (
+  } else if (step?.type === 'brewmasterOffer') {
+    stepPanel = (
       <div className="space-y-3">
         <p>
-          {game.players[game.currentPlayer].name} sent a brewer to the Brewmaster&apos;s space, so {deciding.name} may
+          {game.players[game.currentPlayer].name} sent a brewer to the Brewmaster&apos;s space, so {player.name} may
           take a free Brew now, without using a brewer.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -204,76 +261,45 @@ function StepPanel({
         </div>
       </div>
     );
-  }
-  if (step?.type === 'job' && step.job === 'brew') {
-    return (
+  } else if (step?.type === 'ferment') {
+    stepPanel = <FermentStep game={game} actions={actions} />;
+  } else if (step?.type === 'returnBrewer') {
+    stepPanel = <ReturnBrewerStep game={game} actions={actions} />;
+  } else if (job === 'brew') {
+    stepPanel = (
       <BrewStep
         game={game}
-        picked={picked}
-        onCancel={() => setPicked(null)}
+        picked={picks.brewToken}
+        onCancel={() => setBrewToken(null)}
         onEndBrew={() => {
-          setPicked(null);
+          setBrewToken(null);
           actions.endBrew();
         }}
       />
     );
-  }
-  return null;
-}
-
-function headingFor(game: GameState): string {
-  if (game.phase === 'returnRecipe' || game.phase === 'hopSwap') return 'Setup';
-  if (game.phase === 'finished') return 'Game over';
-  const step = game.step;
-  const name = game.players[decidingPlayer(game)].name;
-  if (step?.type === 'brewmasterOffer' || (step?.type === 'job' && step.space === null)) {
-    return `Round ${game.round} · ${name}'s free Brew`;
-  }
-  return `Round ${game.round} · ${name}'s turn`;
-}
-
-export function GameScreen({ game, recipeBacks, announcements, actions }: GameScreenProps) {
-  const { board } = game;
-  const decider = decidingPlayer(game);
-  const player = game.players[decider];
-  const step = game.step;
-
-  // Brew: a token picked but not yet swapped is UI-only; once it has swapped,
-  // the engine's game.brew says which token is moving.
-  const [picked, setPicked] = useState<CopperSlot | null>(null);
-  const brewing = step?.type === 'job' && step.job === 'brew';
-  const movingSlot = game.brew?.slot ?? (brewing ? picked : null);
-  const targets = movingSlot ? getLegalTargets(player.copper, movingSlot) : [];
-  const isTarget = (slot: CopperSlot) => targets.some((t) => sameSlot(t, slot));
-
-  let interaction: CopperInteraction | undefined;
-  if (game.phase === 'hopSwap') {
-    interaction = {
-      onSlotClick: actions.swapSetupHop,
-      isSlotEnabled: (slot) => {
-        const token = tokenAt(player.copper, slot);
-        return !!token && token !== 'hops';
-      },
-    };
-  } else if (brewing) {
-    interaction = {
-      selectedSlot: movingSlot,
-      targetSlots: targets,
-      // Mid-chain only the moving token's targets are live; otherwise any token
-      // with a legal move can be picked (or re-picked).
-      isSlotEnabled: (slot) => isTarget(slot) || (!game.brew && getLegalTargets(player.copper, slot).length > 0),
-      onSlotClick: (slot) => {
-        if (movingSlot && isTarget(slot)) {
-          setPicked(null);
-          actions.brewSwap(movingSlot, slot);
-          return;
-        }
-        setPicked(picked && sameSlot(picked, slot) ? null : slot);
-      },
-    };
+  } else if (job === 'bottle') {
+    stepPanel = (
+      <BottleStep
+        game={game}
+        actions={actions}
+        picks={picks.bottle}
+        onPicks={bottlePicks}
+        handShown={cardsShown}
+        onShowHand={() => setCardsShown(true)}
+      />
+    );
+  } else if (job === 'serve') {
+    stepPanel = (
+      <ServeStep
+        game={game}
+        actions={actions}
+        recipeId={picks.serveRecipe}
+        onChooseBeer={(serveRecipe) => setPicks({ ...picks, serveRecipe })}
+      />
+    );
   }
 
-  const recentLog = game.log.slice(-6);
+  const recentLog = game.log.slice(-8);
 
   return (
     <div className="py-8 space-y-6">
@@ -281,7 +307,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         <h2 id="microbrew-action-heading" className="text-2xl font-bold">
           {headingFor(game)}
         </h2>
-        <StepPanel game={game} actions={actions} picked={picked} setPicked={setPicked} />
+        {stepPanel}
         {/* Everything the last action did, read out to screen readers as it happens. */}
         <p role="status" className="text-sm font-medium">
           {announcements.join(' ')}
@@ -303,6 +329,11 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
             index={index}
             recipeBacks={recipeBacks[index]}
             interaction={index === decider ? interaction : undefined}
+            secrets={
+              index === decider && game.phase === 'playing'
+                ? { shown: cardsShown, onToggle: () => setCardsShown(!cardsShown) }
+                : undefined
+            }
           />
         ))}
       </div>
@@ -311,15 +342,19 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         <h3 className="text-lg font-semibold">Shared table</h3>
         <p className="text-sm">
           Brewmaster on <span className="capitalize">{board.brewmaster}</span> · Tin: {board.tin.length} tokens ·
-          Supply: {board.supply.upgradeTokens} upgrade tokens,{' '}
-          {board.supply.spareBrewers[0] + board.supply.spareBrewers[1]} spare brewers
+          Discard: {board.discard.length} tokens · Customer deck: {board.customerDeck.length} · Recipe deck:{' '}
+          {board.recipeDeck.length}
         </p>
-        <p className="text-sm">Public reputation: {reputationLabel(board.publicReputation)}</p>
+        <p className="text-sm">
+          Supply: {board.supply.upgradeTokens} upgrade tokens,{' '}
+          {board.supply.spareBrewers[0] + board.supply.spareBrewers[1]} spare brewers · Public reputation:{' '}
+          {reputationLabel(board.publicReputation)}
+        </p>
         <div>
           <h4 className="text-sm font-medium mb-2">Thirsty customers</h4>
           <div className="grid gap-3 sm:grid-cols-2">
             {board.thirstyCustomers.map((customer) => (
-              <CustomerCard key={customer.id} customer={customer} />
+              <CustomerCard key={customer.id} customer={customer} faceDown={board.faceDown.includes(customer.id)} />
             ))}
           </div>
         </div>

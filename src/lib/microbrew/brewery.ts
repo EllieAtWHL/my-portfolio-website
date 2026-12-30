@@ -54,6 +54,11 @@ export const JOB_SUMMARIES: Record<JobId, string> = {
 
 export const jobOf = (space: SpaceId): JobId => JOB_SPACES.find((s) => s.id === space)!.job;
 
+/** A space's name: its job, plus which one for Brew's two spaces ("Brew space 2"). */
+export function spaceLabel(space: SpaceId): string {
+  return space.startsWith('brew-') ? `Brew space ${space.slice(-1)}` : JOB_LABELS[jobOf(space)];
+}
+
 export type SpaceOccupancy = Record<SpaceId, PlayerIndex | null>;
 
 export function emptySpaces(): SpaceOccupancy {
