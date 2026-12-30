@@ -5,7 +5,7 @@ import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
 import type { ReputationCard } from '@/lib/microbrew/data';
 import type { GameState, PlayerIndex } from '@/lib/microbrew/game';
 import { reputationCount, soleLeader } from '@/lib/microbrew/scoring';
-import { reputationLabel } from './cards';
+import { reputationLabel, ReputationCardFace } from './cards';
 import { mutedClassName } from './ui';
 
 // The end of the game: each player reveals one secret reputation card, then
@@ -48,12 +48,12 @@ export function RevealReputationStep({ game, actions, cardsShown, onShowCards }:
         {player.name}, choose the card to reveal. It adds one loyal customer if you, and only you, have the most for it.
         Your other card is discarded.
       </p>
-      <ul className="grid gap-3 sm:grid-cols-2 list-none">
+      <ul className="grid gap-4 sm:grid-cols-2 list-none">
         {player.reputation.map((card) => {
           const scores = soleLeader(game.players, card) === index;
           return (
             <li key={card.id} className="space-y-2">
-              <p className="font-medium">{reputationLabel(card)}</p>
+              <ReputationCardFace card={card} />
               <p className={mutedClassName}>
                 {reputationRule(card)}: you have {reputationCount(player, card)}.{' '}
                 {scores ? 'You lead alone, so it would score.' : "You don't lead alone, so it wouldn't score."}

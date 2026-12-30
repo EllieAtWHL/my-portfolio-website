@@ -9,7 +9,7 @@ import { getLegalTargets, sameSlot, tokenAt } from '@/lib/microbrew/copper';
 import { bottleableColumns, decidingPlayer, type CopperSlot, type GameState } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { Brewery } from './Brewery';
-import { CustomerCard, RecipeCard, reputationLabel } from './cards';
+import { CustomerCard, RecipeCard, ReputationCardFace } from './cards';
 import { PlayerPanel, type CopperInteraction } from './PlayerPanel';
 import { FinalScores, RevealReputationStep } from './Scoring';
 import {
@@ -24,7 +24,7 @@ import {
   type BottlePicks,
   type ResearchPicks,
 } from './steps';
-import { mutedClassName, panelClassName } from './ui';
+import { cardGridClassName, mutedClassName, panelClassName } from './ui';
 
 // The game screen: an action panel for whatever the game is waiting on, the
 // shared Brewery, both players' breweries, the shared table and a log. The
@@ -93,7 +93,7 @@ function ReturnRecipeStep({ game, onReturnRecipe }: { game: GameState; onReturnR
   return (
     <div className="space-y-3">
       <p>{player.name}, choose a recipe to shuffle back into the deck. You&apos;ll keep the other.</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={cardGridClassName}>
         {player.recipeHand.map((recipe) => (
           <div key={recipe.id} className="space-y-2">
             <RecipeCard recipe={recipe} />
@@ -409,12 +409,17 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         </p>
         <p className="text-sm">
           Supply: {board.supply.upgradeTokens} upgrade tokens,{' '}
-          {board.supply.spareBrewers[0] + board.supply.spareBrewers[1]} spare brewers · Public reputation:{' '}
-          {reputationLabel(board.publicReputation)}
+          {board.supply.spareBrewers[0] + board.supply.spareBrewers[1]} spare brewers
         </p>
         <div>
+          <h4 className="text-sm font-medium mb-2">Shared reputation card</h4>
+          <div className={cardGridClassName}>
+            <ReputationCardFace card={board.publicReputation} />
+          </div>
+        </div>
+        <div>
           <h4 className="text-sm font-medium mb-2">Thirsty customers</h4>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className={cardGridClassName}>
             {board.thirstyCustomers.map((customer) => (
               <CustomerCard key={customer.id} customer={customer} faceDown={board.faceDown.includes(customer.id)} />
             ))}
@@ -422,7 +427,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         </div>
         <div>
           <h4 className="text-sm font-medium mb-2">Revealed recipes</h4>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className={cardGridClassName}>
             {board.revealedRecipes.map((recipe) => (
               <RecipeCard key={recipe.id} recipe={recipe} />
             ))}

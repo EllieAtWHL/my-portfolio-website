@@ -21,7 +21,7 @@ import {
 } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { BottleSpaces, RecipeCard } from './cards';
-import { activeTintClassName, mutedClassName } from './ui';
+import { cardGridClassName, mutedClassName, selectedCardClassName } from './ui';
 
 // Action-panel steps for the jobs that need the player's choices. Each step
 // gets the game, the actions, and any UI-only picks GameScreen holds for it.
@@ -51,7 +51,7 @@ interface BottleStepProps extends StepProps {
 function RecipeChoice({ recipe, chosen, onChoose }: { recipe: Recipe; chosen: boolean; onChoose: () => void }) {
   return (
     <div className="space-y-2">
-      <RecipeCard recipe={recipe} className={cn(chosen && activeTintClassName)} />
+      <RecipeCard recipe={recipe} className={cn(chosen && selectedCardClassName)} />
       <Button variant={chosen ? 'primary' : 'secondary'} size="sm" aria-pressed={chosen} onClick={onChoose}>
         {chosen ? 'Chosen' : 'Use this recipe'}
       </Button>
@@ -77,14 +77,14 @@ export function BottleStep({ game, actions, picks, onPicks, handShown, onShowHan
         <h3 className="font-semibold">1. Choose a recipe</h3>
         <h4 className="text-sm font-medium">Revealed recipes</h4>
         {game.board.revealedRecipes.length === 0 && <p className={mutedClassName}>None on the table.</p>}
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className={cardGridClassName}>
           {game.board.revealedRecipes.map((r) => (
             <RecipeChoice key={r.id} recipe={r} chosen={r.id === picks.recipeId} onChoose={() => choose(r.id)} />
           ))}
         </div>
         <h4 className="text-sm font-medium">Your hand</h4>
         {handShown ? (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className={cardGridClassName}>
             {player.recipeHand.length === 0 && <p className={mutedClassName}>No recipes in your hand.</p>}
             {player.recipeHand.map((r) => (
               <RecipeChoice key={r.id} recipe={r} chosen={r.id === picks.recipeId} onChoose={() => choose(r.id)} />
@@ -334,7 +334,7 @@ export function ResearchStep({ game, actions, picks, onPicks, cardsShown, onShow
         {step.drawn.length > 2 && ' The last is shuffled back into the deck.'}
         {step.drawn.length === 1 && ' Only one was left in the deck: reveal it or keep it.'}
       </p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={cardGridClassName}>
         {step.drawn.map((recipe) => {
           const role = picks.reveal === recipe.id ? 'reveal' : picks.keep === recipe.id ? 'keep' : null;
           const set = (next: 'reveal' | 'keep') => {
@@ -346,7 +346,7 @@ export function ResearchStep({ game, actions, picks, onPicks, cardsShown, onShow
           };
           return (
             <div key={recipe.id} className="space-y-2">
-              <RecipeCard recipe={recipe} className={cn(role && activeTintClassName)} />
+              <RecipeCard recipe={recipe} className={cn(role && selectedCardClassName)} />
               <div className="flex gap-2">
                 <Button
                   variant={role === 'reveal' ? 'primary' : 'secondary'}
