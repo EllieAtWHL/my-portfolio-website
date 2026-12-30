@@ -138,8 +138,8 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
           <div>
             <dt className="font-semibold">{JOB_LABELS.advertise}</dt>
             <dd>
-              Pay $4 for each loyal customer you already have (your first is free). A new customer arrives, then you win
-              a thirsty customer with a fully fermented, uncontaminated beer. No tasting and no payment.
+              Pay $4 for each loyal customer you have (so $4 to start, with your first one). A new customer arrives,
+              then you win a thirsty customer with a fully fermented, uncontaminated beer. No tasting and no payment.
             </dd>
           </div>
           <div>

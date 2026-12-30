@@ -235,8 +235,8 @@ printed 2-player Brewery card.
   placed. Then the player may swap any of the hops in their Copper for malts
   of their choice from the tin; the hops go into the tin. With no hop in the
   Copper or no malt in the tin there's nothing to choose, so it ends there.
-- **Advertise** costs $4 per loyal customer the player already has (so the
-  first is free). They pay, a new customer is drawn first, and then the
+- **Advertise** costs $4 per loyal customer the player has (so at least $4,
+  since everyone starts with one). They pay, a new customer is drawn first, and then the
   player wins any face-up thirsty customer with a fully fermented,
   **uncontaminated** beer. There's no tasting and no payment, and the recipe
   goes back to the hand. It's blocked without such a beer, the cash, or any
