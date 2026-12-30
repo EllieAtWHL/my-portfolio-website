@@ -1,13 +1,20 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import type { MicrobrewActions } from '@/hooks/useMicrobrewGame';
 import { suggestArrangement } from '@/lib/microbrew/beer';
 import type { BeerColour, MaltColour, TokenType } from '@/lib/microbrew/data';
 import { getLegalTargets, sameSlot, tokenAt } from '@/lib/microbrew/copper';
-import { bottleableColumns, decidingPlayer, type CopperSlot, type GameState } from '@/lib/microbrew/game';
+import {
+  bottleableColumns,
+  decidingPlayer,
+  type CopperSlot,
+  type GameState,
+  type PlayerIndex,
+} from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Brewery } from './Brewery';
 import { CustomerCard, RecipeCard, ReputationCardFace } from './cards';
 import { PlayerPanel, type CopperInteraction } from './PlayerPanel';
@@ -130,7 +137,7 @@ function BrewStep({
     <div className="space-y-3">
       <p>{instruction}</p>
       {/* Fixed-height row so the board below doesn't jump as buttons come and go mid-puzzle. */}
-      <div className="flex flex-wrap items-center gap-3 min-h-10">
+      <div className="flex flex-wrap items-center gap-3 min-h-11">
         {game.brew && (
           <Button variant="primary" size="sm" onClick={onEndBrew}>
             End brew
@@ -149,6 +156,11 @@ function BrewStep({
     </div>
   );
 }
+
+// Tailwind's max-md: below the md breakpoint (48rem).
+const NARROW_QUERY = '(width < 48rem)';
+// Matches scroll-mt-20 on the scroll targets: clear of the site's fixed navbar.
+const SCROLL_MARGIN = 80;
 
 function headingFor(game: GameState): string {
   if (game.phase === 'returnRecipe' || game.phase === 'hopSwap') return 'Setup';
@@ -357,9 +369,72 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
 
   const recentLog = game.log.slice(-8);
 
+  // Where a new decision is made: scrolled into view when it starts (below).
+  const actionPanel = useRef<HTMLElement>(null);
+  const breweryPanel = useRef<HTMLDivElement>(null);
+
+  // On narrow screens, while someone is working their Copper (the setup hop
+  // swap, Brew, Bottle), their brewery comes first under the action panel,
+  // Copper at the top, and the Brewery goes below it, so the board they tap is
+  // right there. This reorders the DOM, not just the look, so keyboard and
+  // screen-reader order match the screen. Desktop keeps one layout.
+  const narrow = useMediaQuery(NARROW_QUERY);
+  const copperFirst = narrow && !!interaction;
+  const playerOrder: PlayerIndex[] = copperFirst ? [decider, decider === 0 ? 1 : 0] : [0, 1];
+
+  const brewery = game.phase === 'playing' && (
+    <div ref={breweryPanel} className="scroll-mt-20">
+      <Brewery game={game} onPlace={step?.type === 'place' ? actions.placeBrewer : undefined} />
+    </div>
+  );
+  const players = (
+    <div className="grid gap-6 md:grid-cols-2">
+      {playerOrder.map((index) => (
+        <PlayerPanel
+          key={index}
+          game={game}
+          index={index}
+          recipeBacks={recipeBacks[index]}
+          interaction={index === decider ? interaction : undefined}
+          copperFirst={copperFirst && index === decider}
+          secrets={
+            index === decider && (game.phase === 'playing' || game.phase === 'scoring')
+              ? { shown: cardsShown, onToggle: () => setCardsShown(!cardsShown) }
+              : undefined
+          }
+        />
+      ))}
+    </div>
+  );
+
+  // When the game moves to a new decision, bring where it's made into view if
+  // it's off screen: the Brewery for a placement, the action panel for
+  // anything else. On a phone the space just tapped can be a long way from
+  // either. Not on the first render, and not mid-Brew-chain.
+  const decision = `${game.phase}-${step?.type}-${job}-${decider}`;
+  const placing = step?.type === 'place';
+  const lastDecision = useRef(decision);
+  useEffect(() => {
+    if (lastDecision.current === decision) return;
+    lastDecision.current = decision;
+    const panel = (placing ? breweryPanel.current : null) ?? actionPanel.current;
+    if (!panel) return;
+    // Its top already on screen (it can be taller than the screen): leave the page alone.
+    // "On screen" means below the site's fixed navbar (the same 80px as scroll-mt-20).
+    const { top } = panel.getBoundingClientRect();
+    if (top >= SCROLL_MARGIN && top < window.innerHeight * 0.6) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    panel.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [decision, placing]);
+
   return (
-    <div className="py-8 space-y-6">
-      <section aria-labelledby="microbrew-action-heading" className={cn(panelClassName, 'space-y-3')}>
+    <div className="py-8 flex flex-col gap-6">
+      <section
+        ref={actionPanel}
+        aria-labelledby="microbrew-action-heading"
+        // Clear of the site's fixed navbar when scrolled to.
+        className={cn(panelClassName, 'space-y-3 scroll-mt-20')}
+      >
         <h2 id="microbrew-action-heading" className="text-2xl font-bold">
           {headingFor(game)}
         </h2>
@@ -379,26 +454,9 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         )}
       </section>
 
-      {game.phase === 'playing' && (
-        <Brewery game={game} onPlace={step?.type === 'place' ? actions.placeBrewer : undefined} />
-      )}
-
-      <div className="grid gap-6 md:grid-cols-2">
-        {([0, 1] as const).map((index) => (
-          <PlayerPanel
-            key={index}
-            game={game}
-            index={index}
-            recipeBacks={recipeBacks[index]}
-            interaction={index === decider ? interaction : undefined}
-            secrets={
-              index === decider && (game.phase === 'playing' || game.phase === 'scoring')
-                ? { shown: cardsShown, onToggle: () => setCardsShown(!cardsShown) }
-                : undefined
-            }
-          />
-        ))}
-      </div>
+      {!copperFirst && brewery}
+      {players}
+      {copperFirst && brewery}
 
       <section aria-label="Shared table" className={cn(panelClassName, 'space-y-4')}>
         <h3 className="text-lg font-semibold">Shared table</h3>

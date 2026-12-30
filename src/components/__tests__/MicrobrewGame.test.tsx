@@ -226,4 +226,85 @@ describe('MicrobrewGame', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New game' }));
     expect(screen.getByRole('heading', { name: 'MICROBREW' })).toBeInTheDocument();
   });
+
+  describe('on phones and touch screens (WEB-185)', () => {
+    afterEach(() => {
+      // jsdom has no scrollIntoView; the tests below stub it on the prototype.
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    });
+
+    it('gives every button the 44px touch target, and Copper tokens a 44px-tall tap area', () => {
+      completeFixtureSetup();
+
+      const wrapper = screen.getByRole('heading', { name: /Round 1/ }).closest('.max-w-6xl');
+      expect(wrapper).toHaveClass('max-md:[&_button]:min-h-11', 'pointer-coarse:[&_button]:min-h-11');
+      fireEvent.click(jobSpace(/^Brew space 1/));
+      expect(aliceSlot(/column 1, slot 1 from the bottom/)).toHaveStyle({ height: '44px' });
+    });
+
+    it('brings the next decision into view when it is off screen', () => {
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      completeFixtureSetup();
+      scrollIntoView.mockClear();
+
+      // As if the player had scrolled down to the Brewery to tap Brew: the action panel is above the screen.
+      const panel = screen.getByRole('heading', { name: /Round 1/ }).closest('section')!;
+      jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: -600 } as DOMRect);
+      fireEvent.click(jobSpace(/^Brew space 1/));
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toBe(panel);
+    });
+
+    it('leaves the page alone when the next decision is already on screen', () => {
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      completeFixtureSetup();
+      scrollIntoView.mockClear();
+
+      const panel = screen.getByRole('heading', { name: /Round 1/ }).closest('section')!;
+      jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: 120 } as DOMRect);
+      fireEvent.click(jobSpace(/^Brew space 1/));
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("still scrolls when the panel's top is hidden under the site's fixed navbar", () => {
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      completeFixtureSetup();
+      scrollIntoView.mockClear();
+
+      const panel = screen.getByRole('heading', { name: /Round 1/ }).closest('section')!;
+      jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: 30 } as DOMRect);
+      fireEvent.click(jobSpace(/^Brew space 1/));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it('on a narrow screen, puts the brewing player and their Copper before the Brewery in the page order', () => {
+      const original = window.matchMedia;
+      window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+        matches: query === '(width < 48rem)',
+        media: query,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+      }));
+      try {
+        completeFixtureSetup();
+        const brewery = () => screen.getByRole('heading', { name: 'Brewery' });
+        const alice = () => screen.getByRole('region', { name: "Alice's brewery" });
+        // Placing: the Brewery comes first, as on desktop.
+        expect(brewery().compareDocumentPosition(alice()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+        fireEvent.click(jobSpace(/^Brew space 1/));
+        expect(alice().compareDocumentPosition(brewery()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        // The Copper comes straight after her name, before her cash and cards.
+        const copper = within(alice()).getByRole('group', { name: "Alice's Copper" });
+        const cash = within(alice()).getByText(/^Cash/);
+        expect(copper.compareDocumentPosition(cash) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      } finally {
+        window.matchMedia = original;
+      }
+    });
+  });
 });

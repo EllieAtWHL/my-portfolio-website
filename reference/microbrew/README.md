@@ -73,7 +73,7 @@ printed logo.
 | `src/components/microbrew/steps.tsx` | Action-panel steps for jobs that need choices: `BottleStep`, `FermentStep`, `ServeStep`, `ReturnBrewerStep`, `FlushStep`, `AdvertiseStep`, `ManageStep`, `ResearchStep` (the 3 Recipes draw, hidden until "Show my cards") |
 | `src/components/microbrew/Scoring.tsx` | The end of the game: `RevealReputationStep` (each player's secret cards behind "Show my cards", saying which would score) and `FinalScores` (the score table and the winner) |
 | `src/components/microbrew/cards.tsx` | Portrait board-game cards (WEB-391): `RecipeCard` (dark face, beer-coloured band, bottle, malts, payouts, flavours), `CustomerCard` (light face, the country with its flag, drink, a pint glass in their beer colour, flavour bonus; face-down shows a card back that still names them), `ReputationCardFace`, `CardBack`, `RecipeBack` (the public colour tier), plus `BeerCard`, `BottleSpaces` (a recipe's 4 spaces, optionally as buttons) and `reputationLabel` |
-| `src/components/microbrew/ui.ts` | Class names shared by the screen components (the panel, muted text, the "yours to play" tint, the card grid, a chosen card's outline) |
+| `src/components/microbrew/ui.ts` | Class names shared by the screen components (the touch-target minimum, the panel, muted text, the "yours to play" tint, the card grid, a chosen card's outline) |
 | `src/components/microbrew/art.tsx` | Our own simple drawings: job icons, flavour icons, the bottle, the pint glass and simplified country flags (`Flag`, always beside the written country name). They follow what the physical game shows, but none of One Free Elephant's art is copied (see Attribution) |
 | `src/components/microbrew/Copper.tsx` | The Copper board: hexagonal tokens (lettered Y/O/B/H so they don't rely on colour alone) on the staggered layout, with the diagonal swap lines drawn in an SVG underneath. Tokens are absolutely positioned buttons, driven by `onSlotClick` / `isSlotEnabled` / `selectedSlot` / `targetSlots`. While a token is picked, everything except it and its legal targets is muted. Token and beer colours are the `--microbrew-*` variables in `variables.css`; everything else uses the site's shared colour roles and corner tokens (WEB-359) |
 | `src/lib/microbrew/data.ts` | Typed static data: tokens, 12 customers, 16 recipes, 7 reputation cards, Copper size, component counts |
@@ -312,6 +312,27 @@ not yet swapped is UI-only state in `GameScreen`, so it can be changed or
 cancelled freely. Brew is resolved inside the `job` step once a brewer has
 been placed on a Brew space (or the Brewmaster's free Brew accepted); closing
 the chain ends the action.
+
+## Phones and touch (WEB-185)
+
+Everything is tap-to-select and tap-to-target (no drag), the same model as with a mouse.
+
+- **Touch targets:** `touchTargetsClassName` (`ui.ts`, on `MicrobrewGame`'s
+  wrapper) makes every button at least 44px each way below the `md`
+  breakpoint and on any coarse pointer (a touch screen at any width). Desktop
+  keeps the denser small buttons. Copper tokens draw a 42px hex but tap as
+  44px tall: slots in a column are 56px apart, so the targets never overlap.
+- **Layout:** while a player is working their Copper (the setup hop swap,
+  Brew, Bottle), narrow screens move that player's brewery up under the action
+  panel, with the Copper at the top of it, and the Brewery below. Desktop
+  keeps one layout. This reorders the DOM (via `useMediaQuery`), not CSS
+  `order`, so keyboard and screen-reader order match the screen.
+- **Scrolling:** when the game moves to a new decision, `GameScreen` scrolls
+  where it's made into view, but only if it's off screen or hidden under the
+  site's fixed navbar: the Brewery for a placement, otherwise the action
+  panel. This is instant with reduced motion.
+- No horizontal scroll at 375px, at any step, with a 5-column (upgraded)
+  Copper included: it's 288px wide, and a phone panel has about 309px.
 
 ## Testing
 

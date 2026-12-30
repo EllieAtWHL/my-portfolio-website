@@ -20,6 +20,9 @@ const HEX_WIDTH = 48;
 const HEX_HEIGHT = 42; // ~ width * sqrt(3)/2: a flat-topped regular hexagon
 const COLUMN_SPACING = 60;
 const HEIGHT_UNIT = 28; // vertical distance per unit of slotHeight (half a slot)
+// A token's tap target: the hex plus a 1px margin above and below, so it meets
+// the 44px touch guidance. Slots in a column are 56px apart, so targets never overlap.
+const HIT_HEIGHT = 44;
 
 // Flat-topped hexagon, matching the printed tokens.
 const HEX_POINTS = '12,1 36,1 47,21 36,41 12,41 1,21';
@@ -196,7 +199,7 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
               // opacity: translucent tokens would let the lines show through.
               selectedSlot && !selected && !target && 'saturate-[.15] brightness-110 dark:brightness-75'
             )}
-            style={position}
+            style={{ ...position, top: position.top - (HIT_HEIGHT - HEX_HEIGHT) / 2, height: HIT_HEIGHT }}
           >
             <HexToken token={token} selected={selected} target={target} />
           </button>
