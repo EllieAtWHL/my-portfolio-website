@@ -75,7 +75,8 @@ printed logo.
 | `src/components/microbrew/cards.tsx` | Portrait board-game cards (WEB-391): `RecipeCard` (dark face, beer-coloured band, bottle, malts, payouts, flavours), `CustomerCard` (light face, the country with its flag, drink, a pint glass in their beer colour, flavour bonus; face-down shows a card back that still names them), `ReputationCardFace`, `CardBack`, `RecipeBack` (the public colour tier), plus `BeerCard`, `BottleSpaces` (a recipe's 4 spaces, optionally as buttons) and `reputationLabel` |
 | `src/components/microbrew/ui.ts` | Class names shared by the screen components (the touch-target minimum, the panel, muted text, the "yours to play" tint, the card grid, a chosen card's outline) |
 | `src/components/microbrew/art.tsx` | Our own simple drawings: job icons, flavour icons, the bottle, the pint glass and simplified country flags (`Flag`, always beside the written country name). They follow what the physical game shows, but none of One Free Elephant's art is copied (see Attribution) |
-| `src/components/microbrew/Copper.tsx` | The Copper board: hexagonal tokens (lettered Y/O/B/H so they don't rely on colour alone) on the staggered layout, with the diagonal swap lines drawn in an SVG underneath. Tokens are absolutely positioned buttons, driven by `onSlotClick` / `isSlotEnabled` / `selectedSlot` / `targetSlots`. While a token is picked, everything except it and its legal targets is muted. Token and beer colours are the `--microbrew-*` variables in `variables.css`; everything else uses the site's shared colour roles and corner tokens (WEB-359) |
+| `src/components/microbrew/Copper.tsx` | The Copper board: hexagonal tokens (lettered Y/O/B/H so they don't rely on colour alone) on the staggered layout, with the diagonal swap lines drawn in an SVG underneath. Tokens are absolutely positioned buttons, driven by `onSlotClick` / `isSlotEnabled` / `selectedSlot` / `targetSlots`. While a token is picked, everything except it and its legal targets is muted. One Tab stop, moved with the arrow keys (see "Keyboard and screen readers"). Token and beer colours are the `--microbrew-*` variables in `variables.css`; everything else uses the site's shared colour roles and corner tokens (WEB-359) |
+| `src/components/microbrew/focus.tsx` | `focusIsLost`, `useCatchFocus` and `FocusCatcher`: catch the keyboard focus when a control takes itself away (WEB-186) |
 | `src/lib/microbrew/data.ts` | Typed static data: tokens, 12 customers, 16 recipes, 7 reputation cards, Copper size, component counts |
 | `src/lib/microbrew/copper.ts` | The Copper as pure functions: `Copper`/`CopperSlot` types, `slotHeight`, `getNeighbours`, `isLegalSwap`, `getLegalTargets`, `swapTokens` |
 | `src/lib/microbrew/deck.ts` | Pure `shuffle` (Fisher-Yates, matching the prototype) and `deal` helpers |
@@ -333,6 +334,31 @@ Everything is tap-to-select and tap-to-target (no drag), the same model as with 
   panel. This is instant with reduced motion.
 - No horizontal scroll at 375px, at any step, with a 5-column (upgraded)
   Copper included: it's 288px wide, and a phone panel has about 309px.
+
+## Keyboard and screen readers (WEB-186)
+
+Every control is a real button, so the whole game plays from the keyboard:
+Tab between controls, Enter or Space to use one.
+
+- **The Copper** is one Tab stop (a roving `tabIndex`). The arrow keys move
+  between tokens: up and down a column, left and right to the nearest token in
+  the next column (the upper one when two are equally near). Enter picks a
+  token or swaps it into a target, and Escape drops a pick before the first
+  swap (mid-chain only End brew ends it). Slots that can't be picked are
+  `aria-disabled`, not `disabled`, so they stay focusable: mid-Brew the moving
+  token can't be clicked, and a disabled button would lose the focus the
+  moment it moved. A target's label starts "Swap here:", because the dashed
+  highlight is visual only.
+- **Focus never drops to the top of the page.** Many controls take
+  themselves away when used. When focus is lost like this, `GameScreen` moves
+  it to the action heading, which names the new decision. This covers a
+  Brewery space once taken, End brew and a step's last button. The "Show my
+  cards" gates instead hand focus to what they reveal (`FocusCatcher` and
+  `useCatchFocus` in `focus.tsx`).
+- **Announcements:** every log entry an action adds is read out by the
+  action panel's `role="status"` line: turns, placements, ratings and the Rest
+  phase. A Brew chain logs nothing until it ends, so the Brew instructions
+  (with the swap count) are a polite live region of their own.
 
 ## Testing
 

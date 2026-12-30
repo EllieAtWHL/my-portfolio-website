@@ -120,7 +120,7 @@ describe('MicrobrewGame', () => {
     fireEvent.click(jobSpace(/^Brew space 1/));
 
     // A yellow whose only neighbour is another yellow can't be picked.
-    expect(aliceSlot(/column 1, slot 4 from the bottom/i)).toBeDisabled();
+    expect(aliceSlot(/column 1, slot 4 from the bottom/i)).toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.click(aliceSlot(/column 2, slot 2 from the bottom: hops$/));
     expect(screen.getByText(/pick a highlighted neighbour/)).toBeInTheDocument();
@@ -133,7 +133,7 @@ describe('MicrobrewGame', () => {
     expect(aliceSlot(/column 2, slot 2 from the bottom: light malt$/)).toBeInTheDocument();
 
     // Mid-chain, other tokens can't be picked - only the moving hop's targets.
-    expect(aliceSlot(/column 4, slot 4 from the bottom/i)).toBeDisabled();
+    expect(aliceSlot(/column 4, slot 4 from the bottom/i)).toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'End brew' }));
     expect(screen.getByRole('status')).toHaveTextContent('Alice brews: 1 swap.');
@@ -225,6 +225,68 @@ describe('MicrobrewGame', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'New game' }));
     expect(screen.getByRole('heading', { name: 'MICROBREW' })).toBeInTheDocument();
+  });
+
+  describe('with the keyboard (WEB-186)', () => {
+    const aliceCopperButtons = () =>
+      within(screen.getByRole('group', { name: "Alice's Copper" })).getAllByRole('button');
+
+    it('catches the focus when a "Show" button takes itself away', () => {
+      startFixtureGame();
+      const show = screen.getByRole('button', { name: "Show Bob's hand" });
+      show.focus();
+      fireEvent.click(show);
+      expect(screen.getByText(/Bob, choose a recipe to shuffle back/)).toHaveFocus();
+    });
+
+    it('makes the Copper one Tab stop, moved with the arrow keys', () => {
+      completeFixtureSetup();
+      fireEvent.click(jobSpace(/^Brew space 1/));
+
+      expect(aliceCopperButtons().filter((button) => button.tabIndex === 0)).toHaveLength(1);
+      expect(screen.getByRole('group', { name: "Alice's Copper" })).toHaveAccessibleDescription(/arrow keys/);
+
+      const hop = aliceSlot(/column 2, slot 2 from the bottom: hops$/);
+      hop.focus();
+      fireEvent.keyDown(hop, { key: 'ArrowUp' });
+      expect(aliceSlot(/column 2, slot 3 from the bottom/)).toHaveFocus();
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+      expect(aliceSlot(/column 1, slot 3 from the bottom/)).toHaveFocus();
+      expect(aliceSlot(/column 1, slot 3 from the bottom/)).toHaveAttribute('tabindex', '0');
+      expect(hop).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('plays a whole Brew chain without losing focus, and Escape drops a pick', () => {
+      completeFixtureSetup();
+      fireEvent.click(jobSpace(/^Brew space 1/));
+
+      const hop = aliceSlot(/column 2, slot 2 from the bottom: hops$/);
+      hop.focus();
+      fireEvent.click(hop);
+      // The highlighted targets say so in words.
+      expect(aliceSlot(/^Swap here: column 1, slot 1 from the bottom/)).toBeInTheDocument();
+      fireEvent.keyDown(hop, { key: 'Escape' });
+      expect(hop).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.queryByText(/^Swap here/)).not.toBeInTheDocument();
+
+      fireEvent.click(hop);
+      const target = aliceSlot(/^Swap here: column 1, slot 1 from the bottom/);
+      target.focus();
+      fireEvent.click(target);
+      // The moving hop can't be clicked mid-chain, but it keeps the focus so the
+      // arrow keys carry on from it.
+      const moved = aliceSlot(/column 1, slot 1 from the bottom: hops$/);
+      expect(moved).toHaveFocus();
+      expect(moved).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.keyDown(moved, { key: 'Escape' });
+      expect(screen.getByText(/Alice is brewing: 1 swap so far/)).toBeInTheDocument();
+
+      // Ending the brew takes the button away: focus lands on the action heading.
+      const endBrew = screen.getByRole('button', { name: 'End brew' });
+      endBrew.focus();
+      fireEvent.click(endBrew);
+      expect(screen.getByRole('heading', { name: "Round 1 · Bob's turn" })).toHaveFocus();
+    });
   });
 
   describe('on phones and touch screens (WEB-185)', () => {

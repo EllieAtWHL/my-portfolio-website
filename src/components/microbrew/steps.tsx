@@ -21,6 +21,7 @@ import {
 } from '@/lib/microbrew/game';
 import { cn } from '@/lib/utils';
 import { BottleSpaces, RecipeCard } from './cards';
+import { FocusCatcher } from './focus';
 import { cardGridClassName, mutedClassName, selectedCardClassName } from './ui';
 
 // Action-panel steps for the jobs that need the player's choices. Each step
@@ -84,12 +85,12 @@ export function BottleStep({ game, actions, picks, onPicks, handShown, onShowHan
         </div>
         <h4 className="text-sm font-medium">Your hand</h4>
         {handShown ? (
-          <div className={cardGridClassName}>
+          <FocusCatcher className={cardGridClassName}>
             {player.recipeHand.length === 0 && <p className={mutedClassName}>No recipes in your hand.</p>}
             {player.recipeHand.map((r) => (
               <RecipeChoice key={r.id} recipe={r} chosen={r.id === picks.recipeId} onChoose={() => choose(r.id)} />
             ))}
-          </div>
+          </FocusCatcher>
         ) : (
           <Button variant="secondary" size="sm" onClick={onShowHand}>
             Show my cards
@@ -328,7 +329,7 @@ export function ResearchStep({ game, actions, picks, onPicks, cardsShown, onShow
     );
   }
   return (
-    <div className="space-y-3">
+    <FocusCatcher className="space-y-3">
       <p>
         {name}, 3 Recipes: choose one to add to the revealed recipes and one to keep in your hand.
         {step.drawn.length > 2 && ' The last is shuffled back into the deck.'}
@@ -376,7 +377,7 @@ export function ResearchStep({ game, actions, picks, onPicks, cardsShown, onShow
       >
         Confirm
       </Button>
-    </div>
+    </FocusCatcher>
   );
 }
 
