@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { Brewery } from './Brewery';
 import { CustomerCard, RecipeCard, reputationLabel } from './cards';
 import { PlayerPanel, type CopperInteraction } from './PlayerPanel';
+import { FinalScores, RevealReputationStep } from './Scoring';
 import {
   AdvertiseStep,
   BottleStep,
@@ -151,14 +152,16 @@ function BrewStep({
 
 function headingFor(game: GameState): string {
   if (game.phase === 'returnRecipe' || game.phase === 'hopSwap') return 'Setup';
+  if (game.phase === 'scoring') return 'Final scoring';
   if (game.phase === 'finished') return 'Game over';
   const step = game.step;
   const name = game.players[decidingPlayer(game)].name;
+  const round = `Round ${game.round}${game.round === game.finalRound ? ' (final)' : ''}`;
   if (step?.type === 'brewmasterOffer' || (step?.type === 'job' && step.space === null)) {
-    return `Round ${game.round} · ${name}'s free Brew`;
+    return `${round} · ${name}'s free Brew`;
   }
-  if (step?.type === 'ferment') return `Round ${game.round} · Fermenting`;
-  return `Round ${game.round} · ${name}'s turn`;
+  if (step?.type === 'ferment') return `${round} · Fermenting`;
+  return `${round} · ${name}'s turn`;
 }
 
 export function GameScreen({ game, recipeBacks, announcements, actions }: GameScreenProps) {
@@ -239,7 +242,18 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
   };
 
   let stepPanel = null;
-  if (game.phase === 'returnRecipe') {
+  if (game.phase === 'scoring') {
+    stepPanel = (
+      <RevealReputationStep
+        game={game}
+        actions={actions}
+        cardsShown={cardsShown}
+        onShowCards={() => setCardsShown(true)}
+      />
+    );
+  } else if (game.phase === 'finished') {
+    stepPanel = <FinalScores game={game} />;
+  } else if (game.phase === 'returnRecipe') {
     stepPanel = <ReturnRecipeStep game={game} onReturnRecipe={actions.returnRecipe} />;
   } else if (game.phase === 'hopSwap') {
     stepPanel = (
@@ -354,9 +368,15 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         <p role="status" className="text-sm font-medium">
           {announcements.join(' ')}
         </p>
-        <Button variant="ghost" size="sm" onClick={actions.resetGame}>
-          New game
-        </Button>
+        {game.phase === 'finished' ? (
+          <Button variant="primary" onClick={actions.resetGame}>
+            Play again
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" onClick={actions.resetGame}>
+            New game
+          </Button>
+        )}
       </section>
 
       {game.phase === 'playing' && (
@@ -372,7 +392,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
             recipeBacks={recipeBacks[index]}
             interaction={index === decider ? interaction : undefined}
             secrets={
-              index === decider && game.phase === 'playing'
+              index === decider && (game.phase === 'playing' || game.phase === 'scoring')
                 ? { shown: cardsShown, onToggle: () => setCardsShown(!cardsShown) }
                 : undefined
             }
