@@ -54,3 +54,11 @@ describe('GameStart', () => {
     expect(onStartGame).toHaveBeenCalledWith('Player One', 'Player Two');
   });
 });
+
+describe('GameStart: why it exists', () => {
+  it('says why this digital version was built, linking to Regicide', () => {
+    render(<GameStart />);
+    expect(screen.getByText(/found the small pieces fiddly/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Regicide' })).toHaveAttribute('href', '/regicide');
+  });
+});
