@@ -15,7 +15,7 @@ import { activeTintClassName, cardGridClassName, mutedClassName, panelClassName 
 
 export type CopperInteraction = Pick<
   ComponentProps<typeof Copper>,
-  'onSlotClick' | 'isSlotEnabled' | 'selectedSlot' | 'targetSlots'
+  'onSlotClick' | 'isSlotEnabled' | 'selectedSlot' | 'targetSlots' | 'onEscape'
 >;
 
 /** Pass-and-play: the deciding player's secret cards stay face down until they ask to see them. */

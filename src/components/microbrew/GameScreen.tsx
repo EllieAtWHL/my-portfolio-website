@@ -31,6 +31,7 @@ import {
   type BottlePicks,
   type ResearchPicks,
 } from './steps';
+import { focusIsLost, useCatchFocus } from './focus';
 import { cardGridClassName, mutedClassName, panelClassName } from './ui';
 
 // The game screen: an action panel for whatever the game is waiting on, the
@@ -97,9 +98,17 @@ function ReturnRecipeStep({ game, onReturnRecipe }: { game: GameState; onReturnR
     );
   }
 
+  return <ReturnRecipeChoice game={game} onReturnRecipe={onReturnRecipe} />;
+}
+
+function ReturnRecipeChoice({ game, onReturnRecipe }: { game: GameState; onReturnRecipe: (id: string) => void }) {
+  const player = game.players[game.currentPlayer];
+  const intro = useCatchFocus<HTMLParagraphElement>();
   return (
     <div className="space-y-3">
-      <p>{player.name}, choose a recipe to shuffle back into the deck. You&apos;ll keep the other.</p>
+      <p ref={intro} tabIndex={-1} className="outline-none">
+        {player.name}, choose a recipe to shuffle back into the deck. You&apos;ll keep the other.
+      </p>
       <div className={cardGridClassName}>
         {player.recipeHand.map((recipe) => (
           <div key={recipe.id} className="space-y-2">
@@ -135,7 +144,8 @@ function BrewStep({
 
   return (
     <div className="space-y-3">
-      <p>{instruction}</p>
+      {/* Polite: swaps mid-chain log nothing, so the role=status line stays quiet until the brew ends. */}
+      <p aria-live="polite">{instruction}</p>
       {/* Fixed-height row so the board below doesn't jump as buttons come and go mid-puzzle. */}
       <div className="flex flex-wrap items-center gap-3 min-h-11">
         {game.brew && (
@@ -222,6 +232,8 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         }
         setBrewToken(picks.brewToken && sameSlot(picks.brewToken, slot) ? null : slot);
       },
+      // Escape drops a pick, like Cancel. Mid-chain it does nothing: ending the brew is End brew's job.
+      onEscape: () => !game.brew && setBrewToken(null),
     };
   } else if (job === 'bottle') {
     const full = bottleableColumns(player.copper);
@@ -371,6 +383,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
 
   // Where a new decision is made: scrolled into view when it starts (below).
   const actionPanel = useRef<HTMLElement>(null);
+  const actionHeading = useRef<HTMLHeadingElement>(null);
   const breweryPanel = useRef<HTMLDivElement>(null);
 
   // On narrow screens, while someone is working their Copper (the setup hop
@@ -427,6 +440,19 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
     panel.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }, [decision, placing]);
 
+  // Keyboard and screen-reader users: when an action takes away the control
+  // that had focus (a Brewery space once taken, End brew, a step's last
+  // button), focus would fall back to the top of the page. Catch it on the
+  // action heading instead, which names the new decision. Its scrolling is
+  // left to the effect above.
+  const focusKey = `${decision}-${game.log.length}-${movingSlot ? `${movingSlot.column}-${movingSlot.slot}` : ''}`;
+  const lastFocusKey = useRef(focusKey);
+  useEffect(() => {
+    if (lastFocusKey.current === focusKey) return;
+    lastFocusKey.current = focusKey;
+    if (focusIsLost()) actionHeading.current?.focus({ preventScroll: true });
+  }, [focusKey]);
+
   return (
     <div className="py-8 flex flex-col gap-6">
       <section
@@ -435,7 +461,7 @@ export function GameScreen({ game, recipeBacks, announcements, actions }: GameSc
         // Clear of the site's fixed navbar when scrolled to.
         className={cn(panelClassName, 'space-y-3 scroll-mt-20')}
       >
-        <h2 id="microbrew-action-heading" className="text-2xl font-bold">
+        <h2 id="microbrew-action-heading" ref={actionHeading} tabIndex={-1} className="text-2xl font-bold outline-none">
           {headingFor(game)}
         </h2>
         {stepPanel}

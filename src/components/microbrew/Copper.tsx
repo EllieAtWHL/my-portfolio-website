@@ -1,5 +1,6 @@
 'use client';
 
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { TokenType } from '@/lib/microbrew/data';
 import {
   getNeighbours,
@@ -15,6 +16,13 @@ import { cn } from '@/lib/utils';
 // diagonal lines tokens may swap along (see src/lib/microbrew/copper.ts).
 // Lines are drawn in an SVG underneath; tokens are absolutely positioned
 // buttons on top so they keep native button/keyboard behaviour.
+//
+// Keyboard (WEB-186): the board is one Tab stop. The arrow keys move between
+// tokens (up and down a column, left and right along the same row to the
+// next column), Enter or Space picks, and Escape calls onEscape. Slots that
+// can't be picked are aria-disabled rather than disabled, so they stay
+// focusable: mid-Brew the moving token itself can't be clicked, and a
+// disabled button would drop the keyboard focus as soon as it moved.
 
 const HEX_WIDTH = 48;
 const HEX_HEIGHT = 42; // ~ width * sqrt(3)/2: a flat-topped regular hexagon
@@ -130,9 +138,40 @@ interface CopperProps {
   selectedSlot?: CopperSlot | null;
   /** Legal destinations for the selected token, highlighted on the board. */
   targetSlots?: CopperSlot[];
+  /** Escape pressed on the board, e.g. to drop a pick. */
+  onEscape?: () => void;
 }
 
-export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot, targetSlots = [] }: CopperProps) {
+const slotKey = (slot: CopperSlot) => `${slot.column}-${slot.slot}`;
+
+/** The slot an arrow key moves to from `from`, or null at the edge of the board. */
+export function slotInDirection(copper: CopperState, from: CopperSlot, key: string): CopperSlot | null {
+  const { column, slot } = from;
+  if (key === 'ArrowUp') return slot + 1 < copper[column].length ? { column, slot: slot + 1 } : null;
+  if (key === 'ArrowDown') return slot > 0 ? { column, slot: slot - 1 } : null;
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return null;
+  const next = column + (key === 'ArrowRight' ? 1 : -1);
+  if (next < 0 || next >= copper.length || copper[next].length === 0) return null;
+  // The same slot number (the same row of the zigzag): always a diagonal
+  // neighbour, and Right then Left comes back to where it started. A shorter
+  // column clamps to its top slot.
+  return { column: next, slot: Math.min(slot, copper[next].length - 1) };
+}
+
+export function Copper({
+  copper,
+  label,
+  onSlotClick,
+  isSlotEnabled,
+  selectedSlot,
+  targetSlots = [],
+  onEscape,
+}: CopperProps) {
+  const hintId = useId();
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  // The roving Tab stop: the last slot focused, else the picked token, a
+  // target, or the first slot that can be picked.
+  const [active, setActive] = useState<CopperSlot | null>(null);
   const slots: CopperSlot[] = copper.flatMap((column, c) => column.map((_, s) => ({ column: c, slot: s })));
   const maxHeight = Math.max(...slots.map(slotHeight));
   const centre = (slot: CopperSlot) => ({
@@ -149,8 +188,38 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
       .map((to) => ({ from: centre(from), to: centre(to), key: `${from.column}-${from.slot}-${to.column}-${to.slot}` }))
   );
 
+  const enabledSlot = (slot: CopperSlot) => (isSlotEnabled ? isSlotEnabled(slot) : true);
+  const inBoard = (slot: CopperSlot | null | undefined): slot is CopperSlot =>
+    !!slot && slot.column < copper.length && slot.slot < copper[slot.column].length;
+  const tabStop = [active, selectedSlot, targetSlots[0], slots.find(enabledSlot), slots[0]].find(inBoard) ?? null;
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, slot: CopperSlot) => {
+    if (event.key === 'Escape' && onEscape) {
+      event.preventDefault();
+      onEscape();
+      return;
+    }
+    const next = slotInDirection(copper, slot, event.key);
+    if (!event.key.startsWith('Arrow')) return;
+    event.preventDefault();
+    if (!next) return;
+    setActive(next);
+    buttons.current.get(slotKey(next))?.focus();
+  };
+
   return (
-    <div role="group" aria-label={label} className="relative mx-auto" style={{ width, height }}>
+    <div
+      role="group"
+      aria-label={label}
+      aria-describedby={onSlotClick ? hintId : undefined}
+      className="relative mx-auto"
+      style={{ width, height }}
+    >
+      {onSlotClick && (
+        <p id={hintId} className="sr-only">
+          Use the arrow keys to move between tokens, and Enter to pick one.
+        </p>
+      )}
       <svg width={width} height={height} className="absolute inset-0" aria-hidden="true">
         {lines.map(({ from, to, key }) => (
           <line
@@ -170,9 +239,11 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
         const { x, y } = centre(slot);
         const selected = !!selectedSlot && sameSlot(selectedSlot, slot);
         const target = targetSlots.some((t) => sameSlot(t, slot));
-        const description = `Column ${slot.column + 1}, slot ${slot.slot + 1} from the bottom: ${tokenLabel(token)}`;
+        const place = `Column ${slot.column + 1}, slot ${slot.slot + 1} from the bottom: ${tokenLabel(token)}`;
+        // The highlight, in words: screen readers can't see the dashed outline.
+        const description = target && selectedSlot ? `Swap here: ${place}` : place;
         const position = { left: x - HEX_WIDTH / 2, top: y - HEX_HEIGHT / 2, width: HEX_WIDTH, height: HEX_HEIGHT };
-        const key = `${slot.column}-${slot.slot}`;
+        const key = slotKey(slot);
 
         if (!onSlotClick) {
           return (
@@ -181,15 +252,22 @@ export function Copper({ copper, label, onSlotClick, isSlotEnabled, selectedSlot
             </span>
           );
         }
-        const enabled = isSlotEnabled ? isSlotEnabled(slot) : true;
+        const enabled = enabledSlot(slot);
         return (
           <button
             key={key}
+            ref={(element) => {
+              if (element) buttons.current.set(key, element);
+              else buttons.current.delete(key);
+            }}
             type="button"
             aria-label={description}
             aria-pressed={selected}
-            disabled={!enabled}
-            onClick={() => onSlotClick(slot)}
+            aria-disabled={!enabled}
+            tabIndex={tabStop && sameSlot(tabStop, slot) ? 0 : -1}
+            onClick={() => enabled && onSlotClick(slot)}
+            onFocus={() => setActive(slot)}
+            onKeyDown={(event) => onKeyDown(event, slot)}
             className={cn(
               // The site's focus ring: 2px brand green, or 3px pearl with a 3px gap in dark mode.
               'absolute p-0 bg-transparent border-0 rounded-[var(--corner-md)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark dark:focus-visible:outline-3 dark:focus-visible:outline-offset-3 dark:focus-visible:outline-dark-highlight',

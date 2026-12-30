@@ -6,6 +6,7 @@ import type { ReputationCard } from '@/lib/microbrew/data';
 import type { GameState, PlayerIndex } from '@/lib/microbrew/game';
 import { reputationCount, soleLeader } from '@/lib/microbrew/scoring';
 import { reputationLabel, ReputationCardFace } from './cards';
+import { FocusCatcher } from './focus';
 import { mutedClassName } from './ui';
 
 // The end of the game: each player reveals one secret reputation card, then
@@ -43,7 +44,7 @@ export function RevealReputationStep({ game, actions, cardsShown, onShowCards }:
     );
   }
   return (
-    <div className="space-y-3">
+    <FocusCatcher className="space-y-3">
       <p>
         {player.name}, choose the card to reveal. It adds one loyal customer if you, and only you, have the most for it.
         Your other card is discarded.
@@ -69,7 +70,7 @@ export function RevealReputationStep({ game, actions, cardsShown, onShowCards }:
           );
         })}
       </ul>
-    </div>
+    </FocusCatcher>
   );
 }
 
