@@ -5,7 +5,6 @@ import { useTheme } from './ThemeProvider';
 import { useCookieConsent } from './CookieConsentProvider';
 import { Button } from './Button';
 import CookieIcon from './CookieIcon';
-import { LINKTREE_URL } from '@/lib/site';
 
 export default function Footer() {
   const { isDarkMode, toggleDarkMode } = useTheme();
@@ -15,14 +14,9 @@ export default function Footer() {
     <footer className={`footer ${isDarkMode ? 'dark' : ''}`}>
       <div className="findMe floatLeft">
         <p>
-          Find all my socials on{' '}
-          <a href={LINKTREE_URL} target="_blank" rel="me noopener noreferrer" className="linktree-link">
-            Linktree
-          </a>
+          Find <Link href="/links">all my links</Link>
           <span aria-hidden="true"> · </span>
-          <Link href="/privacy-policy" className="linktree-link">
-            Privacy
-          </Link>
+          <Link href="/privacy-policy">Privacy</Link>
         </p>
       </div>
 

@@ -880,6 +880,13 @@ export function talksWithPages(talks: Talk[] = allTalks()): TalkPage[] {
   });
 }
 
+/** The talks given (or due) most recently that have a page, newest first, for /links (WEB-398). */
+export function latestTalkPages(count: number, talks: Talk[] = allTalks()): TalkPage[] {
+  return talksWithPages(talks)
+    .sort((a, b) => b.deliveries[0].date.localeCompare(a.deliveries[0].date))
+    .slice(0, count);
+}
+
 export function getTalkPage(slug: string, talks: Talk[] = allTalks()): TalkPage | undefined {
   return talksWithPages(talks).find((page) => page.slug === slug);
 }

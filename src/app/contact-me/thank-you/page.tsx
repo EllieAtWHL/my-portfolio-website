@@ -6,7 +6,6 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { useEffect } from 'react';
 import { trackEvent, trackPageView } from '@/lib/fullstory';
-import { LINKTREE_URL } from '@/lib/site';
 
 export default function ThankYou() {
   useEffect(() => {
@@ -41,9 +40,7 @@ export default function ThankYou() {
                   <Link href="/">Back to home</Link>
                 </Button>
                 <Button variant="secondary" size="lg" asChild>
-                  <a href={LINKTREE_URL} target="_blank" rel="noopener noreferrer">
-                    Find me elsewhere
-                  </a>
+                  <Link href="/links">Find me elsewhere</Link>
                 </Button>
               </div>
             </Card>

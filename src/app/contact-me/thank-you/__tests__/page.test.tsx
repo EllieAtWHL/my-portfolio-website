@@ -2,7 +2,6 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import ThankYou from '../page';
 import { trackEvent, trackPageView } from '@/lib/fullstory';
-import { LINKTREE_URL } from '@/lib/site';
 
 jest.mock('@/lib/fullstory', () => ({
   trackEvent: jest.fn(),
@@ -29,9 +28,7 @@ describe('Contact thank-you page', () => {
   it('offers a way home and a way to find Ellie elsewhere', () => {
     render(<ThankYou />);
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
-    const elsewhere = screen.getByRole('link', { name: 'Find me elsewhere' });
-    expect(elsewhere).toHaveAttribute('href', LINKTREE_URL);
-    expect(elsewhere).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'Find me elsewhere' })).toHaveAttribute('href', '/links');
   });
 
   it('keeps the FullStory page-view and Form Completed tracking', () => {

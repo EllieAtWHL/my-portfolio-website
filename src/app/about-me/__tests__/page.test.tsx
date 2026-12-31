@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import AboutMe, { metadata } from '../page';
-import { LINKTREE_URL, LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE } from '@/lib/site';
+import { LONDON_DEVELOPER_GROUP_URL, PROFILES, SITE_IMAGE } from '@/lib/site';
 
 jest.mock('@/components/MainSitePage', () => {
   return function MockMainSitePage({ children }: { children: React.ReactNode }) {
@@ -109,11 +109,10 @@ describe('About Me page', () => {
     ).toBeInTheDocument();
   });
 
-  it('lists every profile except Linktree (already in the footer) as a crawlable rel="me" link', () => {
+  it('lists every profile as a crawlable rel="me" link', () => {
     render(<AboutMe />);
 
-    expect(screen.queryByRole('link', { name: 'Linktree' })).not.toBeInTheDocument();
-    for (const profile of PROFILES.filter((p) => p.url !== LINKTREE_URL)) {
+    for (const profile of PROFILES) {
       const link = screen.getByRole('link', { name: profile.label });
       expect(link).toHaveAttribute('href', profile.url);
       expect(link).toHaveAttribute('target', '_blank');

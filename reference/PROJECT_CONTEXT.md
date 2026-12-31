@@ -384,12 +384,18 @@ Current implementation (WEB-238 - ranking the core site for "Ellie Matthewman"):
     treated them as different people). The `Person` node adds `jobTitle`,
     `memberOf` (London Salesforce Developer Group, Green Party) and
     `homeLocation` (Basildon), and `PROFILES` includes the Who Can I Vote For
-    candidate page. About Me's intro card renders the same `PROFILES` (minus
-    Linktree, which the footer links on every page) as visible `rel="me"`
+    candidate page. About Me's intro card renders the same `PROFILES` as visible `rel="me"`
     links, so crawlers can follow them, and a "Closer to Home" card covers
     the Basildon community work. The Experience page's Volunteer tab lists
     the candidacies and the treasurer role. Keep these dates and titles
     matching LinkedIn.
+  - `/links` (WEB-398) replaces Ellie's Linktree: one column of buttons for
+    `PROFILES`, the newest talk pages (`latestTalkPages`), the developer
+    group's pages (`LONDON_DEVELOPER_GROUP_LINKS`) and a few pages of this
+    site. The footer and the contact form's thank-you page link to it. It
+    links the contact form rather than publishing an email address. The
+    Linktree account stays open, pointing here, because old slides, QR codes
+    and bios may still use its address.
   - No canonical in the root layout - it would be inherited by every page.
     Set `alternates.canonical` per page instead (or in the route's layout for
     a client-component page, e.g. `contact-me/layout.tsx`). Metadata URLs

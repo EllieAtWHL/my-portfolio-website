@@ -31,6 +31,7 @@ export const CORE_SITE_ROUTES: ReadonlyArray<SitemapRoute> = [
   { path: '/experience', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/projects', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/speaking', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/links', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/contact-me', priority: 0.7, changeFrequency: 'yearly' },
   { path: '/salesforce', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/salesforce/lightning-rollout', priority: 0.5, changeFrequency: 'yearly' },

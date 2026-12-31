@@ -43,21 +43,18 @@ export const SITE_DESCRIPTION = `Ellie Matthewman (EllieAtWHL) - Salesforce tech
 /** Profile photo: home page share image and the schema.org Person image. */
 export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';
 
-export const LINKTREE_URL = 'https://linktr.ee/EllieAtWHL';
-
 /**
  * External profiles that belong to Ellie. One list feeds both the schema.org
- * `sameAs` links and the visible "Find me elsewhere" links on About Me (minus
- * Linktree, which the footer already links), so the two can't drift (WEB-269). Linking the Salesforce profiles and the Who Can I
- * Vote For candidate page from the same site is what tells search engines
- * they're the same person.
+ * `sameAs` links and the visible links on About Me and /links, so they can't
+ * drift (WEB-269). Linking the Salesforce profiles and the Who Can I Vote For
+ * candidate page from the same site is what tells search engines they're the
+ * same person.
  */
 export const PROFILES = [
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/elliematthewman' },
   { label: 'Salesforce Trailblazer', url: 'https://www.salesforce.com/trailblazer/elliematthewman' },
   { label: 'GitHub', url: 'https://github.com/EllieAtWHL' },
   { label: 'Bluesky', url: 'https://bsky.app/profile/ellieatwhl.co.uk' },
-  { label: 'Linktree', url: LINKTREE_URL },
   { label: 'Who Can I Vote For', url: 'https://whocanivotefor.co.uk/person/109539/ellie-matthewman' },
 ] as const;
 
@@ -65,6 +62,13 @@ export const PROFILE_URLS: readonly string[] = PROFILES.map((profile) => profile
 
 export const LONDON_DEVELOPER_GROUP_URL =
   'https://trailblazercommunitygroups.com/salesforce-developer-group-london-united-kingdom/';
+
+/** The group's own pages, listed on /links (WEB-398). They aren't Ellie's, so they stay out of PROFILES. */
+export const LONDON_DEVELOPER_GROUP_LINKS = [
+  { label: 'Trailblazer Community', url: LONDON_DEVELOPER_GROUP_URL },
+  { label: 'Group LinkedIn', url: 'https://www.linkedin.com/company/london-salesforce-developer-group/' },
+  { label: 'Group Bluesky', url: 'https://bsky.app/profile/londevsfdc.bsky.social' },
+] as const;
 
 /** Current role, shown on the Experience page and in the JSON-LD - keep in sync with LinkedIn. */
 export const JOB_TITLE = 'Salesforce Multi-Cloud Lead Technical Developer';
