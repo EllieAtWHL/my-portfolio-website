@@ -154,7 +154,6 @@ describe('sitemap: Spurs Women', () => {
     expect(urls).toEqual(
       expect.arrayContaining([
         `${SITE_URL}/spurs-women`,
-        `${SITE_URL}/spurs-women/groundhopper`,
         `${SITE_URL}/spurs-women/matches/match-a`,
         `${SITE_URL}/spurs-women/matches/match-b`,
         `${SITE_URL}/spurs-women/players/player-a`,
@@ -165,6 +164,8 @@ describe('sitemap: Spurs Women', () => {
     );
     // A team Spurs Women have never played has a near-empty page.
     expect(urls).not.toContain(`${SITE_URL}/spurs-women/teams/8`);
+    // Left out while it's hidden from /projects (WEB-394); back when WEB-397 un-hides it.
+    expect(urls).not.toContain(`${SITE_URL}/spurs-women/groundhopper`);
   });
 
   it('keeps every row beyond 1000 (the data layer paginates; the sitemap must not cap)', async () => {

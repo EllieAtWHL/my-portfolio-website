@@ -9,9 +9,17 @@ bigger pool: [WEB-224](https://eleanormatthewman.atlassian.net/browse/WEB-224) (
 [WEB-222](https://eleanormatthewman.atlassian.net/browse/WEB-222) (code + import).
 
 It's an original game in the general location-guessing genre (MapTap,
-GeoGuessr, Worldle etc.), with its own name, scoring and look. It is linked
-from the **Games** card on the main site's Projects page
-(`src/components/ProjectsContent.tsx`) and from the Stadiums page.
+GeoGuessr, Worldle etc.), with its own name, scoring and look.
+
+**Hidden for now.** Since
+[WEB-394](https://eleanormatthewman.atlassian.net/browse/WEB-394) the game
+still works at its URL, but nothing on the site links to it and it's out of
+the sitemap, until Ellie has walked through how it works
+([WEB-397](https://eleanormatthewman.atlassian.net/browse/WEB-397)). Its
+**Games** card on the main site's Projects page has `hidden: true` in
+`src/lib/projects.ts`. The Stadiums page's "Play Groundhopper" link and the
+sitemap entry check `isProjectListed('groundhopper')`, so removing that one
+flag brings all three back.
 
 ## Rules
 

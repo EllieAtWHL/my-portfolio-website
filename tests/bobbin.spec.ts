@@ -81,9 +81,11 @@ test.describe('Bobbin', () => {
     }
   });
 
-  test('is linked from the Projects page', async ({ page }) => {
+  // Hidden while Ellie walks through how it works (WEB-394); the game itself
+  // stays live (above). When un-hiding (WEB-396), expect the /bobbin/play link again.
+  test('is not linked from the Projects page while hidden', async ({ page }) => {
     await page.goto('/projects#games');
-    const link = page.getByRole('link', { name: 'Bobbin' });
-    await expect(link).toHaveAttribute('href', '/bobbin/play');
+    await expect(page.getByRole('link', { name: 'Regicide' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Bobbin' })).toHaveCount(0);
   });
 });

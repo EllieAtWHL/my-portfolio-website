@@ -5,7 +5,12 @@ Yarn Loop, installable on an Android phone as a PWA without the Play Store.
 It lives at `/bobbin` (which forwards to `/bobbin/play`) on this site. Tracked under epic
 [WEB-192](https://eleanormatthewman.atlassian.net/browse/WEB-192).
 
-**Status: live at `/bobbin`, installable and offline.** It covers the core
+**Status: live at `/bobbin`, installable and offline, but hidden.** Since
+[WEB-394](https://eleanormatthewman.atlassian.net/browse/WEB-394) the
+Projects page doesn't show its Games card (`hidden: true` in
+`src/lib/projects.ts`) until Ellie has walked through how it works
+([WEB-396](https://eleanormatthewman.atlassian.net/browse/WEB-396)). The game
+still works for anyone with the link or the installed app. It covers the core
 rules, generator and simulated players
 ([WEB-195](https://eleanormatthewman.atlassian.net/browse/WEB-195)), the
 playable UI in the main site's design system
@@ -403,7 +408,8 @@ fully playable offline after the first visit.
   Vercel deploys both from one push. A `next.config.ts` rewrite serves
   `/bobbin/index.html` at `/bobbin/play`, and `/bobbin` redirects there
   (307). Assets are requested by their real `/bobbin/...` paths. The
-  Projects page's Games card links to `/bobbin/play`.
+  Projects page's Games card links to `/bobbin/play` (hidden for now, see
+  Status).
 - **Scope is `/bobbin/`, with a trailing slash.** The manifest has `id`
   `/bobbin/`, `scope` `/bobbin/` and `start_url` `/bobbin/play`. The worker
   at `/bobbin/sw.js` gets that scope by default.
@@ -673,7 +679,7 @@ What exists (`games/bobbin/src/__tests__/`):
   no console or CSP errors; sending a bobbin works; the manifest (slash-ended
   scope containing `start_url`) and icons are right; the worker's scope is
   `/bobbin/` and the game works offline after loading (Chromium); and the
-  Projects page links to it.
+  Projects page doesn't link to it while it's hidden (WEB-394).
 - `session.test.ts`: GameSession phases, effects and their expiry, freeze on
   loss, and the puzzle left untouched for Restart. Also FixedClock ticking,
   interpolation and stall resync.

@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/site';
 import { talkPath, talksWithPages } from '@/lib/speaking';
 import { getAllMatches, getAllStadiums, getSeasons, getTeamsWithMatchCounts } from '@/lib/data';
 import { getAllPlayers } from '@/lib/data/players';
+import { isProjectListed } from '@/lib/projects';
 
 // The Spurs Women detail pages come from the database, so the sitemap is
 // regenerated in the background rather than on every crawler hit (they share
@@ -68,20 +69,24 @@ export const SPURS_WOMEN_ROUTES: ReadonlyArray<SitemapRoute> = [
   { path: '/spurs-women/seasons', priority: 0.6, changeFrequency: 'weekly' },
   { path: '/spurs-women/stadiums', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/spurs-women/teams', priority: 0.5, changeFrequency: 'monthly' },
-  { path: '/spurs-women/groundhopper', priority: 0.5, changeFrequency: 'daily' },
+  // Left out while it's hidden from /projects (WEB-394): see isProjectListed.
+  ...(isProjectListed('groundhopper')
+    ? [{ path: '/spurs-women/groundhopper', priority: 0.5, changeFrequency: 'daily' } as const]
+    : []),
 ];
 
 /**
  * Spurs Women pages left out of the sitemap: the private ones robots.ts
- * disallows, and the catch-all 404.
+ * disallows, the catch-all 404, and Groundhopper while it's hidden (WEB-394).
  */
-export const SPURS_WOMEN_EXCLUDED_ROUTES = [
+export const SPURS_WOMEN_EXCLUDED_ROUTES: ReadonlyArray<string> = [
   '/spurs-women/admin',
   '/spurs-women/login',
   '/spurs-women/profile',
   '/spurs-women/unauthorised',
   '/spurs-women/[...missing]',
-] as const;
+  ...(isProjectListed('groundhopper') ? [] : ['/spurs-women/groundhopper']),
+];
 
 /**
  * Every Spurs Women detail page, read through the cached data layer. The
