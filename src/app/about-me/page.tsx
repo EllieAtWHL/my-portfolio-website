@@ -5,17 +5,12 @@ import Link from 'next/link';
 import MainSitePage from '@/components/MainSitePage';
 import {
   JOB_TITLE,
-  LINKTREE_URL,
   LONDON_DEVELOPER_GROUP_URL,
   PROFILES,
   SALESFORCE_CERTIFICATIONS,
   SALESFORCE_YEARS,
   SITE_IMAGE,
 } from '@/lib/site';
-
-// Linktree is already linked (rel="me") from the footer on every page, so it
-// stays in the JSON-LD sameAs but isn't repeated here.
-const VISIBLE_PROFILES = PROFILES.filter((profile) => profile.url !== LINKTREE_URL);
 
 const DESCRIPTION =
   'About Ellie Matthewman - Salesforce developer, community group leader, mentor, London 2012 volunteer and Green Party candidate in Basildon.';
@@ -77,7 +72,7 @@ export default function AboutMe() {
                   </p>
                   <h3 className="profile-links-title">Find me elsewhere</h3>
                   <ul className="profile-links">
-                    {VISIBLE_PROFILES.map((profile) => (
+                    {PROFILES.map((profile) => (
                       <li key={profile.url}>
                         <a href={profile.url} target="_blank" rel="me noopener noreferrer" className="highlight-link">
                           {profile.label}

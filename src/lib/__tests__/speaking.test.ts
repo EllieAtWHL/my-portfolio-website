@@ -9,6 +9,7 @@ import {
   getTalkPage,
   groupResources,
   isGoogleSlidesEmbed,
+  latestTalkPages,
   splitTalks,
   talkPath,
   talkQrFileName,
@@ -113,6 +114,17 @@ describe('talk pages (WEB-304)', () => {
     expect(getTalkPage('a', talks)?.deliveries.map((d) => d.date)).toEqual(['2027-01-28']);
     expect(getTalkPage('missing', talks)).toBeUndefined();
     expect(talkPath('a')).toBe('/speaking/a');
+  });
+
+  it('lists the pages with the newest deliveries first, up to a limit (WEB-398)', () => {
+    const talks: Talk[] = [
+      { ...talk('2024-07'), slug: 'old' },
+      { ...talk('2025-03'), slug: 'middle' },
+      { ...talk('2023-01'), slug: 'repeated' },
+      { ...talk('2026-01'), slug: 'repeated' },
+      talk('2027-01'),
+    ];
+    expect(latestTalkPages(2, talks).map((page) => page.slug)).toEqual(['repeated', 'middle']);
   });
 
   it('groups entries sharing a slug into one page, newest delivery first (WEB-308)', () => {

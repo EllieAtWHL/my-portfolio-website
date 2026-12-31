@@ -35,7 +35,6 @@ describe('Home page (server)', () => {
     expect(person.sameAs).toEqual(
       expect.arrayContaining([
         'https://www.salesforce.com/trailblazer/elliematthewman',
-        'https://linktr.ee/EllieAtWHL',
         'https://whocanivotefor.co.uk/person/109539/ellie-matthewman',
       ])
     );
