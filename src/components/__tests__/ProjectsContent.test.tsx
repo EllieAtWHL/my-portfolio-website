@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import ProjectsContent from '../ProjectsContent';
-import { PROJECT_TABS } from '@/lib/projects';
+import { PROJECT_TABS, isProjectListed } from '@/lib/projects';
 
 const panel = (name: string) => screen.getByRole('tabpanel', { name });
 
@@ -23,11 +23,11 @@ describe('ProjectsContent', () => {
   });
 
   // Inactive panels are hidden, not unmounted, so every project link is in the server HTML.
-  it('renders every project link, with only the active tab visible', () => {
+  it('renders every listed project link, with only the active tab visible', () => {
     const { container } = render(<ProjectsContent />);
 
     for (const tab of PROJECT_TABS) {
-      for (const project of tab.projects.filter((p) => p.href)) {
+      for (const project of tab.projects.filter((p) => p.href && !p.hidden)) {
         expect(container.querySelector(`a[href="${project.href}"]`)).not.toBeNull();
       }
     }
@@ -42,12 +42,9 @@ describe('ProjectsContent', () => {
     const games = panel('Games');
     expect(games).toBeVisible();
     expect(within(games).getByRole('link', { name: 'Regicide' })).toHaveAttribute('href', '/regicide');
-    // Static Vite app: linked straight to /bobbin/play so it also works offline.
-    expect(within(games).getByRole('link', { name: 'Bobbin' })).toHaveAttribute('href', '/bobbin/play');
-    expect(within(games).getByRole('link', { name: 'Groundhopper' })).toHaveAttribute(
-      'href',
-      '/spurs-women/groundhopper'
-    );
+    // Hidden until Ellie has walked through how they work (WEB-394).
+    expect(within(games).queryByRole('link', { name: 'Bobbin' })).not.toBeInTheDocument();
+    expect(within(games).queryByRole('link', { name: 'Groundhopper' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tabpanel', { name: 'Salesforce' })).not.toBeInTheDocument();
   });
 
@@ -128,6 +125,34 @@ describe('ProjectsContent', () => {
     render(<ProjectsContent />);
     for (const img of screen.getAllByRole('img', { hidden: true })) {
       expect(img).toHaveAttribute('alt', expect.stringMatching(/\S/));
+    }
+  });
+
+  it('leaves out hidden projects everywhere, and lists one that is un-hidden (WEB-394)', () => {
+    expect(isProjectListed('bobbin')).toBe(false);
+    expect(isProjectListed('groundhopper')).toBe(false);
+    expect(isProjectListed('regicide')).toBe(true);
+    // An id that isn't a /projects card isn't hidden.
+    expect(isProjectListed('not-a-project')).toBe(true);
+
+    const games = PROJECT_TABS.find((tab) => tab.id === 'games')!;
+    const groundhopper = games.projects.find((p) => p.id === 'groundhopper')!;
+    const { hidden } = groundhopper;
+    try {
+      groundhopper.hidden = false;
+      expect(isProjectListed('groundhopper')).toBe(true);
+      // Static Vite app: linked straight to /bobbin/play so it also works offline.
+      games.projects.find((p) => p.id === 'bobbin')!.hidden = false;
+      render(<ProjectsContent />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
+      expect(within(panel('Games')).getByRole('link', { name: 'Bobbin' })).toHaveAttribute('href', '/bobbin/play');
+      expect(within(panel('Games')).getByRole('link', { name: 'Groundhopper' })).toHaveAttribute(
+        'href',
+        '/spurs-women/groundhopper'
+      );
+    } finally {
+      groundhopper.hidden = hidden;
+      games.projects.find((p) => p.id === 'bobbin')!.hidden = true;
     }
   });
 });

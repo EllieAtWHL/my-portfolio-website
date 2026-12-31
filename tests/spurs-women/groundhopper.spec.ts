@@ -25,14 +25,17 @@ test.describe('Groundhopper', () => {
     await expect(page.getByText(/points · .* away/)).toBeVisible();
   });
 
-  test('is linked from the stadiums page and the main site games', async ({ page }) => {
+  // Hidden while Ellie walks through how it works (WEB-394): the page stays
+  // live (above) but nothing links to it. When un-hiding (WEB-397), expect
+  // the "Play Groundhopper" link on /spurs-women/stadiums and one /projects link again.
+  test('is not linked from the stadiums page or the main site games while hidden', async ({ page }) => {
     await page.goto('/spurs-women/stadiums');
-    await expect(page.getByRole('link', { name: 'Play Groundhopper' })).toHaveAttribute(
-      'href',
-      '/spurs-women/groundhopper'
-    );
+    await expect(page.getByRole('heading', { name: 'Stadiums' })).toBeVisible();
+    await expect(page.locator('a[href="/spurs-women/groundhopper"]')).toHaveCount(0);
 
     await page.goto('/projects');
-    await expect(page.locator('a[href="/spurs-women/groundhopper"]')).toHaveCount(1);
+    await expect(page.getByRole('tab', { name: 'Games' })).toBeVisible();
+    await expect(page.locator('a[href="/spurs-women/groundhopper"]')).toHaveCount(0);
+    await expect(page.locator('a[href^="/bobbin"]')).toHaveCount(0);
   });
 });

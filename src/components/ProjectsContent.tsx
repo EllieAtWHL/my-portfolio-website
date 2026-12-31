@@ -148,11 +148,13 @@ export default function ProjectsContent() {
             )}
           </div>
           <ul className="projects-grid">
-            {tab.projects.map((project) => (
-              <li key={project.id}>
-                <ProjectCard project={project} eager={tab.id === activeTab} />
-              </li>
-            ))}
+            {tab.projects
+              .filter((project) => !project.hidden)
+              .map((project) => (
+                <li key={project.id}>
+                  <ProjectCard project={project} eager={tab.id === activeTab} />
+                </li>
+              ))}
           </ul>
         </section>
       ))}

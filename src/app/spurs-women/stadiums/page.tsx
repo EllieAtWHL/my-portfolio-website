@@ -9,6 +9,7 @@ import {
 } from '@/lib/data/stadiums';
 import Link from 'next/link';
 import { generatePageMetadata } from '@/lib/metadata';
+import { isProjectListed } from '@/lib/projects';
 
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata(
@@ -40,16 +41,21 @@ export default async function StadiumsPage() {
   // Sort alphabetically by current name
   stadiumsWithCurrentNames.sort((a, b) => a.currentName.localeCompare(b.currentName));
 
+  // Hidden with its /projects card while Ellie walks through it (WEB-394).
+  const showGroundhopper = isProjectListed('groundhopper');
+
   return (
     <main id="main-content" className="p-8 pb-footer-clearance">
-      <h1 className="spurs-text font-bold mb-2 text-center">Stadiums</h1>
-      <p className="spurs-text text-center text-sm mb-6">
-        Know your grounds?{' '}
-        <Link href="/spurs-women/groundhopper" className="spurs-text underline underline-offset-2 hover:opacity-80">
-          Play Groundhopper
-        </Link>
-        , the daily map game.
-      </p>
+      <h1 className={`spurs-text font-bold text-center ${showGroundhopper ? 'mb-2' : 'mb-6'}`}>Stadiums</h1>
+      {showGroundhopper && (
+        <p className="spurs-text text-center text-sm mb-6">
+          Know your grounds?{' '}
+          <Link href="/spurs-women/groundhopper" className="spurs-text underline underline-offset-2 hover:opacity-80">
+            Play Groundhopper
+          </Link>
+          , the daily map game.
+        </p>
+      )}
 
       {stadiumsWithCurrentNames.length === 0 ? (
         <Card variant="spursAccent">

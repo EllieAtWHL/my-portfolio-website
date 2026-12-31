@@ -19,6 +19,12 @@ export interface Project {
    */
   image?: { src: string; alt: string; alignTop?: boolean };
   icon?: ProjectIcon;
+  /**
+   * Kept here but not shown, and not linked from anywhere else on the site,
+   * while Ellie walks through how it works (WEB-394). The page itself stays
+   * live. Remove the flag to list it again: see isProjectListed.
+   */
+  hidden?: boolean;
 }
 
 export interface ProjectTab {
@@ -136,6 +142,7 @@ export const PROJECT_TABS: ProjectTab[] = [
         // the app's /bobbin/ service worker scope.
         id: 'bobbin',
         title: 'Bobbin',
+        hidden: true, // WEB-394, until WEB-396
         tag: 'Puzzle · works offline',
         description: 'An ad-free colour-sorting puzzle you can install on your phone and play without signal.',
         href: '/bobbin/play',
@@ -148,6 +155,7 @@ export const PROJECT_TABS: ProjectTab[] = [
         // Lives in the Spurs Women section (it plays on that site's stadium data).
         id: 'groundhopper',
         title: 'Groundhopper',
+        hidden: true, // WEB-394, until WEB-397
         tag: 'Daily map game',
         description: 'Five football grounds a day. Find each one on the map: the closer you tap, the more you score.',
         href: '/spurs-women/groundhopper',
@@ -195,3 +203,14 @@ export const PROJECT_TABS: ProjectTab[] = [
 ];
 
 export const PROJECT_TAB_IDS = PROJECT_TABS.map((tab) => tab.id);
+
+/**
+ * Whether a project is shown on /projects (true for an id that isn't listed
+ * there at all). Other links to a hidden project - Groundhopper's on
+ * /spurs-women/stadiums and its sitemap entry - check this too, so un-hiding
+ * is just removing `hidden: true`.
+ */
+export function isProjectListed(id: string): boolean {
+  const project = PROJECT_TABS.flatMap((tab) => tab.projects).find((p) => p.id === id);
+  return !project?.hidden;
+}
