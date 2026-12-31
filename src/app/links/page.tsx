@@ -39,6 +39,7 @@ type PageLink = { label: string; url: string };
 const SECTIONS: ReadonlyArray<{ id: string; title: string; links: readonly PageLink[]; rel?: string }> = [
   // rel="me" tells search engines these profiles are Ellie's own (WEB-269).
   { id: 'find-me', title: 'Find me', links: PROFILES, rel: 'me noopener noreferrer' },
+  { id: 'developer-group', title: 'London Salesforce Developer Group', links: LONDON_DEVELOPER_GROUP_LINKS },
   {
     id: 'talks',
     title: 'Talks',
@@ -47,7 +48,6 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; links: readonly PageL
       { label: 'All talks and media', url: '/speaking' },
     ],
   },
-  { id: 'developer-group', title: 'London Salesforce Developer Group', links: LONDON_DEVELOPER_GROUP_LINKS },
   {
     id: 'more',
     title: 'More from this site',
