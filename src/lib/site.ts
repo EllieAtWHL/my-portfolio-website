@@ -40,8 +40,12 @@ export const SALESFORCE_CERTIFICATIONS = 12;
 
 export const SITE_DESCRIPTION = `Ellie Matthewman (EllieAtWHL) - Salesforce technical leader and community advocate: ${SALESFORCE_CERTIFICATIONS}x certified, ${SALESFORCE_YEARS}+ years in the ecosystem, co-leader of the London Salesforce Developer Group and RAD Women mentor.`;
 
-/** Profile photo: home page share image and the schema.org Person image. */
-export const SITE_IMAGE = '/img/EllieMatthewman(Square).jpg';
+/**
+ * Profile photo for link previews and the schema.org Person image: a square crop
+ * of EllieProfile.jpg, the photo on About Me and /links. Give a new photo a new
+ * file name, since social sites cache previews by URL (WEB-399).
+ */
+export const SITE_IMAGE = '/img/ellie-matthewman.jpg';
 
 /**
  * External profiles that belong to Ellie. One list feeds both the schema.org
