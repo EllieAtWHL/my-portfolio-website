@@ -159,7 +159,7 @@ describe('typeLabelsFor: branch names', () => {
 describe('typeLabelsFor: documentation', () => {
   it('labels a PR that only changes docs', () => {
     expect(typeLabelsFor({ files: ['reference/bobbin/README.md', 'CLAUDE.md'] })).toEqual([DOCUMENTATION]);
-    expect(typeLabelsFor({ files: ['reference/regicide/RegicideRulesA4.pdf'] })).toEqual([DOCUMENTATION]);
+    expect(typeLabelsFor({ files: ['reference/regicide/card-layout.png'] })).toEqual([DOCUMENTATION]);
   });
 
   it("doesn't label a PR that updates docs alongside code", () => {
